@@ -52,6 +52,7 @@ test('a photo offers only sizes that exist, and one that does not arrive leaves 
   await expect(page.getByAltText('cut-out')).toBeVisible();
   const missing = page.locator('img[alt="missing"]');
   await expect(missing).toHaveCount(1);
+  await missing.evaluate((image) => image.scrollIntoView()); // it is only loaded near the screen
   await expect(missing).toBeHidden();
 });
 

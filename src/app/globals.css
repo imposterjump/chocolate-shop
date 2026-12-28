@@ -2,6 +2,7 @@
 @import "tailwindcss" source("..");
 @import "./parts.css";
 @import "./forms.css";
+@import "./stage.css";
 
 /* ── Tokens of docs/DESIGN.md ────────────────────────────────────────────
    Light mode is white chocolate with ribbons of milk chocolate, dark mode is dark chocolate.

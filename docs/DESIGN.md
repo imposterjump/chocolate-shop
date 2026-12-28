@@ -440,7 +440,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 ### Ground (the moving chocolate)
 - One small WebGL shader, no library, about 4 KB. **Port it from the preview unchanged**: `FS`, `Ground`, `GROUNDS`.
 - One hidden WebGL canvas draws for all visible places and is copied into each `<canvas>`. Never create a second WebGL context: phones allow only a few.
-- Drawn at 62% of its size, at most 1100 px wide, 30 pictures per second. It pauses when it is not on screen, when the tab is hidden, and when the visitor stops it.
+- Drawn at 62% of its size, on the fine screens of phones at full size and never under 390 px, always at most 1100 px wide, 30 pictures per second. It pauses when it is not on screen, when the tab is hidden, and when the visitor stops it.
 - When light or dark is switched, every ground takes the other set of colours, the other film values and `uRib` (1 in light mode: the ribbon is drawn).
 - **Fallback:** the CSS gradient is always underneath. No WebGL, a lost context or a slow device: the gradient stays and everything still works.
 - **Slow device guard:** if the first 60 frames take longer than 40 ms each on average, freeze the ground at its current picture.

@@ -142,7 +142,7 @@ src/
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, photo, env, result, types, limits, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, photo, env, result, types, limits, movement, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -232,7 +232,7 @@ The reviewer asks these questions about every task:
 | A text key or an error code that does not exist | TypeScript |
 | An admin action without a role check | `tests/integration/access.test.ts` (from P2C-02 on) |
 
-A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `themeColor`, the pictures for shared links and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
+A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `themeColor`, the pictures for shared links and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
 
 ### Contracts
 
@@ -640,7 +640,10 @@ What it is and how it must look: [DESIGN.md](DESIGN.md#5-components). How it is 
 
 ```
 src/lib/ground/shader.ts      the shader source, ported from FS in docs/design/preview.html
-src/lib/ground/engine.ts      one hidden WebGL canvas, one loop, a list of visible targets
+src/lib/ground/gpu.ts         one hidden WebGL canvas: translates the shader, draws one picture
+src/lib/ground/engine.ts      one loop and a list of places: which are painted, when and with what
+src/lib/ground/load.ts        loads the engine when the phone has nothing better to do
+src/lib/movement.ts           "Stop the movement": the class `still` on <html>
 src/components/stage/Ground   client component: registers its <canvas> with the engine, renders nothing else
 src/components/stage/Stage    server component: section, CSS gradient, <Ground>, children
 src/components/stage/Boxes    client component: the boxes that take turns on the home page
@@ -648,22 +651,23 @@ src/components/stage/Boxes    client component: the boxes that take turns on the
 
 ```ts
 // engine.ts, loaded on demand after the page has become interactive
-register(canvas: HTMLCanvasElement, opts: { ground: GroundName; pitch: number; always?: boolean }): () => void
-// always: painted whenever it is in view (stages). Without it only while it is live (tiles)
+register(canvas: HTMLCanvasElement, look: { ground: Ground; pitch: number; always: boolean }): () => void
+// always: painted whenever it is in view (stages), otherwise only while it is live (tiles)
 // pitch, how steeply we look down (data-a in the preview): .6 for an item with a plaque, .45 for one without, .5 in the admin
-setLive(canvas, on: boolean): void   // a tile is reached or left. Goes on painting for 900 ms, until the tile has faded back
-light(canvas, x: number, y: number): void   // the pointer over a stage, 0 to 1. The light follows by 0.06 per frame
-setGround(canvas, ground): void      // melts into the new colour
-setTheme(theme: 'light' | 'dark'): void   // white or dark chocolate, for all targets at once
-ring(canvas): void                   // the answer to "Add to cart"
-hold(on: boolean): void              // "Stop the movement"
+// Called again for the same canvas, the liquid melts into its new ground
+setLive(canvas, live: boolean): void       // a tile is reached or left. Goes on painting for 900 ms, until the tile has faded back
+light(canvas, x: number, y: number): void  // the pointer over a stage, -0.5 to 0.5. The light follows by 0.06 per frame
+ring(canvas): void                         // the answer to "Add to cart"
+// Everything else it reads from <html>: data-theme (white or dark chocolate), the class "still" (nothing moves),
+// data-at (a frozen second). So a switch only changes <html>, it need not know the engine
 ```
 
 - **The page is complete without it.** The server sends the CSS gradient and the photo. The engine loads afterwards with a dynamic import and fades in. It must never delay the largest content.
 - **Two sets of colours.** Every ground exists as white chocolate for light mode and as dark chocolate for dark mode (`GROUNDS` in the preview). The server does not know the theme, so the gradients come from CSS variables of `[data-theme]`, and the engine reads the theme when it starts and when it changes.
-- **Phones pay for every pixel.** The liquid has no fine detail, so it is drawn at 0.62 of its width in CSS pixels, at most 1,100 wide, only for what is in view, 30 pictures per second, and scaled up. Nobody sees the difference. Phase 1 measures it on a real phone (`NFR-PRF-05`).
+- **Every pixel costs power.** The liquid has hardly any detail, so it is drawn at 0.62 of its width in CSS pixels, at most 1,100 wide, only for what is in view, 30 pictures per second, and scaled up. **On fine screens (two device pixels per point and more, so on every phone) at its full width, and never under 390:** at 0.62 the edge of the ribbon showed steps there. P1-13 measures it on real phones (`NFR-PRF-05`).
 - The perspective and the ring are calculated from the place of the piece on the screen, read once and again after a resize, not in every frame.
-- Work stops when nothing is in view (`IntersectionObserver`), when the tab is hidden (`visibilitychange`) and on `webglcontextlost`. The gradient stays.
+- Work stops when nothing is in view (`IntersectionObserver`), when the tab is hidden (`requestAnimationFrame` stops by itself) and on `webglcontextlost`. The last picture or the gradient stays.
+- **The shader is translated in the background** (`KHR_parallel_shader_compile`). Asking for the result at once blocked the page for 110 ms on this PC, on a phone it would be more. Now no task above 50 ms comes from the ground, with the processor slowed down four times (measured on 2026-12-28).
 - **The boxes** (`Boxes.tsx`) hold one number, the current box, and one flag, "a turn is running". The clock is the CSS animation of the line; its `animationend` starts the turn. No `setInterval`, no carousel package. Times and curves: [DESIGN, the turn](DESIGN.md#the-turn-of-the-boxes).
 - The choice "Stop the movement" is kept in `localStorage`. Reduced motion draws one picture and stops.
 - Tests freeze time: `?at=20` works only when `APP_ENV` is not production, so screenshots are repeatable.

@@ -13,6 +13,7 @@ import { env } from '@/lib/env';
 import { listItems } from '@/server/queries/items';
 import { Buttons } from './buttons';
 import { Choices } from './choices';
+import { Grounds } from './grounds';
 import { Overlays } from './overlays';
 
 /** Every part in every state, in both languages and modes. It grows with each task. */
@@ -25,6 +26,12 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
     <main>
       <div className="grid gap-16 px-(--gut) py-16">
         <h1 className="display [--fs:2.5rem]">{arabic ? 'أجزاء التصميم' : 'Parts of the design'}</h1>
+
+        {photo && (
+          <Part title="The moving ground, and the still gradients below">
+            <Grounds photo={photo} />
+          </Part>
+        )}
 
         <Part title="Buttons and links">
           <Buttons

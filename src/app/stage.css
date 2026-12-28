@@ -1,0 +1,60 @@
+/* The stage: moving chocolate, and what stands on it */
+
+/* The ground as a still gradient: until the first picture is drawn, and wherever WebGL is missing */
+[data-g="PLAIN"] {
+  --g1: #fffaf3;
+  --g2: #e8c9a8;
+}
+
+[data-g="RASPBERRY"] {
+  --g1: #fffaf6;
+  --g2: #ecc6c1;
+}
+
+[data-g="PISTACHIO"] {
+  --g1: #fdfdf6;
+  --g2: #d5dab0;
+}
+
+[data-g="SAFFRON"] {
+  --g1: #fffbf2;
+  --g2: #efcd98;
+}
+
+[data-theme="dark"] [data-g="PLAIN"] {
+  --g1: #0d0504;
+  --g2: #2c130b;
+}
+
+[data-theme="dark"] [data-g="RASPBERRY"] {
+  --g1: #21030a;
+  --g2: #74102a;
+}
+
+[data-theme="dark"] [data-g="PISTACHIO"] {
+  --g1: #10170a;
+  --g2: #46572a;
+}
+
+[data-theme="dark"] [data-g="SAFFRON"] {
+  --g1: #331202;
+  --g2: #9a5212;
+}
+
+@utility ground-gradient {
+  background: radial-gradient(90% 70% at 50% 62%, var(--g2), var(--g1) 75%);
+}
+
+@utility ground {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s;
+
+  &[data-painted] {
+    opacity: 1;
+  }
+}

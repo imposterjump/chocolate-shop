@@ -7,6 +7,8 @@ import { Providers } from '@/components/providers';
 import { Drawings } from '@/components/ui/drawings';
 import { clientTexts } from '@/i18n/client-texts';
 import { routing } from '@/i18n/routing';
+import { env } from '@/lib/env';
+import { movementScript } from '@/lib/movement';
 import '../globals.css';
 
 // Every page is built for the request: stock must be right, and the security policy needs a fresh nonce.
@@ -41,6 +43,7 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html lang={locale} dir={dir} className={fonts} suppressHydrationWarning>
       <body>
+        <script nonce={nonce}>{movementScript(env.APP_ENV !== 'production')}</script>
         <Drawings />
         <NextIntlClientProvider messages={await clientTexts('common', 'errors')}>
           <Providers dir={dir} nonce={nonce}>
