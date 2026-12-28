@@ -900,7 +900,7 @@ Traps:
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, on phone and desktop. Ready in [reference/check-glass.mjs](reference/check-glass.mjs) |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 
-**Still to be written:** `prisma/seed.ts` in Phase 0 · `shots`, `test:layout`, `test:glass` in Phase 1 · `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else exists.
+**Still to be written:** `shots`, `test:layout`, `test:glass` in Phase 1 · `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else exists.
 
 ---
 
@@ -950,7 +950,7 @@ Never replace the database with a fake one in these tests; the locking *is* what
 
 ## 21. Sample data
 
-The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data.ts): `ITEMS`, `PHOTOS`, `CODES`, `CLIENTS`. Phase 0 writes `prisma/seed.ts`, which puts it into the database. `npm run db:seed` is safe to run twice: it skips what exists, by `slug`, `code` and `email`. All names, texts and prices are placeholders until the client sends the real range.
+The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data.ts): `ITEMS`, `PHOTOS`, `CODES`, `CLIENTS`. `prisma/seed.ts` puts it into the database. `npm run db:seed` is safe to run twice: it skips what exists, by `slug`, `code` and `email`, and saves a photo again whose files or row are gone. It is meant for samples that nobody has edited: whoever moves their photos or changes the address of a box gets a photo twice or an error. With `APP_ENV=production` it refuses. All names, texts and prices are placeholders until the client sends the real range.
 
 | Item | Arabic | Sizes and prices (AED) | Stock | Ground | Notes |
 |---|---|---|---|---|---|
@@ -966,7 +966,7 @@ The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data
 **People:** one owner from `.env`, six invented clients at `example.com`.
 **Orders:** the seed of Phase 3 adds about 40 orders of the last 30 days, so that the dashboard has something to show, among them one for today, one late, one with a changed time, one cancelled and one with a payment to give back.
 
-**Photos:** `design/assets/*.webp`, transparent background. They were rendered for this project with our own code, so there is nothing to license and nothing to download. Phase 0 copies the ten that `PHOTOS` names to `prisma/photos/`, because the image does not contain `docs/`. The seed sends them through the normal upload path, which also tests it. Real photos of the real chocolates replace them before launch.
+**Photos:** `design/assets/*.webp`, transparent background. They were rendered for this project with our own code, so there is nothing to license and nothing to download. The ten that `PHOTOS` names are copied to `prisma/photos/`, because the image does not contain `docs/`. The seed sends them through the normal upload path, which also tests it. Real photos of the real chocolates replace them before launch.
 
 ---
 

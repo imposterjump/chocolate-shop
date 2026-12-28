@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P0-09** `prisma/seed.ts`, ten pictures in `prisma/photos/` | 37 tests with a database, 184 without. Run against three stand-in databases: an empty one gets 6 items, 14 photos, 3 codes and 6 clients in 15 seconds, a second run adds nothing, a deleted photo folder is repaired, production is refused. Reviewer: 1 round, 0 must, 2 should (a photo narrower than 480 px was thrown away by the second run, one sentence was out of date), 1 note. All solved |
 | 2026-12-28 | **P0-08** `src/server/storage.ts`, `server/services/photos.ts`, `lib/photo.ts`, `app/media/[...key]/route.ts`. `docs/reference/frame-cutout.mjs` is now part of the service and was deleted | 37 tests with a database, 184 without. Eight mistakes made on purpose, all noticed. All sample photos looked at: every piece stands on the same line. Reviewer: 2 rounds, 1 must (an upright pack lost its top), 5 should (files left open when a visitor leaves, four tests that proved too little or were missing, one wrong sentence), 2 notes. All solved. Found by us in between: wide shadows ended in a visible line |
 | 2026-12-28 | **P0-05, as far as it goes without Docker:** the tables, `owner:ensure` (twice) and the 7 older database tests on a stand-in, PostgreSQL 17.5 in memory | How to start it: [HANDOFF, Without Docker](HANDOFF.md#without-docker). The tests also pass with the clock of the PC in New York |
 | 2026-12-28 | **P0-12, second half:** `.claude/skills/code-review` and `update-docs` adapted to this project | `code-review` points to the agent, `update-docs` names our files and when each is written. Before that they asked for MongoDB, a delivery company and Egyptian pounds. The old versions are in the first commit. `update-docs` was started and followed for this commit. Right after the change the session still gave out the old text, a few minutes later the new one. `code-review` is listed with its new description, not started yet. Reviewer: not needed (–) |
@@ -169,7 +170,6 @@ Written down so that nobody believes it was.
 |---|---|
 | `Dockerfile` and `compose.yaml`: written, never run | P0-11 |
 | Everything on a real PostgreSQL 18 server. So far a small stand-in with one connection was used, also for the photo service, the sample data and the pages of Phase 1 | P0-05 |
-| The skill `code-review`, started as a skill. For P0-08 its agent was started directly | P0-09 |
 | Files left open by the photo address, on Linux. Measured on Windows: none | P0-11 |
 | Several buyers at the same moment: the method is standard, our code for it does not exist yet | P3A-03 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping. So far only phone sizes in Edge | P1-13 |

@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after P0-08.*
+*Last update: 2026-12-28, after P0-09.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 | Done and committed | Waits for Docker |
 |---|---|
-| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
+| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
 There is no page to look at yet, only a placeholder.
 
@@ -29,7 +29,7 @@ There is no page to look at yet, only a placeholder.
 
 ## Next step
 
-**[P0-09](phases/0-foundation.md#p0-09--sample-data)** and **[P0-10](phases/0-foundation.md#p0-10--the-list-of-six)**, then [Phase 1](phases/1-the-look.md) from P1-01 on.
+**[P0-10](phases/0-foundation.md#p0-10--the-list-of-six)**, then [Phase 1](phases/1-the-look.md) from P1-01 on.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 

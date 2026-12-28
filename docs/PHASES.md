@@ -123,7 +123,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-06 | Small helpers with tests · 2026-12-28 | BR-01, 14, 24 | M | 1× |
 | [x] | P0-07 | Contracts: results, errors, types, limits · 2026-12-28 | NFR-MNT-01 | S | 1× |
 | [x] | P0-08 | Photo service and photo address · 2026-12-28 | FR-AMN-09, NFR-PRF-04 | M | 2× |
-| [ ] | P0-09 | Sample data | | M | 1× |
+| [x] | P0-09 | Sample data · 2026-12-28 | | M | 1× |
 | [ ] | P0-10 | The list of six | | S | 1× |
 | [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
 | [~] | P0-12 | Reviewer tried out, two old skills adapted. *The skills are adapted (2026-12-28). The reviewer on the whole phase comes after P0-11* | NFR-MNT-02, NFR-REL-06 | S | – |
