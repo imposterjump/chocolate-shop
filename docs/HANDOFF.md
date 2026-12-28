@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after P0-10.*
+*Last update: 2026-12-28, after P1-01.*
 
 ---
 
@@ -14,13 +14,15 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-**To look at:** `npm run dev`, then `localhost:3000`. The six chocolates as a plain list in both languages, without any design. Phase 1 throws it away.
+**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty).
+
+**To look at:** `npm run dev`, then `localhost:3000/en/style` or `/ar/style`: every finished part of the design in every state, it grows with each task. `localhost:3000` itself is still the plain list of Phase 0, P1-08 replaces it.
 
 | | |
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
-| How to build each task, step by step | [phases/](phases/), now [0-foundation.md](phases/0-foundation.md) |
+| How to build each task, step by step | [phases/](phases/), now [1-the-look.md](phases/1-the-look.md) |
 | The approved look | [design/preview.html](design/preview.html) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."*
@@ -29,7 +31,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**[Phase 1](phases/1-the-look.md)** from P1-01 on, in order.
+**[P1-02](phases/1-the-look.md#p1-02--parts-for-choosing-and-typing)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -42,8 +44,8 @@ The state right now, for whoever continues. **Brought up to date with every task
 The packages of `npm ci` contain a small PostgreSQL that runs in memory. Start two, in the background, from the project folder:
 
 ```bash
-node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5432 --max-connections=30   # for the app
-node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5433 --max-connections=30   # for the tests
+node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5432 --max-connections=100  # for the app
+node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5433 --max-connections=100  # for the tests
 npm run db:deploy && npm run owner:ensure && npm run db:seed                                            # everything is gone after a restart
 DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm run check                 # never without this address
 ```
@@ -51,7 +53,8 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 - **It knows only one database and ignores names.** `npm run check` without the address above would empty the database of the app.
 - `DATABASE_URL` in `.env` ends with `?sslmode=disable`, because it knows no encryption. Docker accepts that too, so it can stay.
 - Never `npx prisma dev`: it downloads a package, even for `--help`.
-- It proves nothing about many people at the same moment.
+- **Pages answer 500 with "Connection terminated unexpectedly":** a program that is killed instead of closed keeps its connections counted for ever, until no place is left. Start the stand-in and the three commands again. With places free, 300 pages at the same moment all arrived (2026-12-28).
+- It works off one question after the other, so it proves nothing about several buyers at the same moment.
 
 **Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
 

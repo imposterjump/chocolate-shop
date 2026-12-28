@@ -22,6 +22,9 @@ export type Translator = ReturnType<typeof createTranslator<Messages>>;
 /** Who did something, for the history of an order. */
 export type Actor = { type: 'TEAM'; userId: string } | { type: 'CUSTOMER' } | { type: 'SYSTEM' };
 
+/** What a tile says about its item, one thing at most (BR-19). */
+export type ItemNote = { code: 'SOLD_OUT' | 'NEW' | 'MOST_ORDERED' } | { code: 'LEFT'; count: number };
+
 // ── Cart and quote ───────────────────────────────────────────────────────────
 
 export type CartLine = {

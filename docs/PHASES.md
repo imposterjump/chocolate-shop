@@ -133,7 +133,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
-| [ ] | P1-01 | First parts and the page `/style` | NFR-LEG-01, NFR-UX-05 | M | 1× |
+| [x] | P1-01 | First parts and the page `/style` · 2026-12-28 | NFR-LEG-01, NFR-UX-05 | M | 1× |
 | [ ] | P1-02 | Parts for choosing and typing | NFR-A11-03 | L | 1× |
 | [ ] | P1-03 | Dialog, short message, bar at the lower edge | FR-ADM-04 | M | 1× |
 | [ ] | P1-04 | The moving ground | FR-LNG-06, NFR-PRF-05, NFR-REL-05 | L | 1× |

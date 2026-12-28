@@ -483,7 +483,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - Whole amounts without decimals (`165`), others with two (`212.75`), thousands with a comma.
 - On offer: the new price first, then the old one struck through, with a hidden "was".
 - The component is always left-to-right. To push it to the end of a row, let the label next to it grow (`flex: 1`). A logical margin on the price itself goes the wrong way in Arabic.
-- The official shape is `<symbol id="dh">` in the preview. Draw it as inline SVG, no font contains it.
+- The official shape is `<symbol id="dh">` in the preview. No font contains it, so `components/ui/drawings.tsx` draws it once per page and `Icon` points at it.
 
 ### Option rows (size, extras, payment)
 - Full-width rows of 54 px, separated by thin lines. Control, label, price at the end. The whole row can be pressed.
@@ -561,7 +561,7 @@ Days, times, emirates.
 
 ### Wordmark and icons
 - Placeholder: "LAYL" and "ليل" (night) in the display font, letter spacing .3em in Latin only. No symbol. Everything about the brand sits in one component and one settings row.
-- Icons from Lucide, 1.5 px strokes, only where a word would be too long. Arrows are mirrored in Arabic.
+- **Icons are the drawings of the preview** (its `<symbol>`s), all in `components/ui/drawings.tsx`, shown by `Icon`. Strokes of 1.5 to 2 px, only where a word would be too long. Arrows are mirrored in Arabic. If one is missing, draw it in the same way, no icon package.
 
 ### Photo guide for the owner
 

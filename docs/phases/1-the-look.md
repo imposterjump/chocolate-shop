@@ -14,7 +14,7 @@
 ## Rules for all parts of this phase
 
 - **Folders:** `components/stage` (Ground, Stage, Piece, Slab, Boxes) · `components/ui` (everything else without business rules) · `components/shop`, `components/admin` (frames). File names in small letters with dashes, one component per file, a named export.
-- **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` there.
+- **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` in the file of its kind beside it: `parts.css`, `forms.css` (P1-02), `stage.css` (P1-04), `frame.css` (P1-06), `boxes.css` (P1-08). One file for everything would be too long.
 - **Server first:** `'use client'` only where the browser has to react: state, focus, observers, storage. For example fields with state, dialog, toast, phone menu, header, ground, boxes, theme and movement, `error.tsx`, the offline line, choosing a size, `Refresh`, `SaveBar`. As small as possible: the page around them stays a server component.
 - **Texts** come from `messages`. Client components get theirs through `clientTexts('common', 'errors', …)` in the layout. "Missing message" usually means an area is not named there.
 - **Props are few.** A part takes what its uses need today. No `variant` with six values, no `className` passed through "in case".
@@ -25,14 +25,14 @@
 
 ### P1-01 · First parts and the page `/style`
 
-**Files:** `components/ui/{button,link-button,price,photo,icon,note,skeleton,empty}.tsx`, `app/[locale]/style/page.tsx`
+**Files:** `components/ui/{button,link-button,price,photo,icon,drawings,note,skeleton,empty}.tsx`, `app/[locale]/style/page.tsx`
 
 | Part | Props | Must do |
 |---|---|---|
 | `Button` | `kind: 'main' \| 'quiet'`, `busy?`, the usual button attributes | 54 px, in the admin 44 px (a CSS variable `--btn-h` set by the admin layout). `busy`: the label stays, a thin line runs along the bottom, `aria-busy`, presses are ignored. The width never changes. Line of light on hover only inside `@media (hover: hover)`. In the preview: `.btn` |
 | `LinkButton` | `href`, `kind` | The same look on our `Link` |
 | `TextLink` (same file) | `href` or `onClick` | Weight 500, underlined, 44 px touch area by `::after` |
-| `Price` | `fils`, `was?`, `from?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol as inline SVG from `<symbol id="dh">`. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
+| `Price` | `fils`, `was?`, `from?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol by `Icon`: `drawings.tsx` puts every small drawing on the page once, `Icon` points at it. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
 | `Photo` | `photo: { key, width, height, blurDataUrl, isCutout }`, `alt`, `sizes`, `first?` | `<img>` with `srcset` of the existing widths (`photoWidths` in `lib/photo.ts`), width and height. The files of 1600 px weigh up to 280 KB, those of 960 at most 140: give `sizes` so that a phone takes 960 (`NFR-PRF-04`). `first`: `fetchpriority="high"`, not lazy. A photo that fails to load is hidden, its ground stays |
 | `Note` | `note` | One of the four notes of `BR-19` as plain text |
 | `Skeleton` | `className` for the size | Tile colour, one line of light. Hidden from screen readers, the area around it says `common.loading` once |
@@ -80,7 +80,7 @@
 **Read:** [ARCHITECTURE 10.3](../ARCHITECTURE.md#103-the-moving-ground), [DESIGN, Ground](../DESIGN.md#ground-the-moving-chocolate). **Files:** `lib/ground/{shader,colours,engine}.ts`, `components/stage/ground.tsx`, `components/ui/movement.tsx`
 
 1. **`shader.ts`**: `FS` from the preview, character by character. Do not "improve" it. The vertex shader is one line in the engine.
-2. **`colours.ts`**: `GROUNDS` for light (6 colours, film `[.06, 0]`, ribbon 1) and dark (4 colours, film `[1.05, .22]`, ribbon 0), keyed by the enum `PLAIN`, `RASPBERRY`, `PISTACHIO`, `SAFFRON`. Table in [DESIGN 2](../DESIGN.md#the-grounds). The CSS fallback gradients `[data-g]` go into `globals.css`.
+2. **`colours.ts`**: `GROUNDS` for light (6 colours, film `[.06, 0]`, ribbon 1) and dark (4 colours, film `[1.05, .22]`, ribbon 0), keyed by the enum `PLAIN`, `RASPBERRY`, `PISTACHIO`, `SAFFRON`. Table in [DESIGN 2](../DESIGN.md#the-grounds). The CSS fallback gradients `[data-g]` go into `stage.css`.
 3. **`engine.ts`**: port the object `Ground` of the preview, with readable names, as a module with functions (signature in ARCHITECTURE 10.3). Keep these values: width × 0.62, at most 1100 px · a frame at most every 32 ms · colours melt by 0.045 per frame · light follows by 0.06 · ring 2600 ms · calm 0.58 · zoom 3.1 × stage height ÷ piece height · shift from the piece's centre at 60% of its height · start time 18 s, tiles offset by 7.3 s each.
 4. **`ground.tsx`** (client): a `<canvas aria-hidden>` that registers itself on mount and leaves on unmount. Props `ground`, `pitch`, `always?` (meaning and values in ARCHITECTURE 10.3; `pitch` follows from `hasPlaque`, so it needs no field). On a stage it passes the pointer on with `light`, only with `@media (hover: hover)`. The engine is loaded with `import()` after the page is interactive (`requestIdleCallback`, otherwise a timeout of 200 ms).
 5. **Everything stops** when nothing is in view, when the tab is hidden, on `webglcontextlost` (the gradient stays, on `webglcontextrestored` it starts again) and when the first 60 frames need more than 40 ms on average (it freezes the current picture).
@@ -93,7 +93,7 @@
 
 ### P1-05 · Stage, piece and slab
 
-**Files:** `components/stage/{stage,piece,slab}.tsx`, `@utility slab` in `globals.css`
+**Files:** `components/stage/{stage,piece,slab}.tsx`, `@utility slab` in `stage.css`
 
 - **`Stage`** (server): `section` with `data-g`, gradient, `Ground`, children. `min-height` and `svh` as in the preview (`.stage`), at least 430 px on a phone lying on its side. Named grid areas on phones: header, words, piece, slab.
 - **`Piece`** (server): `Photo` in a square, `object-fit: contain`. Not a cut-out: the photo fills the stage, `object-fit: cover`, and the ground is not drawn.
@@ -148,7 +148,7 @@
 4. **Shelf:** buttons with `aria-pressed`, text = name of the box, hidden visually below 1200 px. `role="group"` with `home.turns.label`. Pause button `home.turns.stop` / `start` with the icons `pause` and `play`, remembered as `turns` in `sessionStorage`. Price and "See it" follow the current box.
 5. **Screen readers:** automatic turns are not announced. A turn by hand is (`aria-live` only for that moment).
 6. **Swipe** on the stage as in DESIGN, mirrored in Arabic. A short tap on the box opens the item.
-7. `@property --sink`, `--water`, the keyframes `sink` and the classes `going`, `come` go into `globals.css`.
+7. `@property --sink`, `--water`, the keyframes `sink` and the classes for leaving and coming go into `boxes.css`.
 
 **Edge cases**
 

@@ -1,0 +1,127 @@
+/* The small parts of components/ui that need more than a few classes. Tokens are in globals.css */
+
+/* data-kind="quiet" has only a border. The admin sets --btn-h, a stage sets --frame */
+@utility btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  min-height: var(--btn-h, 54px);
+  padding: 7px 29px;
+  border: 1px solid transparent; /* high contrast mode shows borders, but no colours and no shadows */
+  background: var(--btn);
+  color: var(--on-btn);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  transition: background 0.25s;
+
+  &:active {
+    transform: scale(0.985);
+  }
+
+  &:focus-visible {
+    outline-color: var(--ink); /* the colour of the label cannot be seen on the page around it */
+  }
+
+  &[data-kind="quiet"] {
+    border-color: var(--frame);
+    background: none;
+    color: inherit;
+  }
+
+  /* busy: a thin line runs along the bottom. Not on the edge itself, there it looks like a notch */
+  &[aria-busy="true"]::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 5px;
+    border-top: 2px solid;
+    animation: pass 1.6s var(--ease) infinite;
+  }
+
+  @media (hover: hover) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(104deg, transparent 38%, var(--glint) 50%, transparent 62%);
+      transform: translateX(calc(var(--way) * -101%));
+    }
+
+    &:hover {
+      background: var(--btn-hover);
+    }
+
+    &:hover::after {
+      transform: translateX(calc(var(--way) * 101%));
+      transition: transform 0.8s var(--ease);
+    }
+
+    &[data-kind="quiet"]:hover {
+      border-color: currentColor;
+      background: none;
+    }
+  }
+}
+
+/* The line is a background, so it can draw itself away. ::after makes the touch area 44 px high */
+@utility text-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  font-weight: 500;
+  background: linear-gradient(currentColor 0 0) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease);
+
+  [dir="rtl"] & {
+    background-position: 100% 100%;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-size: 0 1px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    text-decoration: underline;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -9px -8px;
+  }
+}
+
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--tile);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      104deg,
+      transparent 34%,
+      color-mix(in srgb, var(--paper) 80%, transparent) 50%,
+      transparent 66%
+    );
+    transform: translateX(-101%);
+    animation: pass 2.2s var(--ease) infinite;
+  }
+}
+
+@keyframes pass {
+  from {
+    transform: translateX(calc(var(--way) * -101%));
+  }
+
+  to {
+    transform: translateX(calc(var(--way) * 101%));
+  }
+}

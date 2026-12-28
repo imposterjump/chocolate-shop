@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
+import { Drawings } from '@/components/ui/drawings';
 import { clientTexts } from '@/i18n/client-texts';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
@@ -40,6 +41,7 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html lang={locale} dir={dir} className={fonts} suppressHydrationWarning>
       <body>
+        <Drawings />
         <NextIntlClientProvider messages={await clientTexts('common', 'errors')}>
           <Providers dir={dir} nonce={nonce}>
             {children}

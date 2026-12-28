@@ -75,7 +75,6 @@ Install exactly these versions (`npm i -E`). Do not use `@latest`: two of these 
 | web-push | **3.6.7** with `@types/web-push` 3.6.4 | Browser notifications | 4.0.0 came out in November 2026 without matching types |
 | pino | 10.4.0 | Structured logs | |
 | recharts | 3.11.3 | The admin sales chart | Load it only on the dashboard |
-| lucide-react | 1.96.0 | Icons | Draw the dirham symbol ourselves, no font contains it |
 | server-only | 0.0.1 | Stops server code from reaching the browser | Also stops scripts and tests unless they are told, see [section 5](#5-code-rules) |
 
 Development only: `@biomejs/biome` 2.6.12 (format and lint), `vitest` 5.1.2, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `autocannon` 9.0.0 (load test), `tsx` 4.23.16, `@types/node` 26.6.12, `@types/react` 19.3.4, `@types/react-dom` 19.3.0, `@types/nodemailer` 8.0.2.
@@ -119,6 +118,7 @@ src/
   proxy.ts                    language redirect + security headers. Never the only access check
   instrumentation.ts          loads server/start.ts once, when the server starts
   app/
+    globals.css  parts.css …  the tokens, and beside them the looks that need more than a few classes
     [locale]/layout.tsx       <html lang dir>, fonts, theme, providers
     [locale]/(shop)/          page, shop/[slug], cart, checkout, checkout/pay/[token], orders/[token], track,
                               sign-in, account, about, refunds, privacy, terms
@@ -267,6 +267,7 @@ takeOne(db, key: string, max: number, seconds: number, now: Date): Promise<boole
 
 ```ts
 type Text = { en: string; ar: string };
+type ItemNote = { code: 'SOLD_OUT' | 'NEW' | 'MOST_ORDERED' } | { code: 'LEFT'; count: number };   // BR-19
 type Actor = { type: 'TEAM'; userId: string } | { type: 'CUSTOMER' } | { type: 'SYSTEM' };
 type When = 'ASAP' | { date: string; windowId: string };                   // date as 2026-12-28, Dubai
 type CartLine = {

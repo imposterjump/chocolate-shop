@@ -14,7 +14,7 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
 | 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
-| 1 The look | **Next: P1-01.** The client said "continue next phase" on 2026-12-28 | |
+| 1 The look | **Started on 2026-12-28**, before gate 0, on the client's word: "continue next phase" | |
 | 2 The range | Not started | |
 | 3 Ordering | Not started | |
 | 4 People and messages | Not started | |
@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P1-01** `components/ui/{button,link-button,price,icon,drawings,photo,note,skeleton,empty}.tsx`, `app/parts.css`, the page `/style` | 184 tests without a database, 39 with one, 16 browser tests against the finished build. `/style` looked at in 390 × 664, 360 × 600 and 1440 × 900, both languages and modes. Reviewer: 2 rounds, 1 must (the focus ring of the main button was white on white), 7 should (busy line on the edge, shapes lost in high contrast mode, a replaced photo stayed hidden, blurred preview off centre, edge cases without a test, two documents that contradicted the code), 3 notes. All solved |
 | 2026-12-28 | **P0-10** `src/server/queries/items.ts`, `src/app/[locale]/(shop)/page.tsx`, `AGENTS.md` (written by Next.js) | 39 tests with a database, 184 without, and the 4 browser tests for the first time, against the finished build. Both languages looked at on a phone screen: right order, names, prices and descriptions, all photos arrive. Reviewer: 1 round, 0 must, 0 should, 3 notes, all solved |
 | 2026-12-28 | **P0-09** `prisma/seed.ts`, ten pictures in `prisma/photos/` | 37 tests with a database, 184 without. Run against three stand-in databases: an empty one gets 6 items, 14 photos, 3 codes and 6 clients in 15 seconds, a second run adds nothing, a deleted photo folder is repaired, production is refused. Reviewer: 1 round, 0 must, 2 should (a photo narrower than 480 px was thrown away by the second run, one sentence was out of date), 1 note. All solved |
 | 2026-12-28 | **P0-08** `src/server/storage.ts`, `server/services/photos.ts`, `lib/photo.ts`, `app/media/[...key]/route.ts`. `docs/reference/frame-cutout.mjs` is now part of the service and was deleted | 37 tests with a database, 184 without. Eight mistakes made on purpose, all noticed. All sample photos looked at: every piece stands on the same line. Reviewer: 2 rounds, 1 must (an upright pack lost its top), 5 should (files left open when a visitor leaves, four tests that proved too little or were missing, one wrong sentence), 2 notes. All solved. Found by us in between: wide shadows ended in a visible line |
@@ -79,6 +80,10 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-28 | Icons are the drawings of the approved preview, the package `lucide-react` is gone | Two sources for the same thing, and nothing used the package | `components/ui/drawings.tsx`, DESIGN 5 |
+| 2026-12-28 | Borders are real borders, never shadows, and the focus ring of a filled button has the colour of the text on the page | High contrast mode removes shadows and backgrounds. A ring in the colour of the label was white on white, in the preview too | `parts.css`, found by the reviewer |
+| 2026-12-28 | Every small drawing stands on the page once, icons and prices point at it | The dirham symbol alone is 1.5 KB, a page shows it up to thirty times | `components/ui/drawings.tsx` in the root layout |
+| 2026-12-28 | Looks that need more than a few classes are spread over several stylesheets | One file for everything would pass our limit of 250 lines | `parts.css`, later `forms.css`, `stage.css`, `frame.css` |
 | 2026-12-28 | **Client:** go on with the next phase, Docker comes later | *"its fine continue next phase and will setup docker later on"* | Phase 1 begins before gate 0. P0-08 to P0-10 are done first, because its pages show their photos and items. Gate 0 stays open |
 | 2026-12-28 | Until Docker is there, a stand-in database runs from the packages we already have (PGlite, a part of Prisma) | The pages of Phase 1 need items. Nothing is downloaded or added to the project | Only on this PC, see HANDOFF. It is PostgreSQL 17.5 with one shared connection, so nothing about many people at once is proved with it |
 | 2026-12-28 | A photo file is opened with the first read and closed when the visitor leaves | A plain file stream stays open for ever when the visitor is gone before the answer begins | `server/storage.ts`, ARCHITECTURE 10.1, two tests |
