@@ -1,39 +1,54 @@
 # Handoff
 
-The state right now, for whoever continues. **Rewritten at the end of every session**, not extended. History is in [PROGRESS.md](PROGRESS.md).
+The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, end of planning. Written for the executor agent that starts building.*
+*Last update: 2026-12-28, in the middle of Phase 0. Everything that needs no Docker is done, except the two old skills.*
 
 ---
 
 ## Where we are
 
-**Planning is finished, the look is approved, there is no app code yet.** You build it, phase by phase.
+**Phase 0 waits for one thing: Docker on this PC.** Only the client can install it, see [below](#for-the-client-install-docker).
+
+| Done and committed | Waits for Docker |
+|---|---|
+| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits | P0-05 database and mail · P0-08 photos · P0-09 sample data · P0-10 the list of six · P0-11 the app in Docker · P0-12, the reviewer on the whole phase. Its second half, the two old skills, needs no Docker and is next · P0-13 gate 0 |
+
+There is no page to look at yet, only a placeholder. The code so far is in `src/lib` (new) and in what the starter brought: settings, languages, sign-in, database schema, all texts, colours.
 
 | | |
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
-| **How to build each task, step by step** | [phases/](phases/), start with [0-foundation.md](phases/0-foundation.md) |
-| The look, approved on 2026-12-28 | [design/preview.html](design/preview.html): bright white chocolate is light mode, dark chocolate is dark mode |
-| The tested configuration ("the starter"), since P0-03 in the project root | [package.json](../package.json), [schema.prisma](../prisma/schema.prisma), `src/`, `messages/`: settings, database, sign-in, all texts in both languages, colours, sample data |
-| The agent that checks your work | [.claude/agents/code-reviewer.md](../.claude/agents/code-reviewer.md) |
+| How to build each task, step by step | [phases/](phases/), now [0-foundation.md](phases/0-foundation.md) |
+| The approved look | [design/preview.html](design/preview.html) |
 
-**What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"*.
+**What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."*
 
 ---
 
 ## Next step
 
-**[P0-01](phases/0-foundation.md#p0-01--check-the-pc)**: check the PC.
+As soon as the client says "Docker is ready":
 
-If Docker is missing, tell the client and go on with P0-02, P0-03, P0-04, P0-06 and P0-07. They need no database. The rest of Phase 0 waits. What "check is green" means until then stands in P0-01.
+1. **[P0-01](phases/0-foundation.md#p0-01--check-the-pc)** once more: `docker --version`, `docker compose version`, `docker run --rm hello-world`. The four ports were free on 2026-12-28.
+2. **[P0-05](phases/0-foundation.md#p0-05--database-and-mail)**: `docker compose up -d`, `npm run db:deploy`, `npm run owner:ensure` twice, then the whole `npm run check`. Expected: **185 tests**, 178 without a database and 7 with one. These 7 have never run on this PC, and all tests now run in New York time (`vitest.config.ts`): if one of the 7 fails, look there first.
+3. Then P0-08, P0-09, P0-10, P0-11, the first half of P0-12 and P0-13, one after the other. At gate 0: show the result, stop, wait for the client's yes.
 
-**What you may do without asking again** depends on the message the client starts you with. Without a clear yes there, ask **once, for all of it together**, before you begin:
-1. a git repository in this folder with a first commit (nothing is uploaded),
-2. `npm ci`, which installs the packages of the starter,
-3. downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world`,
-4. adapting the two skill files `code-review` and `update-docs`, which were written for another project.
+Until P0-05 is done, "check is green" means everything in `npm run check`, but with `vitest run --project unit` at the end.
+
+**Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
+
+---
+
+## What the client allowed on 2026-12-28
+
+1. A git repository in this folder. **Nothing is uploaded** until they name the GitHub repository.
+2. `npm ci`, the packages of `package-lock.json`.
+3. Downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world`.
+4. Adapting the two skills `code-review` and `update-docs`.
+
+**Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
 ---
 
@@ -44,6 +59,7 @@ If Docker is missing, tell the client and go on with P0-02, P0-03, P0-04, P0-06 
 - The cart: rows and one total.
 - The technology and its exact versions. The order of the tasks. The reviewer after every task, one or two rounds.
 - All rules in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), also those marked as assumptions.
+- **Commits belong to the client alone**, no AI tool is named anywhere in them. The rule is in [CLAUDE.md](../CLAUDE.md#how-a-task-goes), name and email are set in this repository.
 
 ---
 
@@ -59,6 +75,7 @@ None of them stops Phase 0, 1 or 2. **Ask the first three when Phase 3 begins.**
 | 4 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
 | 5 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
 | 6 | The real name, logo, six items and photos | Placeholders until then | Phase 7 |
+| 7 | The address of the GitHub repository, and whether it is private | Private | When they want the code there |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 
@@ -66,7 +83,7 @@ Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 
 ## For the client: install Docker
 
-Docker is the box the shop runs in. It needs one feature of Windows (WSL) and one program. This PC fulfils all requirements.
+Docker is the box the shop runs in, here and later on the server. It needs one feature of Windows (WSL) and one program. This PC fulfils all requirements.
 
 1. Right-click the Start button, choose **Terminal (Admin)**, confirm with Yes.
 2. Type this and press Enter: `wsl --install --no-distribution`
@@ -91,6 +108,8 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 
 - **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknowns are Docker and real phones, above all Safari on an iPhone. Both come early on purpose.
 - The preview shows how it looks and moves, PAGES says what is on a page. The differences are [listed there](PAGES.md#not-in-the-preview).
-- The reviewer is loaded when a session starts. If it is not in your list of agents, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer).
+- **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer). That worked for P0-06 and P0-07.
+- **Join commands with care:** `check && git add -A; git commit` commits even when the check fails. It happened once. Use `&&` up to the end.
+- Git Bash does not hand `TZ=America/New_York` or a path like `/app` to Windows programs unchanged. PowerShell does.
 - `npm run db:reset` deletes everything in the local database. Prisma asks an agent for the client's yes each time. You hardly ever need it.
 - Check the documents after changing them: `node docs/reference/check-docs.mjs`.

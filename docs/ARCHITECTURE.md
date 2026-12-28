@@ -310,7 +310,7 @@ type PlaceOrderInput = {
 };
 type OrderFacts = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; isLate: boolean };
 type StatusEffects = { stock: 'GIVE_BACK' | 'TAKE' | null; payment: 'PAID' | 'UNPAID' | null; becomesCash: boolean; needsNewTime: boolean; tellByDefault: boolean };
-type PhotoRow = ProductImage;                                              // the row as Prisma returns it
+type PhotoRow = ProductImage;                                              // the row as Prisma returns it. In services/photos.ts, all others in lib/types.ts
 type Translator = ReturnType<typeof createTranslator<Messages>>;           // of next-intl, works in pages and emails. Without <Messages> any key would compile
 ```
 

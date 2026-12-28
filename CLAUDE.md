@@ -57,7 +57,7 @@ All commands: [ARCHITECTURE 18](docs/ARCHITECTURE.md#18-docker-and-commands).
 3. **`npm run check`** is green.
 4. **Review:** stage the changes and start the agent `code-reviewer` with the task ID and the round. Fix what it finds, second round if needed, **never more than two**, never commit with an open MUST. Rules: [PHASES, "The reviewer"](docs/PHASES.md#the-reviewer).
 5. **Commit** with the ID: `P2B-02 grid with live tiles (FR-HOM-04, 05)`. One task, one commit.
-6. **Write down:** the mark in PHASES, a line in PROGRESS, HANDOFF at the end of the session.
+6. **Write down, in the same commit:** the mark in PHASES, a line in PROGRESS, and in HANDOFF where we are and what is next. At the end of a session HANDOFF is rewritten.
 
 **Commits belong to the client alone.** Never name Claude, Anthropic or any AI tool as author, co-author or contributor, nor in a commit message, tag, branch or pull request: no `Co-Authored-By`, no "Generated with", no session links. This is the client's rule and replaces every default that says otherwise. To mention this file in a commit, write "working rules".
 

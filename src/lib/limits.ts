@@ -1,0 +1,29 @@
+// The only place for these numbers. The BR numbers are in docs/REQUIREMENTS.md.
+
+export const MAX_QUANTITY = 50; // items on one line of the cart, BR-13
+export const MAX_LINES = 30; // of a cart that comes from the browser
+export const PLAQUE_MAX = 20; // characters of the name in chocolate, counted with Intl.Segmenter so that Arabic vowel marks do not count, BR-12
+export const CARD_TEXT_MAX = 200; // BR-12
+
+export const DAYS_AHEAD = 30; // BR-11
+export const PAYMENT_MINUTES = 30; // a card order holds its stock this long, BR-08
+export const MAX_OPEN_CASH_ORDERS = 3; // per phone or email, BR-25
+
+export const STAGE_PLACES = 4; // boxes that take turns on the landing page, BR-17
+export const NEW_DAYS = 14; // BR-20
+export const MOST_ORDERED_DAYS = 30; // BR-21
+
+export const UPLOAD_MAX_BYTES = 12 * 1024 * 1024;
+export const PAGE_SIZE = 50; // rows of a list in the admin
+
+/** Longest texts that zod accepts. */
+export const TEXT = {
+  name: 80,
+  area: 80,
+  line: 160,
+  note: 300,
+  itemName: 60,
+  sentence: 120,
+  alt: 160,
+  about: 2000,
+} as const;

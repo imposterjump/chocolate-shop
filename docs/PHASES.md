@@ -37,7 +37,7 @@ After Phase 3 the shop can be shown from beginning to end. After Phase 5 everyth
 4. **`npm run check`** is green. (Until P0-05 without the integration tests, see P0-01.)
 5. **The reviewer**, one or two rounds, see below.
 6. **Commit** with the ID: `P2B-02 grid with live tiles (FR-HOM-04, 05)`. One task, one commit. A large task may have several, each of which works.
-7. **Mark** it here: `[x]` and the date. One line in [PROGRESS.md](PROGRESS.md): what was built, what the reviewer found, what was decided, what was not checked.
+7. **Mark** it here: `[x]` and the date. One line in [PROGRESS.md](PROGRESS.md): what was built, what the reviewer found, what was decided, what was not checked. [HANDOFF.md](HANDOFF.md) says where we are and what is next, after every task.
 
 ### One phase
 
@@ -121,7 +121,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-04 | Settings in `.env` · 2026-12-28 | NFR-SEC-04 | S | – |
 | [ ] | P0-05 | Database and mail | | S | – |
 | [x] | P0-06 | Small helpers with tests · 2026-12-28 | BR-01, 14, 24 | M | 1× |
-| [ ] | P0-07 | Contracts: results, errors, types, limits | NFR-MNT-01 | S | 1× |
+| [x] | P0-07 | Contracts: results, errors, types, limits · 2026-12-28 | NFR-MNT-01 | S | 1× |
 | [ ] | P0-08 | Photo service and photo address | FR-AMN-09, NFR-PRF-04 | M | 2× |
 | [ ] | P0-09 | Sample data | | M | 1× |
 | [ ] | P0-10 | The list of six | | S | 1× |

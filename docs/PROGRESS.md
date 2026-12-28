@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P0-07** `src/lib/result.ts`, `limits.ts`, `types.ts`, with a test for `settle` | The compiler compared every type with the contract in ARCHITECTURE 5: no difference. `PhotoRow` is missing on purpose and comes with the photo service, because `types.ts` must not load the database client. An error code without a text does not compile. Reviewer: 1 round, 0 must, 0 should, 1 note (the name in chocolate has 20 characters, not letters), solved |
 | 2026-12-28 | **P0-06** `src/lib`: `money`, `digits`, `phone`, `dates`, `when`, `slug`, `csv`, each with its test. `types.ts` begins with `Translator` | 105 new tests, 175 in all. Ten mistakes made on purpose, all noticed. Reviewer: 2 rounds, 0 must, 5 should (Arabic thousands mark in prices, text keys not checked, time zone not proved, zero in brackets in phone numbers, limits of phone numbers without a test), 2 notes, all solved. **To know:** `(0)` is left out of every number, so an Italian landline written as `+39 (0)6` loses a zero it needs. Accepted |
 | 2026-12-28 | **Checked early for P0-11, without Docker:** a fresh clone of P0-03 in a folder with a space, `npm ci`, build without any settings, start of the finished package | Build green, no `.env` in the package. Without a database: health check 503, page 500 without technical words, unknown address 404. `BETTER_AUTH_SECRET` missing, or the demonstration sign-in in production: the app ends with code 1 and says which setting. Security headers are there |
 | 2026-12-28 | **P0-04** `.env` made from `.env.example`, secret and owner password written into it by a small command, never printed | Git ignores it. The local test login (`OWNER_EMAIL`, `OWNER_PASSWORD`) stands in that file. Reviewer: not needed (–) |
@@ -73,6 +74,7 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-28 | **Client:** the documents, above all HANDOFF, are updated after every step, not only at the end of a session | Their message | CLAUDE.md, HANDOFF, later the skill `update-docs` |
 | 2026-12-28 | `showDay` is told what "now" is | It leaves out the year only in this year. A function that reads the clock cannot be tested | `lib/dates.ts`, phase file of Phase 0 |
 | 2026-12-28 | A UAE number that lacks digits is refused, although it has a country code | Otherwise "+971 50 123 456" would be taken for a foreign number, and nobody could call the customer | `lib/phone.ts` |
 | 2026-12-28 | **Client:** commits never name Claude, Anthropic or another AI tool, neither as author nor in the text. Author is Ayoub Bassem | Their message | Rule in CLAUDE.md. Set for this repository only (`git config user.name`), not for the whole PC |
@@ -123,6 +125,7 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Tried | Why it failed | Instead |
 |---|---|---|---|
+| 2026-12-28 | `check && git add -A; git commit` in one line | The check failed, `git add` was skipped, but the commit after the `;` ran and saved only half of P0-03. Put right before anything was built on it | `&&` up to the end of the line |
 | 2026-12-28 | `TZ=America/New_York npx vitest run` in Git Bash, to prove that nothing depends on the time zone of the PC | Git Bash does not hand a `TZ` with a slash to Windows programs. The tests ran in Dubai time and proved nothing | `process.env.TZ` in `vitest.config.ts`: all tests run in New York, always |
 | 2026-12-28 | A shop for 13 items with categories, search, offers and recommendations | The client has six items and called it too crowded | One page with a grid. **Do not bring it back** |
 | 2026-12-28 | A cart with subtotal, delivery, VAT and a box around every picture | One of five items was visible | Rows and one total |
