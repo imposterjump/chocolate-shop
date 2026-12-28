@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after P0-09.*
+*Last update: 2026-12-28, after P0-10.*
 
 ---
 
@@ -12,9 +12,9 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 | Done and committed | Waits for Docker |
 |---|---|
-| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
+| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-There is no page to look at yet, only a placeholder.
+**To look at:** `npm run dev`, then `localhost:3000`. The six chocolates as a plain list in both languages, without any design. Phase 1 throws it away.
 
 | | |
 |---|---|
@@ -29,7 +29,7 @@ There is no page to look at yet, only a placeholder.
 
 ## Next step
 
-**[P0-10](phases/0-foundation.md#p0-10--the-list-of-six)**, then [Phase 1](phases/1-the-look.md) from P1-01 on.
+**[Phase 1](phases/1-the-look.md)** from P1-01 on, in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -126,6 +126,7 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 - The preview shows how it looks and moves, PAGES says what is on a page. The differences are [listed there](PAGES.md#not-in-the-preview).
 - **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer). That worked for P0-06 and P0-07, since P0-08 the agent itself is there.
 - **Join commands with care:** `check && git add -A; git commit` commits even when the check fails. It happened once. Use `&&` up to the end.
+- **Stopping the app on Windows:** ending the shell that runs `npm run dev` can leave its child on port 3000. It still answers, but every page that is not built yet becomes a 500 ("worker exited with code 3221225794"), and `npm run test:e2e` then tests that instead of the finished build. Find out who listens on port 3000 and stop that process.
 - Git Bash does not hand `TZ=America/New_York` or a path like `/app` to Windows programs unchanged. PowerShell does.
 - `npm run db:reset` deletes everything in the local database. Prisma asks an agent for the client's yes each time. You hardly ever need it.
 - Check the documents after changing them: `node docs/reference/check-docs.mjs`.

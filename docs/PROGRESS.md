@@ -14,7 +14,7 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
 | 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
-| 1 The look | Next, after P0-08 to P0-10. The client said "continue next phase" on 2026-12-28 | |
+| 1 The look | **Next: P1-01.** The client said "continue next phase" on 2026-12-28 | |
 | 2 The range | Not started | |
 | 3 Ordering | Not started | |
 | 4 People and messages | Not started | |
@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P0-10** `src/server/queries/items.ts`, `src/app/[locale]/(shop)/page.tsx`, `AGENTS.md` (written by Next.js) | 39 tests with a database, 184 without, and the 4 browser tests for the first time, against the finished build. Both languages looked at on a phone screen: right order, names, prices and descriptions, all photos arrive. Reviewer: 1 round, 0 must, 0 should, 3 notes, all solved |
 | 2026-12-28 | **P0-09** `prisma/seed.ts`, ten pictures in `prisma/photos/` | 37 tests with a database, 184 without. Run against three stand-in databases: an empty one gets 6 items, 14 photos, 3 codes and 6 clients in 15 seconds, a second run adds nothing, a deleted photo folder is repaired, production is refused. Reviewer: 1 round, 0 must, 2 should (a photo narrower than 480 px was thrown away by the second run, one sentence was out of date), 1 note. All solved |
 | 2026-12-28 | **P0-08** `src/server/storage.ts`, `server/services/photos.ts`, `lib/photo.ts`, `app/media/[...key]/route.ts`. `docs/reference/frame-cutout.mjs` is now part of the service and was deleted | 37 tests with a database, 184 without. Eight mistakes made on purpose, all noticed. All sample photos looked at: every piece stands on the same line. Reviewer: 2 rounds, 1 must (an upright pack lost its top), 5 should (files left open when a visitor leaves, four tests that proved too little or were missing, one wrong sentence), 2 notes. All solved. Found by us in between: wide shadows ended in a visible line |
 | 2026-12-28 | **P0-05, as far as it goes without Docker:** the tables, `owner:ensure` (twice) and the 7 older database tests on a stand-in, PostgreSQL 17.5 in memory | How to start it: [HANDOFF, Without Docker](HANDOFF.md#without-docker). The tests also pass with the clock of the PC in New York |
