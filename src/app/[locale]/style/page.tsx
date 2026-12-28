@@ -1,6 +1,8 @@
 // biome-ignore-all lint/style/noJsxLiterals: style page, a tool for the team that is never online
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { Bar } from '@/components/ui/bar';
+import { Button } from '@/components/ui/button';
 import { Empty } from '@/components/ui/empty';
 import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { Note } from '@/components/ui/note';
@@ -11,6 +13,7 @@ import { env } from '@/lib/env';
 import { listItems } from '@/server/queries/items';
 import { Buttons } from './buttons';
 import { Choices } from './choices';
+import { Overlays } from './overlays';
 
 /** Every part in every state, in both languages and modes. It grows with each task. */
 export default async function StylePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -19,79 +22,92 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
   const photo = (await listItems()).flatMap((item) => item.images)[0];
 
   return (
-    <main className="grid gap-16 px-(--gut) pt-16">
-      <h1 className="display [--fs:2.5rem]">{arabic ? 'أجزاء التصميم' : 'Parts of the design'}</h1>
+    <main>
+      <div className="grid gap-16 px-(--gut) py-16">
+        <h1 className="display [--fs:2.5rem]">{arabic ? 'أجزاء التصميم' : 'Parts of the design'}</h1>
 
-      <Part title="Buttons and links">
-        <Buttons
-          main={arabic ? 'أضف إلى السلة' : 'Add to cart'}
-          long={
-            arabic
-              ? 'أضف علبة المساء مع الشريط والبطاقة إلى سلة المشتريات الخاصة بك'
-              : 'Add the Evening Box with its ribbon and card to your cart'
-          }
-        />
-        <LinkButton href="/">{arabic ? 'إتمام الطلب' : 'Checkout'}</LinkButton>
-        <LinkButton href="/" kind="quiet">
-          {arabic ? 'العودة إلى السلة' : 'Back to cart'}
-        </LinkButton>
-        <TextLink href="/">{arabic ? 'تصفّح كل الشوكولاتة' : 'See all chocolates'}</TextLink>
-      </Part>
-
-      <Part title="Price: whole, with fils, thousands, offer, from, free">
-        {[16500, 21275, 123450].map((fils) => (
-          <p key={fils}>
-            <Price fils={fils} />
-          </p>
-        ))}
-        <p>
-          <Price fils={5400} was={6000} from />
-        </p>
-        <p className="font-medium text-[1.4rem]">
-          <Price fils={9500} was={123450} />
-        </p>
-        <p>
-          <Price fils={0} />
-        </p>
-      </Part>
-
-      <Part title="Notes of a tile">
-        <Note note={{ code: 'SOLD_OUT' }} />
-        <Note note={{ code: 'LEFT', count: 2 }} />
-        <Note note={{ code: 'NEW' }} />
-        <Note note={{ code: 'MOST_ORDERED' }} />
-      </Part>
-
-      {photo && (
-        <Part title="Photo: cut-out, with a background, small original, one that does not arrive">
-          {[
-            { name: 'cut-out', ...photo },
-            { name: 'background', ...photo, isCutout: false },
-            { name: 'small', ...photo, width: 700, height: 700 },
-            { name: 'missing', ...photo, key: 'products/none' },
-          ].map(({ name, ...sample }) => (
-            <div key={name} className={`h-40 bg-tile ${sample.isCutout ? 'w-40' : 'w-60'}`}>
-              <Photo photo={sample} alt={name} sizes="240px" first={name === 'cut-out'} />
-            </div>
-          ))}
+        <Part title="Buttons and links">
+          <Buttons
+            main={arabic ? 'أضف إلى السلة' : 'Add to cart'}
+            long={
+              arabic
+                ? 'أضف علبة المساء مع الشريط والبطاقة إلى سلة المشتريات الخاصة بك'
+                : 'Add the Evening Box with its ribbon and card to your cart'
+            }
+          />
+          <LinkButton href="/">{arabic ? 'إتمام الطلب' : 'Checkout'}</LinkButton>
+          <LinkButton href="/" kind="quiet">
+            {arabic ? 'العودة إلى السلة' : 'Back to cart'}
+          </LinkButton>
+          <TextLink href="/">{arabic ? 'تصفّح كل الشوكولاتة' : 'See all chocolates'}</TextLink>
         </Part>
-      )}
 
-      <Part title="Choosing and typing">
-        <Choices arabic={arabic} />
-      </Part>
+        <Part title="Price: whole, with fils, thousands, offer, from, free">
+          {[16500, 21275, 123450].map((fils) => (
+            <p key={fils}>
+              <Price fils={fils} />
+            </p>
+          ))}
+          <p>
+            <Price fils={5400} was={6000} from />
+          </p>
+          <p className="font-medium text-[1.4rem]">
+            <Price fils={9500} was={123450} />
+          </p>
+          <p>
+            <Price fils={0} />
+          </p>
+        </Part>
 
-      <Part title="Loading">
-        <Skeleton className="aspect-4/5 w-40" />
-        <Skeleton className="h-6 w-60" />
-      </Part>
+        <Part title="Notes of a tile">
+          <Note note={{ code: 'SOLD_OUT' }} />
+          <Note note={{ code: 'LEFT', count: 2 }} />
+          <Note note={{ code: 'NEW' }} />
+          <Note note={{ code: 'MOST_ORDERED' }} />
+        </Part>
 
-      <Empty
-        title={arabic ? 'سلتك فارغة' : 'Your cart is empty'}
-        text={arabic ? 'علبة المساء بداية جميلة.' : 'The Evening Box is a good place to start.'}
-      >
-        <LinkButton href="/">{arabic ? 'تصفّح كل الشوكولاتة' : 'See all chocolates'}</LinkButton>
-      </Empty>
+        {photo && (
+          <Part title="Photo: cut-out, with a background, small original, one that does not arrive">
+            {[
+              { name: 'cut-out', ...photo },
+              { name: 'background', ...photo, isCutout: false },
+              { name: 'small', ...photo, width: 700, height: 700 },
+              { name: 'missing', ...photo, key: 'products/none' },
+            ].map(({ name, ...sample }) => (
+              <div key={name} className={`h-40 bg-tile ${sample.isCutout ? 'w-40' : 'w-60'}`}>
+                <Photo photo={sample} alt={name} sizes="240px" first={name === 'cut-out'} />
+              </div>
+            ))}
+          </Part>
+        )}
+
+        <Part title="Choosing and typing">
+          <Choices arabic={arabic} />
+        </Part>
+
+        <Part title="Dialog and short messages">
+          <Overlays arabic={arabic} />
+        </Part>
+
+        <Part title="Loading">
+          <Skeleton className="aspect-4/5 w-40" />
+          <Skeleton className="h-6 w-60" />
+        </Part>
+
+        <Empty
+          title={arabic ? 'سلتك فارغة' : 'Your cart is empty'}
+          text={arabic ? 'علبة المساء بداية جميلة.' : 'The Evening Box is a good place to start.'}
+        >
+          <LinkButton href="/">{arabic ? 'تصفّح كل الشوكولاتة' : 'See all chocolates'}</LinkButton>
+        </Empty>
+      </div>
+
+      <Bar>
+        <p className="text-xl font-medium">
+          <Price fils={21275} />
+        </p>
+        <Button>{arabic ? 'إتمام الطلب' : 'Checkout'}</Button>
+      </Bar>
     </main>
   );
 }

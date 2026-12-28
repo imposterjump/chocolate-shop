@@ -28,6 +28,8 @@
   --glint: rgb(255 255 255 / 0.38);
   --frame: var(--field); /* the border of fields and quiet buttons */
   --input: var(--paper);
+  --sheet: var(--paper); /* the bar at the lower edge */
+  --dim: rgb(0 0 0 / 0.5); /* behind a dialog */
   --smoke: 0.46;
   --see: saturate(1.05) brightness(1.05);
   --bend: blur(1.5px) brightness(0.9) saturate(1.7);
@@ -42,7 +44,8 @@
   --roof: env(safe-area-inset-top, 0px);
   --safe: env(safe-area-inset-bottom, 0px);
   --bar: 60px;
-  --gut: max(clamp(18px, 4vw, 60px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* the notch of a phone on its side */
+  --gut: max(clamp(18px, 4vw, 60px), var(--side));
   --slab: auto;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --k: 1; /* Arabic display letters are drawn smaller, this evens them out */
@@ -151,6 +154,7 @@
   }
 
   body {
+    position: relative; /* the dark behind a dialog is as large as the page, see dialog-dim */
     color: var(--ink);
     font: 400 1rem / 1.6 var(--font-body);
     -webkit-font-smoothing: antialiased;

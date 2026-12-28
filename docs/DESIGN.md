@@ -428,6 +428,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - **Safe area:** `viewport-fit=cover`, and `padding-bottom: calc(14px + var(--safe))` on everything that touches the lower edge. Otherwise the iPhone's home line lies on the button. The header adds `--roof` to its height. The side margin `--gut` already contains the side insets; what runs closer to the edge than that (cart, menu, bar) gets the same distance inside.
 - **The keyboard** covers about half of the screen. Do not set `interactive-widget`. Whatever must be seen while typing stands directly under the field, like the small plaque with the name.
 - **Safari on iOS 26 ignores `theme-color`** and takes the colour of its own bars from the background of `body` and from fixed elements at the edge ([details](https://benfrain.com/ios26-safari-theme-color-tab-tinting-with-fixed-position-elements/)). Give `html` the `air` colour of the ground on pages with a stage, paper elsewhere, and set `theme-color` for Chrome and older iPhones anyway (`#fffaf3`, dark `#050202`).
+- **The dark behind a dialog** is `absolute` and as large as the page on iPhones (`dialog-dim`). Since iOS 26 the page shows behind Safari's bars, and something `fixed` ends above them.
 - `justify-content: flex-end` in something that scrolls makes the first entries unreachable on a low screen. Use `margin-top: auto` on the first child.
 - Hover rules only inside `@media (hover: hover)`. On a touch screen they stick after a tap.
 - **Swiping:** `touch-action: pan-y` on the stage, at least 44 px and clearly sideways (1.4 times more than up or down), mirrored in Arabic. Leave the first 24 px at both edges to the browser's own "back" gesture.
@@ -542,7 +543,7 @@ Days, times, emirates.
 - Four thin lines side by side with a word under each. Done: full strength. Current: full strength and weight 500. Coming: 24%. No circles, no ticks.
 
 ### Messages
-- **Short message:** ink background, at the lower end, 6 seconds, announced to screen readers. It never covers a bar or a field.
+- **Short message:** ink background, at the lower end, 6 seconds, announced to screen readers. It never covers a bar, a field or the buttons of a dialog.
 - **Dialog:** only before something that cannot be undone. Solid paper, title as a question, two buttons with verbs ("Cancel order", "Keep it"). On phones from the lower edge.
 - **Empty state:** tile-coloured area, one display line, one sentence, one action.
 

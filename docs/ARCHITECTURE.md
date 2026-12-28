@@ -748,7 +748,7 @@ This is fast enough: each page needs a few indexed queries. Add caching only whe
 
 ### Page weight
 
-The limit is 200 KB of compressed script (`NFR-PRF-03`). An empty page of ours already carries **160 KB** (React, Next.js, next-intl, next-themes; **checked**). One Base UI dialog adds 20 KB. That leaves room, but only with this rule: **what is not visible on arrival is loaded on demand** with `next/dynamic` or `import()`: dialogs, the phone menu, search, the ground engine, the photo swiper, everything of the admin.
+The limit is 200 KB of compressed script (`NFR-PRF-03`). An empty page of ours already carries **160 KB** (React, Next.js, next-intl, next-themes; **checked**). One Base UI dialog adds 20 KB, the short messages add 17 KB (`<Toasts />` is rendered at once, so loading it on demand saves nothing). That leaves room, but only with this rule: **what is not visible on arrival is loaded on demand** with `next/dynamic` or `import()`: dialogs, the phone menu, search, the ground engine, the photo swiper, everything of the admin.
 
 ---
 

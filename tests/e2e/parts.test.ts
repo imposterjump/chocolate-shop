@@ -132,3 +132,85 @@ test('an error belongs to its field', async ({ page }) => {
   await expect(field).toHaveAttribute('aria-invalid', 'true');
   await expect(field).toHaveAccessibleDescription(/^Enter a UAE mobile/);
 });
+
+test('a dialog starts on the harmless button and gives the focus back', async ({ page }) => {
+  const opener = page.getByRole('button', { name: 'Cancel order' });
+  await opener.click();
+  const dialog = page.getByRole('dialog', { name: 'Cancel this order?' });
+  await expect(dialog.getByRole('button', { name: 'Keep it' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test('on a phone lying on its side the whole dialog can be reached', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 200 });
+  await page.getByRole('button', { name: 'Cancel order' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Cancel this order?' });
+  for (const part of [dialog.getByRole('button', { name: 'Cancel order' }), dialog.getByRole('heading')]) {
+    await part.scrollIntoViewIfNeeded();
+    await expect(part).toBeInViewport({ ratio: 0.9 });
+  }
+});
+
+test('the bar waits at the lower edge, except in a very low window', async ({ page }) => {
+  const next = page.getByRole('button', { name: 'Checkout' });
+  await expect(next).toBeInViewport();
+  await page.setViewportSize({ width: 600, height: 290 });
+  await expect(next).not.toBeInViewport();
+});
+
+test('a message stands above the keyboard of a phone', async ({ page }) => {
+  // The test browser has none, so it pretends that one covers the lower 300 px
+  const free = await page.evaluate(() => {
+    const view = window.visualViewport as VisualViewport;
+    Object.defineProperty(view, 'height', { value: window.innerHeight - 300 });
+    view.dispatchEvent(new Event('resize'));
+    return view.height;
+  });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect
+    .poll(() => page.getByText('Saved').evaluate((element) => element.getBoundingClientRect().bottom))
+    .toBeLessThan(free);
+});
+
+test('a message does not cover the buttons of a dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Saved')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancel order' }).click();
+  // Less than the six seconds of the message: this click does not wait until it is gone
+  await page.getByRole('button', { name: 'Keep it' }).click({ timeout: 3000 });
+  await expect(page.getByRole('dialog', { name: 'Cancel this order?' })).toBeHidden();
+});
+
+test('one message at a time, above the bar, and "Undo" works once', async ({ page }) => {
+  const opener = page.getByRole('button', { name: 'On its way' });
+  await page.getByRole('button', { name: 'Save' }).click();
+  await opener.click();
+  await expect(page.getByText('Order 1048 is on its way')).toBeVisible();
+  await expect(page.getByText('Saved')).toBeHidden();
+  const edge = (selector: string, side: 'top' | 'bottom') =>
+    page.locator(selector).evaluate((element, side) => element.getBoundingClientRect()[side], side);
+  await expect.poll(async () => (await edge('.bar', 'top')) - (await edge('.toast', 'bottom'))).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByText('Undone')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test('a message leaves after six seconds, but not while the pointer rests on it', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/en/style');
+  await page.getByRole('button', { name: 'Save' }).click();
+  const message = page.locator('.toast');
+  await message.hover();
+  await page.clock.runFor(10_000);
+  await expect(message).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(4000);
+  await expect(message).not.toHaveAttribute('data-ending-style');
+  await page.clock.runFor(3000);
+  await expect(message).toBeHidden({ timeout: 1000 }); // the clock goes on while the test waits
+});
