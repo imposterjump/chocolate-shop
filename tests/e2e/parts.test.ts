@@ -42,9 +42,9 @@ test('a long label in Arabic makes the button higher and stays whole', async ({ 
 });
 
 test('prices are heard in words', async ({ page }) => {
-  await expect(page.locator('p', { hasText: 'from' }).first()).toHaveText('from AED 54 was AED 60');
+  await expect(page.locator('p', { hasText: 'was' }).first()).toHaveText('AED 135 was AED 150');
   await expect(page.getByText('AED 1,234.50', { exact: true })).toBeVisible();
-  await expect(page.getByText('Free', { exact: true })).toBeVisible();
+  await expect(page.getByText('Free', { exact: true }).first()).toBeVisible();
 });
 
 test('a photo offers only sizes that exist, and one that does not arrive leaves its ground', async ({ page }) => {
@@ -70,20 +70,27 @@ test('a time that is full can be reached but not chosen', async ({ page }) => {
   await expect(times.getByRole('radio', { name: '18:00' })).toBeChecked();
 });
 
-test('a sold-out size cannot be chosen, the whole row can be pressed', async ({ page }) => {
-  const sizes = page.getByRole('group', { name: 'Size' }).first();
-  await sizes.getByText('25 pieces').click({ force: true });
-  await expect(sizes.getByRole('radio', { name: '9 pieces' })).toBeChecked();
-  await sizes.getByText('16 pieces').click();
-  await expect(sizes.getByRole('radio', { name: '16 pieces' })).toBeChecked();
+test('the whole row can be pressed, but not one that does not fit', async ({ page }) => {
+  const codes = page.getByRole('group', { name: 'Your codes' });
+  await codes.getByText('EVENING25').click({ force: true });
+  await expect(codes.getByRole('radio', { name: 'EVENING25' })).not.toBeChecked();
+  await codes.getByText('WELCOME10').click();
+  await expect(codes.getByRole('radio', { name: 'WELCOME10' })).toBeChecked();
 });
 
-test('on the smallest phone four sizes stand two and two, and nothing sticks out', async ({ page }) => {
+test('a row with nothing to choose has no control', async ({ page }) => {
+  const row = page.locator('.option', { hasText: 'A box of 15 pieces' });
+  await expect(row).toBeVisible();
+  await expect(row.locator('input')).toHaveCount(0);
+});
+
+test('on the smallest phone both ways stand side by side, and nothing sticks out', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 600 });
-  const cells = page.getByRole('group', { name: 'Size', exact: true }).nth(1).locator('.option');
-  const [first, , third] = await Promise.all((await cells.all()).map((cell) => cell.boundingBox()));
-  expect(third?.x).toBe(first?.x);
-  expect(third?.y).toBeGreaterThan(first?.y ?? 0);
+  const cells = page.getByRole('group', { name: 'Delivery or pickup?' }).locator('.option');
+  const [first, second] = await Promise.all((await cells.all()).map((cell) => cell.boundingBox()));
+  expect(second?.y).toBe(first?.y);
+  expect(second?.width).toBe(first?.width);
+  expect(second?.x).toBeGreaterThan(first?.x ?? 0);
   await expect(cells.first()).toHaveCSS('border-width', '2px'); // the chosen one
   await expect(cells.last()).toHaveCSS('border-width', '1px');
   const colours = await cells.last().evaluate((cell) => {
@@ -91,7 +98,6 @@ test('on the smallest phone four sizes stand two and two, and nothing sticks out
     return [borderTopColor, borderBottomColor];
   });
   expect(colours[1]).toBe(colours[0]);
-  await expect(page.getByRole('group', { name: 'Only one size' }).getByRole('radio')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 

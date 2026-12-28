@@ -199,7 +199,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 
 **Read:** [PAGES 4.6](../PAGES.md#46-chocolates--adminitems--owner). In the preview: `items`. **Files:** `app/[locale]/admin/(panel)/items/page.tsx`, `server/queries/items.ts`, `server/actions/admin/items.ts`
 
-Rows: photo, name, price, stock, `admin.items.place`. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`.
+Rows: photo, name, price, stock, `admin.items.place`. An item without a price (0) shows none, because `Price` writes "Free" for 0. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`.
 **Commit:** `P2C-03 list, remove, restore (FR-AMN-01, 06)`
 
 ### P2C-04 · Editor: texts, price, stock, places

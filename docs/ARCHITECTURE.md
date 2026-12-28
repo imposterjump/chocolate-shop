@@ -135,7 +135,7 @@ src/
   server/
     db.ts  auth.ts  session.ts  storage.ts
     start.ts                  checks the environment, starts the minute timer
-    rules/                    pure functions: totals, delivery, codes, status. No database, no clock
+    rules/                    pure functions: totals, times, codes, status, shop. No database, no clock
     queries/                  read-only database functions, one file per area
     services/                 change things: quote, orders, payments, stock, items, photos, codes, customers, settings, team, limits
     actions/                  Server Actions of the shop: cart, checkout, order, account
@@ -322,7 +322,7 @@ type Translator = ReturnType<typeof createTranslator<Messages>>;           // of
 
 ## 6. Data model
 
-The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 20 tables, four of them from Better Auth. The migrations were applied to an empty database (**checked**). They hold a few statements that Prisma cannot express; they are listed at the top of the schema.
+The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 20 tables, five of them belong to Better Auth. The migrations were applied to an empty database (**checked**). They hold a few statements that Prisma cannot express; they are listed at the top of the schema.
 
 ```mermaid
 erDiagram

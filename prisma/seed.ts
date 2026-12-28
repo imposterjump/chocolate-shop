@@ -3,7 +3,7 @@ import { env } from '@/lib/env';
 import { db } from '@/server/db';
 import { savePhoto } from '@/server/services/photos';
 import { storage } from '@/server/storage';
-import { ALLERGENS, CLIENTS, CODES, ITEMS, PHOTOS, SHELF_LIFE_WEEKS } from './sample-data';
+import { ALLERGENS, BRANCH, CLIENTS, CODES, ITEMS, PHOTOS, SHELF_LIFE_WEEKS } from './sample-data';
 
 // Fills the shop with samples to try things out. Safe to run again: it only adds what is missing.
 
@@ -13,9 +13,9 @@ if (env.APP_ENV === 'production') {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
-const added = { items: 0, photos: 0, codes: 0, clients: 0 };
+const added = { items: 0, photos: 0, codes: 0, clients: 0, branch: 0 };
 
-for (const { photos, sizes, daysOnline, ...item } of ITEMS) {
+for (const { photos, daysOnline, ...item } of ITEMS) {
   const online = new Date(Date.now() - daysOnline * DAY);
   let product = await db.product.findUnique({ where: { slug: item.slug }, include: { images: true } });
   if (!product) {
@@ -27,7 +27,6 @@ for (const { photos, sizes, daysOnline, ...item } of ITEMS) {
         isVisible: true,
         publishedAt: online,
         createdAt: online,
-        sizes: { create: sizes.map((size, position) => ({ ...size, position })) },
       },
       include: { images: true },
     });
@@ -68,6 +67,12 @@ for (const { nameEn, nameAr, ...client } of CLIENTS) {
   });
   added.clients++;
 }
+
+const branch = await db.storeSettings.updateMany({
+  where: { pickupAddressEn: null, pickupAddressAr: null },
+  data: { offersPickup: true, pickupAddressEn: BRANCH.en, pickupAddressAr: BRANCH.ar },
+});
+added.branch = branch.count;
 
 const report = Object.entries(added).flatMap(([what, count]) => (count > 0 ? `${count} ${what}` : []));
 console.log(report.length > 0 ? `Added ${report.join(', ')}.` : 'Nothing to add, everything is there.');

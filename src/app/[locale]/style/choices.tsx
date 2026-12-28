@@ -13,39 +13,21 @@ import { Switch } from '@/components/ui/switch';
 /** Two texts per place, because the page is judged in both languages. */
 export function Choices({ arabic }: { arabic: boolean }) {
   const say = (en: string, ar: string) => (arabic ? ar : en);
-  const [size, setSize] = useState('9');
   const [slot, setSlot] = useState('15');
   const [count, setCount] = useState(1);
   const [limit, setLimit] = useState(false);
-  const sizes = [
-    { id: '9', name: say('9 pieces', '9 حبات'), fils: 9500 },
-    { id: '16', name: say('16 pieces', '16 حبة'), fils: 16500 },
-    { id: '25', name: say('25 pieces', '25 حبة'), fils: 24000, out: true },
-    { id: '36', name: say('36 pieces', '36 حبة'), fils: 31250 },
-  ];
-  const row = ({ id, name, fils, out }: (typeof sizes)[number], group: string) => (
-    <OptionRow
-      key={id}
-      type="radio"
-      name={group}
-      value={id}
-      label={name}
-      end={out ? say('Sold out', 'نفدت الكمية') : <Price fils={fils} />}
-      disabled={out}
-      checked={size === id}
-      onChange={() => setSize(id)}
-    />
-  );
   return (
     <div className="grid max-w-md gap-10">
-      <Options question={say('Size', 'الحجم')} cells>
-        {sizes.slice(0, 3).map((one) => row(one, 'three'))}
-      </Options>
-      <Options question={say('Size', 'الحجم')} cells>
-        {sizes.map((one) => row(one, 'four'))}
-      </Options>
-      <Options question={say('Only one size', 'حجم واحد')}>
-        <OptionRow label={say('One size only', 'حجم واحد فقط')} end={<Price fils={9500} />} />
+      <OptionRow label={say('A box of 15 pieces', 'علبة من 15 حبة')} end={<Price fils={13500} was={15000} />} />
+      <Options question={say('Delivery or pickup?', 'توصيل أم استلام من الفرع؟')} cells>
+        <OptionRow
+          type="radio"
+          name="way"
+          label={say('Delivery', 'التوصيل')}
+          end={<Price fils={3000} />}
+          defaultChecked
+        />
+        <OptionRow type="radio" name="way" label={say('Pickup', 'الاستلام من الفرع')} end={<Price fils={0} />} />
       </Options>
       <Options question={say('Payment', 'الدفع')}>
         <OptionRow type="radio" name="pay" label={say('Cash on delivery', 'الدفع نقدًا عند الاستلام')} defaultChecked />
@@ -55,6 +37,10 @@ export function Choices({ arabic }: { arabic: boolean }) {
           label={say('Card', 'بطاقة')}
           hint={say('On the next page', 'في الصفحة التالية')}
         />
+      </Options>
+      <Options question={say('Your codes', 'رموز الخصم')}>
+        <OptionRow type="radio" name="code" label="WELCOME10" />
+        <OptionRow type="radio" name="code" label="EVENING25" hint={say('From 150 on', 'ابتداءً من 150')} disabled />
       </Options>
       <Fold
         title={say('Make it a gift', 'اجعلها هدية')}
@@ -87,7 +73,7 @@ export function Choices({ arabic }: { arabic: boolean }) {
             name="slot"
             value={hour}
             label={`${hour}:00`}
-            reason={i === 0 ? say('Too late', 'انتهى') : i === 1 ? say('Full', 'محجوز') : undefined}
+            reason={i === 0 ? say('Too soon', 'مبكر جدًا') : i === 1 ? say('Full', 'محجوز') : undefined}
             checked={slot === hour}
             onChange={() => setSlot(hour)}
           />

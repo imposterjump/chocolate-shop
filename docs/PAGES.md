@@ -4,7 +4,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Read before building a page:** its section here, [Rules for every page](#1-rules-for-every-page), and its scene in [design/preview.html](design/preview.html), on a phone size first. This file decides what is on a page, the preview how it looks and moves.
 
-**All words already exist** in `messages/en` and `messages/ar` (712 texts, both languages). Names in `code` below are keys in these files. If a text is missing, write it in both languages in the same tone, see [How we write](#how-we-write).
+**All words already exist** in `messages/en` and `messages/ar` (711 texts, both languages). Names in `code` below are keys in these files. If a text is missing, write it in both languages in the same tone, see [How we write](#how-we-write).
 
 **Contents:** [1 Rules for every page](#1-rules-for-every-page) · [2 Map](#2-map) · [3 Shop](#3-shop) · [4 Admin](#4-admin) · [5 Emails and notifications](#5-emails-and-notifications) · [Words we use](#words-we-use) · [Not in the preview](#not-in-the-preview)
 

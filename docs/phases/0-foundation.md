@@ -64,10 +64,10 @@ Notifications (`VAPID_*`), Google and Apple stay empty until Phase 4.
 ### P0-05 · Database and mail
 
 1. `docker compose up -d`, then `docker compose ps`: `db` is healthy, `mail` runs. `localhost:8025` shows an empty inbox.
-2. `npm run db:deploy`: one migration applied.
+2. `npm run db:deploy`: both migrations applied.
 3. `npm run owner:ensure`: "Owner created." A second run says "There is an owner already."
-4. `npm run check`: everything green, now against the real PostgreSQL. **77 tests** and the document check.
-5. `npm run test:e2e`: 4 browser tests pass. It builds and starts the app by itself.
+4. `npm run check`: everything green, now against the real PostgreSQL.
+5. `npm run test:e2e`: all browser tests pass. It builds and starts the app by itself.
 6. `npm run dev`: `localhost:3000` leads to `/en`, `/ar` is right-to-left.
 
 If the tests were green with the rehearsal database but are red here, compare the version of PostgreSQL first (`select version()` must say 18).

@@ -1,15 +1,5 @@
-// The sample shop: six chocolates, three codes, six clients. Names, texts and prices are placeholders until the client
-// sends the real range. Used by prisma/seed.ts (Phase 0) and by the sample orders (Phase 3). Money is in fils.
-
-const BOX_SIZES = [
-  { nameEn: '9 pieces', nameAr: '9 حبات', priceFils: 9500 },
-  { nameEn: '16 pieces', nameAr: '16 حبة', priceFils: 16500 },
-  { nameEn: '25 pieces', nameAr: '25 حبة', priceFils: 24000 },
-];
-const SMALL_SIZES = [
-  { nameEn: '6 pieces', nameAr: '6 حبات', priceFils: 5400 },
-  { nameEn: '12 pieces', nameAr: '12 حبة', priceFils: 9800 },
-];
+// The sample shop: six boxes of 15 pieces, three codes, six clients. Names, texts and prices are placeholders until the
+// client sends the real range. Used by prisma/seed.ts (Phase 0) and by the sample orders (Phase 3). Money is in fils.
 
 /** What each picture in prisma/photos shows. */
 export const PHOTOS = {
@@ -48,12 +38,11 @@ type Item = {
   hasPlaque: boolean;
   stagePosition: number | null;
   daysOnline: number; // publishedAt = now minus this many days. "New" for 14 days
-  sizes: { nameEn: string; nameAr: string; priceFils: number; compareAtFils?: number; stock: number }[];
+  priceFils: number;
+  compareAtFils?: number; // the old price of an offer
+  stock: number;
   photos: Photo[]; // the first one is the cover
 };
-
-const withStock = (sizes: typeof BOX_SIZES, stock: number[]) =>
-  sizes.map((size, i) => ({ ...size, stock: stock[i] ?? 0 }));
 
 export const ITEMS: Item[] = [
   {
@@ -66,7 +55,8 @@ export const ITEMS: Item[] = [
     hasPlaque: true,
     stagePosition: 1,
     daysOnline: 90,
-    sizes: withStock(BOX_SIZES, [18, 24, 9]),
+    priceFils: 16500,
+    stock: 24,
     photos: ['evening', 'ganache', 'raspberry'],
   },
   {
@@ -79,7 +69,8 @@ export const ITEMS: Item[] = [
     hasPlaque: true,
     stagePosition: 2,
     daysOnline: 80,
-    sizes: withStock(BOX_SIZES, [14, 11, 2]),
+    priceFils: 15500,
+    stock: 14,
     photos: ['rose', 'raspberry', 'raspberry-cut'],
   },
   {
@@ -92,7 +83,8 @@ export const ITEMS: Item[] = [
     hasPlaque: true,
     stagePosition: 3,
     daysOnline: 70,
-    sizes: withStock(BOX_SIZES, [16, 12, 6]),
+    priceFils: 15500,
+    stock: 16,
     photos: ['garden', 'pistachio'],
   },
   {
@@ -105,7 +97,8 @@ export const ITEMS: Item[] = [
     hasPlaque: true,
     stagePosition: 4,
     daysOnline: 3, // the one that says "New"
-    sizes: withStock(BOX_SIZES, [21, 4, 8]),
+    priceFils: 17500,
+    stock: 21,
     photos: ['saffron', 'caramel', 'praline'],
   },
   {
@@ -118,7 +111,8 @@ export const ITEMS: Item[] = [
     hasPlaque: false,
     stagePosition: null,
     daysOnline: 60,
-    sizes: withStock(SMALL_SIZES, [24, 3]),
+    priceFils: 14000,
+    stock: 3, // the one that says "Only 3 left"
     photos: ['raspberry', 'raspberry-cut'],
   },
   {
@@ -131,7 +125,9 @@ export const ITEMS: Item[] = [
     hasPlaque: false,
     stagePosition: null,
     daysOnline: 50,
-    sizes: withStock(SMALL_SIZES, [30, 17]).map((size, i) => (i === 0 ? { ...size, compareAtFils: 6000 } : size)),
+    priceFils: 13500,
+    compareAtFils: 15000,
+    stock: 30,
     photos: ['pistachio'],
   },
 ];
@@ -145,6 +141,9 @@ export const CODES = [
   { code: 'EVENING25', type: 'FIXED', value: 2500, minSubtotalFils: 15000, assignedOnly: true }, // on Omar's account
   { code: 'EID15', type: 'PERCENT', value: 15, maxDiscountFils: 6000, isActive: false },
 ] as const;
+
+/** An invented address. A real shop offers pickup when its owner has typed the real one. */
+export const BRANCH = { en: 'Street 12, Al Quoz, Dubai', ar: 'شارع 12، القوز، دبي' } as const;
 
 /** Invented people. The addresses end with example.com, so nothing ever reaches a real person. */
 export const CLIENTS = [

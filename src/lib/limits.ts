@@ -1,5 +1,6 @@
 // The only place for these numbers. The BR numbers are in docs/REQUIREMENTS.md.
 
+export const PIECES_PER_BOX = 15; // every item is one box of this many, BR-30
 export const MAX_QUANTITY = 50; // items on one line of the cart, BR-13
 export const MAX_LINES = 30; // of a cart that comes from the browser
 export const PLAQUE_MAX = 20; // characters of the name in chocolate, counted with Intl.Segmenter so that Arabic vowel marks do not count, BR-12

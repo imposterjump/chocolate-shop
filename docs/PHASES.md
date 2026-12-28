@@ -125,7 +125,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-08 | Photo service and photo address · 2026-12-28 | FR-AMN-09, NFR-PRF-04 | M | 2× |
 | [x] | P0-09 | Sample data · 2026-12-28 | | M | 1× |
 | [x] | P0-10 | The list of six · 2026-12-28 | | S | 1× |
-| [ ] | P0-14 | One box of 15, pickup, 24 hours: the data and the contracts. *New rules of the client, 2026-12-28* | BR-30, 31 | M | 2× |
+| [x] | P0-14 | One box of 15, pickup, 24 hours: the data and the contracts, new rules of the client · 2026-12-28 | BR-30, 31 | M | 2× |
 | [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
 | [~] | P0-12 | Reviewer tried out, two old skills adapted. *The skills are adapted (2026-12-28). The reviewer on the whole phase comes after P0-11* | NFR-MNT-02, NFR-REL-06 | S | – |
 | [ ] | P0-13 | Phase review, gate 0, hand over | NFR-MNT-04 | S | phase |

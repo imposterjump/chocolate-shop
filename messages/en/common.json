@@ -46,7 +46,6 @@
   "price": {
     "aed": "AED",
     "was": "was",
-    "from": "from",
     "free": "Free"
   },
   "note": {
@@ -73,9 +72,7 @@
     "onDay": "on {date}",
     "todayTitle": "Today",
     "tomorrowTitle": "Tomorrow",
-    "by": "{day} by {time}",
     "between": "{day} between {from} and {to}",
-    "byShort": "by {time}",
     "range": "{from} – {to}"
   },
   "notFound": {

@@ -29,17 +29,17 @@ export type ItemNote = { code: 'SOLD_OUT' | 'NEW' | 'MOST_ORDERED' } | { code: '
 
 export type CartLine = {
   id: string; // random, made by the browser. /shop/x?line=<id> edits this line
-  sizeId: string;
+  productId: string;
   quantity: number;
   inscription?: string;
   extras: { extraId: string; text?: string }[];
-  seenFils?: number; // price of one piece with extras as this browser saw it last. Only to say "it was 165"
+  seenFils?: number; // price of one box with extras as this browser saw it last. Only to say "it was 165"
 };
 
 export type PricingInput = {
   lines: { quantity: number; unitFils: number; extrasFils: number }[];
   code?: { type: DiscountType; value: number; maxDiscountFils: number | null };
-  deliveryFeeFils: number;
+  deliveryFeeFils: number; // 0 for a pickup
   freeDeliveryFromItems: number;
   vatRateBps: number; // 500 is 5%. 0 without a tax number
 };
@@ -57,13 +57,12 @@ export type Totals = {
 export type QuoteLine = CartLine & {
   slug: string;
   name: Text;
-  sizeName: Text;
   photoKey: string | null;
   ground: Ground;
   extraNames: { extraId: string; name: Text; priceFils: number }[];
-  unitFils: number; // size plus extras
+  unitFils: number; // price plus extras
   lineFils: number;
-  left: number; // what is there for this line. Two lines may share one size
+  left: number; // what is there for this line. Two lines may hold the same item
 };
 
 export type Problem = { lineId: string } & (
@@ -77,28 +76,29 @@ export type Quote = Totals & {
   problems: Problem[];
   code: { code: string; failure?: Failure } | null;
   paused: boolean;
+  feeIfDeliveredFils: number; // what a delivery of this cart costs, also while pickup is chosen
 };
 
-// ── Delivery ─────────────────────────────────────────────────────────────────
+// ── Times for deliveries and pickups ─────────────────────────────────────────
 
-export type When = 'ASAP' | { date: string; windowId: string };
+/** What the browser sends: a day in Dubai and one of the times of that day. */
+export type When = { day: string; windowId: string };
 
-export type DeliveryInput = {
+export type TimesInput = {
   windows: { id: string; startMinute: number; endMinute: number; maxOrders: number | null }[];
-  closedDates: string[];
-  asapMinutes: number | null;
-  booked: Record<string, number>; // key: `${date} ${windowId}`
+  closedDays: string[];
+  hoursAhead: number; // 24: no time begins earlier than that after ordering, BR-11
+  booked: Record<string, number>; // key: `${day} ${windowId}`
   now: Date;
 };
 
-export type DeliveryOptions = {
-  asap: { by: Date } | null;
+export type Times = {
   days: {
-    date: string;
+    day: string;
     closed: boolean;
-    windows: { id: string; start: number; end: number; reason?: 'FULL' | 'TOO_LATE' }[];
+    windows: { id: string; from: Date; until: Date; reason?: 'FULL' | 'TOO_SOON' }[];
   }[]; // 31 days, begins with today
-  first: When | null; // "Earliest delivery", and what the checkout preselects
+  first: (When & { from: Date; until: Date }) | null; // the earliest that can be chosen, and what the checkout preselects
 };
 
 // ── Orders ───────────────────────────────────────────────────────────────────
@@ -118,7 +118,7 @@ export type PlaceOrderInput = {
   code?: string;
   totalSeenFils: number;
   when: When;
-  address: Address;
+  address: Address | null; // null: picked up at the branch
   contact: Contact;
   payment: PaymentMethod;
   locale: Locale;

@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after the client's three new rules were written into the plan.*
+*Last update: 2026-12-28, after P0-14: the client's three new rules in the data model.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 | Done and committed | Waits for Docker |
 |---|---|
-| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
+| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-14 one box of 15, pickup and 24 hours in the data · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
 **Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`).
 
@@ -21,7 +21,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 | | |
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
-| **What changed last** | The client's message of 2026-12-28, see below. It is in all documents, not yet in the code |
+| **What changed last** | The client's message of 2026-12-28, see below. It is in all documents, in the database and in the types |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
 | How to build each task, step by step | [phases/](phases/), now [1-the-look.md](phases/1-the-look.md) |
 | The approved look | [design/preview.html](design/preview.html) |
@@ -34,13 +34,13 @@ The state right now, for whoever continues. **Brought up to date with every task
 2. **Pickup at the branch, without a fee** (`BR-31`). The first question of the checkout, only when the owner has switched it on.
 3. **Never earlier than 24 hours after ordering** (`BR-11`). Said on the chocolate's page and in the checkout, and checked by the server when the order is placed.
 
-They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files and in the texts of both languages. **The code still has the old rules until P0-14 is done.** The approved preview is older too: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
+They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files and in the texts of both languages. P0-14 brought them into the database, the samples and the types. What a visitor sees of them comes with its page: price and 24 hours on the chocolate's page in P1-09, the earliest time in P2B-03, pickup and the choice of a time in P3B-02, the check by the server in P3A-02. The approved preview is older: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
 
 ---
 
 ## Next step
 
-**[P0-14](phases/0-foundation.md#p0-14--one-box-of-15-pickup-24-hours-ahead)**: the three new rules in the database and the contracts. Then [P1-06](phases/1-the-look.md#p1-06--frame-of-the-shop) and the rest of [Phase 1](phases/1-the-look.md) in order.
+**[P1-06](phases/1-the-look.md#p1-06--frame-of-the-shop)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 

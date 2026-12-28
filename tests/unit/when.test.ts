@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
+import { atDubai } from '@/lib/dates';
 import { whenText } from '@/lib/when';
 import commonAr from '../../messages/ar/common.json';
 import common from '../../messages/en/common.json';
@@ -7,23 +8,22 @@ import common from '../../messages/en/common.json';
 const en = createTranslator({ locale: 'en', messages: { common } });
 const ar = createTranslator({ locale: 'ar', messages: { common: commonAr } });
 const now = new Date('2026-12-28T09:10:00Z'); // 1:10 pm in Dubai
+const afternoon = (day: string) => ({ from: atDubai(day, 16 * 60), until: atDubai(day, 19 * 60) });
 
-test('as soon as possible', () => {
-  const when = { type: 'ASAP', dueAt: new Date('2026-12-28T11:10:00Z') } as const;
-  expect(whenText(en, 'en', when, now)).toBe('today by 3:10 pm');
-  expect(whenText(ar, 'ar', when, now)).toBe('اليوم قبل 3:10 م');
-});
-
-test('a chosen day and time', () => {
-  const at = (day: string) => ({ type: 'SCHEDULED', day, start: 960, end: 1140 }) as const;
-  expect(whenText(en, 'en', at('2026-12-29'), now)).toBe('tomorrow between 4 pm and 7 pm');
-  expect(whenText(en, 'en', at('2026-12-30'), now)).toBe('on 30 December between 4 pm and 7 pm');
-  expect(whenText(en, 'en', at('2027-01-02'), now)).toBe('on 2 January 2027 between 4 pm and 7 pm');
-  expect(whenText(ar, 'ar', at('2026-12-29'), now)).toBe('غدًا بين 4 م و7 م');
+test('a day and a time', () => {
+  expect(whenText(en, 'en', afternoon('2026-12-29'), now)).toBe('tomorrow between 4 pm and 7 pm');
+  expect(whenText(en, 'en', afternoon('2026-12-30'), now)).toBe('on 30 December between 4 pm and 7 pm');
+  expect(whenText(en, 'en', afternoon('2027-01-02'), now)).toBe('on 2 January 2027 between 4 pm and 7 pm');
+  expect(whenText(ar, 'ar', afternoon('2026-12-29'), now)).toBe('غدًا بين 4 م و7 م');
 });
 
 test('today ends at midnight in Dubai', () => {
-  const when = { type: 'SCHEDULED', day: '2026-12-29', start: 600, end: 780 } as const;
-  expect(whenText(en, 'en', when, new Date('2026-12-28T19:59:00Z'))).toMatch(/^tomorrow/);
-  expect(whenText(en, 'en', when, new Date('2026-12-28T20:00:00Z'))).toMatch(/^today/);
+  const time = afternoon('2026-12-29');
+  expect(whenText(en, 'en', time, new Date('2026-12-28T19:59:00Z'))).toMatch(/^tomorrow/);
+  expect(whenText(en, 'en', time, new Date('2026-12-28T20:00:00Z'))).toMatch(/^today/);
+});
+
+test('a time that ends at midnight still belongs to its day', () => {
+  const time = { from: atDubai('2026-12-29', 21 * 60), until: atDubai('2026-12-29', 24 * 60) };
+  expect(whenText(en, 'en', time, now)).toBe('tomorrow between 9 pm and 12 am');
 });

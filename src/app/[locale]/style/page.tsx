@@ -50,17 +50,17 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
           <TextLink href="/">{arabic ? 'تصفّح كل الشوكولاتة' : 'See all chocolates'}</TextLink>
         </Part>
 
-        <Part title="Price: whole, with fils, thousands, offer, from, free">
+        <Part title="Price: whole, with fils, thousands, offer, free">
           {[16500, 21275, 123450].map((fils) => (
             <p key={fils}>
               <Price fils={fils} />
             </p>
           ))}
           <p>
-            <Price fils={5400} was={6000} from />
+            <Price fils={13500} was={15000} />
           </p>
           <p className="font-medium text-[1.4rem]">
-            <Price fils={9500} was={123450} />
+            <Price fils={16500} was={123450} />
           </p>
           <p>
             <Price fils={0} />

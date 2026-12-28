@@ -88,7 +88,7 @@
   }
 }
 
-/* Sizes on phones: side by side, name above price, two and two if there are four */
+/* Delivery or pickup on phones: side by side, name above price */
 @utility option-cells {
   @media (width >= 901px) {
     border-bottom: 1px solid var(--hair);
@@ -98,10 +98,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
     gap: 8px;
-
-    &:has(> :nth-child(4)) {
-      grid-template-columns: 1fr 1fr;
-    }
 
     > .option {
       position: relative;

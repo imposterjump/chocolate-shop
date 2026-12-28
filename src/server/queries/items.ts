@@ -6,8 +6,5 @@ export const listItems = () =>
   db.product.findMany({
     where: { isVisible: true, archivedAt: null },
     orderBy: [{ stagePosition: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
-    include: {
-      sizes: { where: { archivedAt: null }, orderBy: { position: 'asc' } },
-      images: { orderBy: { position: 'asc' }, take: 1 },
-    },
+    include: { images: { orderBy: { position: 'asc' }, take: 1 } },
   });

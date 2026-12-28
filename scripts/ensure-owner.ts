@@ -18,9 +18,9 @@ await db.storeSettings.upsert({
   },
 });
 
-if ((await db.deliveryWindow.count()) === 0) {
+if ((await db.timeWindow.count()) === 0) {
   const starts = [10, 13, 16, 19]; // 10 am to 10 pm in four parts
-  await db.deliveryWindow.createMany({
+  await db.timeWindow.createMany({
     data: starts.map((hour) => ({ startMinute: hour * 60, endMinute: (hour + 3) * 60, maxOrders: 12 })),
   });
 }

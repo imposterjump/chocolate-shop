@@ -1,9 +1,11 @@
 // Database schema for the chocolate shop.
-// Tested on 2026-12-28 with Prisma 7.10.1 and Better Auth 1.7.32: the migration applies cleanly to an empty Postgres (21 tables).
 //
-// Two rules Prisma cannot express are at the end of the first migration. Never lose them:
-//   ALTER TABLE "ProductSize" ADD CONSTRAINT "ProductSize_stock_not_negative" CHECK (stock >= 0);
-//   ALTER SEQUENCE "Order_number_seq" RESTART WITH 1001;
+// What Prisma cannot express stands at the end of the migrations. Never lose it:
+//   Order.number begins at 1001
+//   Product_stock_not_negative      the stock never falls below 0
+//   Product_visible_with_price      an item is only visible with a price above 0
+//   Order_delivery_has_address      only a pickup may be without emirate, area and address
+//   Order_pickup_is_free            a pickup has no fee
 //
 // user, session, account, verification and rateLimit belong to Better Auth. After changing its plugins run
 // `npx auth@1.7.32 generate --config src/server/auth.ts --output prisma/schema.prisma --yes`, then make a migration.
@@ -77,17 +79,12 @@ enum PaymentStatus {
   REFUNDED
 }
 
-enum DeliveryType {
-  ASAP
-  SCHEDULED
-}
-
 enum OrderEventType {
   STATUS
   PAYMENT
-  EDIT // address, phone or delivery time were changed
+  EDIT // address, phone or time were changed
   NOTE
-  NOTIFICATION // an email. message = its key in email.json: received, way, delivered, cancelled, time, team
+  NOTIFICATION // an email. message = its key in email.json: received, way, ready, delivered, pickedUp, cancelled, time, team
 }
 
 enum EventActor {
@@ -137,6 +134,8 @@ model Customer {
 
 // ── The range ────────────────────────────────────────────────────────────────
 
+// Every item is one box of 15 pieces. The 15 stands in lib/limits.ts
+
 model Product {
   id             String         @id @default(cuid())
   slug           String         @unique
@@ -144,6 +143,10 @@ model Product {
   nameAr         String
   descriptionEn  String // one sentence
   descriptionAr  String
+  priceFils      Int            @default(0) // 0 = no price yet, the item stays hidden
+  compareAtFils  Int? // old price, shown crossed out when higher than priceFils
+  stock          Int            @default(0)
+  lowStockAt     Int            @default(5) // at this number or below: "Low" in the admin, "Only 3 left" in the shop
   allergens      Allergen[]
   shelfLifeWeeks Int? // "Best within 3 weeks", empty = not shown
   ground         Ground         @default(PLAIN)
@@ -154,26 +157,8 @@ model Product {
   archivedAt     DateTime? // "removed" in the admin, kept for old orders
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
-  sizes          ProductSize[]
   images         ProductImage[]
   orderItems     OrderItem[]
-}
-
-model ProductSize {
-  id            String      @id @default(cuid())
-  productId     String
-  nameEn        String
-  nameAr        String
-  priceFils     Int
-  compareAtFils Int? // old price, shown crossed out when higher than priceFils
-  stock         Int         @default(0) // migration adds CHECK (stock >= 0)
-  lowStockAt    Int         @default(5) // at this number or below: "Low" in the admin, "Only 3 left" in the shop
-  position      Int         @default(0)
-  archivedAt    DateTime?
-  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
-  orderItems    OrderItem[]
-
-  @@index([productId])
 }
 
 model ProductImage {
@@ -237,13 +222,13 @@ model CustomerCode {
   @@id([customerId, discountCodeId])
 }
 
-// ── Delivery ─────────────────────────────────────────────────────────────────
+// ── Times of the day, for deliveries and for pickups ─────────────────────────
 
-model DeliveryWindow {
+model TimeWindow {
   id          String  @id @default(cuid())
   startMinute Int // minutes after midnight, Dubai time
   endMinute   Int
-  maxOrders   Int? // null = no limit
+  maxOrders   Int? // deliveries on one day, empty = no limit. Pickups do not count
   orders      Order[]
 }
 
@@ -251,7 +236,7 @@ model DeliveryWindow {
 
 model Order {
   id               String             @id @default(cuid())
-  number           Int                @unique @default(autoincrement()) // migration starts it at 1001
+  number           Int                @unique @default(autoincrement())
   token            String             @unique // long random text, used in the order link
   idempotencyKey   String             @unique // stops a double click from creating two orders
   customerId       String
@@ -263,16 +248,14 @@ model Order {
   contactPhone     String // any country; the driver needs at least one UAE mobile
   recipientName    String? // set = someone else receives the order
   recipientPhone   String?
-  emirate          Emirate
-  area             String
-  addressLine      String // street, building and flat in one line
+  isPickup         Boolean // picked up at the branch: no address, no fee
+  emirate          Emirate?
+  area             String?
+  addressLine      String? // street, building and flat in one line
   driverNote       String?
-  deliveryType     DeliveryType
-  deliveryDate     DateTime?          @db.Date
-  deliveryWindowId String?
-  windowStart      Int?
-  windowEnd        Int?
-  dueAt            DateTime // start of the window, or the time "as soon as possible" promised. For sorting only
+  dueFrom          DateTime // the chosen time, copied as two moments
+  dueUntil         DateTime // from here on an unfinished order is late
+  windowId         String? // to count the deliveries of a time. Empty when the owner has removed that time
   // Money, always in fils
   subtotalFils     Int
   discountCodeId   String? // counts as a use while the order is not cancelled
@@ -286,23 +269,23 @@ model Order {
   paymentStatus    PaymentStatus      @default(UNPAID)
   paymentExpiresAt DateTime?
   placedAt         DateTime           @default(now())
-  timeChangedAt    DateTime? // set when the team moved the delivery time. The order page then says so
+  timeChangedAt    DateTime? // set when the team moved the time. The order page then says so
   deliveredAt      DateTime?
   cancelledAt      DateTime?
   updatedAt        DateTime           @updatedAt
   customer         Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  deliveryWindow   DeliveryWindow?    @relation(fields: [deliveryWindowId], references: [id], onDelete: SetNull)
+  window           TimeWindow?        @relation(fields: [windowId], references: [id], onDelete: SetNull)
   items            OrderItem[]
   events           OrderEvent[]
   payments         Payment[]
   code             DiscountCode?      @relation(fields: [discountCodeId], references: [id], onDelete: Restrict)
   pushDevices      PushSubscription[]
 
-  @@index([status, dueAt])
-  @@index([dueAt])
+  @@index([status, dueFrom])
+  @@index([dueFrom])
   @@index([placedAt])
   @@index([customerId, placedAt])
-  @@index([deliveryDate, deliveryWindowId])
+  @@index([windowId, dueFrom])
   @@index([discountCodeId])
 }
 
@@ -310,11 +293,8 @@ model OrderItem {
   id            String           @id @default(cuid())
   orderId       String
   productId     String?
-  sizeId        String?
   nameEn        String
   nameAr        String
-  sizeNameEn    String
-  sizeNameAr    String
   imageKey      String?
   unitPriceFils Int
   quantity      Int
@@ -322,7 +302,6 @@ model OrderItem {
   lineTotalFils Int // quantity x (unit price + extras)
   order         Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product       Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
-  size          ProductSize?     @relation(fields: [sizeId], references: [id], onDelete: SetNull)
   extras        OrderItemExtra[]
 
   @@index([orderId])
@@ -411,8 +390,12 @@ model StoreSettings {
   emirates              Emirate[] // where we deliver
   deliveryFeeFils       Int        @default(3000)
   freeDeliveryFromItems Int        @default(4) // free with this many items or more
-  asapMinutes           Int?       @default(120) // "as soon as possible" means within this time, empty = not offered
-  closedDates           DateTime[] @default([]) @db.Date
+  deliveryHoursAhead    Int        @default(24) // no delivery begins earlier than this after ordering
+  offersPickup          Boolean    @default(false)
+  pickupHoursAhead      Int        @default(24)
+  pickupAddressEn       String? // the branch. Stays when pickup is switched off, for those that are already ordered
+  pickupAddressAr       String?
+  closedDays            DateTime[] @default([]) @db.Date
 }
 
 model RateLimitBucket {

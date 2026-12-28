@@ -46,7 +46,6 @@
   "price": {
     "aed": "درهم",
     "was": "بدلًا من",
-    "from": "من",
     "free": "مجاني"
   },
   "note": {
@@ -73,9 +72,7 @@
     "onDay": "يوم {date}",
     "todayTitle": "اليوم",
     "tomorrowTitle": "غدًا",
-    "by": "{day} قبل {time}",
     "between": "{day} بين {from} و{to}",
-    "byShort": "قبل {time}",
     "range": "{from} – {to}"
   },
   "notFound": {

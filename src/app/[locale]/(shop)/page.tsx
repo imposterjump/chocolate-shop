@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { showMoney } from '@/lib/money';
+import { Price } from '@/components/ui/price';
 import { listItems } from '@/server/queries/items';
 
 // Only proves that everything fits together. Phase 1 builds the real home page.
@@ -10,7 +10,7 @@ export default async function Home() {
     <main>
       <h1>{t('home.title')}</h1>
       <ul>
-        {items.map(({ id, nameEn, nameAr, sizes, images: [cover] }) => (
+        {items.map(({ id, nameEn, nameAr, priceFils, images: [cover] }) => (
           <li key={id}>
             {cover && (
               // biome-ignore lint/performance/noImgElement: thrown away in Phase 1, which brings the part Photo
@@ -21,8 +21,7 @@ export default async function Home() {
                 height={120}
               />
             )}
-            {arabic ? nameAr : nameEn} {t('common.price.from')}{' '}
-            <bdi dir="ltr">{showMoney(Math.min(...sizes.map((size) => size.priceFils)))}</bdi>
+            {arabic ? nameAr : nameEn} <Price fils={priceFils} />
           </li>
         ))}
       </ul>

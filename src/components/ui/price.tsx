@@ -2,15 +2,14 @@ import { useTranslations } from 'next-intl';
 import { showMoney } from '@/lib/money';
 import { Icon } from './icon';
 
-type Props = { fils: number; was?: number | null; from?: boolean };
+type Props = { fils: number; was?: number | null };
 
 /** The only place that shows money. The sign is always left of the number, screen readers hear "AED" instead of it. */
-export function Price({ fils, was, from }: Props) {
+export function Price({ fils, was }: Props) {
   const t = useTranslations('common.price');
   if (fils === 0) return t('free');
   return (
     <>
-      {from && `${t('from')} `}
       <span dir="ltr" className="inline-flex items-baseline gap-[.24em] whitespace-nowrap tabular-nums">
         <Icon name="dirham" className="h-[.7em] w-[.8em]" />
         <span className="sr-only">{`${t('aed')} `}</span>
