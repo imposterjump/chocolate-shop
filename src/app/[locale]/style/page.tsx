@@ -10,7 +10,7 @@ import { Photo } from '@/components/ui/photo';
 import { Price } from '@/components/ui/price';
 import { Skeleton } from '@/components/ui/skeleton';
 import { env } from '@/lib/env';
-import { listItems } from '@/server/queries/items';
+import { getShop } from '@/server/queries/shop';
 import { Buttons } from './buttons';
 import { Choices } from './choices';
 import { Grounds } from './grounds';
@@ -24,7 +24,7 @@ export default async function StylePage({ params, searchParams }: Props) {
   if (env.APP_ENV === 'production') notFound();
   if ((await searchParams).crash) throw new Error('Asked for, to see the error page');
   const arabic = (await params).locale === 'ar';
-  const photo = (await listItems()).flatMap((item) => item.images)[0];
+  const photo = (await getShop()).flatMap((item) => item.images)[0];
 
   return (
     <main>

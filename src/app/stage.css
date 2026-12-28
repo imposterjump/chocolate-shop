@@ -82,6 +82,7 @@
   grid-template: "header" var(--head) "words" auto "piece" minmax(0, 1fr) "slab" auto / minmax(0, 1fr);
   min-height: max(100svh, 430px);
   overflow: hidden;
+  touch-action: pan-y pinch-zoom; /* only swiping sideways is ours */
 
   @media (width >= 901px) {
     min-height: max(100svh, 600px);
@@ -95,6 +96,7 @@
 
 /* In the middle of what the slab leaves free. The rings in the liquid start where it stands */
 @utility piece {
+  position: relative;
   z-index: -1;
   contain: size; /* it takes the room it gets and never asks for more */
   grid-area: piece;
@@ -112,6 +114,15 @@
     height: min(74svh, 58vw);
     margin: 0;
     transform: translate(calc(var(--way) * -50%), -50%);
+  }
+
+  /* Alone on a wide stage: in the middle, above the shelf */
+  .stage:has(.shelf) & {
+    @media (width >= 901px) {
+      inset-block-start: 61%;
+      inset-inline-start: 50%;
+      height: min(68svh, 96vw);
+    }
   }
 
   /* The server frames boxes and single chocolates to one size, a little smaller than the boxes of the approved design.

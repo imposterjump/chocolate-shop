@@ -226,6 +226,7 @@ Two things move by themselves: the liquid, and on the home page the boxes that t
 | A button is pressed | It gives way a little (98.5%) |
 | Opening an item from a tile or from the hero | The piece keeps its place on the screen and travels to the stage (React `ViewTransition`, 0.8 s) |
 | Add to cart | One ring spreads from the piece through the liquid (0.9 s), then the cart slab slides in |
+| The big box pressed | One ring, while its page opens |
 | Pointer over a stage | The light on the liquid follows a little |
 | Button hovered (only where hovering exists) | One line of light crosses it |
 | Loading | From page to page a thin line runs through what was pressed. Parts that come later: the same line of light crosses shapes of the exact final size |
@@ -240,16 +241,19 @@ The client's wish: *"they should shuffle or circle in between them with a timer 
 
 | Time | What happens |
 |---|---|
-| 0 to 6.5 s | The box stands still. The thin line under it (or under its name) fills up: that line **is** the clock, a CSS animation. Its end starts the turn, there is no second timer |
+| 0 to 6.5 s | The box stands still. The thin line under it (or under its name) fills up: that line **is** the clock, a CSS animation. Whenever it is full the next box comes, there is no second timer |
 | 0 s of the turn | The words fade out (0.35 s). The box sinks: the picture moves down behind a waterline at about 77% of its height, 0.72 s, `cubic-bezier(.55, 0, .85, .5)` |
 | 0.26 s | A ring runs through the liquid from where it stood |
 | 0.62 s | The next name and sentence come in (0.7 s) |
 | 0.68 s, and only when the next picture is loaded and decoded | The liquid melts into the colour of the next box. A second ring. The next box rises out of it, 1.15 s |
 | about 1.85 s | It stands. The next line begins to fill |
 
-- **It waits** while the stage is less than 35% in view, the phone menu is open, the mouse rests on the shelf, a finger is on the box, or the keyboard focus is in the shelf. The clock pauses, it does not start anew.
+- **It waits** while the stage is less than 35% in view, the tab is hidden, the phone menu is open, another page is on its way, the mouse rests on the shelf, a finger is on the stage, or the keyboard focus is in the shelf. The clock pauses, it does not start anew.
+- **It does not wait for a photo.** A box whose photo has not arrived is passed over and asked for again. Is no other one there, the box on the stage stays and its line begins anew.
 - **It never runs** with "Stop the movement", with reduced motion, after the pause button, or in screenshots with `?at=`.
-- **A tap on a line or a swipe** starts the same turn to that box at once. While a turn is running, further taps are ignored.
+- **A tap on a line or a swipe** starts the same turn to that box at once. **During a turn the last choice counts:** whoever taps the second line and then the fourth sees the fourth. Before the next box has come up it takes its place, later it follows.
+- **Price and "See it" always belong to the box one sees.** When the clock turns, they change as soon as the next box rises. When somebody has chosen a box, they lead to it at once.
+- **Whoever comes back** from a chocolate finds the box from which they left, not the first one.
 - **Reduced motion:** the pictures change without any movement, only by tap or swipe.
 - Behind the welcome slab the same turn runs without lines and words.
 - All four texts stand in the same grid cell, so nothing jumps when a name takes two lines.
@@ -423,6 +427,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - `--sink` and `--water` are animated numbers, so they must be registered with `@property`. A browser that does not know it changes the pictures without movement, which is fine.
 - `animation-direction: reverse` also reverses the curve. The rising box uses `cubic-bezier(.62, 0, .82, .12)` played backwards.
 - Wait for `img.decode()` before the next box rises, otherwise it appears in pieces on a slow phone. Load all covers of the stage when the page is ready, not on arrival.
+- **In nested CSS `&` cannot stand for a `::before`.** `[dir="rtl"] &` inside `&::before` disappears without a message, in the finished build too: the clock filled from the wrong side in Arabic. Use `var(--way)` instead.
 - The clock is a CSS animation on `transform`. `animation-play-state: paused` is the whole pause logic. Do not write a `setInterval`.
 
 **On phones**
@@ -434,7 +439,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - `justify-content: flex-end` in something that scrolls makes the first entries unreachable on a low screen. Use `margin-top: auto` on the first child.
 - **Safari gives a button that is pressed no focus, and draws a frame around whatever a script focuses then.** So nothing is focused by hand after a press, and the phone menu takes the focus itself, not its first button (`initialFocus`). With a frame inside it the header would stay on the page while reading on. For the keyboard nothing changes. Imitated in Edge, an iPhone has to confirm it (P1-13).
 - Hover rules only inside `@media (hover: hover)`. On a touch screen they stick after a tap.
-- **Swiping:** `touch-action: pan-y` on the stage, at least 44 px and clearly sideways (1.4 times more than up or down), mirrored in Arabic. Leave the first 24 px at both edges to the browser's own "back" gesture.
+- **Swiping:** `touch-action: pan-y pinch-zoom` on the stage (without `pinch-zoom` nobody could enlarge the picture with two fingers), at least 44 px and clearly sideways (1.4 times more than up or down), mirrored in Arabic. Leave the first 24 px at both edges to the browser's own "back" gesture.
 
 ## 5. Components
 

@@ -51,7 +51,7 @@ test('it is glass as soon as something passes underneath, and solid for whoever 
 test('"Chocolates" leads to the chocolates, also when it is pressed again', async ({ page }) => {
   await page.goto('/en');
   const grid = page.locator('#all');
-  await grid.evaluate((grid) => grid.style.setProperty('margin-top', '900px')); // P1-08 brings the stage above it
+  await grid.evaluate((grid) => grid.style.setProperty('padding-bottom', '900px')); // longer than any screen
   for (const time of ['first', 'second']) {
     await scroll(page, 0);
     if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -64,7 +64,6 @@ test('"Chocolates" leads to the chocolates, also when it is pressed again', asyn
 
 test('the Back button returns from the chocolates to where one was', async ({ page }) => {
   await page.goto('/en');
-  await page.locator('#all').evaluate((grid) => grid.style.setProperty('margin-top', '900px'));
   if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
   const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
   await frame.getByRole('link', { name: 'Chocolates' }).click();

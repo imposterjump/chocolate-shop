@@ -8,7 +8,7 @@ import { Travels } from '@/components/stage/travels';
 import { Button } from '@/components/ui/button';
 import { Ground } from '@/generated/prisma/enums';
 import { env } from '@/lib/env';
-import { listItems } from '@/server/queries/items';
+import { getShop } from '@/server/queries/shop';
 
 type Props = { searchParams: Promise<{ ground?: string; photo?: string; paper?: string }> };
 
@@ -17,7 +17,7 @@ export default async function StageSample({ searchParams }: Props) {
   if (env.APP_ENV === 'production') notFound();
   const wanted = await searchParams;
   const ground = Object.values(Ground).find((name) => name === wanted.ground) ?? 'PLAIN';
-  const [photo] = (await listItems()).find((item) => item.ground === ground)?.images ?? [];
+  const [photo] = (await getShop()).find((item) => item.ground === ground)?.images ?? [];
   const t = await getTranslations('home.welcome');
   return (
     <>

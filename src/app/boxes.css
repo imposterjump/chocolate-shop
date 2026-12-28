@@ -1,0 +1,228 @@
+/* The landing page: the boxes that take turns, their words and the shelf. The rest of a stage is in stage.css */
+
+/* All texts stand in one grid cell, so nothing jumps when the next name needs two lines */
+@utility say {
+  display: grid;
+  grid-area: words;
+  padding: 2svh var(--gut) 0;
+  text-align: center;
+
+  h2 {
+    --fs: clamp(2.1rem, 10.4vw, 2.7rem);
+  }
+
+  p {
+    margin-top: 8px;
+    font-size: 1.0625rem;
+  }
+
+  @media (width >= 901px) {
+    padding-top: 3svh;
+
+    h2 {
+      --fs: clamp(2.7rem, 1.2rem + 4.6vw, 5.8rem);
+
+      /* An ordinary screen cannot draw lines as fine as that: the letters would fall apart */
+      @media (resolution >= 1.5dppx) {
+        font-variation-settings: "opsz" 52;
+      }
+    }
+
+    p {
+      margin-top: 12px;
+    }
+  }
+
+  @variant low {
+    h2 {
+      --fs: 1.8rem;
+    }
+
+    p {
+      display: none;
+    }
+  }
+}
+
+@utility word {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s,
+    visibility 0s 0.35s;
+
+  &[data-on] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.7s 0.62s,
+      transform 0.9s var(--ease) 0.62s;
+  }
+}
+
+@utility shelf {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: slab;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0 8px calc(8px + var(--safe));
+  padding: 16px max(16px, var(--side) - 8px);
+
+  > p {
+    margin-inline-end: auto;
+  }
+
+  /* A phone on its side: all in one row. A low window that is narrow too has no room for the lines beside the button */
+  @variant low {
+    @media (width >= 560px) {
+      flex-wrap: nowrap;
+      padding-block: 8px;
+    }
+  }
+
+  @media (width >= 901px) {
+    gap: clamp(16px, 2vw, 34px);
+    margin: 0 var(--gut) 26px;
+    padding: 14px 28px;
+    padding-inline-end: 18px;
+
+    > .turns + p {
+      margin: 0;
+    }
+  }
+}
+
+/* The line under the current box is the clock: it fills up in 6.5 seconds, then the next box comes */
+@utility turns {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 8px;
+  min-width: 0; /* a fieldset would not get narrower than its names */
+  margin-top: -8px; /* the lines are thin, but 44 px high to touch */
+
+  a {
+    position: relative;
+    flex: 1;
+    min-height: 44px;
+  }
+
+  i {
+    position: absolute;
+    inset: auto 0 21px;
+    border-top: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -2px 0 auto;
+      border-top: 2px solid;
+      transform: scaleX(0);
+      transform-origin: calc(50% - var(--way) * 50%); /* where one begins to read */
+    }
+  }
+
+  [aria-pressed="true"] i {
+    @media (forced-colors: active) {
+      border-color: Highlight;
+    }
+  }
+
+  /* Without a clock the whole line says which box it is */
+  [aria-pressed="true"]:not([data-runs]) i {
+    @media (forced-colors: none) {
+      border-color: currentColor;
+    }
+  }
+
+  [data-runs] i::before {
+    animation: fill 6.5s linear infinite;
+  }
+
+  /* It waits, and goes on from where it was: nobody sees it, the menu is open, or another page is on its way */
+  .stage[data-waits] & i::before,
+  :root:has(.menu, .progress) & i::before,
+  .shelf:has(:focus-visible) & i::before,
+  .stage:active & i::before {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    .shelf:hover & i::before {
+      animation-play-state: paused;
+    }
+
+    a:hover i {
+      border-color: currentColor;
+    }
+  }
+
+  @variant low {
+    @media (width >= 560px) {
+      flex: 1;
+      margin: 0;
+    }
+  }
+
+  @media (width >= 901px) {
+    flex: 1;
+    gap: clamp(12px, 1.6vw, 26px);
+    margin: 0;
+
+    a {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      max-width: 190px;
+      min-height: 54px;
+      padding-bottom: 6px;
+      white-space: nowrap;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    i {
+      inset-block-end: 6px;
+    }
+
+    [aria-pressed="true"] {
+      font-weight: 500;
+    }
+  }
+}
+
+@keyframes fill {
+  to {
+    transform: none;
+  }
+}
+
+/* Nothing turns by itself, so there is nothing to stop */
+@utility pause {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -13px;
+
+  @media (width >= 901px) {
+    margin: 0;
+  }
+
+  :root.still & {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}

@@ -22,6 +22,16 @@ const DRAWINGS = {
       </g>
     ),
   },
+  pause: {
+    box: '0 0 16 16',
+    path: <path fill="none" stroke="currentColor" strokeWidth="1.5" d="M5.500 3.500v9M10.500 3.500v9" />,
+  },
+  play: {
+    box: '0 0 16 16',
+    path: (
+      <path fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" d="M5 3.500 12 8l-7 4.500z" />
+    ),
+  },
 };
 
 export type Drawing = keyof typeof DRAWINGS;

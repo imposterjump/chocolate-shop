@@ -143,7 +143,7 @@ src/
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, photo, env, result, types, limits, movement, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, photo, env, result, types, limits, movement, session, idle, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -658,8 +658,9 @@ src/lib/ground/engine.ts      one loop and a list of places: which are painted, 
 src/lib/ground/load.ts        loads the engine when the phone has nothing better to do
 src/lib/movement.ts           "Stop the movement": the class `still` on <html>
 src/components/stage/Ground   client component: registers its <canvas> with the engine, renders nothing else
-src/components/stage/Stage    server component: section, CSS gradient, <Ground>, children
+src/components/stage/Stage    client component: section, CSS gradient, <Ground>, children. Tells about swipes
 src/components/stage/Boxes    client component: the boxes that take turns on the home page
+src/components/stage/use-turn one piece sinks, the next one rises (turn.css). Boxes and the photos of an item use it
 ```
 
 ```ts
@@ -670,7 +671,7 @@ register(canvas: HTMLCanvasElement, look: { ground: Ground; pitch: number; alway
 // Called again for the same canvas, the liquid melts into its new ground
 setLive(canvas, live: boolean): void       // a tile is reached or left. Goes on painting for 900 ms, until the tile has faded back
 light(canvas, x: number, y: number): void  // the pointer over a stage, -0.5 to 0.5. The light follows by 0.06 per frame
-ring(canvas): void                         // the answer to "Add to cart"
+ring(canvas): void                         // the answer to "Add to cart", to a new box and to a press on the box
 // Everything else it reads from <html>: data-theme (white or dark chocolate), the class "still" (nothing moves),
 // data-at (a frozen second). So a switch only changes <html>, it need not know the engine
 ```
@@ -681,7 +682,7 @@ ring(canvas): void                         // the answer to "Add to cart"
 - The perspective and the ring are calculated from the place of the piece on the screen, read once and again after a resize, not in every frame.
 - Work stops when nothing is in view (`IntersectionObserver`), when the tab is hidden (`requestAnimationFrame` stops by itself) and on `webglcontextlost`. The last picture or the gradient stays.
 - **The shader is translated in the background** (`KHR_parallel_shader_compile`). Asking for the result at once blocked the page for 110 ms on this PC, on a phone it would be more. Now no task above 50 ms comes from the ground, with the processor slowed down four times (measured on 2026-12-28).
-- **The boxes** (`Boxes.tsx`) hold one number, the current box, and one flag, "a turn is running". The clock is the CSS animation of the line; its `animationend` starts the turn. No `setInterval`, no carousel package. Times and curves: [DESIGN, the turn](DESIGN.md#the-turn-of-the-boxes).
+- **The boxes** (`boxes.tsx`, `use-turn.ts`) hold the current box, the one that is seen while they change, and one flag, "a turn is running". The clock is the CSS animation of the line; each time it is full (`animationiteration`) the next box comes whose photo is there. No `setInterval`, no carousel package. Times and curves: [DESIGN, the turn](DESIGN.md#the-turn-of-the-boxes).
 - The choice "Stop the movement" is kept in `localStorage`. Reduced motion draws one picture and stops.
 - Tests freeze time: `?at=20` works only when `APP_ENV` is not production, so screenshots are repeatable.
 

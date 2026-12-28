@@ -139,34 +139,39 @@
 
 ### P1-08 · Home stage: four boxes that take turns
 
-**Read:** [DESIGN, The turn of the boxes](../DESIGN.md#the-turn-of-the-boxes), [PAGES 3.1](../PAGES.md#31-home--), `BR-17`. In the preview: `hero`, `turns`, `swap`, `turn`, `run`. **Files:** `components/stage/boxes.tsx`, `server/queries/shop.ts` (`getShop`), `server/rules/shop.ts` (`pickBoxes`), `app/[locale]/(shop)/page.tsx`
+**Read:** [DESIGN, The turn of the boxes](../DESIGN.md#the-turn-of-the-boxes), [PAGES 3.1](../PAGES.md#31-home--), `BR-17`. In the preview: `hero`, `turns`, `swap`, `turn`, `run`. **Files:** `components/stage/{boxes.tsx,use-turn.ts,stage.tsx}` (`Stage` now runs in the browser too, because it listens for swipes), `app/{boxes,turn}.css`, `lib/{session,idle}.ts`, `server/queries/shop.ts` (`getShop`), `server/rules/shop.ts` (`pickBoxes`, `oldPriceOf`), `app/[locale]/(shop)/page.tsx`
 
 1. **`getShop()`** replaces `listItems()` of P0-10, move it and its test along. It reads all visible items with their photos in one query, wrapped in `cache()`. The boxes are picked by the rules of [ARCHITECTURE 7.7, point 1](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page). The selection is a pure function `pickBoxes(items)` in `server/rules/shop.ts` with tests: four, three, one, none with a place, all sold out, one sold out, a cover with background.
 2. **The server** renders everything: `h1.sr` with the brand and `home.metaTitle`; all names (`h2`) and sentences in **one** grid cell, only the first visible; the first box; the shelf. Without JavaScript the first box, its price and "See it" work, and the lines are links to the items.
-3. **`Boxes`** (client) holds `current` and a `turning` flag in a ref. Nothing else.
-   - The clock is the CSS animation `fill` on the current line, 6.5 s. `onAnimationEnd` → `turnTo(next)`. **No `setInterval`, no `setTimeout` as a clock.**
-   - The class `wait` pauses it: set by `IntersectionObserver` (threshold .35) and `visibilitychange`. Mouse on the shelf, focus in the shelf and finger on the box pause by CSS alone (`:hover`, `:has(:focus-visible)`, `:active`).
-   - `turnTo(i)`: ignore when turning or already there. Sequence and times exactly as in the table in DESIGN. Preload all covers after the page is interactive, `await img.decode()` before the next box rises.
+3. **`Boxes`** (client) holds which box is current and which is still seen while they change (`useTurn`), and a flag in a ref, "a turn is running". Nothing else about the turns.
+   - The clock is the CSS animation `fill` on the current line, 6.5 s, without an end. `onAnimationIteration` → the next box whose photo is there. **No `setInterval`, no `setTimeout` as a clock.**
+   - `data-waits` on the stage pauses it: set by `IntersectionObserver` (threshold .35) and `visibilitychange`. **A hidden tab is not drawn, so a style that is set there does nothing until one comes back:** `getAnimations()` applies it at once. Mouse on the shelf, focus in the shelf, finger on the box, the open menu and a page that is on its way pause by CSS alone (`:hover`, `:has(:focus-visible)`, `:active`, `:has(.menu, .progress)`).
+   - `turnTo(box)`: a turn that is running takes the last choice. Sequence and times exactly as in the table in DESIGN. Preload all covers after the page is interactive, `await img.decode()` before the next box rises.
    - With `still` or reduced motion: exchange the picture at once.
 4. **Shelf:** buttons with `aria-pressed`, text = name of the box, hidden visually below 1200 px. `role="group"` with `home.turns.label`. Pause button `home.turns.stop` / `start` with the icons `pause` and `play`, remembered as `turns` in `sessionStorage`. Price and "See it" follow the current box.
 5. **Screen readers:** automatic turns are not announced. A turn by hand is (`aria-live` only for that moment).
 6. **Swipe** on the stage as in DESIGN, mirrored in Arabic. A short tap on the box opens the item.
-7. `@property --sink`, `--water`, the keyframes `sink` and the classes for leaving and coming go into `boxes.css`.
+7. `@property --sink`, `--water`, the keyframes `sink` and the classes for leaving and coming go into `turn.css`, because the photos of an item change the same way. Words and shelf are in `boxes.css`.
+8. **Below the stage** stands a plain list with names and prices, only until P2B-02 builds the grid.
 
 **Edge cases**
 
 | Situation | Expected |
 |---|---|
 | One box | Stands still, no lines, no pause button |
-| Two taps within a second | The second is ignored |
-| The next photo is slow or fails | The old box stays until it is there. After 4 s without an answer that box is skipped |
+| Two taps within a second | The last one counts ([DESIGN](../DESIGN.md#the-turn-of-the-boxes)) |
+| Back from the page of a chocolate | The box from which one left stands there |
+| The next photo is slow or fails | The clock passes that box over until its next turn. Is no other photo there, the old box stays, and the next full line looks again. By hand: the box comes, after 4 s also without its photo. A photo that failed is asked for again each time |
+| "See it" pressed, then another link before the page was there | The boxes go on |
+| Two fingers on the stage | They zoom, nothing turns |
+| "See it" opened in a new tab | The boxes here go on |
 | The tab was hidden for an hour | It goes on from where it was, no run of catch-up turns |
 | Leaving the page in the middle of a turn | No error, no state set after unmount |
 | Language or theme changed during a turn | The turn ends in the new colours |
 | Names of different length, one with two lines | Nothing below moves |
 | Arabic | Lines fill from right to left, swiping is mirrored |
 
-**Test** (`tests/e2e/boxes.test.ts`): turns by itself after 6.5 s · tapping line 3 shows box 3 · pause stops it · with `prefers-reduced-motion` nothing turns in 8 s · price and link belong to the visible box.
+**Test** (`tests/e2e/{boxes,boxes-clock}.test.ts`): turns by itself after 6.5 s · tapping line 3 shows box 3 · pause stops it · with `prefers-reduced-motion` nothing turns in 8 s · price and link belong to the visible box.
 **Commit:** `P1-08 four boxes take turns on the home stage (FR-HOM-02, 03, BR-17)`
 
 ### P1-09 · One chocolate: stage, photos, price

@@ -1,3 +1,5 @@
+import { whenIdle } from '../idle';
+
 type Engine = typeof import('./engine');
 let engine: Promise<Engine> | undefined;
 
@@ -12,8 +14,8 @@ export function withEngine(use: (engine: Engine) => void) {
   });
 }
 
-/** Safari does not know requestIdleCallback. */
-function whenIdle(run: () => void) {
-  if ('requestIdleCallback' in window) window.requestIdleCallback(run);
-  else setTimeout(run, 200);
+/** One ring spreads through the liquid of the stage on which this element stands. */
+export function ringAround(element: Element | null) {
+  const canvas = element?.closest('.stage')?.querySelector('canvas');
+  if (canvas) withEngine(({ ring }) => ring(canvas));
 }

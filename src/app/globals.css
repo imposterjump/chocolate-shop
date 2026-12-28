@@ -3,6 +3,8 @@
 @import "./parts.css";
 @import "./forms.css";
 @import "./stage.css";
+@import "./turn.css";
+@import "./boxes.css";
 @import "./frame.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

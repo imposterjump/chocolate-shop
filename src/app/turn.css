@@ -1,0 +1,52 @@
+/* One piece leaves the stage, the next one comes (components/stage/use-turn.ts). --sink moves the picture down, --water
+   is the line where the liquid closes over it: that line stays where it is on the screen. A browser that does not know
+   @property shows the next picture at once */
+@property --sink {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --water {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 110%;
+}
+
+@keyframes sink {
+  0% {
+    --sink: 0%;
+    --water: 110%;
+  }
+
+  16% {
+    --water: 77%;
+  }
+
+  100% {
+    --sink: 60%;
+    --water: 76%;
+  }
+}
+
+@utility in-liquid {
+  transform: translateY(var(--sink));
+  mask: linear-gradient(#000 calc(var(--water) - var(--sink)), transparent calc(var(--water) - var(--sink) + 6%));
+}
+
+@utility sinks {
+  > img {
+    @apply in-liquid;
+
+    animation: sink 0.72s cubic-bezier(0.55, 0, 0.85, 0.5) both;
+  }
+}
+
+/* The same played backwards, so the curve is backwards too: it rises quickly and settles softly */
+@utility rises {
+  > img {
+    @apply in-liquid;
+
+    animation: sink 1.15s cubic-bezier(0.62, 0, 0.82, 0.12) reverse both;
+  }
+}

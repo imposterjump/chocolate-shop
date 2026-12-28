@@ -104,9 +104,9 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 
 **Files:** `server/queries/shop.ts`, `rules/shop.ts`, `components/shop/refresh.tsx` · **Read:** [ARCHITECTURE 7.7](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page), `BR-17` to `BR-22`, `BR-28`
 
-1. `getShop()` and `rules/shop.ts` exist since P1-08. Everything else is sorting in memory by more pure functions there: `gridOrder`, `noteFor(item, now, mostOrderedId)`. The old price of an offer (`oldPriceOf`) exists since P1-09.
+1. `getShop()` and `rules/shop.ts` exist since P1-08. Everything else is sorting in memory by more pure functions there: `gridOrder`, `noteFor(item, now, mostOrderedId)`. The old price of an offer (`oldPriceOf`) exists since then too.
 2. `mostOrderedId(now)`: one SQL sum over `OrderItem` joined with `Order` of the last 30 days without `CANCELLED` and `AWAITING_PAYMENT`, highest quantity, remembered 10 minutes in the module. No orders: `null`.
-3. **`Refresh`** (client, no output): `router.refresh()` every 30 s while the page is visible, and when it becomes visible again after more than 30 s. Used on home and item.
+3. **`Refresh`** (client, no output): `router.refresh()` every 30 s while the page is visible, and when it becomes visible again after more than 30 s. Used on home and item. **A refresh can take a box off the stage** (sold out, hidden) while it is current or in the middle of a turn: `Boxes` then shows the first one. Test it.
 
 **Tests:** order with and without places · each note alone and the priority between two · "Only 3 left" at the warning level and one above it · day 14 and day 15 for "New" · old price equal or lower: no offer · equal sales: the older item.
 **Commit:** `P2B-01 order, notes and offers (BR-18 to 22, 28)`
@@ -115,7 +115,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 
 **Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,live-tiles,who-we-are}.tsx`
 
-1. Section `id="all"` with `scroll-margin-top` for the header. Three columns, phones two.
+1. It replaces the plain list that P1-08 put there. Section `id="all"` with `scroll-margin-top` for the header. Three columns, phones two.
 2. **Tile** (server): ground `<canvas>`, piece, `h3` with a link over the whole tile, price, note.
 3. **`LiveTiles`** (client, one for the whole grid): mouse and focus by `:hover` and `:focus-within`; on touch one `IntersectionObserver` with `rootMargin: '-45% 0px'` marks the row in the middle. Only marked tiles are painted.
 4. **Who we are:** places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything. `home.who.pickup` when the shop offers it.
