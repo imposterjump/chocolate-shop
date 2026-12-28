@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { flushSync } from 'react-dom';
-import { isStill } from '@/lib/movement';
 
 /** The page melts from one mode into the other. Until it is used, the shop follows the device. */
 export function ThemeSwitch() {
@@ -11,8 +10,8 @@ export function ThemeSwitch() {
   const { resolvedTheme, setTheme } = useTheme();
   const change = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   const melt = () => {
-    if (isStill() || !document.startViewTransition) change();
-    else document.startViewTransition(() => flushSync(change));
+    if (document.startViewTransition) document.startViewTransition(() => flushSync(change));
+    else change();
   };
   // Both words are there and the stylesheet shows one: the server does not know the mode
   return (

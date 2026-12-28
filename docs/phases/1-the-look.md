@@ -125,13 +125,14 @@
 
 ### P1-07 · Page changes, focus, not found, error, offline
 
-**Files:** `components/ui/focus-on-change.tsx`, `app/[locale]/{not-found,error}.tsx`, `app/global-error.tsx`, `components/ui/offline.tsx`
+**Files:** `components/ui/{focus-on-change,offline,crash}.tsx`, `components/stage/travels.tsx`, `app/[locale]/{not-found,error}.tsx`, the same two in `(shop)` (with header and footer), `app/global-error.tsx`, `i18n/{navigation,progress}.tsx`
 
-1. After a page change inside the shop the focus goes to the `h1` (`tabIndex={-1}`, no ring). Not on the first load, not with the Back button.
+1. After a page change inside the shop the focus goes to the `h1` (`tabIndex={-1}`, no ring). Not on the first load, not with the Back button. A link within the page (`/#all`) gives it to its goal and scrolls there, also when the address already is the same. The Back button then returns to where one was.
 2. **The piece travels:** React `ViewTransition` with the same name on the piece of the tile and of the stage (`piece-<slug>`). Only one element with that name may be visible. 0.8 s, curve from DESIGN. The slab must not fade, see [DESIGN, traps](../DESIGN.md#technical-traps).
 3. **Not found** and **error** as in [PAGES 3.12](../PAGES.md#312-not-found-and-errors). The error page shows `common.crash.reference` with the `digest`, nothing else. `global-error` has no providers: two languages side by side, plain HTML.
 4. **Offline:** one line at the top, `common.offline`, on `offline` and `online`.
-5. Loading shapes for a page change: `loading.tsx` per route as soon as the route exists, in the exact final size.
+5. **No `loading.tsx` in the shop** ([ARCHITECTURE 13](../ARCHITECTURE.md#13-freshness), "From page to page"). The old page stays, and `Progress` in the pressed link shows that something happens, after 0.2 s. It stands in our `Link`, once for all of them. The phone menu stays open that long.
+6. **Titles:** a page gives only its own name, the layout of the shop adds the name of the shop.
 
 **Edge cases:** error inside the layout · 404 for `/en/xyz`, for `/xyz` (redirects to `/en/xyz` first) and for a photo · connection lost and back within a second (no flicker: show after 1 s).
 **Commit:** `P1-07 page changes, not found, error, offline (NFR-UX-07)`
@@ -170,7 +171,7 @@
 
 ### P1-09 · One chocolate: stage, photos, price
 
-**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/{page,loading}.tsx`, `components/shop/item/{photos,choose}.tsx`, `getItem(slug)` in `queries/shop.ts`
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/page.tsx` (no `loading.tsx`, see P1-07), `components/shop/item/{photos,choose}.tsx`, `getItem(slug)` in `queries/shop.ts`
 
 1. Phone: the piece fills what is left above the slab (`--h`, `--free` in the preview). **Name, sentence, price, the 24 hours and the bar are visible at 360 × 600 before scrolling.** Wide: slab at the end side.
 2. **Photos:** small pictures only with more than one photo. Tap, swipe, arrow keys. The change uses the same sinking and rising, without a change of colour. A photo with its own background fills what the slab leaves free.
@@ -249,7 +250,13 @@ As in [UX-LOOPS](../design/UX-LOOPS.md): home stage, item page, both frames. `/i
 
 ### P1-15 · Phase review, gate 1, hand over
 
-Reviewer on the whole phase, gate below, `git tag phase-1`, `HANDOFF.md` rewritten. Stop.
+1. Reviewer on the whole phase. **All automated tests** against a finished build: `npm run check`, all browser tests, layout, contrast.
+2. `HANDOFF.md` rewritten, `git tag phase-1`.
+3. **Everything green: a new public repository on GitHub, and push** (the client, 2026-12-29). Before that:
+   - Look once more for secrets, passwords and private data, in all commits, not only in the last one.
+   - The ready-made skills in `.agent` and `.claude/skills` stay out, also out of the older commits. They are not ours, most of them do not say that they may be published, and the shop does not need them. On this PC they stay where they are. Our own `code-review`, `update-docs` and `agents/code-reviewer.md` go along.
+   - Not possible from here? Save it on this PC and tell the client.
+4. **Do not wait at the gate.** Phase 2 begins at once, the client looks at it by hand later.
 
 ---
 

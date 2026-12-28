@@ -6,6 +6,8 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
 import { Drawings } from '@/components/ui/drawings';
+import { FocusOnChange } from '@/components/ui/focus-on-change';
+import { Offline } from '@/components/ui/offline';
 import { clientTexts } from '@/i18n/client-texts';
 import { routing } from '@/i18n/routing';
 import { env } from '@/lib/env';
@@ -16,8 +18,12 @@ import '../globals.css';
 // Every page is built for the request: stock must be right, and the security policy needs a fresh nonce.
 export const dynamic = 'force-dynamic';
 
-// On an iPhone the page runs under the camera and the home line. What must stay clear of them uses --roof, --side, --safe
-export const viewport: Viewport = { viewportFit: 'cover' };
+export const viewport: Viewport = {
+  // On an iPhone the page runs under the camera and the home line. What must stay clear of them uses --roof, --side, --safe
+  viewportFit: 'cover',
+  // "Not found" and errors arrive without a stylesheet: on a dark phone they would begin with a white flash
+  colorScheme: 'light dark',
+};
 
 // adjustFontFallback must be off: the extra fallback font would catch Arabic letters before our Arabic font does.
 const bodoni = Bodoni_Moda({
@@ -56,6 +62,8 @@ export default async function RootLayout({ children, params }: Props) {
         <Drawings />
         <NextIntlClientProvider messages={await clientTexts('common', 'errors')}>
           <Providers dir={dir} nonce={nonce}>
+            <Offline />
+            <FocusOnChange />
             {children}
           </Providers>
         </NextIntlClientProvider>

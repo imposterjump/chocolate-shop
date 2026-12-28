@@ -15,10 +15,14 @@ import { Buttons } from './buttons';
 import { Choices } from './choices';
 import { Grounds } from './grounds';
 import { Overlays } from './overlays';
+import { SampleTile } from './sample-tile';
 
-/** Every part in every state, in both languages and modes. It grows with each task. */
-export default async function StylePage({ params }: { params: Promise<{ locale: string }> }) {
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ crash?: string }> };
+
+/** Every part in every state, in both languages and modes. It grows with each task. ?crash=1 shows the error page. */
+export default async function StylePage({ params, searchParams }: Props) {
   if (env.APP_ENV === 'production') notFound();
+  if ((await searchParams).crash) throw new Error('Asked for, to see the error page');
   const arabic = (await params).locale === 'ar';
   const photo = (await listItems()).flatMap((item) => item.images)[0];
 
@@ -30,7 +34,6 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
         {photo && (
           <Part title="The moving ground, and the still gradients below">
             <Grounds photo={photo} />
-            <TextLink href="/style/stage">Stage</TextLink>
           </Part>
         )}
 
@@ -101,6 +104,12 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
           <Skeleton className="aspect-4/5 w-40" />
           <Skeleton className="h-6 w-60" />
         </Part>
+
+        {photo && (
+          <Part title="A piece that travels to its stage">
+            <SampleTile photo={photo} />
+          </Part>
+        )}
 
         <Empty
           title={arabic ? 'سلتك فارغة' : 'Your cart is empty'}

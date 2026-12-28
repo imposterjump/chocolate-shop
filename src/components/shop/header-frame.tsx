@@ -18,18 +18,9 @@ export function HeaderFrame({ children }: { children: ReactNode }) {
       say('away', scrollY > last && scrollY > 140);
       last = scrollY;
     };
-    // "Chocolates" pressed for the second time: the address stays the same, so Next.js does not scroll
-    const jump = (event: MouseEvent) => {
-      const link = (event.target as Element).closest('a');
-      const stays = event.defaultPrevented && link?.hash && link.href === location.href;
-      if (stays) document.querySelector(link.hash)?.scrollIntoView();
-    };
-    const stay = new AbortController();
-    const { signal } = stay;
-    addEventListener('scroll', look, { passive: true, signal });
-    addEventListener('click', jump, { signal });
     look();
-    return () => stay.abort();
+    addEventListener('scroll', look, { passive: true });
+    return () => removeEventListener('scroll', look);
   }, []);
 
   return (

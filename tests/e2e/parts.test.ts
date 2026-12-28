@@ -12,7 +12,7 @@ test('a busy button keeps its width and its focus, and ignores presses', async (
   await expect(button).toBeFocused();
   await button.press('Enter');
   await button.click();
-  await expect(page.getByRole('status').first()).toHaveText('1');
+  await expect(page.getByRole('main').getByRole('status').first()).toHaveText('1');
   expect((await button.boundingBox())?.width).toBe(width);
 });
 

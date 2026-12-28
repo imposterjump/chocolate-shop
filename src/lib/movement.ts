@@ -4,7 +4,7 @@
  * What the visitor chose wins, otherwise the setting of the device. ?at=20 freezes the liquid at that second for
  * screenshots, never in the real shop. It also runs as text, so it may only use what stands inside it.
  */
-function startMovement(canFreeze: boolean) {
+export function startMovement(canFreeze: boolean) {
   const page = document.documentElement;
   const at = canFreeze ? new URLSearchParams(location.search).get('at') : null;
   let choice: string | null = null;

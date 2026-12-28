@@ -58,7 +58,43 @@ test('"Chocolates" leads to the chocolates, also when it is pressed again', asyn
     const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
     await frame.getByRole('link', { name: 'Chocolates' }).click();
     await expect.poll(() => grid.evaluate((grid) => grid.getBoundingClientRect().top), time).toBeLessThan(90);
+    await expect(grid).toBeFocused(); // the keyboard and the screen reader go on there
   }
+});
+
+test('the Back button returns from the chocolates to where one was', async ({ page }) => {
+  await page.goto('/en');
+  await page.locator('#all').evaluate((grid) => grid.style.setProperty('margin-top', '900px'));
+  if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
+  const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
+  await frame.getByRole('link', { name: 'Chocolates' }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('whatever is pressed shows that its page is on the way, and the menu waits for it', async ({ page }) => {
+  await page.goto('/en/no-such-page'); // the same frame as the page that comes
+  let arrives = () => {};
+  const answer = new Promise<void>((done) => {
+    arrives = done;
+  });
+  await page.route(/_rsc=/, async (route) => {
+    await answer;
+    await route.continue();
+  });
+  const menu = page.getByRole('dialog', { name: 'Navigation' });
+  if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
+  const link = page.getByRole(isPhone(page) ? 'dialog' : 'banner').getByRole('link', { name: 'Chocolates' });
+  await link.click();
+  await expect(link.locator('.progress')).toBeVisible();
+  arrives();
+  await expect(page).toHaveURL(/\/en#all$/);
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#all')).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/no-such-page$/);
+  await expect(menu).toBeHidden(); // it does not come back
 });
 
 test('the language switch stays on the page, with its question mark', async ({ page }) => {
@@ -161,7 +197,7 @@ test('without a connection the menu stays closed and the page stays whole', asyn
   await expect(page.locator('canvas[data-painted]')).toHaveCount(1);
   await context.setOffline(true);
   await button.click();
-  await page.waitForTimeout(500);
+  await expect(page.getByRole('status').getByText('You are offline')).toBeVisible();
   await expect(menu).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
   await context.setOffline(false);

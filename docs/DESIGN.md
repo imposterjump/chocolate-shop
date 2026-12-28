@@ -228,7 +228,7 @@ Two things move by themselves: the liquid, and on the home page the boxes that t
 | Add to cart | One ring spreads from the piece through the liquid (0.9 s), then the cart slab slides in |
 | Pointer over a stage | The light on the liquid follows a little |
 | Button hovered (only where hovering exists) | One line of light crosses it |
-| Loading | The same line of light crosses shapes of the exact final size |
+| Loading | From page to page a thin line runs through what was pressed. Parts that come later: the same line of light crosses shapes of the exact final size |
 
 The browser's Back button shows the earlier page at once, without any of this. React leaves history alone on purpose, so that the scroll position and typed text return correctly.
 
@@ -416,7 +416,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - **High contrast mode** takes backgrounds and shadows away. So everything that has a shape is drawn with a border: frames, dots, ticks, the handle of a switch, lines. What is filled when it is chosen gets `Highlight` and `HighlightText` there, together with `forced-color-adjust: none`: without it the browser puts a plate behind the words, white on white.
 - Do not use `light-dark()`: iPhones that stayed on iOS 16 do not know it. The two modes are two blocks of variables.
 - **Parts that are loaded when they are needed can fail to arrive.** With `next/dynamic` the whole page then breaks and the error page stands there, also without a connection (**checked**). So the phone menu catches it: nothing opens, the page stays, and the line "You are offline" says why. The next press tries again.
-- **A link to the address that is already there does not scroll** in Next.js, for example "Chocolates" pressed for the second time. `header-frame.tsx` does it for every link of the page.
+- **A link within the page leaves the focus behind** in Next.js, and does not even scroll when the address already is the same, for example "Chocolates" pressed for the second time. `focus-on-change.tsx` does both for every link.
 - During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 
 **The turn of the boxes**

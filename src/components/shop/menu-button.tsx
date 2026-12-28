@@ -3,8 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
+import { usePathname } from '@/i18n/navigation';
 
-/** Only for whoever opens it. Without a connection there is no menu, but the page stays whole. */
+/** Only for whoever opens it. Without a connection there is no menu, and the line at the top of the page says why. */
 const load = () =>
   import('./phone-menu').then(
     (file) => file.default,
@@ -14,19 +15,29 @@ const load = () =>
 export function MenuButton({ all }: { all?: boolean }) {
   const t = useTranslations('common.nav');
   const [Menu, setMenu] = useState<Awaited<ReturnType<typeof load>>>();
+  const page = usePathname();
+  const [last, setLast] = useState(page);
+  if (page !== last) {
+    // The next page closes it. Until that is there, the pressed word shows that it comes
+    setLast(page);
+    setMenu(undefined);
+  }
   const open = async () => {
     const loaded = await load();
     setMenu(() => loaded);
   };
   const isOpen = Menu !== undefined;
 
-  // Every link closes it, also the name of the shop above it, and a phone that is turned and has room for the links then
+  // A link to a place on this page closes it at once, and so does a phone that is turned and has room for the links then
   useEffect(() => {
     if (!isOpen) return;
     const stay = new AbortController();
     const { signal } = stay;
     const close = () => setMenu(undefined);
-    document.addEventListener('click', (event) => (event.target as Element).closest('a') && close(), { signal });
+    const press = (event: MouseEvent) => {
+      if ((event.target as Element).closest('a')?.pathname === location.pathname) close();
+    };
+    document.addEventListener('click', press, { signal });
     matchMedia('(min-width: 901px)').addEventListener('change', close, { signal });
     return () => stay.abort();
   }, [isOpen]);

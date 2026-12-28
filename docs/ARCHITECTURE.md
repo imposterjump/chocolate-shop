@@ -750,6 +750,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 | Open shop and item pages | Refreshed every 30 seconds while visible, and when the tab gets focus again |
 | Most ordered | Cached for 10 minutes |
 | Photos | Cached for a year, the address changes with the photo |
+| The next page | Asked for when a link is pressed, never before |
 
 `app/[locale]/layout.tsx` says `export const dynamic = 'force-dynamic'`, and `next.config.ts` switches `cacheComponents` and `partialPrefetching` off. New Next.js projects have both on, so most examples you find assume them. Our reasons:
 
@@ -761,7 +762,11 @@ The next major version of Next.js removes these switches. Before upgrading, plan
 
 This is fast enough: each page needs a few indexed queries. Add caching only when a measurement shows the need, and note it in [PROGRESS.md](PROGRESS.md).
 
-**Pages that do not exist.** Unknown addresses reach our 404 page only through `app/[locale]/[...rest]/page.tsx`, which calls `notFound()`. Next.js then answers with status 404 and an almost empty document, and the browser draws the page (**checked**: right language and direction). So `curl` shows no text there, and tests must wait for it.
+**From page to page.** Until the next page is there, the old one stays, and a thin line runs through what was pressed. `Progress` stands inside our `Link`, so every link has it, and the phone menu stays open until the next page is there: nobody presses into nothing. There are no loading shapes for a whole page, so no `loading.tsx` in the shop: with one, Next.js answers unknown addresses with 200 instead of 404, and the pressed box no longer travels to its page (**checked**). Our `Link` does not load pages in advance: every page is built for its request, so asking early brings no page, only two requests and a question to the database for each link in view (**measured**: 8 requests less on the home page, the change of the page as fast as before).
+
+**Pages that do not exist.** Unknown addresses reach our 404 page only through `app/[locale]/(shop)/[...rest]/page.tsx`, which calls `notFound()`, once for the page and once for its title. Next.js then answers with the right status and title and an otherwise empty document, and the browser draws the page (**checked**: right language and direction). The same happens when a page breaks. So `curl` shows no text there, tests must wait for it, a browser without JavaScript shows a blank page, and scripts written into the layout do not run: `Providers` starts the movement once more. They also come without a stylesheet, so `colorScheme` in `viewport` keeps them from beginning with a white flash on a dark phone.
+
+**Without a connection** the page stays as it is, with a line at the top. Whoever presses a link then gets the page of the browser, so typed text only survives where a page stores it (checkout). `experimental.useOffline` of Next.js would keep the page, but it also repeats interrupted Server Actions, and a difference in stock (7.6) must never be applied twice.
 
 ### Page weight
 
@@ -801,7 +806,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Fake payment messages | Only the signed webhook marks an order as paid, and the amount is compared with the order |
 | Someone reads another person's order | Every query of the account filters by the signed-in customer. Actions of the order page take the token, never the id or number |
 | Leaked secrets | Only in `.env` (git-ignored) or the host's secret store. The app checks its environment at startup and never logs it |
-| Personal data in logs | Log order numbers and ids, never names, phones, emails or addresses |
+| Personal data in logs | Log order numbers and ids, never names, phones, emails or addresses. Next.js prints the errors of pages by itself, so pages are asked for with slugs, ids and tokens only; errors of actions pass through `wire.ts` |
 
 The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the theme script and dialogs (**checked**). The other headers are in `next.config.ts`. Phase 6 looks at both again.
 

@@ -4,10 +4,13 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { type ReactNode, useEffect } from 'react';
 import { BARS } from '@/lib/ground/colours';
+import { startMovement } from '@/lib/movement';
 
 type Props = { children: ReactNode; dir: 'ltr' | 'rtl'; nonce?: string };
 
 export function Providers({ children, dir, nonce }: Props) {
+  // For an unknown address or an error the server sends an empty page, the browser builds it, and no script of it runs
+  useEffect(() => startMovement(false), []);
   return (
     <ThemeProvider attribute="data-theme" nonce={nonce} disableTransitionOnChange>
       <BrowserColour />

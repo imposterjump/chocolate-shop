@@ -187,6 +187,11 @@
     touch-action: manipulation;
   }
 
+  /* The line in it stays inside, see "progress" in parts.css */
+  a:has(> .progress) {
+    position: relative;
+  }
+
   button:not(:disabled),
   summary,
   label:has(input) {
@@ -207,6 +212,13 @@
 /* A click during a page transition would be lost */
 ::view-transition {
   pointer-events: none;
+}
+
+/* "Stop the movement" */
+.still::view-transition-group(*),
+.still::view-transition-old(*),
+.still::view-transition-new(*) {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

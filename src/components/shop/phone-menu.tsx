@@ -13,6 +13,7 @@ export default function PhoneMenu({ all, onClose }: { all?: boolean; onClose: ()
   const t = useTranslations('common.nav');
   const [onStage] = useState(() => document.querySelector('.stage') !== null);
   const menu = useRef<HTMLDivElement>(null);
+  const [page] = useState(() => location.pathname);
 
   // On Android the Back button closes it like a page. Other browsers do not offer that
   useEffect(() => {
@@ -31,7 +32,13 @@ export default function PhoneMenu({ all, onClose }: { all?: boolean; onClose: ()
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         {/* It takes the focus itself: on "Close" Safari would draw a frame, also after a finger */}
-        <Dialog.Popup ref={menu} initialFocus={menu} aria-label={t('label')} className="menu">
+        <Dialog.Popup
+          ref={menu}
+          initialFocus={menu}
+          finalFocus={() => location.pathname === page} // on the next page it stands on the title
+          aria-label={t('label')}
+          className="menu"
+        >
           <Dialog.Close className="nav-link">{t('close')}</Dialog.Close>
           <div className={onStage ? 'menu-panel slab' : 'menu-panel bg-paper'}>
             <div className="menu-words">

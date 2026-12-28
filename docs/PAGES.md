@@ -18,7 +18,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 | State | Rule |
 |---|---|
-| Loading | Shapes of the exact final size with one line of light. Nothing jumps when the content arrives. Never a spinner in the middle of a page |
+| Loading | From page to page the old one stays and a thin line runs through what was pressed. Parts that come later on a page (charts, search): shapes of the exact final size with one line of light. Nothing jumps when the content arrives. Never a spinner in the middle of a page |
 | Empty | One display line, one sentence, one action |
 | Error | What happened, what is safe, what to do now. With "Try again" |
 | Long texts | Names of 60 characters, Arabic with vowel marks, prices with decimals |
@@ -276,7 +276,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with five facts (places, order ahead, fee, free from, times) and "The box travels in a cool bag …", then, if it is offered, "Pickup" with the address of the branch and "Open the map", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
 
 ### 3.12 Not found and errors
-**Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again**, WhatsApp. No technical words, only a short reference the team can look up in the logs.
+**Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again** (the thin line runs in it as long as it is trying); WhatsApp stands in the footer right below. No technical words, only a short reference the team can look up in the logs.
 
 ---
 

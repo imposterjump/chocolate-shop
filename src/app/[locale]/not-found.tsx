@@ -1,6 +1,12 @@
-import { getTranslations } from 'next-intl/server';
+import NotFound from './(shop)/not-found';
 
-export default async function NotFound() {
-  const t = await getTranslations('common');
-  return <h1>{t('notFound.title')}</h1>;
+export { generateMetadata } from './(shop)/not-found';
+
+/** For everything outside the shop: the same words without header and footer. */
+export default function NotFoundPage() {
+  return (
+    <main>
+      <NotFound />
+    </main>
+  );
 }

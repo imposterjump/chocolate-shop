@@ -9,6 +9,7 @@
   justify-content: center;
   gap: 0.65em;
   min-height: var(--btn-h, 54px);
+  --rail: 5px; /* on the edge itself the line would look like a notch */
   padding: 7px 29px;
   border: 1px solid transparent; /* high contrast mode shows borders, but no colours and no shadows */
   background: var(--btn);
@@ -32,13 +33,8 @@
     color: inherit;
   }
 
-  /* busy: a thin line runs along the bottom. Not on the edge itself, there it looks like a notch */
   &[aria-busy="true"]::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 5px;
-    border-top: 2px solid;
-    animation: pass 1.6s var(--ease) infinite;
+    @apply runs;
   }
 
   @media (hover: hover) {
@@ -63,6 +59,27 @@
       border-color: currentColor;
       background: none;
     }
+  }
+}
+
+/* Something is on its way: a thin line runs along the bottom. What takes less than 0.2 seconds never shows it */
+@utility runs {
+  content: "";
+  position: absolute;
+  inset: auto 0 var(--rail, 0);
+  border-top: 2px solid;
+  animation: pass 1.6s var(--ease) 0.2s infinite backwards;
+}
+
+/* The same in a link that was pressed (i18n/progress.tsx). In a box of its own: a link does not cut it off at its sides */
+@utility progress {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip;
+  pointer-events: none;
+
+  &::before {
+    @apply runs;
   }
 }
 

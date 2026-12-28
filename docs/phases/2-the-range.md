@@ -172,13 +172,14 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
    // nobody, or a customer → redirect to /admin/login · staff on an owner page → notFound()
    ```
    No cookie cache of Better Auth: a changed role or a switched-off account must count at once.
-2. **`wire.ts`** as in [ARCHITECTURE 5, rule 2](../ARCHITECTURE.md#5-code-rules). `teamAction` checks the role **before** it looks at the input, answers `NOT_ALLOWED`, then `safeParse`, answers `VALIDATION` with the first wrong field, then calls the function. An unexpected error is logged with the name of the action, without the input, and answered with `UNKNOWN`.
+2. **`wire.ts`** as in [ARCHITECTURE 5, rule 2](../ARCHITECTURE.md#5-code-rules). `teamAction` checks the role **before** it looks at the input, answers `NOT_ALLOWED`, then `safeParse`, answers `VALIDATION` with the first wrong field, then calls the function. An unexpected error is logged with the name of the action, without the input, and answered with `UNKNOWN`. **Prisma repeats the whole input in the message of a `PrismaClientValidationError`**, names and phone numbers too, also with `errorFormat: 'minimal'` (**checked**). So log its name, its `code` and only the last line of its message. Test: a wrong type beside a name, and the name is not in the log.
 3. **Sign in, forgot, reset go through the browser client** (`better-auth/react`, `lib/auth-client.ts`), not through `auth.api` in an action: **the limits of Better Auth only count requests to `/api/auth`.** Calls on the server would allow unlimited guessing.
 4. **`mail.ts`**: `sendMail({ to, subject, html, text })` with nodemailer. In this phase only the password email uses it, as plain sentences from `email.password.*`. Phase 4 gives it a layout.
 5. `sendResetPassword` in `auth.ts`: only for roles `staff` and `owner`, link `${APP_URL}/${teamLocale}/admin/reset?token=${token}`. The reset page removes the token from the address bar after reading it.
 6. **Messages:** one neutral text for wrong email, wrong password and switched-off account (`admin.login.wrong`). `admin.login.tooMany` after answer 429. A signed-in customer sees `admin.login.noAccess`.
 7. After signing in: owner → `/admin` (until Phase 5 it redirects to `/admin/items`), staff → `/admin/orders` (until Phase 4 `/admin/stock`). The panel layout calls `requireRole('staff')` and shows the frame of P1-11. **Every page calls `requireRole` again**: layouts are not run again on every navigation.
 8. Create `/admin/items` (owner) and `/admin/stock` (staff) as empty pages with their title and `requireRole`, so that signing in leads somewhere and P2C-02 has something to test. P2C-03 and P2C-06 fill them.
+9. `admin/(panel)/error.tsx`: a page that breaks keeps the frame of the admin and gets a sentence of its own. The one of the shop says "Your cart is safe."
 
 **Tests** (integration, next to the existing ones): switched-off account cannot enter and an open session ends · password email only to the team · a link works once and ends after 24 hours · eleven wrong tries are slowed down.
 **Commit:** `P2C-01 team sign-in and roles (FR-ADM-01, NFR-SEC-01)`

@@ -91,7 +91,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 - `npm run check` is green, the reviewer has passed it,
 - nothing is left half done without a line in PROGRESS.
 
-**A phase** is done when all its tasks are, the loops are logged, the reviewer passed the whole phase, the gate was shown and the client said yes, the documents are up to date and the state is tagged.
+**A phase** is done when all its tasks are, the loops are logged, the reviewer passed the whole phase, the gate was shown and the client said yes, the documents are up to date and the state is tagged. The client let one gate go in advance: after Phase 1 the work goes on without waiting (2026-12-29, [HANDOFF](HANDOFF.md)).
 
 **Report honestly.** What was not checked is written down as not checked.
 
@@ -140,7 +140,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P1-04 | The moving ground · 2026-12-28 | FR-LNG-06, NFR-PRF-05, NFR-REL-05 | L | 1× |
 | [x] | P1-05 | Stage, piece and slab · 2026-12-28 | NFR-UX-02 | M | 1× |
 | [x] | P1-06 | Frame of the shop: header, phone menu, footer · 2026-12-29 | FR-LNG-02 to 07 | L | 1× |
-| [ ] | P1-07 | Page changes, focus, not found, error, offline | NFR-UX-07 | M | 1× |
+| [x] | P1-07 | Page changes, focus, not found, error, offline · 2026-12-29 | NFR-UX-07 | M | 1× |
 | [ ] | P1-08 | Home stage: four boxes that take turns | FR-HOM-02, 03, BR-17 | L | 1× |
 | [ ] | P1-09 | One chocolate: stage, photos, price | FR-ITM-01, 02 | M | 1× |
 | [ ] | P1-10 | Checking tools | NFR-A11-05, NFR-UX-08 | M | 1× |

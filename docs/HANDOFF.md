@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P1-06.*
+*Last update: 2026-12-29, after P1-07.*
 
 ---
 
@@ -14,7 +14,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-14 one box of 15, pickup and 24 hours in the data · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark.
+**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark · P1-07 from page to page: focus, the travelling piece, not found, error, offline.
 
 **To look at:** `npm run dev`, then `localhost:3000/en/style` or `/ar/style`: every finished part of the design in every state, it grows with each task. `localhost:3000` itself is still the plain list of Phase 0, P1-08 replaces it.
 
@@ -40,7 +40,7 @@ They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files an
 
 ## Next step
 
-**[P1-07](phases/1-the-look.md#p1-07--page-changes-focus-not-found-error-offline)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
+**[P1-08](phases/1-the-look.md#p1-08--home-stage-four-boxes-that-take-turns)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -71,10 +71,16 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## What the client allowed on 2026-12-28
 
-1. A git repository in this folder. **Nothing is uploaded** until they name the GitHub repository.
+1. A git repository in this folder.
 2. `npm ci`, the packages of `package-lock.json`.
 3. Downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world`.
 4. Adapting the two skills `code-review` and `update-docs`. Done.
+
+**On 2026-12-29 they added:** *"after u finish phase 1 make an automated test and if it passes everything push … make a new public one if u cant just push locally or save and then start with phase 2 and i will test manually later."* So, once, at the end of Phase 1:
+
+1. Every automated test must be green. Until then nothing is uploaded.
+2. A **new public repository** on GitHub. If that does not work, a branch on this PC. How: [P1-15](phases/1-the-look.md#p1-15--phase-review-gate-1-hand-over).
+3. **Phase 2 begins at once.** Gate 1 does not wait, they look at it by hand later. All other gates still wait.
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -106,7 +112,6 @@ None of them stops Phase 0, 1 or 2. The first two were asked on 2026-12-28. **As
 | 6 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
 | 7 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
 | 8 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
-| 9 | The address of the GitHub repository, and whether it is private. `CLAUDE.md` and the folder `.claude` are part of the project, so everybody who can open the repository sees them. Keep them in, or leave them out? | Private, and keep them in: the next agent needs them | Before the first upload |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 

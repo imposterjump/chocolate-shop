@@ -53,6 +53,7 @@
   letter-spacing: 0.3em;
 
   [dir="rtl"] & {
+    --rail: -11px; /* below the last letter, not through it */
     margin: 0;
     letter-spacing: 0;
   }
@@ -244,8 +245,34 @@
   }
 }
 
-/* One mode melts into the other */
+/* One line at the top while there is no connection. It takes its room like the notch of a phone does, so the header and
+   all that stands under it move down by themselves */
+@utility offline {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 35;
+  padding: calc(env(safe-area-inset-top, 0px) + 5px) var(--side) 5px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--said);
+  line-height: 1.7;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* The header has to know how high it is, so it stays one line: its letters grow only as far as the window is wide */
+:root:has(.offline) {
+  --said: clamp(14px, 4.3vw, 0.875rem);
+  --roof: calc(env(safe-area-inset-top, 0px) + 10px + 1.7 * var(--said));
+}
+
+/* One page melts into the next. Only the piece that was pressed travels, see components/stage/travels.tsx */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.6s;
+}
+
+::view-transition-group(.travel) {
+  animation-duration: 0.8s;
+  animation-timing-function: var(--ease);
 }

@@ -1,10 +1,19 @@
 import type { ReactNode } from 'react';
 
+type Props = {
+  title: string;
+  text?: string;
+  /** It is all there is on the page, so its line is the title of the page */
+  isPage?: boolean;
+  children: ReactNode;
+};
+
 /** Nothing here yet: one line, one sentence, one action. */
-export function Empty({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
+export function Empty({ title, text, isPage, children }: Props) {
+  const Title = isPage ? 'h1' : 'h2';
   return (
     <div className="grid min-h-[400px] place-content-center justify-items-center gap-3.5 bg-tile p-8 text-center">
-      <h2 className="display [--fs:1.9rem]">{title}</h2>
+      <Title className="display [--fs:1.9rem]">{title}</Title>
       {text && <p className="max-w-[30ch]">{text}</p>}
       {children}
     </div>

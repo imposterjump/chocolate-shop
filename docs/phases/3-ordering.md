@@ -214,7 +214,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 1. `/track`: number (Latin or Arabic digits) and email. Both must fit: redirect to the order. Otherwise `order.find.none`, always the same text and about the same time. Limits of P3A-06.
 2. Home stage state 1: `runningOrder(customerId | last_order cookie, now)`: not finished, from the day before `dueFrom` on. Several: the next due.
-3. Add "Find my order" to phone menu and footer.
+3. Add "Find my order" to phone menu, footer and the page "Not found".
 
 **Commit:** `P3B-06 find my order, running order (FR-ORD-04, FR-HOM-01)`
 
