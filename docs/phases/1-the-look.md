@@ -13,7 +13,7 @@
 
 ## Rules for all parts of this phase
 
-- **Folders:** `components/stage` (Ground, Stage, Piece, Slab, Boxes) · `components/ui` (everything else without business rules) · `components/shop`, `components/admin` (frames). File names in small letters with dashes, one component per file, a named export.
+- **Folders:** `components/stage` (Ground, Stage, Piece, Boxes) · `components/ui` (everything else without business rules) · `components/shop`, `components/admin` (frames). File names in small letters with dashes, one component per file, a named export.
 - **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` in the file of its kind beside it: `parts.css`, `forms.css` (P1-02), `stage.css` (P1-04), `frame.css` (P1-06), `boxes.css` (P1-08). One file for everything would be too long.
 - **Server first:** `'use client'` only where the browser has to react: state, focus, observers, storage. For example fields with state, dialog, toast, phone menu, header, ground, boxes, theme and movement, `error.tsx`, the offline line, choosing a size, `Refresh`, `SaveBar`. As small as possible: the page around them stays a server component.
 - **Texts** come from `messages`. Client components get theirs through `clientTexts('common', 'errors', …)` in the layout. "Missing message" usually means an area is not named there.
@@ -94,11 +94,11 @@
 
 ### P1-05 · Stage, piece and slab
 
-**Files:** `components/stage/{stage,piece,slab}.tsx`, `@utility slab` in `stage.css`
+**Files:** `components/stage/{stage,piece}.tsx`, the looks `stage`, `piece`, `piece-fill`, `slab` and `slab-side` in `stage.css`, the page `/style/stage`
 
-- **`Stage`** (server): `section` with `data-g`, gradient, `Ground`, children. `min-height` and `svh` as in the preview (`.stage`), at least 430 px on a phone lying on its side. Named grid areas on phones: header, words, piece, slab.
-- **`Piece`** (server): `Photo` in a square, `object-fit: contain`. Not a cut-out: the photo fills the stage, `object-fit: cover`, and the ground is not drawn.
-- **`Slab`** (server): the glass of [DESIGN 4](../DESIGN.md#4-elevation) with `::before` and `::after`. Prop `as`. Blur by variable: 7 px, phones 26 px, cart and menu 30 px.
+- **`Stage`** (server): `section` with `data-g`, gradient, `Ground`, children. As high as the window (`svh`), at least 430 px on a phone lying on its side, and higher when very large text needs it. Named grid areas on phones: header, words, piece, slab. Swiping comes with the boxes (P1-08).
+- **`Piece`** (server): `Photo` in a square, `object-fit: contain`, on a stage 13% larger than its frame, because the server frames every cut-out a little smaller than the boxes of the preview. Not a cut-out: the photo fills what the slab leaves free, `object-fit: cover`, and dissolves behind the glass.
+- **The slab** is a class, not a component: the glass of [DESIGN 4](../DESIGN.md#4-elevation) with `::before` and `::after` on any element. Blur by the variable `--blur`: 7 px, phones 26 px, cart and menu 30 px.
 - Fallbacks: no `backdrop-filter`, `prefers-reduced-transparency`, `forced-colors` → `solid` with a normal border.
 
 **Done when:** a screenshot of the slab over all four grounds in both modes equals the preview. Move the slab with `transform` once and make sure the glass stays glass.
@@ -117,6 +117,7 @@
 7. **Phone menu:** a Base UI dialog in the place of the slab, loaded on demand. Order and position from PAGES. Escape and "Close" bring back what was there, the focus returns to the menu button.
 8. **Footer** from PAGES. **Links to pages that do not exist yet are left out in header, phone menu and footer.** The task that builds the page adds them in all three: P2B-04 (About us, legal pages), P3B-01 (Cart), P3B-06 (Find my order), P4A-03 (Sign in). The complete menu can be seen on `/style`.
 9. **Skip link** `common.nav.skip`, first focusable element.
+10. **`viewport-fit=cover`** in the root layout (`export const viewport`). Without it `--safe`, `--roof` and `--side` stay 0 on every iPhone, and the page ends beside the camera instead of running under it.
 
 **Edge cases:** no WhatsApp number (the link disappears) · a shop name of 30 characters at 320 px · the language is switched on `/shop/x?line=…` · theme "follow the device" and the device changes while the page is open · 200% zoom.
 **Done when:** the complete header, menu and footer on `/style` equal the scenes `home&nav=1` and `about&nav=1`, in both languages.
@@ -172,7 +173,7 @@
 **Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/{page,loading}.tsx`, `components/shop/item/{photos,choose}.tsx`, `getItem(slug)` in `queries/shop.ts`
 
 1. Phone: the piece fills what is left above the slab (`--h`, `--free` in the preview). **All sizes with prices and the bar are visible at 360 × 600 before scrolling.** Wide: slab at the end side.
-2. **Photos:** small pictures only with more than one photo. Tap, swipe, arrow keys. The change uses the same sinking and rising, without a change of colour. A photo with its own background fills the stage.
+2. **Photos:** small pictures only with more than one photo. Tap, swipe, arrow keys. The change uses the same sinking and rising, without a change of colour. A photo with its own background fills what the slab leaves free.
 3. **Sizes:** a radio group inside a form. Preselected: the smallest that is available. "Only 2 left" at or below the warning level, "Sold out" instead of the price.
 4. **Bar:** quantity and "Add to cart" with the exact price. The button does nothing until Phase 3: it shows the ring in the liquid.
 5. `generateMetadata`: title "The Rose Box · LAYL", the sentence as description.

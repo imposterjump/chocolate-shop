@@ -30,6 +30,7 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
         {photo && (
           <Part title="The moving ground, and the still gradients below">
             <Grounds photo={photo} />
+            <TextLink href="/style/stage">Stage</TextLink>
           </Part>
         )}
 

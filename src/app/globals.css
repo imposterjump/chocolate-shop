@@ -4,6 +4,9 @@
 @import "./forms.css";
 @import "./stage.css";
 
+/* A phone lying on its side, and the smallest ones */
+@custom-variant low (@media (width < 901px) and (height <= 520px));
+
 /* ── Tokens of docs/DESIGN.md ────────────────────────────────────────────
    Light mode is white chocolate with ribbons of milk chocolate, dark mode is dark chocolate.
    --air and --pane are bare numbers, because they are used in different strengths: rgb(var(--air) / .6) */
@@ -45,6 +48,7 @@
   --roof: env(safe-area-inset-top, 0px);
   --safe: env(safe-area-inset-bottom, 0px);
   --bar: 60px;
+  --head: calc(var(--bar) + var(--roof)); /* what the header covers */
   --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* the notch of a phone on its side */
   --gut: max(clamp(18px, 4vw, 60px), var(--side));
   --slab: auto;
@@ -147,6 +151,11 @@
   html,
   body {
     background: var(--paper);
+  }
+
+  /* What Safari shows beyond the edges of the page */
+  :root:has(.stage) {
+    background: rgb(var(--air));
   }
 
   html {

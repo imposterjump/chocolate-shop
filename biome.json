@@ -103,7 +103,7 @@
       }
     },
     {
-      "includes": ["src/components/ui/photo.tsx", "src/components/stage/piece.tsx"],
+      "includes": ["src/components/ui/photo.tsx"],
       "linter": {
         "rules": {
           "performance": {

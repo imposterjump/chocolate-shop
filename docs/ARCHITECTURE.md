@@ -129,7 +129,7 @@ src/
     api/health/  api/uploads/  api/payments/webhook/  api/export/[type]/
     media/[...key]/route.ts   serves photos
     manifest.ts  sitemap.ts  robots.ts
-  components/stage/           Ground, Stage, Piece, Slab, Boxes: the moving part of the design, nothing else
+  components/stage/           Ground, Stage, Piece, Boxes: the moving part of the design, nothing else
   components/ui/              Button, Field, Price, Photo, Dialog, Toast ... no business rules
   components/shop/  admin/
   server/
@@ -226,7 +226,7 @@ The reviewer asks these questions about every task:
 |---|---|
 | Prisma imported in a page or component, `next/link` instead of our `Link` | Biome `noRestrictedImports` |
 | A text written directly into a component | Biome `noJsxLiterals` |
-| `process.env` outside `lib/env.ts`, `console.log`, a forgotten `await`, a plain `<img>` outside `Photo` and `Piece`, a file above 250 lines | Biome |
+| `process.env` outside `lib/env.ts`, `console.log`, a forgotten `await`, a plain `<img>` outside `Photo`, a file above 250 lines | Biome |
 | `ml-4`, `text-left` and other classes that are wrong in Arabic, rounded corners and pills, raw colour values, `NEXT_PUBLIC_` | `tests/unit/house-rules.test.ts` |
 | A text that is missing in one language, different placeholders or tags, an Arabic plural without all six forms, a text that cannot be shown | `tests/unit/texts.test.ts` |
 | A text key or an error code that does not exist | TypeScript |

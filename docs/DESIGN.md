@@ -447,11 +447,12 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - It is decoration: `aria-hidden`, no text inside.
 
 ### Piece (the still)
-- A cut-out photo on the ground: `position: absolute`, square frame, `object-fit: contain`. The server has already brought every cut-out to the same optical size and foot line ([ARCHITECTURE 10](ARCHITECTURE.md#10-photos)).
-- A photo with its own background is shown as a normal picture that fills the stage. It never appears on the landing page.
+- A cut-out photo on the ground: `position: absolute`, square frame, `object-fit: contain`. The server has already brought every cut-out to the same optical size and foot line ([ARCHITECTURE 10](ARCHITECTURE.md#10-photos)). That size is a little smaller than the boxes in the preview, so on a stage the photo is drawn 13% larger, from the line it stands on.
+- A photo with its own background fills what the slab leaves free and dissolves behind the glass, so nothing important is covered. It never appears on the landing page.
 - It carries the photo's description as `alt`.
 
 ### Slab
+- A look, not a component: the class `slab` on any element, together with a second one for its place (`slab-side`, later `panel`, `shelf`, `menu`).
 - Padding 42 px, on phones 22 px and 8 px away from the edges of the screen. One title, one sentence, one main action.
 - Slides in with `transform` only.
 
