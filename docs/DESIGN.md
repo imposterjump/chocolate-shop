@@ -260,7 +260,7 @@ The client's wish: *"they should shuffle or circle in between them with a timer 
 
 ## 2. Colors
 
-The interface has no colour of its own. Colour comes from the chocolate. All tokens for both modes are ready in [globals.css of the starter](reference/starter/src/app/globals.css).
+The interface has no colour of its own. Colour comes from the chocolate. All tokens for both modes are ready in [globals.css](../src/app/globals.css).
 
 ### Primary
 - **Ink** (`ink`) for text, **Button** (`button`): bitter chocolate, a trace warmer than the ink. On paper, on the stage and on the glass the same. In dark mode both turn into warm ivory with dark letters on it.
@@ -338,7 +338,7 @@ Bodoni has the strong contrast between thick and hairline strokes that jewellery
 | Amiri 400, arabic | Arabic | 106 KB |
 | IBM Plex Sans Arabic 400 and 500 | Arabic | 86 KB |
 
-Ready in the [starter](reference/starter/src/app/[locale]/layout.tsx), including `adjustFontFallback: false`, without which a system font catches the Arabic letters first.
+Ready in [layout.tsx](../src/app/[locale]/layout.tsx), including `adjustFontFallback: false`, without which a system font catches the Arabic letters first.
 
 ### Hierarchy
 
@@ -414,7 +414,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - Without `backdrop-filter`, and with `prefers-reduced-transparency`, the slab becomes `solid`.
 - `scrollbar-gutter: stable` leaves an empty strip beside a stage. Do not use it.
 - Do not use `light-dark()`: iPhones that stayed on iOS 16 do not know it. The two modes are two blocks of variables.
-- During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in the starter.
+- During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 
 **The turn of the boxes**
 - `--sink` and `--water` are animated numbers, so they must be registered with `@property`. A browser that does not know it changes the pictures without movement, which is fine.

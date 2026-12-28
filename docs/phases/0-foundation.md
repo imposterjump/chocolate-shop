@@ -3,7 +3,7 @@
 **Goal:** a small app that runs, with everything the later phases stand on. No design yet.
 **Afterwards one can see:** `/en` and `/ar` list the six chocolates with photo, name and price from the database, once with `npm run dev` and once from Docker.
 **Read first:** [CLAUDE.md](../../CLAUDE.md), [PHASES, How to work](../PHASES.md#how-to-work), [ARCHITECTURE](../ARCHITECTURE.md) sections 2 to 6, 10, 17, 18, 21.
-**The starter** in [reference/starter](../reference/starter) already contains the tested configuration: 77 tests and 4 browser tests passed with it on 2026-12-28. This phase connects and extends. **It does not invent.** If something from the starter fails, look first for a difference in your steps.
+**The starter** was the tested configuration in `docs/reference/starter`. P0-03 moved it into the project root, the old copy lives in the first commit: 77 tests and 4 browser tests passed with it on 2026-12-28. This phase connects and extends. **It does not invent.** If something from the starter fails, look first for a difference in your steps.
 
 **Contents:** [Tasks](#tasks) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 0](#gate-0) · [Traps](#traps)
 

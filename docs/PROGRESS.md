@@ -13,7 +13,7 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | Phase | State | Gate |
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
-| 0 Foundation | Not started. Blocked by the missing Docker | |
+| 0 Foundation | **Started on 2026-12-28.** What needs no database goes on, the rest waits for Docker | |
 | 1 The look | Not started | |
 | 2 The range | Not started | |
 | 3 Ordering | Not started | |
@@ -22,7 +22,7 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | 6 Hardening | Not started | |
 | 7 Go-live | Not started. Waits for things from the client | |
 
-There is **no app code** in the project yet. `docs/reference/starter` is a tested configuration, not the app.
+The tested configuration ("the starter") was moved into the project root by P0-03. No page of the shop exists yet.
 
 ---
 
@@ -30,8 +30,7 @@ There is **no app code** in the project yet. `docs/reference/starter` is a teste
 
 | What | Why | Who can solve it | Since |
 |---|---|---|---|
-| Phase 0 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. Steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
-| P0-12, second half | A yes to adapting the two skill files `code-review` and `update-docs`. Nothing else waits for it | Client | 2026-12-27 |
+| P0-05, P0-08 to P0-13 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. The installer lies in the Downloads folder of the PC, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
 | End of Phase 1 | One iPhone and one Android phone are needed for P1-13 | Client | 2026-12-27 |
 | P7-01 to P7-05 | Domain, server, email service, Apple membership, gateway, photos, legal texts. Full list in [PRD 8](PRD.md#8-what-we-need-from-the-client) | Client | 2026-12-27 |
 
@@ -41,6 +40,9 @@ There is **no app code** in the project yet. `docs/reference/starter` is a teste
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P0-03** Starter moved from `docs/reference/starter` to the project root, `npm ci`, `check-docs.mjs` added to `npm run check`, 12 links in the documents corrected | 394 packages, 0 security notices. Format, lint, types, documents and 70 unit tests are green. The 7 tests with a database wait for P0-05. Reviewer: not needed (–) |
+| 2026-12-28 | **P0-02** Repository on branch `main`, first commit with the plan and the starter | Looked through before the commit: no `.vs`, `.env`, `node_modules`, no keys. No remote, nothing uploaded. Author of all commits is the client |
+| 2026-12-28 | **P0-01** PC checked: Node 26.15.0, npm 11.21.3, git 2.56.1, ports 3000, 5432, 8025, 1025 free, 440 GB free on D | WSL and Docker missing. Docker Desktop 4.103.0 downloaded from docker.com, signature of Docker Inc is valid. Not run: it needs administrator rights |
 | 2026-12-28 | **Plan for the executor:** `docs/phases/`, one file per phase with steps, exact values, edge cases, threats and proofs for every task. All documents brought to version 2 | 102 tasks. Written so that the executor does not have to ask |
 | 2026-12-28 | **Two fresh agents read the plan as if they had to build it**, and listed every question, contradiction and mistake | 56 findings, all settled in the documents and the starter. The worst: an old order link emptied today's cart · a late payment without stock was forgotten · giving back a double payment made the driver collect again · the shop would have stayed hidden from search engines · saving an item and placing an order could block each other |
 | 2026-12-28 | `.claude/agents/code-reviewer.md`, and the way it is used in PHASES | The client asked for it. Not tried on real code yet: P0-12 |
@@ -68,6 +70,9 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-28 | **Client:** commits never name Claude, Anthropic or another AI tool, neither as author nor in the text. Author is Ayoub Bassem | Their message | Rule in CLAUDE.md. Set for this repository only (`git config user.name`), not for the whole PC |
+| 2026-12-28 | **Client:** the code goes to a GitHub repository later, and the whole app runs in containers on a server | Their message | They name the repository. Until then nothing is pushed. The plan already fits: P0-11 and P7-01 |
+| 2026-12-28 | **Client:** yes to the repository, `npm ci`, the Docker images and adapting the two skill files | Their message | P0-02, P0-03, P0-11, P0-12 |
 | 2026-12-28 | **Client:** the bright version is light mode, the earlier one is dark mode | *"I like this new bright one"* | The look is decided. DESIGN, PRD 7 |
 | 2026-12-28 | **Client:** six items, four boxes that take turns on the landing page, a simple cart, less of everything | *"it's too crowded"* | REQUIREMENTS 6 lists what was removed. No categories, no search |
 | 2026-12-28 | **Client:** production level with the simplest and cleanest architecture, a reviewer agent after each task for 1 to 2 rounds, very secure, edge cases covered, scalable | Their message | [PHASES, the reviewer](PHASES.md#the-reviewer), ARCHITECTURE 5 and 16 |
@@ -168,8 +173,8 @@ Written down so that nobody believes it was.
 | Microsoft Edge | ✅ Installed | Used for browser tests, nothing to download |
 | Virtualisation | ✅ Switched on | Needed by Docker |
 | WSL | ❌ Missing | [HANDOFF](HANDOFF.md#for-the-client-install-docker) |
-| Docker Desktop | ❌ Missing | The same |
-| Git repository | ❌ Not created | P0-02, after the client's yes |
+| Docker Desktop | ❌ Missing | The same. Installer 4.103.0 in `Downloads\Docker Desktop` |
+| Git repository | ✅ Created | Branch `main`, no remote yet |
 | `.env` | ❌ Not created | P0-04 |
 | Google sign-in | ⏳ Phase 4 | Free. Until then a demonstration sign-in |
 | Browser notification keys (VAPID) | ⏳ Phase 4 | We create them ourselves, free |

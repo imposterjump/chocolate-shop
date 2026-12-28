@@ -4,7 +4,7 @@ How the shop is built, and why. Read [CLAUDE.md](../CLAUDE.md) first for the wor
 
 Facts marked **checked** were verified on 2026-12-27 and 28 in a running test app, the library source, the npm registry or the official documentation. Anything marked **draft** has not been run yet.
 
-**The configuration is not a guess.** All versions below were installed, built and run together, and the result is saved in [reference/starter](reference/starter): settings, languages, security headers, sign-in with roles, database schema with its first migration, linter, tests. A copy of that folder passes 77 tests and 4 browser tests, builds without any settings (as Docker will do) and opens in both languages. Phase 0 starts from it.
+**The configuration is not a guess.** All versions below were installed, built and run together, and the result was moved into this project in Phase 0: settings, languages, security headers, sign-in with roles, database schema with its first migration, linter, tests. It passed 77 tests and 4 browser tests before, builds without any settings (as Docker does) and opens in both languages. The documents call it "the starter".
 
 **Contents:** [1 Overview](#1-overview) · [2 Technology](#2-technology) · [3 What runs where](#3-what-runs-where) · [4 Folders](#4-folders) · [5 Code rules](#5-code-rules) · [6 Data model](#6-data-model) · [7 Core algorithms](#7-core-algorithms) · [8 Sign-in and roles](#8-sign-in-and-roles) · [9 Languages, numbers, dates](#9-languages-numbers-dates) · [10 Photos](#10-photos) · [11 Payments](#11-payments) · [12 Notifications](#12-notifications) · [13 Freshness](#13-freshness) · [14 Background work](#14-background-work) · [15 Security](#15-security) · [16 Scaling](#16-scaling) · [17 Configuration](#17-configuration) · [18 Docker and commands](#18-docker-and-commands) · [19 Backup, export, moving](#19-backup-export-moving) · [20 Testing](#20-testing) · [21 Sample data](#21-sample-data) · [22 Decisions](#22-decisions)
 
@@ -148,7 +148,7 @@ src/
 public/                       icons, sw.js
 ```
 
-**Start from the starter, not from `create-next-app`.** The folder name contains spaces and the folder already has files, so `create-next-app` refuses it, and its defaults differ from our set.
+**Never run `create-next-app` here.** The project began with the starter instead. The folder name contains spaces and the folder already has files, so `create-next-app` refuses it, and its defaults differ from our set.
 
 **Neutral names.** `shop` in `package.json`, `compose.yaml` and for the database, `/shop/<item>` as address. The brand name is not final and must not appear in technical names.
 
@@ -318,7 +318,7 @@ type Translator = ReturnType<typeof createTranslator>;                     // of
 
 ## 6. Data model
 
-The full schema is [prisma/schema.prisma in the starter](reference/starter/prisma/schema.prisma): 21 tables, four of them from Better Auth. The first migration is ready as well and was applied to an empty database (**checked**). It ends with two statements Prisma cannot express: the stock can never be negative, and order numbers start at 1001.
+The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 21 tables, four of them from Better Auth. The first migration is ready as well and was applied to an empty database (**checked**). It ends with two statements Prisma cannot express: the stock can never be negative, and order numbers start at 1001.
 
 ```mermaid
 erDiagram
@@ -553,7 +553,7 @@ An order that comes back this way may be late by now. The team sees that at the 
 | Staff | Email and password at `/admin/login`, invited by the owner | `staff` |
 | Owner | Email and password. The first owner is created by a script | `owner` |
 
-The settings below are in [auth.ts in the starter](reference/starter/src/server/auth.ts) and are proved by `tests/integration/sign-in.test.ts` (**checked**). Phase 4 adds Google and Apple.
+The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `tests/integration/sign-in.test.ts` (**checked**). Phase 4 adds Google and Apple.
 
 - Plugins: `admin` (roles, switching accounts off) and `nextCookies` (must be last).
 - `admin({ defaultRole: 'customer', adminRoles: ['owner'], ac, roles })`. Define `roles` so that `owner` gets create, list, set-role, ban, set-password and session revoke, **without** `impersonate`; `staff` and `customer` get nothing.
@@ -783,7 +783,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Leaked secrets | Only in `.env` (git-ignored) or the host's secret store. The app checks its environment at startup and never logs it |
 | Personal data in logs | Log order numbers and ids, never names, phones, emails or addresses |
 
-The policy is set in [proxy.ts](reference/starter/src/proxy.ts) and works with live reload, the theme script and dialogs (**checked**). The other headers are in `next.config.ts`. Phase 6 looks at both again.
+The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the theme script and dialogs (**checked**). The other headers are in `next.config.ts`. Phase 6 looks at both again.
 
 **Security is part of every task, not a phase.** Each phase file has a table with the threats of that phase, the reviewer checks them, and `/security-review` runs at the end of Phases 3, 4 and 6.
 
@@ -867,7 +867,7 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 
 ## 18. Docker and commands
 
-[compose.yaml](reference/starter/compose.yaml) and [Dockerfile](reference/starter/Dockerfile) are a **draft**: Docker is not installed on this PC yet, so they have not been run. Phase 0 makes them work. What they contain was tested without Docker: the build without settings, the finished package, the database migration, the owner script.
+[compose.yaml](../compose.yaml) and [Dockerfile](../Dockerfile) are a **draft**: Docker is not installed on this PC yet, so they have not been run. Phase 0 makes them work. What they contain was tested without Docker: the build without settings, the finished package, the database migration, the owner script.
 
 Traps:
 
@@ -898,7 +898,7 @@ Traps:
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, on phone and desktop. Ready in [reference/check-glass.mjs](reference/check-glass.mjs) |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 
-**Still to be written:** `prisma/seed.ts` in Phase 0 · `shots`, `test:layout`, `test:glass` in Phase 1 · `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else is in the starter.
+**Still to be written:** `prisma/seed.ts` in Phase 0 · `shots`, `test:layout`, `test:glass` in Phase 1 · `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else exists.
 
 ---
 
@@ -933,7 +933,7 @@ Tests that must exist before launch, because these mistakes cost money. The numb
 | T6 | A delivery window with 1 place left and 5 orders at once: one succeeds | P3A-03 |
 | T7 | Staff cannot open, call or export anything meant for the owner | P2C-02, grows with every admin task |
 | T8 | A guest order appears after signing in with the same email | P4A-02 |
-| T9 | Nobody can sign up with a password, staff cannot make themselves owner, guessing passwords is slowed down, ten phones behind one address can sign in | **exists** in the starter |
+| T9 | Nobody can sign up with a password, staff cannot make themselves owner, guessing passwords is slowed down, ten phones behind one address can sign in | **exists** in `tests/integration/sign-in.test.ts` |
 | T10 | An order of two sizes, the second one sold out: refused, and the stock of the first is unchanged | P3A-02 |
 | T11 | The same key twice at once, with 1 in stock and a code that works once: one order, and **both** answers show it | P3A-03 |
 | T12 | A payment reported twice; after the 30 minutes, with and without stock left; after switching to cash; after the customer cancelled: always the row of [7.8](#78-a-payment-arrives) | P3A-05 |
@@ -948,7 +948,7 @@ Never replace the database with a fake one in these tests; the locking *is* what
 
 ## 21. Sample data
 
-The content is written and lies in [prisma/sample-data.ts of the starter](reference/starter/prisma/sample-data.ts): `ITEMS`, `PHOTOS`, `CODES`, `CLIENTS`. Phase 0 writes `prisma/seed.ts`, which puts it into the database. `npm run db:seed` is safe to run twice: it skips what exists, by `slug`, `code` and `email`. All names, texts and prices are placeholders until the client sends the real range.
+The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data.ts): `ITEMS`, `PHOTOS`, `CODES`, `CLIENTS`. Phase 0 writes `prisma/seed.ts`, which puts it into the database. `npm run db:seed` is safe to run twice: it skips what exists, by `slug`, `code` and `email`. All names, texts and prices are placeholders until the client sends the real range.
 
 | Item | Arabic | Sizes and prices (AED) | Stock | Ground | Notes |
 |---|---|---|---|---|---|

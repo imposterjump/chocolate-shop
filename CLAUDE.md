@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, delivery only. Ar
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: planning is finished and the look is approved (2026-12-28). There is no app code yet.** The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phase 0 is being built.** The look is approved (2026-12-28), the tested configuration is in place, the pages come from Phase 1 on. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 
@@ -32,8 +32,6 @@ The name "LAYL / ليل" and the logo are placeholders. The project folder is st
 When documents disagree: REQUIREMENTS decides what, ARCHITECTURE how, DESIGN how it looks, PAGES what is on a page, the phase file in which order. Correct the wrong one in the same commit.
 
 ## Run it
-
-Works from Phase 0 on. Until then the tested configuration lies in [docs/reference/starter](docs/reference/starter).
 
 ```bash
 # once
@@ -108,7 +106,7 @@ All commands: [ARCHITECTURE 18](docs/ARCHITECTURE.md#18-docker-and-commands).
 ## Ask the client first
 
 - At every gate between two phases. Stop there and wait for their yes.
-- Before the first commit, before pushing anything anywhere, before installing or downloading something that is not in the starter.
+- Before the first commit, before pushing anything anywhere, before installing or downloading something that is not in `package.json` or `compose.yaml`.
 - Before deleting or changing files we did not create. `.agent`, `.claude` and `.vs` are theirs; only `.claude/agents/code-reviewer.md` is ours.
 - When a requirement is wrong or contradicts another. One clear question with a recommendation.
 

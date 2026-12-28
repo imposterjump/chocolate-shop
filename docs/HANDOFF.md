@@ -16,7 +16,7 @@ The state right now, for whoever continues. **Rewritten at the end of every sess
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
 | **How to build each task, step by step** | [phases/](phases/), start with [0-foundation.md](phases/0-foundation.md) |
 | The look, approved on 2026-12-28 | [design/preview.html](design/preview.html): bright white chocolate is light mode, dark chocolate is dark mode |
-| A tested configuration to start from | [reference/starter](reference/starter): settings, database, sign-in, all texts in both languages, colours, sample data |
+| The tested configuration ("the starter"), since P0-03 in the project root | [package.json](../package.json), [schema.prisma](../prisma/schema.prisma), `src/`, `messages/`: settings, database, sign-in, all texts in both languages, colours, sample data |
 | The agent that checks your work | [.claude/agents/code-reviewer.md](../.claude/agents/code-reviewer.md) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"*.
@@ -71,7 +71,7 @@ Docker is the box the shop runs in. It needs one feature of Windows (WSL) and on
 1. Right-click the Start button, choose **Terminal (Admin)**, confirm with Yes.
 2. Type this and press Enter: `wsl --install --no-distribution`
 3. **Restart the PC.**
-4. Download **Docker Desktop for Windows (x86_64)** from [docs.docker.com](https://docs.docker.com/desktop/setup/install/windows-install/) and run the installer. Keep every suggested option.
+4. Open the folder **Downloads → Docker Desktop** and run **Docker Desktop Installer.exe**. It was downloaded from docker.com on 2026-12-28 and its signature was checked. Keep every suggested option.
 5. Start Docker Desktop and accept its terms. An account is not needed, choose "Skip". Wait until it says that the engine is running.
 6. Tell the agent: "Docker is ready." It checks the rest.
 
@@ -91,7 +91,6 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 
 - **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknowns are Docker and real phones, above all Safari on an iPhone. Both come early on purpose.
 - The preview shows how it looks and moves, PAGES says what is on a page. The differences are [listed there](PAGES.md#not-in-the-preview).
-- `docs/reference/starter` has files that start with a dot. `cp -r docs/reference/starter/. .` takes them along, `cp -r docs/reference/starter/* .` does not.
 - The reviewer is loaded when a session starts. If it is not in your list of agents, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer).
 - `npm run db:reset` deletes everything in the local database. Prisma asks an agent for the client's yes each time. You hardly ever need it.
 - Check the documents after changing them: `node docs/reference/check-docs.mjs`.

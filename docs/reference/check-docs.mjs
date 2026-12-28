@@ -79,7 +79,7 @@ for (const file of files)
   for (const [id] of read(file).matchAll(/\bP\d[A-C]?-\d\d\b/g)) if (!taskIds.includes(id)) problems.push(`${short(file)}: task ${id} does not exist`);
 
 // Text keys such as `cart.toFree` or `home.who.*` exist in messages/en.
-const texts = ['messages/en', 'docs/reference/starter/messages/en'].map((f) => resolve(root, f)).find((f) => existsSync(f));
+const texts = resolve(root, 'messages/en');
 const areas = Object.fromEntries(globSync('*.json', { cwd: texts }).map((f) => [f.slice(0, -5), JSON.parse(read(resolve(texts, f)))]));
 for (const file of files)
   for (const [, area, path] of read(file).replace(/^```[\s\S]*?^```/gm, '').matchAll(/`([a-z]+)\.([A-Za-z_]+(?:\.[A-Za-z_]+)*)(?:\.?\*)?`/g)) {
