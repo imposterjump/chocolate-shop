@@ -107,7 +107,7 @@ All commands: [ARCHITECTURE 18](docs/ARCHITECTURE.md#18-docker-and-commands).
 
 - At every gate between two phases. Stop there and wait for their yes.
 - Before the first commit, before pushing anything anywhere, before installing or downloading something that is not in `package.json` or `compose.yaml`.
-- Before deleting or changing files we did not create. `.agent`, `.claude` and `.vs` are theirs; only `.claude/agents/code-reviewer.md` is ours.
+- Before deleting or changing files we did not create. `.agent`, `.claude` and `.vs` are theirs; in `.claude` only `agents/code-reviewer.md` and the skills `code-review` and `update-docs` are ours.
 - When a requirement is wrong or contradicts another. One clear question with a recommendation.
 
 Everything else: decide, write it down, go on. They write in Arabic or English. Answer in English, in plain words, and show results as a page or a picture instead of describing them.
@@ -120,7 +120,8 @@ Everything else: decide, write it down, go on. They write in Arabic or English. 
 | `senior-frontend`, `senior-backend`, `database-designer`, `senior-qa` | Checklists for their area. They assume other tools (Jest, REST, npm generators). Ours win |
 | `dataviz` | Before the first line of chart code |
 | `security-review` | End of Phases 3, 4 and 6 |
-| `code-review`, `update-docs` | **Do not use them.** Written for another project (MongoDB, other rules) until task P0-12 has adapted them. The reviewer is the *agent* `code-reviewer` |
+| `code-review` | After every task. It starts the *agent* `code-reviewer`, which does the work |
+| `update-docs` | After every task, and at the end of a session or phase |
 | `epic-design` | Single techniques only. Its taste is much louder than ours |
 
 Not needed here: `agent-designer`, `agent-workflow-designer`, `mcp-server-builder`, `rag-architect`, `senior-data-engineer`. `senior-fullstack` and `senior-architect` only for a second opinion, never to generate a project.

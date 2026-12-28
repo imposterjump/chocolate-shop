@@ -126,7 +126,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [ ] | P0-09 | Sample data | | M | 1× |
 | [ ] | P0-10 | The list of six | | S | 1× |
 | [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
-| [ ] | P0-12 | Reviewer tried out, two old skills adapted | NFR-MNT-02, NFR-REL-06 | S | – |
+| [~] | P0-12 | Reviewer tried out, two old skills adapted. *The skills are adapted (2026-12-28). The reviewer on the whole phase comes after P0-11* | NFR-MNT-02, NFR-REL-06 | S | – |
 | [ ] | P0-13 | Phase review, gate 0, hand over | NFR-MNT-04 | S | phase |
 
 ### Phase 1: The look

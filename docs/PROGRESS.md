@@ -13,7 +13,7 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | Phase | State | Gate |
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
-| 0 Foundation | **Started on 2026-12-28.** What needs no database goes on, the rest waits for Docker | |
+| 0 Foundation | **Started on 2026-12-28.** Done: P0-02, 03, 04, 06, 07 and the skills of P0-12. The rest waits for Docker | |
 | 1 The look | Not started | |
 | 2 The range | Not started | |
 | 3 Ordering | Not started | |
@@ -30,7 +30,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | What | Why | Who can solve it | Since |
 |---|---|---|---|
-| P0-05, P0-08 to P0-13 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. The installer lies in the Downloads folder of the PC, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
+| P0-05, P0-08 to P0-11, the reviewer on the whole phase (P0-12), P0-13 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. The installer lies in the Downloads folder of the PC, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
 | End of Phase 1 | One iPhone and one Android phone are needed for P1-13 | Client | 2026-12-27 |
 | P7-01 to P7-05 | Domain, server, email service, Apple membership, gateway, photos, legal texts. Full list in [PRD 8](PRD.md#8-what-we-need-from-the-client) | Client | 2026-12-27 |
 
@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P0-12, second half:** `.claude/skills/code-review` and `update-docs` adapted to this project | `code-review` points to the agent, `update-docs` names our files and when each is written. Before that they asked for MongoDB, a delivery company and Egyptian pounds. The old versions are in the first commit. `update-docs` was started and followed for this commit. Right after the change the session still gave out the old text, a few minutes later the new one. `code-review` is listed with its new description, not started yet. Reviewer: not needed (–) |
 | 2026-12-28 | **P0-07** `src/lib/result.ts`, `limits.ts`, `types.ts`, with a test for `settle` | The compiler compared every type with the contract in ARCHITECTURE 5: no difference. `PhotoRow` is missing on purpose and comes with the photo service, because `types.ts` must not load the database client. An error code without a text does not compile. Reviewer: 1 round, 0 must, 0 should, 1 note (the name in chocolate has 20 characters, not letters), solved |
 | 2026-12-28 | **P0-06** `src/lib`: `money`, `digits`, `phone`, `dates`, `when`, `slug`, `csv`, each with its test. `types.ts` begins with `Translator` | 105 new tests, 175 in all. Ten mistakes made on purpose, all noticed. Reviewer: 2 rounds, 0 must, 5 should (Arabic thousands mark in prices, text keys not checked, time zone not proved, zero in brackets in phone numbers, limits of phone numbers without a test), 2 notes, all solved. **To know:** `(0)` is left out of every number, so an Italian landline written as `+39 (0)6` loses a zero it needs. Accepted |
 | 2026-12-28 | **Checked early for P0-11, without Docker:** a fresh clone of P0-03 in a folder with a space, `npm ci`, build without any settings, start of the finished package | Build green, no `.env` in the package. Without a database: health check 503, page 500 without technical words, unknown address 404. `BETTER_AUTH_SECRET` missing, or the demonstration sign-in in production: the app ends with code 1 and says which setting. Security headers are there |
@@ -162,6 +163,7 @@ Written down so that nobody believes it was.
 | The starter on a real PostgreSQL server. So far a small stand-in with one connection was used | P0-05 |
 | The reviewer as the agent `code-reviewer`. So far a general agent followed its file, because agents are loaded when a session starts. It found real mistakes in P0-06 | P0-12 |
 | The integration tests in New York time, set in P0-06 | P0-05 |
+| The skill `code-review`, started as a skill | P0-08, the next task with a review |
 | Several buyers at the same moment: the method is standard, our code for it does not exist yet | P3A-03 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping. So far only phone sizes in Edge | P1-13 |
 | Safari and Firefox | P1-10, P6-05 |
@@ -195,6 +197,17 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2026-12-28 · Phase 0 begun, up to where Docker is needed
+
+**Done:**
+- P0-02, P0-03, P0-04, P0-06, P0-07 and the second half of P0-12, one commit each. Docker Desktop downloaded, not installed.
+- Checked early, from a fresh clone: the app builds without any settings and refuses to start with wrong ones.
+
+**Not done, next:** P0-05, as soon as Docker is there. See [HANDOFF](HANDOFF.md).
+
+**Not checked:** everything that needs the database, that is the 7 integration tests, the 4 browser tests and everything in Docker.
+
 
 ### Session: 2026-12-28 · Version 2 approved, plan written for the executor
 

@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, in the middle of Phase 0. Everything that needs no Docker is done, except the two old skills.*
+*Last update: 2026-12-28, in the middle of Phase 0. Everything that needs no Docker is done.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 | Done and committed | Waits for Docker |
 |---|---|
-| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits | P0-05 database and mail · P0-08 photos · P0-09 sample data · P0-10 the list of six · P0-11 the app in Docker · P0-12, the reviewer on the whole phase. Its second half, the two old skills, needs no Docker and is next · P0-13 gate 0 |
+| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-12, second half: the two old skills | P0-05 database and mail · P0-08 photos · P0-09 sample data · P0-10 the list of six · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
 There is no page to look at yet, only a placeholder. The code so far is in `src/lib` (new) and in what the starter brought: settings, languages, sign-in, database schema, all texts, colours.
 
@@ -46,7 +46,7 @@ Until P0-05 is done, "check is green" means everything in `npm run check`, but w
 1. A git repository in this folder. **Nothing is uploaded** until they name the GitHub repository.
 2. `npm ci`, the packages of `package-lock.json`.
 3. Downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world`.
-4. Adapting the two skills `code-review` and `update-docs`.
+4. Adapting the two skills `code-review` and `update-docs`. Done.
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -75,7 +75,7 @@ None of them stops Phase 0, 1 or 2. **Ask the first three when Phase 3 begins.**
 | 4 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
 | 5 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
 | 6 | The real name, logo, six items and photos | Placeholders until then | Phase 7 |
-| 7 | The address of the GitHub repository, and whether it is private | Private | When they want the code there |
+| 7 | The address of the GitHub repository, and whether it is private. `CLAUDE.md` and the folder `.claude` are part of the project, so everybody who can open the repository sees them. Keep them in, or leave them out? | Private, and keep them in: the next agent needs them | Before the first upload |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 
@@ -90,7 +90,7 @@ Docker is the box the shop runs in, here and later on the server. It needs one f
 3. **Restart the PC.**
 4. Open the folder **Downloads → Docker Desktop** and run **Docker Desktop Installer.exe**. It was downloaded from docker.com on 2026-12-28 and its signature was checked. Keep every suggested option.
 5. Start Docker Desktop and accept its terms. An account is not needed, choose "Skip". Wait until it says that the engine is running.
-6. Tell the agent: "Docker is ready." It checks the rest.
+6. The restart closes the session. Start a new one in this folder and write: **"Docker is ready. Read docs/HANDOFF.md and go on with Phase 0."** The agent checks the rest.
 
 Docker Desktop is free for companies with fewer than 250 employees **and** less than 10 million US dollars of yearly revenue ([terms](https://docs.docker.com/subscription/desktop-license/)).
 
