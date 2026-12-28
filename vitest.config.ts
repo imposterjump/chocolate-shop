@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { testDatabaseUrl } from './tests/test-database.ts';
 
+// Far away from Dubai on purpose. On a PC in the UAE a function that uses the computer's own time would pass every test.
+process.env.TZ = 'America/New_York';
+
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,

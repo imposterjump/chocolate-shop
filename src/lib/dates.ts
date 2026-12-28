@@ -1,0 +1,38 @@
+import type { Locale } from '@/i18n/routing';
+
+// Dubai is UTC+4 all year, there is no summer time (BR-24). A day is a text such as 2026-12-28,
+// a time of day is minutes after midnight. Nothing here depends on the time zone of the computer.
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+const DUBAI = 4 * 60 * MINUTE;
+
+/** For @db.Date columns: midnight UTC of that day. */
+export const dayToDb = (day: string) => new Date(`${day}T00:00:00Z`);
+export const dayFromDb = (date: Date) => date.toISOString().slice(0, 10);
+
+export const dubaiDay = (at: Date) => dayFromDb(new Date(at.getTime() + DUBAI));
+export const dubaiMinute = (at: Date) => Math.floor(((at.getTime() + DUBAI) % DAY) / MINUTE);
+export const atDubai = (day: string, minute: number) => new Date(dayToDb(day).getTime() + minute * MINUTE - DUBAI);
+
+export const addDays = (day: string, n: number) => dayFromDb(new Date(dayToDb(day).getTime() + n * DAY));
+/** 0 = Monday */
+export const weekday = (day: string) => (dayToDb(day).getUTCDay() + 6) % 7;
+
+/** 970 is "4:10 pm", 960 is "4 pm". A delivery time may end at 1440, midnight. */
+export function showClock(minute: number, locale: Locale): string {
+  const hour = Math.floor(minute / 60) % 24;
+  const rest = minute % 60;
+  const half = hour < 12 ? { en: 'am', ar: 'ص' } : { en: 'pm', ar: 'م' };
+  return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''} ${half[locale]}`;
+}
+
+/** "28 December", with the year only if it is not this year. */
+export function showDay(day: string, locale: Locale, now: Date): string {
+  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: day.slice(0, 4) === dubaiDay(now).slice(0, 4) ? undefined : 'numeric',
+    timeZone: 'UTC',
+    numberingSystem: 'latn',
+  }).format(dayToDb(day));
+}

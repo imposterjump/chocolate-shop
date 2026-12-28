@@ -142,7 +142,7 @@ src/
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, slug, csv, env, result, limits, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, env, result, types, limits, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -311,7 +311,7 @@ type PlaceOrderInput = {
 type OrderFacts = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; isLate: boolean };
 type StatusEffects = { stock: 'GIVE_BACK' | 'TAKE' | null; payment: 'PAID' | 'UNPAID' | null; becomesCash: boolean; needsNewTime: boolean; tellByDefault: boolean };
 type PhotoRow = ProductImage;                                              // the row as Prisma returns it
-type Translator = ReturnType<typeof createTranslator>;                     // of next-intl, works in pages and emails
+type Translator = ReturnType<typeof createTranslator<Messages>>;           // of next-intl, works in pages and emails. Without <Messages> any key would compile
 ```
 
 ---

@@ -118,9 +118,9 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [!] | P0-01 | Check the PC. *Everything is there except WSL and Docker. The installer is downloaded, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker)* | | S | – |
 | [x] | P0-02 | Version control · 2026-12-28 | | S | – |
 | [x] | P0-03 | Move the starter into the project · 2026-12-28 | NFR-MNT-03 | S | – |
-| [ ] | P0-04 | Settings in `.env` | NFR-SEC-04 | S | – |
+| [x] | P0-04 | Settings in `.env` · 2026-12-28 | NFR-SEC-04 | S | – |
 | [ ] | P0-05 | Database and mail | | S | – |
-| [ ] | P0-06 | Small helpers with tests | BR-01, 14, 24 | M | 1× |
+| [x] | P0-06 | Small helpers with tests · 2026-12-28 | BR-01, 14, 24 | M | 1× |
 | [ ] | P0-07 | Contracts: results, errors, types, limits | NFR-MNT-01 | S | 1× |
 | [ ] | P0-08 | Photo service and photo address | FR-AMN-09, NFR-PRF-04 | M | 2× |
 | [ ] | P0-09 | Sample data | | M | 1× |

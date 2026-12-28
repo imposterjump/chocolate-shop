@@ -98,7 +98,7 @@ Never calculate with decimals: `readMoney` splits the text at the point and join
 | `isUaeMobile(phone): boolean` (`BR-14`) | `/^\+9715\d{8}$/` |
 | `showPhone(phone): string` | `+971501234567` → `+971 50 123 4567`, foreign numbers unchanged |
 
-Foreign numbers need a `+` or `00` and 8 to 15 digits. Remove spaces, dashes, brackets and invisible direction marks (U+200E, U+200F, U+202A to U+202E) first: they come along when a number is copied from WhatsApp.
+Foreign numbers need a `+` or `00` and 8 to 15 digits. A number that starts with 971 but lacks digits or has a zero too many is refused, it is not foreign. The `(0)` in `+44 (0)7911 123456` is left out. Remove spaces, dashes, brackets and invisible direction marks (U+200E, U+200F, U+202A to U+202E) first: they come along when a number is copied from WhatsApp.
 
 **`dates.ts`** · Dubai is UTC+4 all year (`BR-24`), so there is no date package.
 
@@ -111,11 +111,11 @@ export const weekday = (day: string): number          // 0 = Monday, for the cal
 export const dayToDb = (day: string): Date            // for @db.Date columns: midnight UTC of that day
 export const dayFromDb = (date: Date): string
 export const showClock = (minute: number, locale): string   // 970 → '4:10 pm' / '4:10 م', 960 → '4 pm' / '4 م'
-export const showDay = (day: string, locale): string         // '28 December' / '28 ديسمبر', with the year only if it is not this year
+export const showDay = (day: string, locale, now: Date): string   // '28 December' / '28 ديسمبر', with the year only if it is not this year. It is told what now is, otherwise it could not be tested
 ```
 
 Must be tests: 2026-12-31 20:30 UTC is 2027-01-01 in Dubai · 2026-12-28 19:59:59 UTC is still the 28th, 20:00:00 is the 29th · 28 February 2027 plus 1 · `dayFromDb(dayToDb(x)) === x` · `showClock(0)` is `12 am`, `showClock(720)` is `12 pm`.
-Use `Intl.DateTimeFormat` with `timeZone: 'UTC'` on already shifted dates and `numberingSystem: 'latn'`. Do not rely on the time zone of the computer: run the tests once with `TZ=America/New_York`.
+Use `Intl.DateTimeFormat` with `timeZone: 'UTC'` on already shifted dates and `numberingSystem: 'latn'`. Do not rely on the time zone of the computer: `vitest.config.ts` runs all tests in New York, so that a mistake shows on a PC in Dubai too.
 
 **`when.ts`** · one function that says a delivery time in words, used by item, checkout, order, admin and emails:
 ```ts
@@ -236,7 +236,7 @@ Reviewer on the whole phase (compare with the first commit, there is no tag yet)
 | Database not there yet when the app starts | `/api/health` answers 503, the app recovers by itself | Stop `db`, look, start it |
 | Arabic or Persian digits, copied invisible marks | Read correctly | Unit tests `digits`, `phone` |
 | Midnight, end of the year, 29 February 2028 | Right Dubai day | Unit tests `dates` |
-| The PC has another time zone | Same result | Tests with `TZ=America/New_York` |
+| The PC has another time zone | Same result | All tests run in New York (`vitest.config.ts`) |
 | Broken, huge, animated or disguised picture | `VALIDATION`, nothing stored | Tests `photos` |
 | A name without Latin letters | Address `item`, later `item-2` | Unit test `slug`, P2C-04 |
 | Seed or owner script run twice | Nothing doubled | Run twice |
