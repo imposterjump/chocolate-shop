@@ -152,7 +152,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 8. zod schema `orderSchema` in `lib/order-schema.ts`, used by the form **and** the action. A pickup needs neither address nor recipient. Messages from `checkout.missing.*`.
 9. Errors appear after pressing "Place order", and per field after leaving it once it was wrong. Never while typing the first time.
 
-**Edge cases:** all of PAGES 3.5 · delivery, pickup and back with everything typed · a chosen time that is not possible the other way (the earliest one is selected) · the page was open for hours and the chosen time is too soon by now · the browser fills in `+971 50 123 4567` or an address with a line break · Arabic name in the English page · going to the cart and back · reload in the middle.
+**Edge cases:** all of PAGES 3.5 · delivery, pickup and back with everything typed · a chosen time that is not possible the other way (the earliest one is selected) · the page was open for hours and the chosen time is too soon by now · the browser fills in `+971 50 123 4567` or an address with a line break · somebody comes back from another address and the browser puts back fields we do not know of · Arabic name in the English page · going to the cart and back · reload in the middle.
 **Commit:** `P3B-02 checkout, delivery or pickup (FR-CHK-01 to 06, 16)`
 
 ### P3B-03 · Checkout: code, amounts, placing the order

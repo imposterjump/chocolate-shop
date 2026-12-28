@@ -51,7 +51,7 @@
   },
   "note": {
     "soldOut": "Sold out",
-    "left": "Only {count} left",
+    "left": "Only {count, plural, one {# box} other {# boxes}} left",
     "new": "New",
     "mostOrdered": "Most ordered",
     "noPhoto": "No photo yet"

@@ -56,7 +56,7 @@ export const ITEMS: Item[] = [
     stagePosition: 1,
     daysOnline: 90,
     priceFils: 16500,
-    stock: 24,
+    stock: 60, // more than one order can have
     photos: ['evening', 'ganache', 'raspberry'],
   },
   {
@@ -112,7 +112,7 @@ export const ITEMS: Item[] = [
     stagePosition: null,
     daysOnline: 60,
     priceFils: 14000,
-    stock: 3, // the one that says "Only 3 left"
+    stock: 3, // the one that says "Only 3 boxes left"
     photos: ['raspberry', 'raspberry-cut'],
   },
   {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { oldPriceOf, pickBoxes } from '@/server/rules/shop';
+import { isRare, oldPriceOf, pickBoxes } from '@/server/rules/shop';
 
 const item = (
   slug: string,
@@ -58,4 +58,9 @@ describe('the boxes of the landing page (BR-17)', () => {
 test('an old price counts only when it was higher (BR-22)', () => {
   const old = (compareAtFils: number | null) => oldPriceOf({ priceFils: 13500, compareAtFils });
   expect([15000, 13500, 12000, null].map(old)).toEqual([15000, null, null, null]);
+});
+
+test('"Only n boxes left" from the warning level on, and not when it is sold out', () => {
+  expect([0, 1, 5, 6].map((stock) => isRare({ stock, lowStockAt: 5 }))).toEqual([false, true, true, false]);
+  expect(isRare({ stock: 1, lowStockAt: 0 })).toBe(false);
 });

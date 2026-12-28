@@ -78,6 +78,18 @@ test('the whole row can be pressed, but not one that does not fit', async ({ pag
   await expect(codes.getByRole('radio', { name: 'WELCOME10' })).toBeChecked();
 });
 
+test('after Back from another address nothing is marked that the page does not know of', async ({ page }) => {
+  const time = page.getByRole('group', { name: 'Time' });
+  const pickup = page.getByRole('radio', { name: /Pickup/ });
+  await time.getByText('18:00').click();
+  await pickup.locator('..').click();
+  await expect(pickup).toBeChecked();
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(time.getByRole('radio', { name: '15:00' })).toBeChecked();
+  await expect(pickup).not.toBeChecked();
+});
+
 test('a row with nothing to choose has no control', async ({ page }) => {
   const row = page.locator('.option', { hasText: 'A box of 15 pieces' });
   await expect(row).toBeVisible();
@@ -128,9 +140,10 @@ test('what is chosen can be seen in high contrast mode', async ({ page }) => {
 test('at the limit the plus stays and says why', async ({ page }) => {
   const quantity = page.getByRole('group', { name: 'Quantity' }).first();
   const more = quantity.getByRole('button', { name: 'One more' });
-  for (let i = 0; i < 3; i++) await more.click();
+  for (let i = 0; i < 2; i++) await more.click();
+  await more.press('Enter');
   await expect(quantity.getByRole('status')).toHaveText('3');
-  await expect(page.getByText('Only 3 left')).toBeVisible();
+  await expect(page.getByText('Only 3 boxes left')).toBeVisible();
   await expect(more).toBeFocused();
 });
 

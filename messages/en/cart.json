@@ -10,7 +10,7 @@
   "removed": "{name} removed.",
   "changeLine": "Change {name}",
   "problem": {
-    "left": "Only {count} left.",
+    "left": "Only {count, plural, one {# box} other {# boxes}} left.",
     "take": "Take {count}",
     "soldOut": "Sold out.",
     "gone": "No longer in the shop.",

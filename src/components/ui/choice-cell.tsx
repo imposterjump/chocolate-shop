@@ -17,6 +17,7 @@ export function ChoiceCell({ label, above, reason, onChange, ...input }: Props) 
     <label className={above ? 'cell [--cell-h:72px]' : 'cell'}>
       <input
         type="radio"
+        autoComplete="off" // see OptionRow
         {...input}
         className="sr-only"
         aria-disabled={reason ? true : undefined}

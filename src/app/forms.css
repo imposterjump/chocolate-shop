@@ -88,7 +88,7 @@
   }
 }
 
-/* Delivery or pickup on phones: side by side, name above price */
+/* Delivery or pickup on phones: side by side, the names in one line, the prices in the next */
 @utility option-cells {
   @media (width >= 901px) {
     border-bottom: 1px solid var(--hair);
@@ -96,13 +96,13 @@
 
   @media (width < 901px) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(4.875rem, 1fr)); /* larger text gets fewer cells in a row */
     gap: 8px;
 
     > .option {
       position: relative;
       flex-direction: column;
-      justify-content: center;
+      justify-content: start;
       gap: 1px;
       min-height: 66px;
       padding: 8px 4px;
@@ -111,8 +111,11 @@
       text-align: center;
 
       > span:first-of-type {
-        flex: none;
-        padding: 0;
+        display: contents;
+      }
+
+      small {
+        order: 1;
       }
 
       &:has(:checked) {
@@ -121,9 +124,14 @@
         background: var(--lift);
       }
 
+      /* Not seen, but as large as its cell for screen readers. The words behind it are what is pressed */
       input {
         position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         opacity: 0;
+        pointer-events: none;
       }
     }
   }
@@ -180,7 +188,7 @@
   min-height: var(--cell-h, 60px);
   padding: 4px 6px;
   border: 1px solid var(--line);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.35;
   text-align: center;
   font-variant-numeric: tabular-nums;

@@ -1,6 +1,6 @@
 {
   "VALIDATION": "Something is missing or not right. Look at the marked fields.",
-  "OUT_OF_STOCK": "{name}: {count, plural, =0 {just sold out} other {only # left}}.",
+  "OUT_OF_STOCK": "{name}: {count, plural, =0 {just sold out} one {only # box left} other {only # boxes left}}.",
   "PRICE_CHANGED": "The total has changed. Please look at it once more.",
   "SLOT_FULL": "This time just filled up. Please choose another one.",
   "SLOT_UNAVAILABLE": "This time is no longer available. Please choose another one.",

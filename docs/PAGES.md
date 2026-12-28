@@ -119,7 +119,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | Rule changed to "free from 1 item" or fee 0 | `home.who.free` |
 
 ### 3.2 A tile of the grid
-Photo on tile colour, name, price. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
+Photo on tile colour, name, price. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 boxes left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
 
 ### 3.3 One chocolate · `/shop/[slug]`
 **For:** choosing with full certainty about price, content and time. **Main action:** Add to cart. **IDs:** `FR-ITM-01` to `09`.
@@ -140,9 +140,9 @@ Nothing below the stage except the footer. The browser's title and the picture f
 | Added | One ring runs through the liquid (0.9 s), then `/cart` opens with the same chocolate on its stage. It looks as if only the slab had changed |
 | Card ticked, text empty | Allowed: an empty card is sent along, the slip says "Blank card" |
 | Opened from the cart (`?line=<id>`) | Name, extras and quantity are filled in, "Make it a gift" is open if something in it is used. The button says "Save changes" and leads back to the cart |
-| Only n left | "Only 2 left" under the row with the price, at or below the warning level |
+| Only n boxes left | "Only 2 boxes left" under the row with the price, at or below the warning level |
 | Sold out | "Sold out" instead of the price, `item.soldOut` instead of button and quantity, with up to three available items as small tiles |
-| Quantity at the limit | "Only 2 left" or `item.limit`, the plus stays where it is |
+| Quantity at the limit | "Only 2 boxes left" or `item.limit` above the bar as soon as it is reached. The plus stays where it is and turns pale |
 | No time for a delivery possible at all | `item.noDelivery` with the phone number. If pickup is possible: its earliest time instead, and the button stays |
 | Hidden or removed item | `item.gone.*` with the grid of the others. Answer code 404 |
 
@@ -162,7 +162,7 @@ Stage with the chocolate added last. The slab is as high as its content. On phon
 | Empty | `cart.emptyTitle`, `cart.emptyText`, **See all chocolates** |
 | Line removed | "The Evening Box removed. **Undo**" in its place, at the same height |
 | Last line removed | The "Undo" stays, no total, no Checkout |
-| Less in stock | On the line: "Only 2 left. **Take 2**" |
+| Less in stock | On the line: "Only 2 boxes left. **Take 2**" |
 | Sold out, gone | On the line: "Sold out. **Continue without it**" |
 | Price changed | On the line: `cart.problem.price`, once. The new price is remembered as seen |
 | Checkout pressed with an open problem | `cart.problem.first`, the first marked line scrolls into view and gets the focus |
@@ -197,7 +197,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 |---|---|
 | A field is missing | The message under each empty field, the page moves to the first one, which gets the focus |
 | Total changed meanwhile | `checkout.changed` with both totals above the button, which now says "Place order for 363" |
-| An item sold out meanwhile | The line in the last look opens with "Only 2 left. **Take 2**" or "Sold out. **Continue without it**", the new total at once |
+| An item sold out meanwhile | The line in the last look opens with "Only 2 boxes left. **Take 2**" or "Sold out. **Continue without it**", the new total at once |
 | The time filled up | The times are shown again with `errors.SLOT_FULL` |
 | The 24 hours are no longer reached, because the form was open for a while | The times are shown again with `errors.SLOT_TOO_SOON`, the next possible one is selected. Nothing typed is lost |
 | Nothing can be delivered in the next 30 days | `item.noDelivery` at the times. If pickup is possible, it can be chosen above |
@@ -418,7 +418,7 @@ One thing has one name, everywhere.
 | Make it a gift | اجعلها هدية | Personalise |
 | Gift ribbon, Greeting card | شريط هدية، بطاقة تهنئة | Add-ons |
 | Sold out | نفدت الكمية | Out of stock, Unavailable |
-| Only 3 left | بقيت 3 فقط | Hurry |
+| Only 3 boxes left | بقيت 3 علب فقط | Hurry |
 | Delivery | التوصيل | Shipping |
 | Pickup, the branch | الاستلام من الفرع، الفرع | Click and collect, Store |
 | The earliest time | أقرب موعد | As soon as possible, ASAP |

@@ -4,8 +4,19 @@ import { routing } from './i18n/routing';
 
 const language = createMiddleware(routing);
 
+/** PostgreSQL cannot hold the character with the number 0, and Next.js fails at a % that stands for nothing. */
+function isBroken({ url, nextUrl }: NextRequest) {
+  try {
+    return url.includes('%00') || !decodeURIComponent(nextUrl.pathname);
+  } catch {
+    return true;
+  }
+}
+
 /** Sends visitors to /en or /ar and sets the security policy. It never decides who may see a page. */
 export default function proxy(request: NextRequest) {
+  if (isBroken(request)) return new Response(null, { status: 400 });
+
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const evalInDev = process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : '';
   const policy = [
@@ -27,4 +38,5 @@ export default function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/((?!api|media|_next|.*\\..*).*)'] };
+// Everything but files, and below a language there are none: /ar/a.b is a page that does not exist
+export const config = { matcher: ['/((?!api|media|_next|.*\\..*).*)', '/(en|ar)/:path*'] };

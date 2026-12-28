@@ -16,3 +16,8 @@ export const getShop = cache(() =>
     include: { images: { ...images, take: 1 } },
   }),
 );
+
+/** One item with all its photos. Null if it was hidden, removed or never existed. */
+export const getItem = cache((slug: string) =>
+  db.product.findUnique({ where: { slug, ...isInShop }, include: { images } }),
+);

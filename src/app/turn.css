@@ -50,3 +50,14 @@
     animation: sink 1.15s cubic-bezier(0.62, 0, 0.82, 0.12) reverse both;
   }
 }
+
+/* A photo with its own background has no liquid to sink into, it only becomes clear */
+.piece-fill:is(.sinks, .rises) > img {
+  animation-name: clear;
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}

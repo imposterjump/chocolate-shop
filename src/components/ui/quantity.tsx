@@ -1,14 +1,9 @@
 import { useTranslations } from 'next-intl';
 
-type Props = {
-  value: number;
-  max: number;
-  onChange: (value: number) => void;
-  /** Plus was pressed although there is no more. Say why */
-  onLimit: () => void;
-};
+type Props = { value: number; max: number; onChange: (value: number) => void };
 
-export function Quantity({ value, max, onChange, onLimit }: Props) {
+/** Whoever uses it says why there cannot be more, as soon as value is max. */
+export function Quantity({ value, max, onChange }: Props) {
   const t = useTranslations('common.step');
   return (
     <fieldset aria-label={t('quantity')} className="inline-flex min-w-0 items-center tabular-nums">
@@ -17,7 +12,7 @@ export function Quantity({ value, max, onChange, onLimit }: Props) {
         aria-label={t('less')}
         aria-disabled={value <= 1 || undefined}
         onClick={() => value > 1 && onChange(value - 1)}
-        className="size-11 text-xl leading-none aria-disabled:opacity-45"
+        className="size-11 pb-1.25 text-xl leading-none aria-disabled:opacity-45"
       >
         −
       </button>
@@ -25,8 +20,9 @@ export function Quantity({ value, max, onChange, onLimit }: Props) {
       <button
         type="button"
         aria-label={t('more')}
-        onClick={() => (value < max ? onChange(value + 1) : onLimit())}
-        className="size-11 text-xl leading-none"
+        aria-disabled={value >= max || undefined}
+        onClick={() => value < max && onChange(value + 1)}
+        className="size-11 pb-1.25 text-xl leading-none aria-disabled:opacity-45"
       >
         +
       </button>

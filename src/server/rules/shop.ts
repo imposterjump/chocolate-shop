@@ -5,6 +5,10 @@ import 'server-only';
 
 type Item = { stagePosition: number | null; stock: number; images: { isCutout: boolean }[] };
 
+/** "Only 2 boxes left", from the number on that the owner has set. */
+export const isRare = ({ stock, lowStockAt }: { stock: number; lowStockAt: number }) =>
+  stock > 0 && stock <= lowStockAt;
+
 /** The old price, only if the item is really on offer (BR-22). */
 export const oldPriceOf = ({ priceFils, compareAtFils }: { priceFils: number; compareAtFils: number | null }) =>
   compareAtFils && compareAtFils > priceFils ? compareAtFils : null;

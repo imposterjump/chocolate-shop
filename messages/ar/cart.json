@@ -10,7 +10,7 @@
   "removed": "أُزيل من السلة: {name}.",
   "changeLine": "تعديل {name}",
   "problem": {
-    "left": "{count, plural, zero {نفدت الكمية.} one {بقيت واحدة فقط.} two {بقيت اثنتان فقط.} few {بقيت # فقط.} many {بقيت # فقط.} other {بقيت # فقط.}}",
+    "left": "{count, plural, zero {نفدت الكمية.} one {بقيت علبة واحدة فقط.} two {بقيت علبتان فقط.} few {بقيت # علب فقط.} many {بقيت # علبة فقط.} other {بقيت # علبة فقط.}}",
     "take": "خذ {count}",
     "soldOut": "نفدت الكمية.",
     "gone": "لم تعد في المتجر.",

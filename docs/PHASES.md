@@ -142,7 +142,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P1-06 | Frame of the shop: header, phone menu, footer · 2026-12-29 | FR-LNG-02 to 07 | L | 1× |
 | [x] | P1-07 | Page changes, focus, not found, error, offline · 2026-12-29 | NFR-UX-07 | M | 1× |
 | [x] | P1-08 | Home stage: four boxes that take turns · 2026-12-29 | FR-HOM-02, 03, BR-17 | L | 1× |
-| [ ] | P1-09 | One chocolate: stage, photos, price | FR-ITM-01, 02 | M | 1× |
+| [x] | P1-09 | One chocolate: stage, photos, price · 2026-12-29 | FR-ITM-01, 02 | M | 1× |
 | [ ] | P1-10 | Checking tools | NFR-A11-05, NFR-UX-08 | M | 1× |
 | [ ] | P1-11 | Frame of the admin | FR-ADM-02, 03, 05, 06 | M | 1× |
 | [ ] | P1-12 | Icon, manifest, picture for shared links | | S | 1× |

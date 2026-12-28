@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 
 type RowProps = Omit<ComponentProps<'input'>, 'type' | 'className'> & {
-  /** Left out when there is only one thing to choose from: then it is just a line */
+  /** Left out when there is nothing to choose: then it is just a line */
   type?: 'radio' | 'checkbox';
   label: ReactNode;
   hint?: ReactNode;
@@ -14,10 +14,11 @@ export function OptionRow({ type, label, hint, end, ...input }: RowProps) {
   const Row = type ? 'label' : 'div';
   return (
     <Row className="option">
-      {type && <input type={type} {...input} />}
+      {/* off: after Back the browser would put back an earlier choice that React does not know */}
+      {type && <input type={type} autoComplete="off" {...input} />}
       <span>
         {label}
-        {hint && <small className="text-muted block text-[15px]">{hint}</small>}
+        {hint && <small className="text-muted block text-[.9375rem]">{hint}</small>}
       </span>
       {end && <span>{end}</span>}
     </Row>

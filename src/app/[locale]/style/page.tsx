@@ -85,7 +85,7 @@ export default async function StylePage({ params, searchParams }: Props) {
               { name: 'small', ...photo, width: 700, height: 700 },
               { name: 'missing', ...photo, key: 'products/none' },
             ].map(({ name, ...sample }) => (
-              <div key={name} className={`h-40 bg-tile ${sample.isCutout ? 'w-40' : 'w-60'}`}>
+              <div key={name} className={`h-40 max-w-full bg-tile ${sample.isCutout ? 'w-40' : 'w-60'}`}>
                 <Photo photo={sample} alt={name} sizes="240px" first={name === 'cut-out'} />
               </div>
             ))}
@@ -102,7 +102,7 @@ export default async function StylePage({ params, searchParams }: Props) {
 
         <Part title="Loading">
           <Skeleton className="aspect-4/5 w-40" />
-          <Skeleton className="h-6 w-60" />
+          <Skeleton className="h-6 w-60 max-w-full" />
         </Part>
 
         {photo && (
@@ -131,7 +131,7 @@ export default async function StylePage({ params, searchParams }: Props) {
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-5">
+    <section className="grid grid-cols-1 gap-5">
       <h2 dir="ltr" className="text-muted">
         {title}
       </h2>

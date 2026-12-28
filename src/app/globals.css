@@ -5,6 +5,7 @@
 @import "./stage.css";
 @import "./turn.css";
 @import "./boxes.css";
+@import "./item.css";
 @import "./frame.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

@@ -23,7 +23,7 @@ export function Stage({ ground, hasPlaque, onSwipe, ref, children }: Props) {
     const { clientX: x, clientY: y } = event.changedTouches[0] as Touch;
     const isInside = x > EDGE && x < innerWidth - EDGE;
     // Two fingers zoom
-    const isOurs = isInside && event.touches.length === 1 && !(event.target as Element).closest('.slab');
+    const isOurs = isInside && event.touches.length === 1 && !(event.target as Element).closest('.slab, .shots');
     from.current = isOurs ? { x, y } : null;
   };
   const end = (event: TouchEvent) => {

@@ -54,7 +54,7 @@
 | `OptionRow` | Radio or checkbox as a row of 54 px: control, label, price at the end. Radios are round (the one `rule-ok` for `border-radius`), checkboxes square. The whole row can be pressed. Without `type` it is only a line, for "A box of 15 pieces" and its price. Real `<input>` elements, drawn by us, focus ring on the row |
 | `Options` (same file) | The question and its rows, in a `<fieldset>`. With `cells` the rows stand side by side on phones, for delivery or pickup: at least 78 × 66 px, 2 px border when selected |
 | `ChoiceCell` | Day (72 px high, `above` says "Today"), time, emirate (60 px). Selected: filled. Not available: tile colour and one word, `aria-disabled`, still reachable so that the reason is read out |
-| `Quantity` | Minus, number, plus, each 44 px. `role="group"` with `common.step.quantity`. At the limit the plus stays and calls `onLimit`. The number is announced politely |
+| `Quantity` | Minus, number, plus, each 44 px. `role="group"` with `common.step.quantity`. At the limit the plus is pale and does nothing, whoever uses it says why. The number is announced politely |
 | `Fold` | `<details>` with title, small line and a plus that turns into a minus |
 | `Switch` | A checkbox that looks like a switch, square corners |
 
@@ -176,14 +176,15 @@
 
 ### P1-09 · One chocolate: stage, photos, price
 
-**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/page.tsx` (no `loading.tsx`, see P1-07), `components/shop/item/{photos,choose}.tsx`, `getItem(slug)` in `queries/shop.ts`
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/page.tsx` (no `loading.tsx`, see P1-07), `components/shop/item/{photos,choose}.tsx`, `app/item.css`, `getItem(slug)` in `queries/shop.ts`, `isRare` in `rules/shop.ts`
 
 1. Phone: the piece fills what is left above the slab (`--h`, `--free` in the preview). **Name, sentence, price, the 24 hours and the bar are visible at 360 × 600 before scrolling.** Wide: slab at the end side.
 2. **Photos:** small pictures only with more than one photo. Tap, swipe, arrow keys. The change uses the same sinking and rising, without a change of colour. A photo with its own background fills what the slab leaves free.
-3. **The price:** one row, `item.box` with `PIECES_PER_BOX` and at the end the price, on offer with the old one (`BR-22, 30`). There is nothing to choose, so it is no radio group. "Only 2 left" at or below the warning level, "Sold out" instead of the price. The preview still shows sizes there: take its slab and its rows, not the choice.
+3. **The price:** one row, `item.box` with `PIECES_PER_BOX` and at the end the price, on offer with the old one (`BR-22, 30`). There is nothing to choose, so it is no radio group. "Only 2 boxes left" at or below the warning level, "Sold out" instead of the price. The preview still shows sizes there: take its slab and its rows, not the choice.
 4. **The 24 hours** (`BR-11`): directly below, `common.when.ahead` with `deliveryHoursAhead` of the settings. The earliest time follows in P2B-03.
 5. **Bar:** quantity and "Add to cart" with the exact price. The button does nothing until Phase 3: it shows the ring in the liquid.
-6. `generateMetadata`: title "The Rose Box · LAYL", the sentence as description.
+6. `generateMetadata`: title "The Rose Box · LAYL", the sentence as description. For an unknown item it calls `notFound()` too, otherwise the page "Not found" has no title.
+7. **The browser gets the most one can take**, at most 50, not the stock. The page writes the number only at or below the warning level.
 
 **Edge cases:** on offer and nearly gone at the same time · sold out (the real page comes in P2B-03, here the button is missing) · no photo · eight photos · name of 60 characters · Arabic · unknown address → 404.
 **Commit:** `P1-09 one chocolate with its price (FR-ITM-01, 02)`

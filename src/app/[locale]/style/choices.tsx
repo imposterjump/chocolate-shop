@@ -15,7 +15,6 @@ export function Choices({ arabic }: { arabic: boolean }) {
   const say = (en: string, ar: string) => (arabic ? ar : en);
   const [slot, setSlot] = useState('15');
   const [count, setCount] = useState(1);
-  const [limit, setLimit] = useState(false);
   return (
     <div className="grid max-w-md gap-10">
       <OptionRow label={say('A box of 15 pieces', 'علبة من 15 حبة')} end={<Price fils={13500} was={15000} />} />
@@ -54,7 +53,7 @@ export function Choices({ arabic }: { arabic: boolean }) {
           end={<Price fils={800} />}
         />
       </Fold>
-      <fieldset className="grid min-w-0 grid-cols-3 gap-2">
+      <fieldset className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2">
         <legend className="mb-2 font-medium">{say('Day', 'اليوم')}</legend>
         <ChoiceCell name="day" above={say('Today', 'اليوم')} label={say('28 Dec', '28 ديسمبر')} defaultChecked />
         <ChoiceCell name="day" above={say('Tomorrow', 'غدًا')} label={say('29 Dec', '29 ديسمبر')} />
@@ -80,17 +79,9 @@ export function Choices({ arabic }: { arabic: boolean }) {
         ))}
       </fieldset>
       <div className="flex flex-wrap items-center gap-4">
-        <Quantity
-          value={count}
-          max={3}
-          onChange={(value) => {
-            setCount(value);
-            setLimit(false);
-          }}
-          onLimit={() => setLimit(true)}
-        />
-        <Quantity value={50} max={50} onChange={() => {}} onLimit={() => {}} />
-        {limit && <span className="text-warn">{say('Only 3 left', 'بقيت 3 فقط')}</span>}
+        <Quantity value={count} max={3} onChange={setCount} />
+        <Quantity value={50} max={50} onChange={() => {}} />
+        {count === 3 && <span className="text-warn">{say('Only 3 boxes left', 'بقيت 3 علب فقط')}</span>}
       </div>
       <Field label={say('Name', 'الاسم')} autoComplete="name" enterKeyHint="next" />
       <Field

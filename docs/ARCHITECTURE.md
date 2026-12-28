@@ -397,7 +397,7 @@ The cart in the browser holds only ids, quantities and texts, plus photo and gro
 
 - An item: visible, not removed. Otherwise `NOT_AVAILABLE`.
 - An extra: `isAvailable`. Otherwise `NOT_AVAILABLE` with its `extraId`.
-- Stock: enough left. **Two lines can hold the same item** with different names on them, so the stock is handed out in the order of the cart. A line that gets all it wants is fine. The first one that does not is `OUT_OF_STOCK` with what is left **for it**, the next ones with 0. "Only 1 left. Take 1" then always solves the problem of its line.
+- Stock: enough left. **Two lines can hold the same item** with different names on them, so the stock is handed out in the order of the cart. A line that gets all it wants is fine. The first one that does not is `OUT_OF_STOCK` with what is left **for it**, the next ones with 0. "Only 1 box left. Take 1" then always solves the problem of its line.
 - A line that cannot be bought at all (gone, or 0 left) counts 0 in the totals and not as an item. A line with too few left counts with the wanted quantity: the customer has to decide.
 - An id nobody knows (tampered with, or from another database) is left out of the answer. The browser removes such lines.
 - `PRICE_CHANGED` when `seenFils` is set and differs. The browser then stores the new price as seen, so it is said once.
@@ -806,6 +806,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Card data | Never reaches our server: the demonstration sends only the outcome, a real gateway uses its own hosted page |
 | Fake payment messages | Only the signed webhook marks an order as paid, and the amount is compared with the order |
 | Someone reads another person's order | Every query of the account filters by the signed-in customer. Actions of the order page take the token, never the id or number |
+| Addresses that make the database fail | PostgreSQL cannot hold the character with the number 0. And Next.js breaks at a `%` that stands for nothing. `proxy.ts` answers both with 400 for every page (a file or `/api` answers 500, without harm), and the zod schemas refuse texts that contain that character |
 | Leaked secrets | Only in `.env` (git-ignored) or the host's secret store. The app checks its environment at startup and never logs it |
 | Personal data in logs | Log order numbers and ids, never names, phones, emails or addresses. Next.js prints the errors of pages by itself, so pages are asked for with slugs, ids and tokens only; errors of actions pass through `wire.ts` |
 
@@ -980,11 +981,11 @@ The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data
 
 | Item, always 15 pieces | Arabic | Price (AED) | Stock | Ground | Notes |
 |---|---|--:|--:|---|---|
-| The Evening Box | علبة المساء | 165 | 24 | Chocolate | place 1, name in chocolate |
+| The Evening Box | علبة المساء | 165 | 60 | Chocolate | place 1, name in chocolate, more than one order can have |
 | The Rose Box | علبة الورد | 155 | 14 | Raspberry | place 2, name |
 | The Garden Box | علبة البستان | 155 | 16 | Pistachio | place 3, name |
 | The Saffron Box | علبة الزعفران | 175 | 21 | Saffron | place 4, name, "New" |
-| Raspberry and rose | توت وورد | 140 | **3** | Raspberry | "Only 3 left" |
+| Raspberry and rose | توت وورد | 140 | **3** | Raspberry | "Only 3 boxes left" |
 | Pistachio and orange blossom | فستق وزهر البرتقال | 135, was 150 | 30 | Pistachio | on offer |
 
 **Codes:** `WELCOME10` 10% off, once per client. `EVENING25` 25 AED off from 150 AED, only on Omar's account. `EID15` 15%, at most 60 AED, switched off.

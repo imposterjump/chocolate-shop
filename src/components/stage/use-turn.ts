@@ -9,7 +9,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const reducesMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The photo of a piece, asked for now, and once more if it failed before (ui/photo.tsx): the connection may be back. */
-function askFor(stage: HTMLElement | null, name: string) {
+export function askFor(stage: HTMLElement | null, name: string) {
   const img = stage?.querySelector<HTMLImageElement>(`[data-turn="${name}"] > img`);
   if (!img) return;
   img.loading = 'eager';

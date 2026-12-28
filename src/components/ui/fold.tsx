@@ -9,7 +9,7 @@ export function Fold({ title, hint, children }: Props) {
       <summary>
         <span>
           {title}
-          {hint && <small className="text-muted block text-[15px] font-normal group-open:hidden">{hint}</small>}
+          {hint && <small className="text-muted block text-[.9375rem] font-normal group-open:hidden">{hint}</small>}
         </span>
         <i aria-hidden="true" />
       </summary>

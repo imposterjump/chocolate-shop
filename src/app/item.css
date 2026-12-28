@@ -1,0 +1,198 @@
+/* Why there cannot be more. The bar grows upwards, so nothing moves under the thumb */
+@utility why {
+  position: absolute;
+  inset: auto 0 100%;
+
+  &:not(:empty) {
+    padding: 4px 19px 0;
+    border-top: 1px solid var(--line);
+    background: var(--sheet);
+    font-size: 0.9375rem;
+
+    @media (width >= 901px) {
+      padding-inline: 39px;
+    }
+  }
+}
+
+/* One chocolate. Its stage stays where it is. On a phone the slab lies over its lower part and is pushed up over it */
+@utility item {
+  /* The first screen of a phone: header, piece, and as much of the slab as its first question needs (--need).
+     The piece gets the rest (--free) */
+  --high: max(100svh, 430px);
+  --need: calc(max(46svh, 360px) + var(--safe));
+  --free: max(var(--high) - var(--need) - var(--head), 132px);
+
+  > .stage {
+    position: sticky;
+    top: 0;
+    grid-template: "header" var(--head) "piece" var(--free) "." minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  @media (width < 901px) {
+    .piece {
+      height: min(var(--free), 96vw);
+      margin: 0;
+      translate: 0 -16px;
+    }
+  }
+
+  @media (width >= 901px) {
+    display: grid;
+    overflow: clip; /* with a long slab the stage would stick out below it */
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > .stage {
+      align-self: start;
+    }
+  }
+}
+
+@utility panel {
+  --blur: 26px; /* on a phone the piece passes behind it */
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 16px, 620px);
+  min-height: calc(var(--high) - var(--head) - var(--free) - 8px);
+  margin: calc(var(--head) + var(--free) - var(--high)) auto 8px;
+
+  > :first-child {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    gap: 24px;
+    padding: 24px 22px calc(8px + 1.5rem); /* below the last line there is room for "why", so it never covers one */
+  }
+
+  h1 {
+    --fs: 2.05rem;
+  }
+
+  /* Inside the polished edge of the slab */
+  > .bar {
+    --bar-pad: 6px 19px;
+    gap: 0 10px;
+    margin: 0 3px 3px;
+  }
+
+  .btn {
+    padding-inline: 8px;
+  }
+
+  @media (width < 380px) {
+    > :first-child {
+      gap: 18px;
+      padding-top: 20px;
+    }
+
+    h1 {
+      --fs: 1.75rem;
+    }
+  }
+
+  @media (width >= 901px) {
+    --blur: 7px;
+    align-self: start;
+    justify-self: end;
+    width: var(--slab);
+    min-height: calc(100svh - var(--head) - 32px);
+    margin: calc(var(--head) + 6px) var(--gut) 26px;
+
+    > :first-child {
+      gap: 30px;
+      padding: 42px 42px calc(8px + 1.5rem);
+    }
+
+    h1 {
+      --fs: clamp(2.2rem, 1.4rem + 1.6vw, 3rem);
+    }
+
+    > .bar {
+      --bar-pad: 28px 39px;
+      padding-block: 14px 24px;
+    }
+  }
+}
+
+/* The other photos, small. Do they not fit, the row scrolls sideways */
+@utility shots {
+  --wide: 64px;
+  --tall: 56px;
+  display: flex;
+  grid-area: piece;
+  place-self: end center;
+  gap: 14px;
+  min-width: 0; /* a fieldset would rather stick out than scroll */
+  max-width: 100%;
+  margin-bottom: 8px;
+  overflow: auto;
+  scrollbar-width: none;
+  touch-action: manipulation;
+
+  label {
+    position: relative;
+    flex: none;
+    width: var(--wide);
+    height: var(--tall);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 14px 0;
+      border-top: 1px solid;
+      transform: scaleX(0);
+      transition: transform 0.5s var(--ease);
+    }
+
+    &:has(:checked)::after {
+      transform: none;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid;
+      outline-offset: -2px; /* a row that scrolls cuts off what lies outside */
+    }
+  }
+
+  img {
+    object-fit: cover;
+    object-position: 50% 58%;
+    opacity: 0.62;
+    transition: opacity 0.3s;
+
+    :checked + & {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      label:hover & {
+        opacity: 1;
+      }
+    }
+  }
+
+  @variant low {
+    --wide: 46px;
+    --tall: 44px;
+    grid-row: piece / -1;
+    place-self: start;
+    flex-direction: column;
+    gap: 0;
+    max-height: 100%;
+    margin: 0;
+    margin-inline-start: max(10px, var(--side));
+  }
+
+  @media (width >= 901px) {
+    --wide: 72px;
+    --tall: 64px;
+    grid-area: 1 / 1 / -1 / -1;
+    place-self: end start;
+    gap: 6px;
+    max-width: calc(100% - var(--slab) - 3 * var(--gut));
+    margin: 0 var(--gut) 24px;
+  }
+}

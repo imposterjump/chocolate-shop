@@ -108,7 +108,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 2. `mostOrderedId(now)`: one SQL sum over `OrderItem` joined with `Order` of the last 30 days without `CANCELLED` and `AWAITING_PAYMENT`, highest quantity, remembered 10 minutes in the module. No orders: `null`.
 3. **`Refresh`** (client, no output): `router.refresh()` every 30 s while the page is visible, and when it becomes visible again after more than 30 s. Used on home and item. **A refresh can take a box off the stage** (sold out, hidden) while it is current or in the middle of a turn: `Boxes` then shows the first one. Test it.
 
-**Tests:** order with and without places · each note alone and the priority between two · "Only 3 left" at the warning level and one above it · day 14 and day 15 for "New" · old price equal or lower: no offer · equal sales: the older item.
+**Tests:** order with and without places · each note alone and the priority between two · "Only 3 boxes left" at the warning level and one above it · day 14 and day 15 for "New" · old price equal or lower: no offer · equal sales: the older item.
 **Commit:** `P2B-01 order, notes and offers (BR-18 to 22, 28)`
 
 ### P2B-02 · Grid and "From our kitchen to your door"
@@ -133,7 +133,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 3. **Make it a gift** (`Fold`): name on the plaque (only `hasPlaque`), then each available extra. Ticked extra with a question: text field directly below.
 4. **Name on the plaque:** at most 20 characters counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. The plaque below shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
 5. **State of the form** in one reducer-free component: quantity, name, extras with texts. The price on the button = (price + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
-6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`.
+6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`. The place for it exists since P1-09 (`why` in `item.css`).
 7. **Contents:** `item.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
 8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
 9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid.
@@ -173,6 +173,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
    ```
    No cookie cache of Better Auth: a changed role or a switched-off account must count at once.
 2. **`wire.ts`** as in [ARCHITECTURE 5, rule 2](../ARCHITECTURE.md#5-code-rules). `teamAction` checks the role **before** it looks at the input, answers `NOT_ALLOWED`, then `safeParse`, answers `VALIDATION` with the first wrong field, then calls the function. An unexpected error is logged with the name of the action, without the input, and answered with `UNKNOWN`. **Prisma repeats the whole input in the message of a `PrismaClientValidationError`**, names and phone numbers too, also with `errorFormat: 'minimal'` (**checked**). So log its name, its `code` and only the last line of its message. Test: a wrong type beside a name, and the name is not in the log.
+   **One zod helper for every text**, here in `lib/text.ts`: trimmed, longest length, without the character `\u0000` (PostgreSQL refuses it with an error). Every schema with a text uses it.
 3. **Sign in, forgot, reset go through the browser client** (`better-auth/react`, `lib/auth-client.ts`), not through `auth.api` in an action: **the limits of Better Auth only count requests to `/api/auth`.** Calls on the server would allow unlimited guessing.
 4. **`mail.ts`**: `sendMail({ to, subject, html, text })` with nodemailer. In this phase only the password email uses it, as plain sentences from `email.password.*`. Phase 4 gives it a layout.
 5. `sendResetPassword` in `auth.ts`: only for roles `staff` and `owner`, link `${APP_URL}/${teamLocale}/admin/reset?token=${token}`. The reset page removes the token from the address bar after reading it.

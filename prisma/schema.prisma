@@ -146,7 +146,7 @@ model Product {
   priceFils      Int            @default(0) // 0 = no price yet, the item stays hidden
   compareAtFils  Int? // old price, shown crossed out when higher than priceFils
   stock          Int            @default(0)
-  lowStockAt     Int            @default(5) // at this number or below: "Low" in the admin, "Only 3 left" in the shop
+  lowStockAt     Int            @default(5) // at this number or below: "Low" in the admin, "Only 3 boxes left" in the shop
   allergens      Allergen[]
   shelfLifeWeeks Int? // "Best within 3 weeks", empty = not shown
   ground         Ground         @default(PLAIN)

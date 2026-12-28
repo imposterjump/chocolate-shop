@@ -24,3 +24,15 @@ export async function pinch(page: Page) {
   await send('touchEnd', [50]);
   await send('touchEnd', []);
 }
+
+/** One finger moves from here to there, slowly enough for the page to follow. */
+export async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  const touch = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number }[]) =>
+    touch.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await send('touchStart', [from]);
+  for (let step = 1; step <= 10; step++) {
+    await send('touchMove', [{ x: from.x + ((to.x - from.x) * step) / 10, y: from.y + ((to.y - from.y) * step) / 10 }]);
+  }
+  await send('touchEnd', []);
+}

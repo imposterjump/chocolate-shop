@@ -56,7 +56,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-16 | An order keeps the names, prices and address from the moment it was placed | A |
 | BR-17 | **Landing page:** up to 4 boxes take turns, in the order the owner gave them (place 1 to 4). Only items whose cover photo has no background. A sold-out box is skipped. Is only one left, it stands without taking turns. Are all sold out, they are all shown and say so | C |
 | BR-18 | The grid shows all visible items: those with a place first, in that order, then the others, oldest first. Sold-out items stay where they are | A |
-| BR-19 | One note per item at most, the first that applies: **Sold out** · **Only n left** (at or below its warning level) · **New** · **Most ordered** | A |
+| BR-19 | One note per item at most, the first that applies: **Sold out** · **Only n boxes left** (at or below its warning level) · **New** · **Most ordered** | A |
 | BR-20 | "New" for 14 days after an item was first published | A |
 | BR-21 | "Most ordered" stands on one item only: the one sold most often in the last 30 days, orders that were cancelled or never paid left out. No sales, no note | B |
 | BR-22 | An item is on offer when an old price is set that is higher than the price. Old and new price are shown | B |
@@ -122,7 +122,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
 | FR-ITM-01 | M | The chocolate stands still on its own moving ground, further photos as small pictures | Usable with the keyboard, by swiping on phones, and with the small pictures. Each photo has a description in both languages |
-| FR-ITM-02 | M | What is in it and what it costs | "A box of 15 pieces" and the price in one row, on offer with the old price struck through behind it, "Only 2 left" when few are left. On a phone name, sentence, price and button are visible before anything is scrolled |
+| FR-ITM-02 | M | What is in it and what it costs | "A box of 15 pieces" and the price in one row, on offer with the old price struck through behind it, "Only 2 boxes left" when few are left. On a phone name, sentence, price and button are visible before anything is scrolled |
 | FR-ITM-03 | M | How long it takes | Directly under the price: "Delivery takes at least 24 hours. The earliest is tomorrow between 4 pm and 7 pm." Hours from the settings, the time from the same function as the checkout |
 | FR-ITM-04 | M | "Make it a gift" | Closed until it is opened. Holds the name in chocolate (`BR-12`), ribbon and greeting card. Never preselected. Ticking one changes the price on the button at once. The card opens a field for its text |
 | FR-ITM-05 | M | The name appears on a small chocolate plaque while typing | Directly under the field, because the keyboard of a phone hides the rest. Limit and characters from `BR-12` |
@@ -140,7 +140,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-CRT-03 | M | Change the quantity, remove a line | Minus at 1 removes the line. It turns into "The Evening Box removed. Undo" and stays so until the cart is closed. The total follows at once |
 | FR-CRT-04 | M | The way to free delivery | "2 more items and delivery is free" with a thin line that fills up, then "Delivery is free". Not for a pickup |
 | FR-CRT-05 | M | The total comes from the server | Includes delivery, and the discount code if one is set. Whoever chose pickup at the checkout sees the total without delivery here too |
-| FR-CRT-06 | M | Problems show on the line | "Only 2 left." with "Take 2". "Sold out." with "Continue without it". "The price is now 170, it was 165." |
+| FR-CRT-06 | M | Problems show on the line | "Only 2 boxes left." with "Take 2". "Sold out." with "Continue without it". "The price is now 170, it was 165." |
 | FR-CRT-07 | M | The cart survives | Reload, language change, sign-in and 30 days on the same device |
 | FR-CRT-08 | M | Empty cart | "Your cart is empty" and the way to the chocolates. No total and no "Checkout" |
 | FR-CRT-09 | M | Change a line | Its name opens the item with everything filled in. "Save changes" replaces the line instead of adding one |

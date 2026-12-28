@@ -8,6 +8,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.65em;
+  min-width: min-content; /* with very large text it would rather cut its words off */
   min-height: var(--btn-h, 54px);
   --rail: 5px; /* on the edge itself the line would look like a notch */
   padding: 7px 29px;
@@ -140,10 +141,11 @@
   bottom: 0;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap; /* only very large text needs a second line */
   align-items: center;
-  gap: 18px;
+  gap: 8px 18px;
   padding-block: 12px calc(14px + var(--safe));
-  padding-inline: max(20px, var(--side)) max(14px, var(--side));
+  padding-inline: var(--bar-pad, max(20px, var(--side)) max(14px, var(--side)));
   border-top: 1px solid var(--line);
   background: var(--sheet);
 
@@ -152,7 +154,7 @@
   }
 
   @media (height < 300px) {
-    position: static;
+    position: relative;
   }
 }
 

@@ -208,6 +208,7 @@ Hero (home)                     Item, welcome, order            Cart
 - **On its side** a phone is only 340 px high. The stage keeps at least 430 px and scrolls, small photos stand in a column at the start side, the sentence under "Welcome" disappears.
 - **320 px** must work. The First Screen Rule counts from 360 px on.
 - At 400% zoom (less than 300 px of height) bars stop sticking, otherwise they would cover the page.
+- **Text at 200%** must work too, so letters and the width of cells are measured in `rem`. A stage grows with what stands on it, a button is never narrower than its longest word, and a bar without room for everything goes into two lines.
 
 Check every page on phones (320 × 480, 360 × 600, 390 × 664, 430 × 740, on its side 844 × 340), then on small tablets and opened folding phones (600 × 960), tablets (820 × 1106), the smallest window with the wide layout (901 × 600) and computers (1024 × 768, 1280 × 800, 1440 × 900, 1920 × 1080, 2560 × 1440), in both languages. `npm run test:layout` does it, at 390 and 1440 in both modes.
 
@@ -439,6 +440,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - `justify-content: flex-end` in something that scrolls makes the first entries unreachable on a low screen. Use `margin-top: auto` on the first child.
 - **Safari gives a button that is pressed no focus, and draws a frame around whatever a script focuses then.** So nothing is focused by hand after a press, and the phone menu takes the focus itself, not its first button (`initialFocus`). With a frame inside it the header would stay on the page while reading on. For the keyboard nothing changes. Imitated in Edge, an iPhone has to confirm it (P1-13).
 - Hover rules only inside `@media (hover: hover)`. On a touch screen they stick after a tap.
+- **The browser puts back what was chosen** when somebody returns from another address, and React does not know of it: the third photo was marked, the first one stood on the stage. Radio buttons and checkboxes say `autoComplete="off"` (in `option-row`, `choice-cell`, `switch` and `photos`).
 - **Swiping:** `touch-action: pan-y pinch-zoom` on the stage (without `pinch-zoom` nobody could enlarge the picture with two fingers), at least 44 px and clearly sideways (1.4 times more than up or down), mirrored in Arabic. Leave the first 24 px at both edges to the browser's own "back" gesture.
 
 ## 5. Components
@@ -477,7 +479,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 
 ### Tile
 - 1 : 1.08, on phones 5 : 7.2, tile colour, 3 px gaps, running to both edges. Piece in the upper part, name and price at the bottom. No border, no shadow, no box around the text.
-- At most one note: at the top start "New", "Most ordered" in ink, or "Only 3 left" in `warn` under the price, or "Sold out" instead of the price.
+- At most one note: at the top start "New", "Most ordered" in ink, or "Only 3 boxes left" in `warn` under the price, or "Sold out" instead of the price.
 - The name is a link that covers the whole tile.
 - **Live:** the ground fades in, and a veil of `air` behind the words keeps them readable on any fold.
 - Sold out: piece at 42% strength, muted words, never live.
@@ -498,7 +500,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 
 ### Option rows (delivery or pickup, extras, payment)
 - Full-width rows of 54 px, separated by thin lines. Control, label, price at the end. The whole row can be pressed.
-- **Delivery or pickup on phones** stands side by side instead: name above price, at least 78 px wide and 66 px high. Selected: a 2 px border and a slightly lighter pane (`lift`). This is the look the approved preview gave to sizes.
+- **Delivery or pickup on phones** stands side by side instead: name above price, at least 78 px wide and 66 px high. One below the other when the text is too large for that. Selected: a 2 px border and a slightly lighter pane (`lift`). This is the look the approved preview gave to sizes.
 - **A row without a control** is a line that only says something: "A box of 15 pieces" and its price.
 - An extra that needs a text opens its field directly under the row. Nothing paid is ever preselected.
 
@@ -528,7 +530,7 @@ Days, times, emirates.
 - "Another date" opens a calendar of one month in a dialog, on phones from the lower edge: 7 columns with cells of at least 44 px, the week starts on Monday, days that cannot be chosen are muted. Built from our own cells, no date picker package.
 
 ### Quantity
-- Minus, number, plus. 44 px targets, no box. At the limit the plus stays and explains: "Only 2 left".
+- Minus, number, plus. 44 px targets, no box. As soon as the limit is reached the plus turns pale like the minus at 1, and the reason stands above the bar: "Only 2 boxes left". The bar grows upwards, so nothing moves under the thumb, and the slab has room below its last line, so the reason covers nothing when one has scrolled to the end (only text at 200% can need two lines for it, and then the line above is hidden until one takes one less). What the page says already is not told twice, only screen readers hear it.
 
 ### Header
 - Start: Chocolates, About us. Middle: wordmark. End: language, sign in (or the first name), "Cart 2" with a plain number. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.

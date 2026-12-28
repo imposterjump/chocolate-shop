@@ -42,6 +42,8 @@ test('the pressed piece travels to its stage, but not when the movement is stopp
 test('an unknown address keeps the frame of the shop and leads to the chocolates', async ({ page }) => {
   expect((await page.goto('/no-such-page'))?.status()).toBe(404);
   await expect(page).toHaveURL(/\/(en|ar)\/no-such-page$/); // the language comes first
+  expect((await page.goto('/ar/no.page'))?.status()).toBe(404); // looks like a file
+  await expect(page.getByRole('heading', { level: 1, name: 'هذه الصفحة غير موجودة' })).toBeVisible();
   expect((await page.goto('/en/no-such-page'))?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1, name: 'This page does not exist' })).toBeVisible();
   await expect(page.getByRole('banner')).toBeVisible();
