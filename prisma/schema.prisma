@@ -179,7 +179,7 @@ model ProductSize {
 model ProductImage {
   id          String   @id @default(cuid())
   productId   String? // empty until the item is saved; unused uploads are removed after 24 hours
-  key         String   @unique // folder in storage, holds 480.webp, 960.webp, 1600.webp (and 2400.webp for a normal photo)
+  key         String   @unique // folder in storage, holds 480.avif, 960.avif, 1600.avif (and 2400.avif for a normal photo)
   isCutout    Boolean  @default(false) // transparent background, found out by the server: stands on the moving ground
   altEn       String?
   altAr       String?

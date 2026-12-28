@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after P1-05.*
+*Last update: 2026-12-28, after P1-05 and the change to AVIF photos.*
 
 ---
 

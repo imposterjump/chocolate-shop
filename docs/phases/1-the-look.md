@@ -33,7 +33,7 @@
 | `LinkButton` | `href`, `kind` | The same look on our `Link` |
 | `TextLink` (same file) | `href` or `onClick` | Weight 500, underlined, 44 px touch area by `::after` |
 | `Price` | `fils`, `was?`, `from?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol by `Icon`: `drawings.tsx` puts every small drawing on the page once, `Icon` points at it. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
-| `Photo` | `photo: { key, width, height, blurDataUrl, isCutout }`, `alt`, `sizes`, `first?` | `<img>` with `srcset` of the existing widths (`photoWidths` in `lib/photo.ts`), width and height. The files of 1600 px weigh up to 280 KB, those of 960 at most 140: give `sizes` so that a phone takes 960 (`NFR-PRF-04`). `first`: `fetchpriority="high"`, not lazy. A photo that fails to load is hidden, its ground stays |
+| `Photo` | `photo: { key, width, height, blurDataUrl, isCutout }`, `alt`, `sizes`, `first?` | `<img>` with `srcset` of the existing widths (`photoWidths` in `lib/photo.ts`), width and height. Give `sizes` so that a phone takes the file of 960 px (`NFR-PRF-04`): more than two pixels for each point are sharp enough, with less than half the data of 1600 px (samples: at most 40 instead of 101 KB) and a third of the memory. `first`: `fetchpriority="high"`, not lazy. A photo that fails to load is hidden, its ground stays |
 | `Note` | `note` | One of the four notes of `BR-19` as plain text |
 | `Skeleton` | `className` for the size | Tile colour, one line of light. Hidden from screen readers, the area around it says `common.loading` once |
 | `Empty` | `title`, `text?`, `children` | Tile colour, display line, sentence, one action |

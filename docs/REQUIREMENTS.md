@@ -336,7 +336,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | NFR-PRF-01 | Largest content visible in under 2.5 s, layout shift under 0.1, reaction under 200 ms, on a mid-range phone with 4G | Lighthouse and a real phone |
 | NFR-PRF-02 | 95% of page requests answered in under 500 ms with 200 people shopping | `npm run test:load`, first at gate 3, again in Phase 6 |
 | NFR-PRF-03 | At most 200 KB of compressed JavaScript on arrival for home and item page. An empty page has 160 | Network panel, [ARCHITECTURE 13](ARCHITECTURE.md#page-weight) |
-| NFR-PRF-04 | A photo on a phone is at most 200 KB | Check of generated sizes. Samples today: 60 to 130 KB at 960 px |
+| NFR-PRF-04 | A photo on a phone is at most 200 KB | Check of generated sizes. Samples today: 31 to 40 KB at 960 px |
 | NFR-PRF-05 | The moving ground never slows the page: no single task above 50 ms, scrolling stays smooth, no work while it is out of sight | Performance panel on a real mid-range phone |
 | NFR-SCL-01 | **Ready to grow without a rewrite:** the app keeps nothing in memory that another copy would need. Two copies work side by side | Tests pass with two containers |
 | NFR-SCL-02 | 50 people buying the last 10 at once: exactly 10 orders | Integration test |

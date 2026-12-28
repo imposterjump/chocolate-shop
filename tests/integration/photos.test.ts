@@ -60,8 +60,8 @@ test('a cut-out is framed: same width, in the middle, standing on the same line'
   expect(photo).toMatchObject({ isCutout: true, width: 1600, height: 1600, productId: null });
 
   for (const width of [480, 960, 1600]) {
-    const file = await read(`${photo.key}/${width}.webp`);
-    expect(await sharp(file).metadata()).toMatchObject({ format: 'webp', width, height: width, hasAlpha: true });
+    const file = await read(`${photo.key}/${width}.avif`);
+    expect(await sharp(file).metadata()).toMatchObject({ compression: 'av1', width, height: width, hasAlpha: true });
     const solid = await solidPart(file);
     expect(Math.abs(solid.width - 0.78)).toBeLessThan(0.01);
     expect(Math.abs(solid.middle - 0.5)).toBeLessThan(0.01);
@@ -74,9 +74,13 @@ test.each([
   ['a single piece', 500, 500, { width: 0.6, height: 0.6 }],
   ['an upright pack', 300, 900, { height: 0.66 }],
 ])('%s gets its size in the frame and keeps its top', async (_name, width, height, size) => {
-  const shape = `<rect x="200" y="100" width="${width}" height="${height}" fill="#5a3018"/>`;
-  const photo = await saved(await draw(1000, 1100, shape).png().toBuffer());
-  const solid = await solidPart(await read(`${photo.key}/960.webp`));
+  const shape = `<rect x="10" y="40" width="${width}" height="${height}" fill="#5a3018"/>`;
+  const photo = await saved(
+    await draw(width + 20, height + 80, shape)
+      .png()
+      .toBuffer(),
+  );
+  const solid = await solidPart(await read(`${photo.key}/960.avif`));
   for (const [side, share] of Object.entries({ ...size, foot: 0.77 })) {
     expect(Math.abs(solid[side as keyof typeof solid] - share), side).toBeLessThan(0.01);
   }
@@ -89,7 +93,7 @@ test('a wide shadow runs out before the edge of the frame', async () => {
       .png()
       .toBuffer(),
   );
-  const file = await read(`${photo.key}/960.webp`);
+  const file = await read(`${photo.key}/960.avif`);
   const alpha = await sharp(file).extractChannel('alpha').raw().toBuffer();
   const edge = alpha.filter((_, i) => i % 960 === 0 || i % 960 === 959 || i < 960 || i >= 959 * 960);
   expect(Math.max(...edge)).toBeLessThanOrEqual(3); // of 255
@@ -98,8 +102,8 @@ test('a wide shadow runs out before the edge of the frame', async () => {
 test('a normal photo keeps its shape and is never enlarged', async () => {
   const photo = await saved(await sharp(brown).jpeg().toBuffer());
   expect(photo).toMatchObject({ isCutout: false, width: 960, height: 576 });
-  expect((await ask(`${photo.key}/480.webp`)).status).toBe(200);
-  expect((await ask(`${photo.key}/1600.webp`)).status).toBe(404);
+  expect((await ask(`${photo.key}/480.avif`)).status).toBe(200);
+  expect((await ask(`${photo.key}/1600.avif`)).status).toBe(404);
 });
 
 test('an alpha channel without anything transparent is a normal photo', async () => {
@@ -111,7 +115,7 @@ test('an upright phone photo is turned, and a small one keeps its own width', as
   const lying = sharp({ create: { ...brown.create, width: 400, height: 300 } });
   const photo = await saved(await lying.withMetadata({ orientation: 6 }).jpeg().toBuffer());
   expect(photo).toMatchObject({ width: 300, height: 400 });
-  expect(await sharp(await read(`${photo.key}/300.webp`)).metadata()).toMatchObject({ width: 300, height: 400 });
+  expect(await sharp(await read(`${photo.key}/300.avif`)).metadata()).toMatchObject({ width: 300, height: 400 });
 });
 
 test('the place where a photo was taken is removed', async () => {
@@ -125,7 +129,7 @@ test('the place where a photo was taken is removed', async () => {
   expect((await sharp(file).metadata()).exif).toBeDefined();
 
   const photo = await saved(file);
-  expect((await sharp(await read(`${photo.key}/960.webp`)).metadata()).exif).toBeUndefined();
+  expect((await sharp(await read(`${photo.key}/960.avif`)).metadata()).exif).toBeUndefined();
 });
 
 test('the blurred preview stays small, even for a picture full of detail', async () => {
@@ -157,6 +161,14 @@ test.each([
         .toBuffer(),
     'file',
   ],
+  [
+    'a photo more than three times as high as wide',
+    () =>
+      sharp({ create: { ...brown.create, width: 300, height: 901 } })
+        .jpeg()
+        .toBuffer(),
+    'file',
+  ],
   ['a file that is too large', () => Buffer.alloc(UPLOAD_MAX_BYTES + 1), 'size'],
 ])('%s is refused and leaves nothing behind', async (_name, file, field) => {
   const before = await everything();
@@ -180,9 +192,9 @@ test('no files stay behind when the database refuses', async () => {
 
 test('a photo may be kept for a year', async () => {
   const photo = await saved(await sharp(brown).jpeg().toBuffer());
-  const answer = await ask(`${photo.key}/960.webp`);
+  const answer = await ask(`${photo.key}/960.avif`);
   expect(answer.status).toBe(200);
-  expect(answer.headers.get('content-type')).toBe('image/webp');
+  expect(answer.headers.get('content-type')).toBe('image/avif');
   expect(answer.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
   expect(answer.headers.get('x-content-type-options')).toBe('nosniff');
 });
@@ -190,21 +202,21 @@ test('a photo may be kept for a year', async () => {
 // Every key here stays inside the test folder: if the check ever breaks, these tests really write and delete.
 test('an address reaches photos and nothing beside them', async () => {
   await mkdir(`${env.UPLOADS_DIR}/products`, { recursive: true });
-  await writeFile(`${env.UPLOADS_DIR}/secret.webp`, 'secret');
-  const keys = ['secret.webp', 'products/../secret.webp', 'products/abc/../../secret.webp'];
-  for (const key of [...keys, 'products/abc', 'products/abc/480.webp', 'products/ABC/480.webp', '']) {
+  await writeFile(`${env.UPLOADS_DIR}/secret.avif`, 'secret');
+  const keys = ['secret.avif', 'products/../secret.avif', 'products/abc/../../secret.avif'];
+  for (const key of [...keys, 'products/abc', 'products/abc/480.avif', 'products/ABC/480.avif', '']) {
     const answer = await ask(key);
     expect(answer.status, key).toBe(404);
     expect(await answer.text(), key).toBe('');
   }
 });
 
-test.each(['', 'products', 'products/..', 'products/abc/480.webp'])('"%s" is never removed', async (key) => {
+test.each(['', 'products', 'products/..', 'products/abc/480.avif'])('"%s" is never removed', async (key) => {
   await expect(storage.remove(key)).rejects.toThrow('not the key');
 });
 
-test.each(['secret.webp', 'products/../secret.webp', 'products/abc'])('"%s" is never written', async (key) => {
-  await expect(storage.put(key, Buffer.from('x'), 'image/webp')).rejects.toThrow('not the key');
+test.each(['secret.avif', 'products/../secret.avif', 'products/abc'])('"%s" is never written', async (key) => {
+  await expect(storage.put(key, Buffer.from('x'), 'image/avif')).rejects.toThrow('not the key');
 });
 
 test.each([
@@ -225,7 +237,7 @@ test.each([
   };
   const before = freeNumber();
   for (let i = 0; i < 20; i++) {
-    const { body } = await ask(`${photo.key}/960.webp`);
+    const { body } = await ask(`${photo.key}/960.avif`);
     if (body) await leave(body.getReader());
   }
   await new Promise((resolve) => setTimeout(resolve, 200));

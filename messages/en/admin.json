@@ -208,7 +208,7 @@
     "later": "Move later",
     "photoGone": "Photo removed.",
     "uploading": "Uploading {percent}%",
-    "photoBad": "{file} could not be read. JPEG, PNG and WebP work.",
+    "photoBad": "{file} cannot be used. JPEG, PNG and WebP work, at most three times as high as wide.",
     "photoBig": "{file} is larger than 12 MB.",
     "altEn": "What the photo shows (English)",
     "altAr": "What the photo shows (Arabic)",

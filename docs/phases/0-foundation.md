@@ -158,16 +158,16 @@ whenText(t: Translator, locale, when: { type: 'ASAP'; dueAt: Date } | { type: 'S
 **Read:** [ARCHITECTURE 10](../ARCHITECTURE.md#10-photos).
 **Files:** `src/server/storage.ts`, `src/server/services/photos.ts`, `src/app/media/[...key]/route.ts`, `tests/integration/photos.test.ts`.
 
-1. **Storage** with the three functions of the interface in ARCHITECTURE 10.1. Local driver: files below `env.UPLOADS_DIR`. A key is a file, `/^products\/[a-z0-9]+\/\d+\.webp$/`, or for `remove` a folder, `/^products\/[a-z0-9]+$/`. `put` and `remove` throw on anything else, `get` answers `null`, because its key comes from an address. Write to a temporary name in the same folder and rename, so that nobody ever reads half a file.
+1. **Storage** with the three functions of the interface in ARCHITECTURE 10.1. Local driver: files below `env.UPLOADS_DIR`. A key is a file, `/^products\/[a-z0-9]+\/\d+\.avif$/`, or for `remove` a folder, `/^products\/[a-z0-9]+$/`. `put` and `remove` throw on anything else, `get` answers `null`, because its key comes from an address. Write to a temporary name in the same folder and rename, so that nobody ever reads half a file.
 2. **`savePhoto(db, file: Buffer): Promise<Result<PhotoRow>>`**
    1. Larger than `UPLOAD_MAX_BYTES` → `VALIDATION` with `field: 'size'`.
    2. `sharp(file, { limitInputPixels: 50_000_000, failOn: 'error' }).metadata()`; the format must be `jpeg`, `png` or `webp`, only one frame. Otherwise, and whenever sharp throws: `VALIDATION` with `field: 'file'`.
    3. Cut-out or not: `stats().isOpaque`. A cut-out goes through `frameCutout`. The version from the planning (`reference/frame-cutout.mjs`) cut the top off upright pieces and wide shadows at the edge, both are corrected in `services/photos.ts`.
-   4. Sizes: cut-out 480, 960, 1600 square · others 480, 960, 1600, 2400 wide, never larger than the original. `webp({ quality: 82, alphaQuality: 90, effort: 4 })`. sharp drops metadata by itself; do not call `withMetadata`.
+   4. Sizes: cut-out 480, 960, 1600 square · others 480, 960, 1600, 2400 wide, never larger than the original, and refused with `field: 'file'` when they are more than three times as high as wide. `avif({ quality: 65, effort: 3 })`. sharp drops metadata by itself; do not call `withMetadata`.
    5. Blurred preview: WebP of 16 px on its longer side as a data address, at most 700 characters.
    6. The id is made first, `randomBytes(12).toString('hex')` (letters and digits only, the key allows no dashes). Row in `ProductImage` with this `id`, `productId: null`, `key: products/<id>`, `isCutout`, width and height of the largest file. Write the files first, then the row. If the row fails, remove the files. `PhotoRow` is Prisma's `ProductImage`.
-3. **Photo address** `GET /media/products/<id>/<width>.webp`: 200 with `Content-Type: image/webp`, `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`. Unknown or strange keys: 404 without a message. It streams, it does not load the whole file, opens it with the first read and closes it when the visitor leaves (ARCHITECTURE 10.1).
-4. sharp uses all cores by default: `sharp.concurrency(2)`, otherwise an upload slows down the shop.
+3. **Photo address** `GET /media/products/<id>/<width>.avif`: 200 with `Content-Type: image/avif`, `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`. Unknown or strange keys: 404 without a message. It streams, it does not load the whole file, opens it with the first read and closes it when the visitor leaves (ARCHITECTURE 10.1).
+4. sharp uses all cores by default: `sharp.concurrency(1)`, otherwise an upload slows down the shop (ARCHITECTURE 10.1).
 
 **Tests:** a cut-out PNG is framed (the solid part stands on 77% ± 1% of the height) · a normal JPEG stays as it is · a PNG with a fully opaque alpha channel counts as a normal photo · an empty transparent picture gives `VALIDATION` · a text file named `.png` gives `VALIDATION` · GPS data is gone · an upright iPhone photo (EXIF 6) is turned · `../../.env` as a key gives 404.
 Make the test pictures with sharp inside the test. No binary files in the repository except the sample photos.
@@ -205,7 +205,7 @@ Make the test pictures with sharp inside the test. No binary files in the reposi
 | Prove | How |
 |---|---|
 | The whole system starts | Stop `npm run dev`. `docker compose --profile app up --build -d`. `docker compose ps`: app healthy. `localhost:3000/en` shows the same list **with the same photos** |
-| Photos work on Alpine Linux | `docker compose exec app node -e "require('sharp')({create:{width:9,height:9,channels:3,background:'red'}}).webp().toBuffer().then(b=>console.log(b.length))"` prints a number |
+| Photos work on Alpine Linux | `docker compose exec app node -e "require('sharp')({create:{width:2400,height:3200,channels:3,background:'red'}}).avif().toBuffer().then(b=>console.log(b.length))"` prints a number |
 | It does not run as root | `docker compose exec app id -u` prints `1000` |
 | No secrets inside | `docker run --rm --entrypoint sh shop-app -c "ls -a /app"` shows no `.env` |
 | It refuses bad settings | `docker compose run --rm -e BETTER_AUTH_SECRET= app` ends with a readable message, not with a running app |
@@ -252,7 +252,7 @@ Reviewer on the whole phase (compare with the first commit, there is no tag yet)
 
 ## Ready for many
 
-Database client with one pool of 20 connections, kept once per process (`src/server/db.ts`). Photos stream and are cached for a year. sharp is limited to two threads.
+Database client with one pool of 20 connections, kept once per process (`src/server/db.ts`). Photos stream and are cached for a year. An upload uses one processor core.
 
 ## Gate 0
 

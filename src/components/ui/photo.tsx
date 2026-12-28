@@ -7,7 +7,7 @@ type Props = { photo: PhotoInfo; alt: string; sizes: string; first?: boolean };
 /** Fills the box around it. A photo that does not arrive disappears, and the ground behind it stays. */
 export function Photo({ photo, alt, sizes, first }: Props) {
   const widths = photoWidths(photo.width);
-  const address = (width: number) => `/media/${photo.key}/${width}.webp`;
+  const address = (width: number) => `/media/${photo.key}/${width}.avif`;
 
   return (
     <img

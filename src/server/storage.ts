@@ -13,7 +13,7 @@ interface Storage {
   remove(prefix: string): Promise<void>;
 }
 
-const FILE = /^products\/[a-z0-9]+\/\d+\.webp$/;
+const FILE = /^products\/[a-z0-9]+\/\d+\.avif$/;
 const FOLDER = /^products\/[a-z0-9]+$/;
 
 /** Nothing but a photo may ever become a path. */
@@ -43,7 +43,7 @@ export const storage: Storage = {
     try {
       const path = pathOf(key, FILE);
       await access(path);
-      return { body: FileStream.from(chunks(path)) as ReadableStream, type: 'image/webp' };
+      return { body: FileStream.from(chunks(path)) as ReadableStream, type: 'image/avif' };
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
       throw error;

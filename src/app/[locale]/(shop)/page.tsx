@@ -15,7 +15,7 @@ export default async function Home() {
             {cover && (
               // biome-ignore lint/performance/noImgElement: thrown away in Phase 1, which brings the part Photo
               <img
-                src={`/media/${cover.key}/480.webp`}
+                src={`/media/${cover.key}/480.avif`}
                 alt={(arabic ? cover.altAr : cover.altEn) ?? ''}
                 width={120}
                 height={120}

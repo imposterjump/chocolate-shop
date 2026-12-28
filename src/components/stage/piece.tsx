@@ -3,7 +3,8 @@ import type { PhotoInfo } from '@/lib/photo';
 
 type Props = { photo: PhotoInfo; alt: string; first?: boolean };
 
-// On phones everything is a little larger than it says here: so that they take the file of 960 px (NFR-PRF-04)
+// On phones everything is a little larger than it says here: so that they take the file of 960 px. That is sharp enough,
+// more than two pixels for each point, with less than half the data and a third of the memory (NFR-PRF-04)
 const PHONE = '(max-width: 599px) 250px';
 const SIZES = `${PHONE}, min(74vh, 70vw)`;
 

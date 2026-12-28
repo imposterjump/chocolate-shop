@@ -36,7 +36,7 @@ for (const { photos, sizes, daysOnline, ...item } of ITEMS) {
 
   for (const [position, name] of photos.entries()) {
     const image = product.images.find((one) => one.position === position);
-    if (image && (await storage.get(`${image.key}/${image.width}.webp`))) continue;
+    if (image && (await storage.get(`${image.key}/${image.width}.avif`))) continue;
     if (image) await db.productImage.delete({ where: { id: image.id } }); // somebody deleted the folder with the files
 
     const saved = await savePhoto(db, await readFile(`prisma/photos/${name}.webp`));

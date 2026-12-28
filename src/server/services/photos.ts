@@ -10,7 +10,7 @@ import { storage } from '../storage';
 
 export type PhotoRow = ProductImage;
 
-sharp.concurrency(2); // otherwise one upload takes every core and the shop waits
+sharp.concurrency(1); // one processor core per upload, otherwise the shop waits while the owner adds photos
 
 const open = (file: Buffer) => sharp(file, { limitInputPixels: 50_000_000, failOn: 'error' });
 
@@ -24,7 +24,7 @@ export async function savePhoto(db: Db, file: Buffer): Promise<Result<PhotoRow>>
   const id = randomBytes(12).toString('hex');
   const key = `products/${id}`;
   try {
-    for (const { data, info } of sizes) await storage.put(`${key}/${info.width}.webp`, data, 'image/webp');
+    for (const { data, info } of sizes) await storage.put(`${key}/${info.width}.avif`, data, 'image/avif');
     return ok(await db.productImage.create({ data: { id, key, ...facts } }));
   } catch (error) {
     await storage.remove(key);
@@ -38,12 +38,14 @@ async function prepare(file: Buffer) {
 
   // An alpha channel alone is not enough, it can be fully opaque.
   const isCutout = !(await open(file).stats()).isOpaque;
+  // No page could show it, and at full width it would take more than 1 GB of memory
+  if (!isCutout && autoOrient.height > 3 * autoOrient.width) return null;
   const picture = isCutout ? await frameCutout(file) : file;
 
   const sizes = [];
   for (const width of photoWidths(isCutout ? FRAME : autoOrient.width)) {
-    const webp = open(picture).autoOrient().resize(width).webp({ quality: 82, alphaQuality: 90, effort: 4 });
-    sizes.push(await webp.toBuffer({ resolveWithObject: true }));
+    const avif = open(picture).autoOrient().resize(width).avif({ quality: 65, effort: 3 }); // 4 is five times the work
+    sizes.push(await avif.toBuffer({ resolveWithObject: true }));
   }
   const blurred = await open(picture).autoOrient().resize(16, 16, { fit: 'inside' }).webp({ quality: 50 }).toBuffer();
 

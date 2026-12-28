@@ -1,4 +1,4 @@
-/** What a page needs of a photo. Its files are /media/<key>/<width>.webp */
+/** What a page needs of a photo. Its files are /media/<key>/<width>.avif */
 export type PhotoInfo = { key: string; width: number; height: number; blurDataUrl: string; isCutout: boolean };
 
 /**
