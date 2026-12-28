@@ -202,15 +202,15 @@
 
 ### P1-11 · Frame of the admin
 
-**Read:** [DESIGN, Admin](../DESIGN.md#admin), [PAGES 4](../PAGES.md#4-admin). In the preview: `adm`, `bar`, `login`. **Files:** `app/[locale]/admin/(panel)/layout.tsx`, `app/[locale]/admin/login/page.tsx`, `components/admin/{sidebar,table,save-bar,leave-guard}.tsx`
+**Read:** [DESIGN, Admin](../DESIGN.md#admin), [PAGES 4](../PAGES.md#4-admin). In the preview: `adm`, `bar`, `login`. **Files:** `app/[locale]/admin/login/page.tsx`, `components/admin/{frame,sidebar,table,save-bar,leave-guard,sign-in}.tsx`, `app/{admin,table}.css`, the sample page `/style/admin`
 
-1. **Until P2C-01 nobody can sign in.** So the frame is shown on `/style` with sample entries. The panel layout itself calls `notFound()` in this phase. **There must never be a moment in which an admin page is open to everybody.**
-2. **Sidebar** 216 px, seven entries, number of new orders as plain text. Staff see two. At its end name, language, theme, "Sign out". Phone: a scrolling row on top, the current entry scrolled into view.
-3. **`Table`**: takes columns and rows as children, real `<table>`. Below 700 px each row becomes a block by CSS (`data-label`), no second markup. The whole row is clickable through a link in the first cell.
-4. **`SaveBar`**: appears only with changes, `admin.save.count`, Discard, Save.
-5. **`LeaveGuard`**: `beforeunload` for closing the tab, and a dialog for links inside the app (`admin.save.leave*`).
+1. **Until P2C-01 nobody can sign in.** So the frame is shown on `/style` with sample entries. Below `/admin` there is no page but the sign-in, every other address answers 404. The panel layout comes with P2C-01. **There must never be a moment in which an admin page is open to everybody.**
+2. **Sidebar** 216 px, seven entries, number of new orders as plain text. Staff see two. At its end name, "Open the shop", language, theme, "Sign out". Phone: a scrolling row on top, the current entry scrolled into view (only the row moves, never the page). `AdminFrame` puts everything around a page, so P2C-01 only has to ask who is there.
+3. **`Table`**: takes columns and rows as children, real `<table>`. Below 700 px each row becomes a block by CSS (`data-label`), no second markup. The whole row is clickable through a link in the first cell: it reaches over the row and is cut off at the end of the table, because not every browser can place something inside a table row. Other links do not belong into a row, an action is a button in the last cell.
+4. **`SaveBar`**: appears only with changes, `admin.save.count`, Discard, Save. Undo, Discard and Save take away the button that was pressed, so the title gets the focus.
+5. **`LeaveGuard`**: `beforeunload` for closing the tab, and a dialog for links inside the app (`admin.save.leave*`). `SaveBar` brings it along. A button that leads away, such as "Sign out", gets `data-leaves` and is asked about too.
 
-**Edge cases:** Back button with unsaved changes (the browser cannot be stopped reliably: keep the changes in `sessionStorage` and offer them again, or accept it and write it down. Decide for the simpler way: `beforeunload` plus links) · 100 new orders in the sidebar · an email address of 60 characters.
+**Edge cases:** Back button with unsaved changes (the browser cannot be stopped reliably: keep the changes in `sessionStorage` and offer them again, or accept it and write it down. Decided for the simpler way: `beforeunload` plus links) · 100 new orders in the sidebar · an email address of 60 characters.
 **Commit:** `P1-11 frame of the admin (FR-ADM-02, 03, 05, 06)`
 
 ### P1-12 · Icon, manifest, picture for shared links
@@ -283,7 +283,7 @@ Each task lists its own. These concern all of them:
 
 | Threat | Protection in this phase |
 |---|---|
-| Admin pages visible before the sign-in exists | Panel layout answers 404 until P2C-01 |
+| Admin pages visible before the sign-in exists | Before P2C-01 there is no page below `/admin` but the sign-in itself, and a test says so. A layout that calls `notFound()` would protect nothing: Next.js runs the page below it all the same and sends its content along with the 404 (**checked**) |
 | `/style` in production | 404 |
 | Scripts from elsewhere | The policy in `proxy.ts` stays as it is. If something is blocked, change the code, not the policy |
 

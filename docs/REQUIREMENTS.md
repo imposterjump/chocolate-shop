@@ -246,7 +246,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ADM-03 | M | Works on a phone and a tablet | Every daily task can be done on a 390-pixel screen |
 | FR-ADM-04 | M | Mistakes can be undone | "Undo" for small actions. A question only before things that cannot be undone |
 | FR-ADM-05 | M | Unsaved changes are protected | A warning before leaving, and what failed is said in words |
-| FR-ADM-06 | M | Your own corner: name, language, light or dark, "Sign out" | At the end of the sidebar, on phones at the end of the row of pages |
+| FR-ADM-06 | M | Your own corner: name, "Open the shop", language, light or dark, "Sign out" | At the end of the sidebar, on phones at the end of the row of pages |
 
 ### Orders
 

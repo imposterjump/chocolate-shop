@@ -1,0 +1,264 @@
+/* The admin area: paper only, no glass, no display letters */
+
+/* On the whole page, because dialogs stand outside the frame */
+:root:has(.admin) {
+  --btn-h: 44px;
+
+  .dialog .display {
+    font: 600 1.25rem / 1.4 var(--font-body);
+    letter-spacing: 0;
+  }
+}
+
+/* Signing in: one narrow column in the middle */
+@utility login {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: 30px 20px;
+
+  > h1 {
+    margin-top: 14px;
+    font: 600 1.25rem / 1.4 var(--font-body);
+    text-align: center;
+  }
+
+  > form {
+    display: grid;
+    gap: 18px;
+    width: 100%;
+    max-width: 360px;
+    margin-top: 26px;
+  }
+}
+
+/* Phones: the pages are a row at the top. Wide screens: a column at the start side */
+@utility admin {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  min-height: 100svh;
+  font-size: 0.9375rem;
+
+  /* So that the bar stands at the lower edge of a short page too */
+  > main,
+  > main > form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  > main > form {
+    flex: 1;
+  }
+
+  .bar {
+    --bar-pad: max(20px, var(--side));
+    flex-wrap: wrap;
+    gap: 10px;
+
+    > p {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: 0 22px;
+    }
+
+    > :last-child {
+      flex: none;
+    }
+
+    b {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+  }
+
+  .btn {
+    padding-inline: 20px;
+  }
+
+  @media (width >= 901px) {
+    grid-template: 1fr / 216px minmax(0, 1fr);
+
+    .bar {
+      --bar-pad: clamp(20px, 3vw, 44px);
+      padding-bottom: 12px;
+    }
+  }
+}
+
+@utility sidebar {
+  display: flex;
+  align-items: center;
+  padding: calc(var(--roof) + 6px) max(10px, var(--side)) 6px;
+  overflow: auto;
+  color: var(--muted);
+  white-space: nowrap;
+
+  > nav {
+    display: flex;
+
+    > a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding-inline: 12px;
+      outline-offset: -2px; /* what scrolls cuts off what lies outside */
+
+      &[aria-current] {
+        background: var(--tile);
+        color: var(--ink);
+        font-weight: 500;
+
+        @media (forced-colors: active) {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
+    }
+  }
+
+  /* Your own corner */
+  > div {
+    display: flex;
+    gap: 18px;
+    padding-inline: 12px;
+
+    > * {
+      @apply wide-touch;
+
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  a:hover,
+  button:hover {
+    color: var(--ink);
+  }
+
+  @media (width < 901px) {
+    scroll-padding-inline: 48px;
+    scrollbar-width: none;
+
+    > .wordmark {
+      display: none;
+    }
+
+    + main {
+      border-top: 1px solid var(--line);
+    }
+
+    /* The row fades where it goes on. A browser that cannot do that cuts it off at the edge */
+    @supports (animation-timeline: scroll()) {
+      mask: linear-gradient(
+        calc(var(--way) * 90deg),
+        transparent,
+        #000 var(--before) calc(100% - var(--after)),
+        transparent
+      );
+      animation: more linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+
+  @media (width >= 901px) {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    padding: calc(var(--roof) + 16px) 12px 24px;
+    border-inline-end: 1px solid var(--line);
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    > .wordmark {
+      padding-inline: 12px;
+    }
+
+    > nav {
+      display: grid;
+      gap: 2px;
+      margin-top: 11px;
+
+      > a {
+        justify-content: space-between;
+      }
+    }
+
+    > div {
+      display: grid;
+      gap: 0;
+      justify-items: start;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+  }
+}
+
+/* How much is cut off before and after what one sees of the row */
+@property --before {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --after {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes more {
+  0% {
+    --after: 48px;
+  }
+
+  10%,
+  90% {
+    --before: 48px;
+    --after: 48px;
+  }
+
+  100% {
+    --before: 48px;
+  }
+}
+
+/* What stands on a page of the admin. A form puts its SaveBar behind it */
+@utility sheet {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 40px;
+  padding: 20px max(20px, var(--side)) 80px;
+
+  h1 {
+    font: 600 1.5rem / 1.35 var(--font-body);
+  }
+
+  h2 {
+    font: 600 1.0625rem / 1.45 var(--font-body);
+  }
+
+  @media (width >= 901px) {
+    padding: calc(var(--roof) + 28px) clamp(20px, 3vw, 44px) 80px;
+  }
+}
+
+/* The title, and beside it what can be done with the whole page */
+@utility sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  > h1 {
+    margin-inline-end: auto;
+  }
+}

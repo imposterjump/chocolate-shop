@@ -359,7 +359,7 @@ Ready in [layout.tsx](../src/app/[locale]/layout.tsx), including `adjustFontFall
 | Text | Body | 1rem, at most 42 characters on the slab, 65 elsewhere | 400 on paper, 350 on the stage (Arabic 400) |
 | Labels | Body | 0.9375rem | 500 |
 | Smallest allowed text | Body | 0.875rem (14 px) | 400 |
-| Admin headings | **Body** | 1.5rem and 1.0625rem | 600 |
+| Admin headings | **Body** | 1.5rem and 1.0625rem | 600 (Arabic 500, its heaviest) |
 
 The class `display` in `globals.css` sets font, rhythm and the Arabic factor: `class="display [--fs:1.42rem]"`.
 
@@ -561,7 +561,7 @@ Days, times, emirates.
 
 ### Admin
 - Paper only. No glass, no display font, no moving ground. The one exception shows the grounds themselves, where the owner picks one.
-- Sidebar 216 px with a thin line, current entry on tile colour. At its end the name, language, light or dark, "Sign out". Phone: all of it becomes a scrolling row at the top.
+- Sidebar 216 px with a thin line, current entry on tile colour. At its end the name, "Open the shop", language, light or dark, "Sign out". Phone: all of it becomes a scrolling row at the top, without the wordmark. It fades at the edge where it goes on.
 - Tables with thin lines, whole row clickable, details open beside the list from 1280 px and replace it below.
 - **Numbers are plain text with a word above.** No tiles, no boxes, no arrows in circles. "Sales today" is large, the rest is normal size.
 - On phones a table row becomes a block: what it is on top, numbers below, the action at the end side.

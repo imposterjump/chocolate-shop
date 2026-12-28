@@ -28,6 +28,15 @@ export const PAGES = [
   { name: 'parts', path: '/style', wanted: /products\/none/ },
   { name: 'stage', path: '/style/stage', first: WELCOME },
   { name: 'stage-menu', path: '/style/stage', ...MENU },
+  { name: 'admin-login', path: '/admin/login', first: ['.btn', '.input'] },
+  { name: 'admin', path: '/style/admin' },
+  {
+    name: 'admin-unsaved',
+    path: '/style/admin',
+    press: '.sheet-head .btn',
+    shows: '.bar',
+    first: ['.bar .btn[type=submit]'],
+  },
 ];
 
 /**

@@ -132,7 +132,8 @@ src/
     manifest.ts  sitemap.ts  robots.ts
   components/stage/           Ground, Stage, Piece, Boxes: the moving part of the design, nothing else
   components/ui/              Button, Field, Price, Photo, Dialog, Toast ... no business rules
-  components/shop/  admin/
+  components/shop/            header, footer, and everything of one page in its own folder
+  components/admin/           frame, sidebar, table, save bar, the question before leaving
   server/
     db.ts  auth.ts  session.ts  storage.ts
     start.ts                  checks the environment, starts the minute timer

@@ -7,6 +7,8 @@
 @import "./boxes.css";
 @import "./item.css";
 @import "./frame.css";
+@import "./admin.css";
+@import "./table.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* A phone lying on its side, and the smallest ones */
@@ -172,6 +174,7 @@
     position: relative; /* the dark behind a dialog is as large as the page, see dialog-dim */
     color: var(--ink);
     font: 400 1rem / 1.6 var(--font-body);
+    font-synthesis: none; /* Arabic exists in 400 and 500. A browser would smear it to look bolder */
     -webkit-font-smoothing: antialiased;
   }
 

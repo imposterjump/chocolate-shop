@@ -1,0 +1,101 @@
+/* A table. The link in the first cell covers its whole row: it reaches far over the end of the cell and is cut off at
+   the end of the table. Placing it inside the row itself would be shorter, but not every browser can do that */
+@utility rows {
+  margin-inline: -6px; /* room for the ring around a name */
+  padding-inline: 6px;
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+
+  table {
+    width: 100%;
+  }
+
+  th {
+    padding-block: 8px;
+    padding-inline-end: 14px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: start;
+  }
+
+  td {
+    padding-block: 10px; /* a row is 44 px high */
+    padding-inline-end: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* An email can be longer than a phone is wide */
+  :is(td:first-child, bdi) {
+    overflow-wrap: anywhere;
+  }
+
+  td:first-child {
+    position: relative;
+    font-weight: 500;
+
+    > a {
+      --rail: -5px; /* below the letters */
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 0 -100vw;
+      }
+    }
+  }
+
+  /* An action at the end of a row lies above it */
+  td:not(:first-child) button {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (width < 700px) {
+    table,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tr {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 18px;
+      padding-block: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+
+      &[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--muted);
+      }
+
+      &:has(button) {
+        margin-inline-start: auto;
+      }
+    }
+
+    td:first-child {
+      position: static;
+      flex-basis: 100%;
+
+      > a::after {
+        inset: 0;
+      }
+    }
+  }
+
+  tr:has(td:first-child > a:hover) {
+    background: var(--tile);
+  }
+}
