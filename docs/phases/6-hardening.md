@@ -48,11 +48,11 @@ Lighthouse (phone, slow 4G) for home, item, cart, checkout: largest content unde
 
 1. Firefox and, if allowed in Phase 1, WebKit in Playwright. Safari on a real iPhone, Chrome and Samsung Internet on a real Android, each once through a whole order. The app inside Instagram.
 2. Switch off one after the other and order all the same: WebGL · JavaScript (looking around must work) · `localStorage` · notifications · mail server · internet for 20 seconds in the middle of the checkout · database for 20 seconds (error page, then everything is back) · the app in the middle of an order (`docker kill`).
-3. All ten sizes of `test:layout`, phones on their side.
+3. All 13 sizes of `test:layout`, phones on their side.
 
 ### P6-06 · Backup and restore
 
-`scripts/backup.mjs` (`pg_dump -Fc` in the container, photo folder, `backups/<date>/`, keeps 14) and `scripts/restore.mjs <folder>` (asks for the name of the database before overwriting). **Restore into a second, empty database and compare**: number of rows per table, one order in every detail, one photo. The protocol says how long it took.
+`scripts/backup.mjs` (`pg_dump -Fc` in the container, photo folder, `backups/<date>/`, keeps 14) and `scripts/restore.mjs <folder>` (asks for the name of the database before overwriting). **Restore into a second, empty database and compare**: number of rows per table, one order in every detail, one photo. **Then start the app with this second database, by changing `DATABASE_URL` alone**, and place an order: that is the move to another server the client wants to be able to make. The protocol says how long it took.
 
 ### P6-07 · The Arabic is read aloud
 

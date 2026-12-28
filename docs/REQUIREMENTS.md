@@ -224,7 +224,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-LNG-02 | M | True right-to-left layout | Order, alignment, arrows, swiping and animations are mirrored. Numbers, prices and phone numbers are not |
 | FR-LNG-03 | M | Switching the language stays on the page | Cart and typed text are kept |
 | FR-LNG-04 | M | Light and dark mode | **Light:** white chocolate with ribbons of milk chocolate. **Dark:** dark chocolate. Follows the device until the visitor chooses. No flash while loading. Switch in the footer and in the phone menu; the page melts from one into the other |
-| FR-LNG-05 | M | Every screen from 320 to 2560 pixels wide, phones also lying on their side | No sideways scrolling, nothing cut off, targets of at least 44 pixels |
+| FR-LNG-05 | M | Every device: phones first, also lying on their side, folding phones, tablets, computers, from 320 to 2560 pixels wide | No sideways scrolling, nothing cut off, targets of at least 44 pixels, the main action visible without scrolling, except on a phone lying on its side. `npm run test:layout` in 13 sizes |
 | FR-LNG-06 | M | "Stop the movement" | In the footer and the phone menu. Works at once, is remembered, stops the boxes too. The device setting for reduced motion is respected without asking |
 | FR-LNG-07 | M | Menu on phones | Opens in the place of the slab, the links low where the thumb is: Chocolates, About us, Find my order, Sign in (or "Your orders"), then language, light or dark, "Stop the movement". Escape and "Close" bring back what was there |
 
@@ -384,7 +384,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | NFR-MNT-04 | Documents match the code at the end of every session | |
 | NFR-OPS-01 | One command starts everything on a new PC | Tried on a clean copy in Phase 0 and 7 |
 | NFR-OPS-02 | The same image runs locally and in production | Only environment variables differ |
-| NFR-OPS-03 | All data can be exported and moved | [ARCHITECTURE 19](ARCHITECTURE.md#19-backup-export-moving) |
+| NFR-OPS-03 | All data can be exported and moved, and **another PostgreSQL server needs one changed setting, no change in the code** | [ARCHITECTURE 19](ARCHITECTURE.md#19-backup-export-moving), tried in P6-06 |
 | NFR-SEO-01 | Titles, descriptions, language alternates, sitemap, product data with price and availability | Rich results test |
 | NFR-LEG-01 | Prices include VAT and say so once a tax number is set (`BR-07`). Dirham symbol as the Central Bank requires: left of the number, same height, never together with "AED" | Review |
 | NFR-LEG-02 | Legal texts, invoice wording, refund rules for food, allergen texts and licence display are approved by the client's adviser before launch | Phase 7 checklist |

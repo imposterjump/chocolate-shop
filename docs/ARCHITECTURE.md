@@ -901,7 +901,7 @@ Traps:
 | `npm run db:seed` / `db:reset` | Sample data / **deletes everything**, then tables, settings, owner and sample data. Prisma asks an agent for the client's yes each time |
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
 | `npm run shots` | Screenshots of every page in both languages and themes, for the design loops |
-| `npm run test:layout` | Every page at 10 screen sizes, small phones first, in both languages and themes: sideways scrolling, cut-off text, small targets, contrast on paper. On phones also: main action and first answer visible without scrolling, the bar in its place and never on top of the footer, fields of at least 16 px, the header leaves and returns. Ready in [reference/check-layout.mjs](reference/check-layout.mjs) |
+| `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, in both languages and themes: sideways scrolling, cut-off text, small targets, contrast on paper. On phones also: main action and first answer visible without scrolling, the bar in its place and never on top of the footer, fields of at least 16 px, the header leaves and returns. Ready in [reference/check-layout.mjs](reference/check-layout.mjs) |
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, on phone and desktop. Ready in [reference/check-glass.mjs](reference/check-glass.mjs) |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 
@@ -913,7 +913,7 @@ Traps:
 
 - **Backup:** `npm run backup` runs `pg_dump -Fc` inside the database container and packs the photo folder into `backups/<date>/`. In production it runs every night, keeps 14 copies, and one copy leaves the server. A backup counts only after a restore was tried: Phase 6 does that.
 - **Export for the owner:** orders with their items, clients, and stock as CSV, from the admin. UTF-8 with a byte order mark, so Excel shows Arabic correctly.
-- **To a cloud PostgreSQL:** create it, `pg_dump` here, `pg_restore` there, change `DATABASE_URL`, copy the photos. No code change.
+- **To another PostgreSQL, on a server or in a cloud:** create it with version 18 or newer (a dump does not go back to an older one), `pg_dump` here, `pg_restore` there, change `DATABASE_URL`, copy the photos. No code change: the app knows its database only through this one setting (**checked**: one finished build, started with two databases). Phase 6 tries the whole way with real data.
 - **To Microsoft SQL Server:** possible, because Prisma supports it, but it is a small project. Enums and the lists (allergens, emirates, closed dates) need another form, the raw SQL in 7.4 needs a T-SQL version, and all migrations start again. PostgreSQL already is a full SQL server, so there is no technical need to switch.
 
 ---

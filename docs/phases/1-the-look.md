@@ -186,6 +186,7 @@
 2. `scripts/shots.mjs` (`npm run shots`): every page × two languages × two modes × 390 × 664, 360 × 600, 1440 × 900 into `shots/` (git-ignored), with `?at=20`. At most six pages at the same time.
 3. `tests/e2e/a11y.test.ts`: axe on every page, both modes, no serious finding.
 4. Playwright projects: `phone-en` and `phone-ar` first (390 × 664, touch), then `desktop-en`. **WebKit** for both phone projects is a download of about 100 MB: **ask the client first**. Without a yes the projects stay on Edge, and PROGRESS says so.
+5. **The sizes** of `test:layout` are the 13 of [DESIGN](../DESIGN.md#screen-sizes), from 320 to 2560 px, and once a phone with text at 200%. On all of them the main action is visible without scrolling, except on a phone lying on its side (FR-LNG-05).
 
 **Done when:** all three tools find nothing on the pages that exist.
 **Commit:** `P1-10 layout, contrast and screenshot tools (NFR-A11-05, NFR-UX-08)`
