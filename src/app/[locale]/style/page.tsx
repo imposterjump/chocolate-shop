@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { env } from '@/lib/env';
 import { listItems } from '@/server/queries/items';
 import { Buttons } from './buttons';
+import { Choices } from './choices';
 
 /** Every part in every state, in both languages and modes. It grows with each task. */
 export default async function StylePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -75,6 +76,10 @@ export default async function StylePage({ params }: { params: Promise<{ locale: 
           ))}
         </Part>
       )}
+
+      <Part title="Choosing and typing">
+        <Choices arabic={arabic} />
+      </Part>
 
       <Part title="Loading">
         <Skeleton className="aspect-4/5 w-40" />

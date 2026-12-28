@@ -9,6 +9,15 @@ const DRAWINGS = {
       />
     ),
   },
+  warn: {
+    box: '0 0 24 24',
+    path: (
+      <g fill="none" stroke="currentColor" strokeLinecap="round">
+        <circle cx="12" cy="12" r="9" strokeWidth="1.75" />
+        <path strokeWidth="2" d="M12 7.500v5.500M12 16.500v.01" />
+      </g>
+    ),
+  },
 };
 
 export type Drawing = keyof typeof DRAWINGS;

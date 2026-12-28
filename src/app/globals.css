@@ -1,6 +1,7 @@
 /* Only src: otherwise class names are collected from docs and skills too, and the stylesheet almost triples */
 @import "tailwindcss" source("..");
 @import "./parts.css";
+@import "./forms.css";
 
 /* ── Tokens of docs/DESIGN.md ────────────────────────────────────────────
    Light mode is white chocolate with ribbons of milk chocolate, dark mode is dark chocolate.
@@ -26,6 +27,7 @@
   --lift: rgb(255 255 255 / 0.66);
   --glint: rgb(255 255 255 / 0.38);
   --frame: var(--field); /* the border of fields and quiet buttons */
+  --input: var(--paper);
   --smoke: 0.46;
   --see: saturate(1.05) brightness(1.05);
   --bend: blur(1.5px) brightness(0.9) saturate(1.7);
@@ -169,7 +171,9 @@
     touch-action: manipulation;
   }
 
-  button:not(:disabled) {
+  button:not(:disabled),
+  summary,
+  label:has(input) {
     cursor: pointer;
   }
 

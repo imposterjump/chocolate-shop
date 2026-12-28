@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
+import sharp from 'sharp';
 
 // The parts of components/ui on the page /style. English texts, so that the test reads like the page.
 test.beforeEach(({ page }) => page.goto('/en/style'));
@@ -52,4 +53,82 @@ test('a photo offers only sizes that exist, and one that does not arrive leaves 
   const missing = page.locator('img[alt="missing"]');
   await expect(missing).toHaveCount(1);
   await expect(missing).toBeHidden();
+});
+
+test('a time that is full can be reached but not chosen', async ({ page }) => {
+  const times = page.getByRole('group', { name: 'Time' });
+  const chosen = times.getByRole('radio', { name: '15:00' });
+  const full = times.getByRole('radio', { name: '12:00 Full' });
+  await chosen.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(full).toBeFocused();
+  await expect(chosen).toBeChecked();
+  await times.getByText('12:00').click({ force: true });
+  await expect(chosen).toBeChecked();
+  await times.getByText('18:00').click();
+  await expect(times.getByRole('radio', { name: '18:00' })).toBeChecked();
+});
+
+test('a sold-out size cannot be chosen, the whole row can be pressed', async ({ page }) => {
+  const sizes = page.getByRole('group', { name: 'Size' }).first();
+  await sizes.getByText('25 pieces').click({ force: true });
+  await expect(sizes.getByRole('radio', { name: '9 pieces' })).toBeChecked();
+  await sizes.getByText('16 pieces').click();
+  await expect(sizes.getByRole('radio', { name: '16 pieces' })).toBeChecked();
+});
+
+test('on the smallest phone four sizes stand two and two, and nothing sticks out', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 600 });
+  const cells = page.getByRole('group', { name: 'Size', exact: true }).nth(1).locator('.option');
+  const [first, , third] = await Promise.all((await cells.all()).map((cell) => cell.boundingBox()));
+  expect(third?.x).toBe(first?.x);
+  expect(third?.y).toBeGreaterThan(first?.y ?? 0);
+  await expect(cells.first()).toHaveCSS('border-width', '2px'); // the chosen one
+  await expect(cells.last()).toHaveCSS('border-width', '1px');
+  const colours = await cells.last().evaluate((cell) => {
+    const { borderTopColor, borderBottomColor } = getComputedStyle(cell);
+    return [borderTopColor, borderBottomColor];
+  });
+  expect(colours[1]).toBe(colours[0]);
+  await expect(page.getByRole('group', { name: 'Only one size' }).getByRole('radio')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
+test('what is chosen can be seen in high contrast mode', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.getByText('Make it a gift').click();
+  const time = page.getByRole('group', { name: 'Time' }).getByText('18:00').locator('..');
+  const look = async (control: Locator) =>
+    sharp(await control.screenshot({ animations: 'disabled' }))
+      .greyscale()
+      .raw()
+      .toBuffer();
+  for (const control of [
+    page.getByRole('checkbox', { name: 'Gift ribbon' }),
+    time,
+    page.getByRole('checkbox', { name: 'Show the old price' }),
+  ]) {
+    await control.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const before = await look(control);
+    await control.click();
+    const after = await look(control);
+    const changed = before.filter((value, i) => Math.abs(value - (after[i] ?? value)) > 90);
+    expect(changed.length).toBeGreaterThan(40);
+  }
+  await expect(time).toHaveCSS('forced-color-adjust', 'none'); // otherwise its words are white on white
+});
+
+test('at the limit the plus stays and says why', async ({ page }) => {
+  const quantity = page.getByRole('group', { name: 'Quantity' }).first();
+  const more = quantity.getByRole('button', { name: 'One more' });
+  for (let i = 0; i < 3; i++) await more.click();
+  await expect(quantity.getByRole('status')).toHaveText('3');
+  await expect(page.getByText('Only 3 left')).toBeVisible();
+  await expect(more).toBeFocused();
+});
+
+test('an error belongs to its field', async ({ page }) => {
+  const field = page.getByLabel('Mobile');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription(/^Enter a UAE mobile/);
 });

@@ -232,7 +232,7 @@ The reviewer asks these questions about every task:
 | A text key or an error code that does not exist | TypeScript |
 | An admin action without a role check | `tests/integration/access.test.ts` (from P2C-02 on) |
 
-A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · `themeColor`, the pictures for shared links and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
+A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `themeColor`, the pictures for shared links and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
 
 ### Contracts
 

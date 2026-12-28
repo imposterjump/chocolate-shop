@@ -1,0 +1,35 @@
+import type { ComponentProps, ReactNode } from 'react';
+
+type RowProps = Omit<ComponentProps<'input'>, 'type' | 'className'> & {
+  /** Left out when there is only one thing to choose from: then it is just a line */
+  type?: 'radio' | 'checkbox';
+  label: ReactNode;
+  hint?: ReactNode;
+  /** A price, or why it cannot be chosen */
+  end?: ReactNode;
+};
+
+/** One row with its control, name and price. The whole row can be pressed. */
+export function OptionRow({ type, label, hint, end, ...input }: RowProps) {
+  const Row = type ? 'label' : 'div';
+  return (
+    <Row className="option">
+      {type && <input type={type} {...input} />}
+      <span>
+        {label}
+        {hint && <small className="text-muted block text-[15px]">{hint}</small>}
+      </span>
+      {end && <span>{end}</span>}
+    </Row>
+  );
+}
+
+/** Rows that answer one question. With cells they stand side by side on phones, so that all are seen at once. */
+export function Options({ question, cells, children }: { question: string; cells?: boolean; children: ReactNode }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className={cells ? 'mb-2 font-medium max-md:sr-only' : 'mb-2 font-medium'}>{question}</legend>
+      <div className={cells ? 'option-cells' : 'border-hair border-b'}>{children}</div>
+    </fieldset>
+  );
+}

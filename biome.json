@@ -59,7 +59,7 @@
             "noJsxLiterals": {
               "level": "error",
               "options": {
-                "allowedStrings": ["·", "–", "+"]
+                "allowedStrings": ["·", "–", "+", "−"]
               }
             },
             "noRestrictedImports": {

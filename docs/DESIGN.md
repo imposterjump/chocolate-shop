@@ -413,6 +413,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - Give the bar at the lower edge the `solid` colour. Content scrolls under it.
 - Without `backdrop-filter`, and with `prefers-reduced-transparency`, the slab becomes `solid`.
 - `scrollbar-gutter: stable` leaves an empty strip beside a stage. Do not use it.
+- **High contrast mode** takes backgrounds and shadows away. So everything that has a shape is drawn with a border: frames, dots, ticks, the handle of a switch, lines. What is filled when it is chosen gets `Highlight` and `HighlightText` there, together with `forced-color-adjust: none`: without it the browser puts a plate behind the words, white on white.
 - Do not use `light-dark()`: iPhones that stayed on iOS 16 do not know it. The two modes are two blocks of variables.
 - During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 

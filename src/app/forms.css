@@ -1,0 +1,264 @@
+/* Everything one chooses or types with. Tokens are in globals.css, the slab sets some of them differently.
+   Dots, signs and frames are borders, because high contrast mode takes backgrounds and shadows away */
+
+@utility input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--frame);
+  background: var(--input);
+  font-size: 1rem; /* below 16 px an iPhone zooms in */
+
+  /* phone, email and card number are typed from left to right, but begin where the page begins.
+     An English text (lang="en") begins at the left */
+  [dir="rtl"] &[dir="ltr"]:not([lang]) {
+    text-align: end;
+  }
+
+  &::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  &:is(textarea) {
+    min-height: 74px;
+    padding-block: 10px;
+    resize: vertical;
+  }
+}
+
+/* A row: control, name, price. The input is real, only drawn by us. The line below the last one belongs to its group */
+@utility option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  border-top: 1px solid var(--hair);
+
+  > span:first-of-type {
+    flex: 1;
+    padding-block: 10px;
+  }
+
+  &:has(:checked) > span:first-of-type {
+    font-weight: 500;
+  }
+
+  &:has(:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  input {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    appearance: none;
+    border: 1px solid currentColor;
+    outline: none;
+
+    &[type="radio"] {
+      border-radius: 50%; /* rule-ok: a radio is round, a checkbox is square */
+    }
+
+    &::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border: 4px solid;
+      border-radius: inherit; /* rule-ok: the dot of the radio */
+      transform: scale(0);
+      transition: transform 0.25s var(--ease);
+    }
+
+    &:checked::before {
+      transform: scale(1);
+    }
+  }
+}
+
+/* Sizes on phones: side by side, name above price, two and two if there are four */
+@utility option-cells {
+  @media (width >= 901px) {
+    border-bottom: 1px solid var(--hair);
+  }
+
+  @media (width < 901px) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    gap: 8px;
+
+    &:has(> :nth-child(4)) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    > .option {
+      position: relative;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      min-height: 66px;
+      padding: 8px 4px;
+      border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+      line-height: 1.4;
+      text-align: center;
+
+      > span:first-of-type {
+        flex: none;
+        padding: 0;
+      }
+
+      &:has(:checked) {
+        padding: 7px 3px;
+        border: 2px solid;
+        background: var(--lift);
+      }
+
+      input {
+        position: absolute;
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* "Make it a gift": a plus that turns into a minus */
+@utility fold {
+  border-block: 1px solid var(--hair);
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    font-weight: 500;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  i {
+    position: relative;
+    flex: none;
+    width: 16px;
+    height: 16px;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 7.5px 0 auto;
+      border-top: 1px solid;
+      transition: transform 0.4s var(--ease);
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
+  }
+
+  &[open] > summary i::after {
+    transform: none;
+  }
+}
+
+/* A day, a time, an emirate */
+@utility cell {
+  position: relative;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  min-height: var(--cell-h, 60px);
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--field);
+    }
+  }
+
+  &:has(:checked) {
+    --muted: currentColor;
+    border-color: var(--btn);
+    background: var(--btn);
+    color: var(--on-btn);
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none; /* otherwise the browser puts a plate behind the words, white on white */
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  &:has([aria-disabled="true"]) {
+    border-color: transparent;
+    background: var(--tile);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+@utility switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 48px;
+
+  input {
+    position: relative;
+    flex: none;
+    width: 46px;
+    height: 26px;
+    appearance: none;
+    border: 1px solid var(--field);
+    background: var(--paper);
+    transition: background 0.25s;
+
+    /* biome-ignore lint/style/noDescendingSpecificity: it compares with .option, which is never the same element */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 3px;
+      inset-inline-start: 3px;
+      border: 9px solid var(--field);
+      transition:
+        transform 0.3s var(--ease),
+        border-color 0.25s;
+    }
+
+    &:checked {
+      border-color: var(--btn);
+      background: var(--btn);
+    }
+
+    &:checked::before {
+      border-color: var(--on-btn);
+      transform: translateX(calc(var(--way) * 20px));
+    }
+  }
+}

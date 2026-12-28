@@ -46,13 +46,14 @@
 
 ### P1-02 · Parts for choosing and typing
 
-**Files:** `components/ui/{field,option-row,choice-cell,quantity,fold,switch}.tsx`
+**Files:** `components/ui/{field,option-row,choice-cell,quantity,fold,switch}.tsx`, `app/forms.css`
 
 | Part | Must do |
 |---|---|
 | `Field` | Label above, always visible; "(optional)" as a word; hint; error with icon below, `aria-describedby`, `aria-invalid`. `<input>` or `<textarea>` by prop `lines`. 52 px, 16 px text. Passes `inputMode`, `autoComplete`, `enterKeyHint`, `dir`, `lang`, `maxLength`. Table of all fields: [DESIGN, Fields](../DESIGN.md#fields) |
-| `OptionRow` | Radio or checkbox as a row of 54 px: control, label, price at the end. Radios are round (the one `rule-ok` for `border-radius`), checkboxes square. The whole row can be pressed. `cells` for sizes on phones: side by side, at least 78 × 66 px, 2 px border when selected. Real `<input>` elements, visually hidden, focus ring on the row |
-| `ChoiceCell` | Day, time, emirate. Selected: filled. Not available: tile colour and one word, `aria-disabled`, still reachable so that the reason is read out |
+| `OptionRow` | Radio or checkbox as a row of 54 px: control, label, price at the end. Radios are round (the one `rule-ok` for `border-radius`), checkboxes square. The whole row can be pressed. Without `type` it is only a line, for an item with one size. Real `<input>` elements, drawn by us, focus ring on the row |
+| `Options` (same file) | The question and its rows, in a `<fieldset>`. With `cells` the rows stand side by side on phones, for sizes: at least 78 × 66 px, two and two if there are four, 2 px border when selected |
+| `ChoiceCell` | Day (72 px high, `above` says "Today"), time, emirate (60 px). Selected: filled. Not available: tile colour and one word, `aria-disabled`, still reachable so that the reason is read out |
 | `Quantity` | Minus, number, plus, each 44 px. `role="group"` with `common.step.quantity`. At the limit the plus stays and calls `onLimit`. The number is announced politely |
 | `Fold` | `<details>` with title, small line and a plus that turns into a minus |
 | `Switch` | A checkbox that looks like a switch, square corners |
