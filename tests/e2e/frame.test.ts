@@ -22,6 +22,13 @@ test('on a phone the header leaves while reading on and returns with the first m
   await scroll(page, 300);
   await page.waitForTimeout(600);
   expect(await top(page)).toBeGreaterThan(40);
+  // And under the open menu, whose "Close" stands on its glass
+  await page.locator('.menu-button').click();
+  await expect(page.locator('.menu')).toBeVisible();
+  await scroll(page, 0);
+  await scroll(page, 260);
+  await page.waitForTimeout(600);
+  expect(await top(page)).toBeGreaterThan(40);
 });
 
 test('it is glass as soon as something passes underneath, and solid for whoever asks for less transparency', async ({

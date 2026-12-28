@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Footer } from '@/components/shop/footer';
@@ -9,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Ground } from '@/generated/prisma/enums';
 import { env } from '@/lib/env';
 import { getShop } from '@/server/queries/shop';
+
+export const metadata: Metadata = { title: 'The stage' };
 
 type Props = { searchParams: Promise<{ ground?: string; photo?: string; paper?: string }> };
 

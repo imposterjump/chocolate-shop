@@ -238,8 +238,9 @@
     backdrop-filter: none;
   }
 
+  /* Not under an open menu, whose "Close" stands on its glass: the page behind it moves when the phone is turned */
   @media (width < 901px) {
-    &.away:not(:has(:focus-visible)) {
+    :root:not(:has(.menu)) &.away:not(:has(:focus-visible)) {
       transform: translateY(-101%);
     }
   }

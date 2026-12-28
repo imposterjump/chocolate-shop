@@ -7,13 +7,17 @@ try {
 }
 const address = process.env.APP_URL ?? 'http://localhost:3000';
 
+// What a phone really shows while the bars of its browser are visible
+const phone = { ...devices['Pixel 7'], channel: 'msedge', viewport: { width: 390, height: 664 } };
+
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   // Edge is already on this PC, so nothing has to be downloaded. Phase 6 adds Firefox and WebKit.
   use: { baseURL: address, channel: 'msedge', timezoneId: 'Asia/Dubai', trace: 'retain-on-failure' },
   projects: [
-    { name: 'phone-ar', use: { ...devices['Pixel 7'], channel: 'msedge', locale: 'ar-AE' } },
+    { name: 'phone-en', use: { ...phone, locale: 'en-AE' } },
+    { name: 'phone-ar', use: { ...phone, locale: 'ar-AE' } },
     { name: 'desktop-en', use: { ...devices['Desktop Edge'], channel: 'msedge', locale: 'en-AE' } },
   ],
   webServer: {

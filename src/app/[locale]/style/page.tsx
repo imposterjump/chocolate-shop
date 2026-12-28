@@ -1,4 +1,5 @@
 // biome-ignore-all lint/style/noJsxLiterals: style page, a tool for the team that is never online
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { Bar } from '@/components/ui/bar';
@@ -17,6 +18,8 @@ import { Grounds } from './grounds';
 import { Overlays } from './overlays';
 import { SampleTile } from './sample-tile';
 
+export const metadata: Metadata = { title: 'Parts of the design' };
+
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ crash?: string }> };
 
 /** Every part in every state, in both languages and modes. It grows with each task. ?crash=1 shows the error page. */
@@ -28,7 +31,7 @@ export default async function StylePage({ params, searchParams }: Props) {
 
   return (
     <main>
-      <div className="grid gap-16 px-(--gut) py-16">
+      <div className="grid grid-cols-1 gap-16 px-(--gut) py-16">
         <h1 className="display [--fs:2.5rem]">{arabic ? 'أجزاء التصميم' : 'Parts of the design'}</h1>
 
         {photo && (

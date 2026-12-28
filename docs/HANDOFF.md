@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P1-09.*
+*Last update: 2026-12-29, after P1-10.*
 
 ---
 
@@ -14,7 +14,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-14 one box of 15, pickup and 24 hours in the data · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark · P1-07 from page to page: focus, the travelling piece, not found, error, offline · P1-08 the home page: four boxes that take turns · P1-09 the page of one chocolate: photos, price, the 24 hours.
+**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark · P1-07 from page to page: focus, the travelling piece, not found, error, offline · P1-08 the home page: four boxes that take turns · P1-09 the page of one chocolate: photos, price, the 24 hours · P1-10 the tools that measure layout, contrast and accessibility (`npm run test:layout`, `test:glass`, `shots`). Until P1-12 `test:layout` reports one thing on every page: the icon for the browser tab does not exist yet.
 
 **To look at:** `npm run dev`, then `localhost:3000/en/style` or `/ar/style`: every finished part of the design in every state, it grows with each task. `localhost:3000` shows the stage with the four boxes; the plain list below it is replaced by P2B-02.
 
@@ -40,7 +40,7 @@ They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files an
 
 ## Next step
 
-**[P1-10](phases/1-the-look.md#p1-10--checking-tools)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
+**[P1-11](phases/1-the-look.md#p1-11--frame-of-the-admin)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -112,6 +112,7 @@ None of them stops Phase 0, 1 or 2. The first two were asked on 2026-12-28. **As
 | 6 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
 | 7 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
 | 8 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
+| 9 | May the test browser WebKit be downloaded (about 100 MB, free, only for tests)? It uses the engine of Safari on the iPhone. Asked on 2026-12-28 | Yes. Until then the tests run in Edge only | Phase 6 |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 

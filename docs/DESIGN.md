@@ -321,7 +321,7 @@ A new ground needs all of these values, and `npm run test:glass` must stay green
 | chart on paper | 7.5 | 6.8 |
 | **text on the moving stage and glass, worst moment** | 4.56 | 4.85 |
 
-The last row was measured in rendered pixels, over many moments of the movement, both languages, phone and desktop. It has **little room**: whoever changes a ground, the glass or the place of a text runs `npm run test:glass` (today [reference/check-glass.mjs](reference/check-glass.mjs)).
+The last row was measured in rendered pixels, over many moments of the movement, both languages, phone and desktop. It has **little room**: whoever changes a ground, the glass or the place of a text runs `npm run test:glass`.
 
 ### Named rules
 - **The Borrowed Colour Rule.** No coloured buttons, links, badges or backgrounds. If a page looks too plain, it needs a better photo, not a colour.

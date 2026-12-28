@@ -1,0 +1,103 @@
+// Every page of the app, for shots, check-layout, check-glass and the accessibility test. Whoever builds a page adds it.
+//   status  what the server answers, if it is not 200
+//   press   what is pressed after the page has opened
+//   shows   what has to be there after it: some parts are loaded only when they are needed
+//   phone   exists only on phones
+//   wanted  the errors that belong to the page. Every other one in the console is a finding
+//   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
+import { chromium } from '@playwright/test';
+
+/** @typedef {{ name: string; path: string; status?: number; press?: string; shows?: string; phone?: boolean; wanted?: RegExp; first?: string[] }} Page */
+
+export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
+
+const BOXES = ['.shelf .btn', '.word[data-on] h2', '.word[data-on] p', '.piece', '.shelf > p', '.turns a'];
+const WELCOME = ['.slab .btn[data-kind=main]', '.piece', 'h1', 'h1 + p', '.slab .btn'];
+const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .option) + p'];
+const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button'] };
+
+/** @type {Page[]} */
+export const PAGES = [
+  { name: 'home', path: '', first: BOXES },
+  { name: 'item', path: '/shop/the-rose-box', first: ITEM },
+  { name: 'item-rare', path: '/shop/raspberry-and-rose', first: ITEM },
+  { name: 'menu', path: '', ...MENU },
+  { name: 'menu-on-paper', path: '/nothing', status: 404, ...MENU },
+  { name: 'not-found', path: '/nothing', status: 404, first: ['main .btn'] },
+  { name: 'error', path: '/style?crash=1', status: 500, wanted: /React error #441/, first: ['main .btn'] },
+  { name: 'parts', path: '/style', wanted: /products\/none/ },
+  { name: 'stage', path: '/style/stage', first: WELCOME },
+  { name: 'stage-menu', path: '/style/stage', ...MENU },
+];
+
+/**
+ * Opens one of them, with the liquid frozen at second 20, and waits until it stands still.
+ * @param {import('@playwright/test').Page} tab
+ * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows'>} page
+ * @param {{ lang?: string; theme: 'light' | 'dark' }} how
+ */
+export async function open(tab, { path, status = 200, press, shows }, { lang, theme }) {
+  await tab.emulateMedia({ colorScheme: theme });
+  const address = `${BASE}/${lang}${path}${path.includes('?') ? '&' : '?'}at=20`;
+  const answer = await tab.goto(address, { waitUntil: press ? 'networkidle' : 'load' }); // a press needs a page that already listens
+  // Otherwise "not found" or the sign-in would be measured instead, and nobody would notice
+  if (answer?.status() !== status || answer.request().redirectedFrom()) {
+    throw new Error(`${address} brings ${answer?.url()} with ${answer?.status()}, expected was ${status}`);
+  }
+  await tab.waitForFunction(() => {
+    const stages = [...document.querySelectorAll('.stage:has(img) > canvas')];
+    const isThere = document.title && document.querySelector('h1'); // some pages are built in the browser
+    return isThere && document.fonts.status === 'loaded' && stages.every((canvas) => 'painted' in canvas.dataset);
+  });
+  // Nothing turns on a frozen page, so the button that stops the boxes is hidden there. It has to be measured too
+  await tab.addStyleTag({ content: '.pause { display: grid !important }' });
+  if (press) {
+    await tab.locator(press).click();
+    await tab.locator(shows).waitFor();
+  }
+  await tab.evaluate(settled);
+}
+
+/** Runs inside the page: everything that moves once has arrived. What follows scrolling never does. */
+export const settled = () =>
+  Promise.all(
+    document
+      .getAnimations()
+      .filter(({ timeline }) => timeline === document.timeline)
+      .filter(({ effect }) => effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
+      .map(({ finished }) => finished.catch(() => {})),
+  ).then(() => undefined);
+
+/**
+ * Does the same work on every page, in every size, language and mode, six at the same time. Whoever starts the tool can
+ * name the pages: npm run test:layout -- "item|menu"
+ */
+export async function onEveryPage(work, { pages = PAGES, screens, options }) {
+  const only = new RegExp(process.argv[2] ?? '');
+  const jobs = pages
+    .filter(({ name }) => only.test(name))
+    .flatMap((page) => screens.map((screen) => ({ page, ...screen })))
+    .filter(({ page, width }) => width < 901 || !page.phone)
+    .flatMap((job) => ['en', 'ar'].map((lang) => ({ ...job, lang })))
+    .flatMap((job) => (job.themes ?? ['light', 'dark']).map((theme) => ({ ...job, theme })));
+  if (jobs.length === 0) throw new Error(`No page is called ${only}`);
+
+  const browser = await chromium.launch({ channel: 'msedge' });
+  const waiting = [...jobs];
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      const tab = await browser.newPage(options);
+      for (let job = waiting.shift(); job; job = waiting.shift()) {
+        const { page, width, height, lang, theme } = job;
+        try {
+          await tab.setViewportSize({ width, height });
+          await work(tab, job);
+        } catch (cause) {
+          throw new Error(`"${page.name}" ${lang} ${width} ${theme} could not be looked at`, { cause });
+        }
+      }
+    }),
+  );
+  await browser.close();
+  return jobs.length;
+}

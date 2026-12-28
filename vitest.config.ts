@@ -21,7 +21,7 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
-          env: { DATABASE_URL: testDatabaseUrl(), UPLOADS_DIR: join(tmpdir(), 'shop-test-uploads') },
+          env: { DATABASE_URL: testDatabaseUrl(), UPLOADS_DIR: join(tmpdir(), `shop-test-${process.pid}`) },
           globalSetup: './tests/integration/migrate.ts',
           fileParallelism: false,
         },

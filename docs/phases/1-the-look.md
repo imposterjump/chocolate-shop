@@ -191,11 +191,11 @@
 
 ### P1-10 · Checking tools
 
-1. Move `docs/reference/check-layout.mjs` and `check-glass.mjs` to `scripts/`. Point `PAGES` and `VIEWS` at real addresses of the running app, add the pages of each later task there. Remove what only the preview needs (marked in the file). Scripts `test:layout`, `test:glass`. Point the links in ARCHITECTURE 18 and DESIGN to the new place, `check-docs` finds them.
+1. `check-layout.mjs` and `check-glass.mjs` of the planning measured the preview. Their versions in `scripts/` measure the running app (`test:layout`, `test:glass`). **One list of all pages for all tools, `scripts/pages.mjs`:** each later task adds its pages there, with what a phone has to show before anything is scrolled. Every rule of the layout tool was tried with a fault put in on purpose.
 2. `scripts/shots.mjs` (`npm run shots`): every page × two languages × two modes × 390 × 664, 360 × 600, 1440 × 900 into `shots/` (git-ignored), with `?at=20`. At most six pages at the same time.
-3. `tests/e2e/a11y.test.ts`: axe on every page, both modes, no serious finding.
+3. `tests/e2e/a11y.test.ts`: axe on every page of that list, both modes, no finding.
 4. Playwright projects: `phone-en` and `phone-ar` first (390 × 664, touch), then `desktop-en`. **WebKit** for both phone projects is a download of about 100 MB: **ask the client first**. Without a yes the projects stay on Edge, and PROGRESS says so.
-5. **The sizes** of `test:layout` are the 13 of [DESIGN](../DESIGN.md#screen-sizes), from 320 to 2560 px, and once a phone with text at 200%. On all of them the main action is visible without scrolling, except on a phone lying on its side (FR-LNG-05).
+5. **The sizes** of `test:layout` are the 13 of [DESIGN](../DESIGN.md#screen-sizes), from 320 to 2560 px, two of them once more with text at 200%. Two of the phones are iPhones, with the camera beside and the home line below the page (`Emulation.setSafeAreaInsetsOverride`). On all sizes the main action is visible without scrolling, except on a phone lying on its side and with text at 200% (FR-LNG-05).
 
 **Done when:** all three tools find nothing on the pages that exist.
 **Commit:** `P1-10 layout, contrast and screenshot tools (NFR-A11-05, NFR-UX-08)`

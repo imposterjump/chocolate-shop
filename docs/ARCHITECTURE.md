@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, shots, check-layout, check-glass, load, backup, restore
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, load, backup, restore
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -920,12 +920,14 @@ Traps:
 | `npm run db:deploy` | Apply the migrations that exist, as production does |
 | `npm run db:seed` / `db:reset` | Sample data / **deletes everything**, then tables, settings, owner and sample data. Prisma asks an agent for the client's yes each time |
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
-| `npm run shots` | Screenshots of every page in both languages and themes, for the design loops |
-| `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, in both languages and themes: sideways scrolling, cut-off text, small targets, contrast on paper. On phones also: main action and first answer visible without scrolling, the bar in its place and never on top of the footer, fields of at least 16 px, the header leaves and returns. Ready in [reference/check-layout.mjs](reference/check-layout.mjs) |
-| `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, on phone and desktop. Ready in [reference/check-glass.mjs](reference/check-glass.mjs) |
+| `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
+| `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
+| `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, on phone and desktop |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 
-**Still to be written:** `shots`, `test:layout`, `test:glass` in Phase 1 · `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else exists.
+`shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.
+
+**Still to be written:** `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else exists.
 
 ---
 
@@ -969,7 +971,7 @@ Tests that must exist before launch, because these mistakes cost money. The numb
 | T15 | A time that begins in 23 hours and 59 minutes: refused with `SLOT_TOO_SOON`, whatever the browser sent. In exactly 24 hours: accepted. The same for a pickup with its own hours | P2A-02, P3A-02 |
 | T16 | A pickup pays no delivery, with one item and with ten. When the shop does not offer pickup it is refused | P3A-02 |
 
-Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, so nothing has to be downloaded. **WebKit, the engine of Safari on every iPhone, joins in Phase 1** (one download, ask the client first), Firefox in Phase 6. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
+Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, so nothing has to be downloaded. **WebKit, the engine of Safari on every iPhone, joins as soon as the client says yes to the download** (asked on 2026-12-28), at the latest in Phase 6 together with Firefox. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
 
 **How much to test:** every business rule, every edge case of the phase files, every way money or stock can go wrong. Not: that React renders a text, that a library works, that a constant is a constant.
 
