@@ -48,7 +48,7 @@ An SMTP service the client chooses. SPF, DKIM and DMARC in the domain settings. 
 
 ### P7-05 · Name, items, photos, legal texts
 
-Name and logo in the settings and the wordmark. Real chocolates with prices, allergens, shelf life, photos that show all 15 pieces ([photo guide](../DESIGN.md#photo-guide-for-the-owner)). **The address of the branch in both languages, then pickup is switched on.** The hours ahead and the times of the day once more with the client. Texts of About us. **Legal texts, refund rules for food, allergen texts, invoice layout, tax number and trade licence come from the client's adviser**, and "Draft" disappears only then. Sample items, clients and orders are not copied: production starts with an empty database, `owner:ensure`, no seed.
+Name and logo in the settings and the wordmark. The icon: replace `app/icon.svg`, then `node scripts/icons.mjs`. Real chocolates with prices, allergens, shelf life, photos that show all 15 pieces ([photo guide](../DESIGN.md#photo-guide-for-the-owner)). **The address of the branch in both languages, then pickup is switched on.** The hours ahead and the times of the day once more with the client. Texts of About us. **Legal texts, refund rules for food, allergen texts, invoice layout, tax number and trade licence come from the client's adviser**, and "Draft" disappears only then. Sample items, clients and orders are not copied: production starts with an empty database, `owner:ensure`, no seed.
 Afterwards all loops of the home page once more: real photos change how a page feels.
 
 ### P7-06 · Nightly backup and a watchful eye

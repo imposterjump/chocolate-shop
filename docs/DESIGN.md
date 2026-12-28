@@ -574,7 +574,7 @@ Days, times, emirates.
 - One narrow white column: wordmark, one sentence, the order, one button. System fonts. "AED" instead of the symbol. Colours: ink `#24130c`, muted `#6b564a`, line `#eadfd4`, tile `#faf5ee`, button `#35190f`.
 
 ### Wordmark and icons
-- Placeholder: "LAYL" and "ليل" (night) in the display font, letter spacing .3em in Latin only. No symbol. Everything about the brand sits in one component and one settings row.
+- Placeholder: "LAYL" and "ليل" (night) in the display font, letter spacing .3em in Latin only. No symbol. Everything about the brand sits in one component, one settings row and one icon (`app/icon.svg`).
 - **Icons are the drawings of the preview** (its `<symbol>`s), all in `components/ui/drawings.tsx`, shown by `Icon`. Strokes of 1.5 to 2 px, only where a word would be too long. Arrows are mirrored in Arabic. If one is missing, draw it in the same way, no icon package.
 
 ### Photo guide for the owner

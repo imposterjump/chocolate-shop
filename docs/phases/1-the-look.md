@@ -215,12 +215,12 @@
 
 ### P1-12 · Icon, manifest, picture for shared links
 
-1. **One icon for both languages:** the letter "L" of Bodoni Moda in `#fffaf3` on a square `#050202`, no rounded corners (phones round it themselves). `app/icon.svg` holds the letter as a path, because an icon cannot load a font. A small sharp script `scripts/icons.mjs` makes `apple-icon.png` (180) and the icons 192, 512 and maskable 512 (letter within the inner 80%). It is a placeholder until P7-05.
+1. **One icon for both languages:** the letter "L" of Bodoni Moda in `#fffaf3` on a square `#050202`, no rounded corners (phones round it themselves). `app/icon.svg` holds the letter as a path, because an icon cannot load a font. A small sharp script `scripts/icons.mjs` makes `apple-icon.png` (180), the icons 192 and 512 in `public/`, and `favicon.ico` for browsers that do not know SVG icons. The letter stands within the inner 80%, so the 512 is good for every shape of phone (`maskable`) too. It is a placeholder until P7-05.
 2. **`manifest.ts`**: name from the settings, `display: standalone`, colours `#fffaf3`, the icons.
-3. **`opengraph-image.tsx`** for the shop (wordmark on the gradient of "Chocolate") and per item (its cover on its gradient), in the language of the address. Raw colours are allowed here with `rule-ok`.
-4. **`export const dynamic = 'force-dynamic'`** in `manifest.ts` and both `opengraph-image.tsx`. They lie outside `[locale]/layout.tsx` or are treated like files, so Next.js would build them once, without database and settings, and never again.
+3. **`opengraph-image.ts`** for the shop and per item, both drawn by `server/share-picture.ts`: a cover on the still gradient of its ground, always the bright one, 1200 × 630, JPEG below 300 KB. **The shop shows its first box, not the wordmark as planned:** a messenger writes the name beside the picture anyway, in the language of the address, and letters in a picture would need two font files and a renderer that joins Arabic. Drawing takes 70 ms, several times as long as a page, and anybody can ask for a picture, also many at the same moment. So each picture is drawn once and remembered, and who asks meanwhile waits for the same drawing. `metadataBase` in the shop layout makes the addresses complete.
+4. **`export const dynamic = 'force-dynamic'`** in `manifest.ts` and both `opengraph-image.ts`. They lie outside `[locale]/layout.tsx` or are treated like files, so Next.js would build them once, without database and settings, and never again.
 
-**Edge cases:** an item without photo · an Arabic name (the image renderer of Next.js needs the font file as data, and joins Arabic letters only with a font that supports it: look at the result) · 30 characters.
+**Edge cases:** an item without photo (only the gradient) · a photo with its own background (fills the picture) · an item that does not exist (404) · a shop without any box · the first place has no photo or is sold out (the box that really stands there first) · forty ask for a picture at once (one drawing) · a photo that cannot be read (nothing is remembered, the next one tries again).
 **Done when:** `npm run build` works without a database, and a name changed in the settings appears in the manifest without a new build.
 **Commit:** `P1-12 icon, manifest and share pictures`
 

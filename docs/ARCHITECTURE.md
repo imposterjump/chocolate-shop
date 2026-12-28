@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, load, backup, restore
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, backup, restore
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -129,13 +129,13 @@ src/
     api/auth/[...all]/        Better Auth
     api/health/  api/uploads/  api/payments/webhook/  api/export/[type]/
     media/[...key]/route.ts   serves photos
-    manifest.ts  sitemap.ts  robots.ts
+    manifest.ts  sitemap.ts  robots.ts  icon.svg and the pictures made from it
   components/stage/           Ground, Stage, Piece, Boxes: the moving part of the design, nothing else
   components/ui/              Button, Field, Price, Photo, Dialog, Toast ... no business rules
   components/shop/            header, footer, and everything of one page in its own folder
   components/admin/           frame, sidebar, table, save bar, the question before leaving
   server/
-    db.ts  auth.ts  session.ts  storage.ts
+    db.ts  auth.ts  session.ts  storage.ts  share-picture.ts
     start.ts                  checks the environment, starts the minute timer
     rules/                    pure functions: totals, times, codes, status, shop. No database, no clock
     queries/                  read-only database functions, one file per area
@@ -234,7 +234,7 @@ The reviewer asks these questions about every task:
 | A text key or an error code that does not exist | TypeScript |
 | An admin action without a role check | `tests/integration/access.test.ts` (from P2C-02 on) |
 
-A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `themeColor`, the pictures for shared links and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
+A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
 
 ### Contracts
 
@@ -528,7 +528,7 @@ One query (`queries/shop.ts`, `getShop`) loads all visible items with their phot
 1. **The boxes:** items with a place whose cover is a cut-out, by place, without sold-out ones. None left: all of them, with "Sold out". No item has a place: the first two items with a cut-out cover.
 2. **The grid:** items with a place first, then by `createdAt`, oldest first.
 3. **One note** per item (`BR-19`): `SOLD_OUT`, `LEFT` with the number, `NEW`, `MOST_ORDERED`.
-4. **Most ordered** is one small sum over the last 30 days. It is remembered for 10 minutes in a variable of the module. It is the only thing remembered in memory; a second copy of the app may be a few minutes apart, which harms nobody.
+4. **Most ordered** is one small sum over the last 30 days. It is remembered for 10 minutes in a variable of the module. A second copy of the app may be a few minutes apart, which harms nobody.
 
 ### 7.8 A payment arrives
 
@@ -752,6 +752,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 | Open shop and item pages | Refreshed every 30 seconds while visible, and when the tab gets focus again |
 | Most ordered | Cached for 10 minutes |
 | Photos | Cached for a year, the address changes with the photo |
+| Pictures for shared links | Drawn once for each cover and ground. A browser keeps one for an hour, a messenger may show the old one for longer after the cover has changed |
 | The next page | Asked for when a link is pressed, never before |
 
 `app/[locale]/layout.tsx` says `export const dynamic = 'force-dynamic'`, and `next.config.ts` switches `cacheComponents` and `partialPrefetching` off. New Next.js projects have both on, so most examples you find assume them. Our reasons:
@@ -845,7 +846,7 @@ Nobody knows how many people will come at once, for example on the evening befor
 | Rule | Why |
 |---|---|
 | Nothing important lives in the memory of the app: sessions, limits, orders, bookings are in the database | A second copy can start at any time |
-| One thing may be remembered in memory, because it harms nobody if two copies differ for a while: "Most ordered" (10 minutes) | Everything else, also the settings, is read fresh |
+| Two things may be remembered in memory, because it harms nobody if two copies differ: "Most ordered" (10 minutes) and the finished pictures for shared links (they never change, a new photo has a new key) | Everything else, also the settings, is read fresh |
 | Every page needs a fixed number of queries, however many orders or clients exist. No query inside a loop | The page of the busiest day is as fast as the first |
 | Every list in the admin is limited to 50 rows in the database, every search and sort has an index | Same reason |
 | Transactions are short, lock in one order (7.4) and never wait for the network | Buyers do not wait for each other |
