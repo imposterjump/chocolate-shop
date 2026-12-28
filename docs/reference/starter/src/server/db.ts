@@ -1,0 +1,11 @@
+import 'server-only';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@/generated/prisma/client';
+import { env } from '@/lib/env';
+
+const connect = () => new PrismaClient({ adapter: new PrismaPg({ connectionString: env.DATABASE_URL, max: 20 }) });
+
+// Live reload loads this file again and again. Keep one client, otherwise the connections run out.
+const kept = globalThis as unknown as { db?: ReturnType<typeof connect> };
+export const db = kept.db ?? connect();
+if (process.env.NODE_ENV !== 'production') kept.db = db;

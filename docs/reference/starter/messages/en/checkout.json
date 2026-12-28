@@ -1,0 +1,90 @@
+{
+  "title": "Checkout",
+  "back": "Back to cart",
+  "signIn": "<link>Sign in</link> to use your saved address and codes.",
+  "show": "Show",
+  "hide": "Hide",
+  "onPlaque": "On the plaque: {text}",
+  "onCard": "On the card: {text}",
+  "when": {
+    "title": "When should it arrive?",
+    "asap": "As soon as possible",
+    "pick": "Choose a day and time",
+    "day": "Day",
+    "time": "Time",
+    "another": "Another date",
+    "full": "Full",
+    "closed": "Closed",
+    "tooLate": "Too late",
+    "todayOver": "Today is over. The next possible delivery is {when}.",
+    "earlier": "Earlier month",
+    "later": "Later month"
+  },
+  "where": {
+    "title": "Where should it go?",
+    "emirate": "Emirate",
+    "area": "Area",
+    "line": "Street, building and flat",
+    "note": "Note for the driver",
+    "addNote": "Add a note for the driver"
+  },
+  "who": {
+    "title": "Your details",
+    "name": "Name",
+    "mobile": "Mobile",
+    "email": "Email",
+    "other": "Someone else will receive it",
+    "otherName": "Name of the recipient",
+    "otherMobile": "UAE mobile of the recipient"
+  },
+  "how": {
+    "title": "Payment",
+    "cash": "Cash on delivery",
+    "card": "Card",
+    "cashOther": "The person receiving it will be asked to pay."
+  },
+  "code": {
+    "have": "I have a discount code",
+    "label": "Discount code",
+    "apply": "Apply"
+  },
+  "sum": {
+    "title": "Your order",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "delivery": "Delivery",
+    "total": "Total",
+    "vat": "Prices include VAT.",
+    "accept": "By ordering you accept our <link>terms</link>."
+  },
+  "place": "Place order",
+  "placeFor": "Place order for <price></price>",
+  "changed": "The total changed from <was></was> to <now></now>. Please look at it once more.",
+  "noAnswer": "We could not reach the shop. Your order was not sent twice. Try again.",
+  "missing": {
+    "area": "Tell us the area, for example Al Safa.",
+    "line": "Tell us the street and the building, for example Street 12, Villa 3.",
+    "name": "Tell us your name.",
+    "email": "Enter your email, for example <ltr>sara@example.com</ltr>.",
+    "mobile": "Enter a UAE mobile, for example <ltr>050 123 4567</ltr>.",
+    "phone": "Enter a phone number with its country code, for example <ltr>+44 7911 123456</ltr>.",
+    "otherName": "Tell us who receives it.",
+    "time": "Choose a time."
+  },
+  "pay": {
+    "title": "Pay by card",
+    "demo": "Demonstration. No real payment is made.",
+    "held": "Order {number}. Your chocolates are held for you until {time}.",
+    "number": "Card number",
+    "expiry": "Expiry",
+    "cvc": "Security code",
+    "owner": "Name on the card",
+    "pay": "Pay",
+    "cash": "Pay cash on delivery instead",
+    "change": "Change order",
+    "declined": "Your bank declined the card. Nothing was charged.",
+    "another": "Try another card",
+    "over": "The 30 minutes are over and your chocolates went back on the shelf.",
+    "checking": "We are checking your payment."
+  }
+}

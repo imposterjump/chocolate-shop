@@ -1,0 +1,75 @@
+{
+  "number": "Order {number}",
+  "status": {
+    "AWAITING_PAYMENT": "One step left: payment",
+    "NEW": "We have your order",
+    "PREPARING": "We are preparing your order",
+    "OUT_FOR_DELIVERY": "Your chocolates are on the way",
+    "DELIVERED": "Enjoy them",
+    "CANCELLED": "This order was cancelled"
+  },
+  "step": {
+    "NEW": "Received",
+    "PREPARING": "Being prepared",
+    "OUT_FOR_DELIVERY": "On the way",
+    "DELIVERED": "Delivered"
+  },
+  "thanks": "Thank you, {name}",
+  "thanksText": "We have your order. It arrives {when}.",
+  "arrives": "It arrives {when}.",
+  "delivered": "Delivered on {date}.",
+  "timeChanged": "The time has changed. Your order now arrives {when}.",
+  "late": "Your order is taking longer than planned. We are on it.",
+  "finish": "Finish paying",
+  "finishUntil": "Your chocolates are held until {time}.",
+  "cancelledPaid": "We will give your money back.",
+  "refunded": "We gave your money back.",
+  "paidTooLate": "Your payment arrived, but the last box was already gone. We will give your money back.",
+  "notify": {
+    "ask": "Tell me when it leaves",
+    "on": "We will tell you on this device.",
+    "denied": "Your browser does not allow notifications. We will email you instead.",
+    "iphone": "On an iPhone, tap Share, then “Add to Home Screen”, and open the shop from there. We will email you in any case."
+  },
+  "yours": "Your order",
+  "print": "Print receipt",
+  "to": "Delivering to",
+  "pay": {
+    "cash": "Cash on delivery",
+    "card": "Paid by card",
+    "open": "Card, not paid yet"
+  },
+  "change": {
+    "title": "Need to change something?",
+    "text": "You can cancel here until we start preparing it. For anything else, send us a message.",
+    "cancel": "Cancel order"
+  },
+  "cancel": {
+    "title": "Cancel this order?",
+    "text": "Your chocolates go back on the shelf.",
+    "textPaid": "Your chocolates go back on the shelf and we give your money back.",
+    "keep": "Keep it"
+  },
+  "question": {
+    "title": "Do you have a question?"
+  },
+  "save": {
+    "title": "Save this order to your account",
+    "text": "Sign in with the same email and it moves there."
+  },
+  "unknownTitle": "We cannot find this order",
+  "unknownText": "Check the link, or look for the order with its number.",
+  "find": {
+    "title": "Find my order",
+    "text": "The number is in the email we sent you.",
+    "number": "Order number",
+    "none": "We cannot find an order with this number and email."
+  },
+  "receipt": {
+    "receipt": "Receipt",
+    "invoice": "Tax Invoice",
+    "vat": "VAT {rate}% included",
+    "date": "Date",
+    "trn": "Tax number"
+  }
+}

@@ -1,0 +1,52 @@
+# DRAFT: Docker was not installed when this was written, so it has never run. Phase 0 makes it work.
+# Everyday work:   docker compose up -d                      (database and mail, the app runs with `npm run dev`)
+# Whole system:    docker compose --profile app up --build
+name: shop
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shop}
+      POSTGRES_DB: shop
+    volumes: ["db:/var/lib/postgresql"] # Postgres 18 and newer: not .../data
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mail: # catches every email, inbox at http://localhost:8025
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
+
+  migrate: # brings the database up to date and creates the first owner, then stops
+    profiles: [app]
+    build: { context: ., target: tools }
+    command: sh -c "npm run db:deploy && npm run owner:ensure"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://shop:${DB_PASSWORD:-shop}@db:5432/shop
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    profiles: [app]
+    build: { context: ., target: app }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://shop:${DB_PASSWORD:-shop}@db:5432/shop
+      SMTP_HOST: mail
+      UPLOADS_DIR: /data/uploads
+    volumes: ["./uploads:/data/uploads"] # the same folder `npm run dev` uses, so both show the same photos
+    ports: ["3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  db: {}

@@ -1,0 +1,16 @@
+# `next build` copies a .env it finds into the image, so it must never get here
+.env*
+node_modules
+.next
+.git
+.vs
+.claude
+.agent
+uploads
+backups
+docs
+# The build checks every .ts file. These two import from tests/, which is not in the image
+tests
+vitest.config.ts
+playwright.config.ts
+shots

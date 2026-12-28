@@ -1,0 +1,28 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vitest/config';
+import { testDatabaseUrl } from './tests/test-database.ts';
+
+export default defineConfig({
+  resolve: {
+    tsconfigPaths: true,
+    // 'server-only' stops server code from reaching the browser. Outside Next.js it would also stop the tests.
+    alias: { 'server-only': fileURLToPath(new URL('./tests/empty.ts', import.meta.url)) },
+  },
+  test: {
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['tests/unit/**/*.test.ts'] } },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          include: ['tests/integration/**/*.test.ts'],
+          env: { DATABASE_URL: testDatabaseUrl(), UPLOADS_DIR: join(tmpdir(), 'shop-test-uploads') },
+          globalSetup: './tests/integration/migrate.ts',
+          fileParallelism: false,
+        },
+      },
+    ],
+  },
+});

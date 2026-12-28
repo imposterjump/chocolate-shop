@@ -1,0 +1,25 @@
+{
+  "title": "Your cart",
+  "emptyTitle": "Your cart is empty",
+  "emptyText": "Choose a chocolate and it will wait for you here.",
+  "toFree": "{count, plural, one {# more item} other {# more items}} and delivery is free",
+  "isFree": "Delivery is free",
+  "total": "Total",
+  "totalWithDelivery": "Total with delivery",
+  "checkout": "Checkout",
+  "removed": "{name} removed.",
+  "changeLine": "Change {name}",
+  "problem": {
+    "left": "Only {count} left.",
+    "take": "Take {count}",
+    "soldOut": "Sold out.",
+    "gone": "No longer in the shop.",
+    "extraGone": "{name} is no longer available.",
+    "without": "Continue without it",
+    "price": "The price is now <now></now>, it was <was></was>.",
+    "first": "Please decide about the marked items first."
+  },
+  "leftOut": "Sold out and left out: {names}.",
+  "offline": "We will calculate this when you are back online.",
+  "paused": "We are not taking new orders right now. Your cart is safe."
+}

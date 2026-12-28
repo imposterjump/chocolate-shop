@@ -1,0 +1,400 @@
+# Requirements
+
+What the finished shop must do, and how we know it does. Every requirement has an ID. Tasks in [PHASES.md](PHASES.md), tests and commit messages refer to these IDs.
+
+**Priority:** **M** = must be in the first release · **S** = should be, unless it delays the release.
+
+**Contents:** [1 Roles](#1-roles) · [2 Business rules](#2-business-rules) · [3 Shop](#3-functional-requirements-shop) · [4 Admin](#4-functional-requirements-admin) · [5 Non-functional](#5-non-functional-requirements) · [6 Left out on purpose](#6-left-out-on-purpose)
+
+> **The shop sells six items.** Four boxes and two small packs. That is why there are no categories, no search, no filters and no recommendations. Do not add them "for later".
+>
+> **One word, two meanings.** An **item** is one thing in the cart. A box "of 16 pieces" is **one** item. "Pieces" is only used for the chocolates inside.
+
+---
+
+## 1. Roles
+
+| | Visitor / guest | Customer | Staff | Owner |
+|---|:-:|:-:|:-:|:-:|
+| Look around, fill a cart, order | ✓ | ✓ | ✓ | ✓ |
+| See an order through its secret link, or by number and email | ✓ | ✓ | ✓ | ✓ |
+| Order history, codes on the account | | ✓ | | |
+| See all orders, change status, print, edit delivery details | | | ✓ | ✓ |
+| See and change stock | | | ✓ | ✓ |
+| See the total of one order (needed to collect cash) | | own | ✓ | ✓ |
+| Dashboard, revenue, exports | | | | ✓ |
+| Clients | | | | ✓ |
+| Chocolates: texts, prices, photos | | | | ✓ |
+| Discount codes, settings, team | | | | ✓ |
+| Mark a payment as given back | | | | ✓ |
+
+A staff member sees two entries in the sidebar: Orders and Stock. Anything else answers "not found", also when the address is typed by hand.
+
+---
+
+## 2. Business rules
+
+Source: **C** = confirmed by the client · **B** = stated in the brief · **A** = our assumption, see [PRD 6](PRD.md#6-assumptions).
+
+| ID | Rule | Source |
+|---|---|:-:|
+| BR-01 | Money is counted in whole fils (1 AED = 100 fils). All prices are multiples of 25 fils, the smallest coin | A |
+| BR-02 | Line total = quantity × (size price + its extras) | A |
+| BR-03 | Number of items = sum of quantities. A box counts as 1, however many chocolates it holds. Extras never count | C (box: A) |
+| BR-04 | Delivery costs 30 AED. With **more than 3 items**, that is from the 4th on, it is free. Both numbers can be changed in the settings | B, C |
+| BR-05 | One discount code per order. It reduces chocolates and extras, never delivery, and never below zero. Percentages are rounded to the nearest 25 fils, halves up | A |
+| BR-06 | Total = items − discount + delivery | A |
+| BR-07 | With a tax number: prices include 5% VAT, the VAT part = total × 5 ÷ 105, rounded to the fils, and "Prices include VAT" and "Tax Invoice" appear. Without one: the VAT part is 0 and nothing about VAT is shown | A |
+| BR-08 | Stock is taken when the order is placed. A card order holds it for 30 minutes until paid | A |
+| BR-09 | Cancelled and expired orders give the stock back, exactly once | A |
+| BR-10 | Bringing a cancelled order back takes the stock again and is refused if there is not enough. A code that is used up or a delivery time that is full meanwhile does not stop it, but the team is told | A |
+| BR-11 | Delivery is as soon as possible (within 2 hours) or a day and a time, today or up to 30 days ahead. The limit of a delivery time counts only orders for that time, not those for "as soon as possible" | C |
+| BR-12 | Name in chocolate, only on boxes, free: up to 20 characters, Arabic or English, no emoji. Greeting card: up to 200 characters | C (length: A) |
+| BR-13 | Quantity per line: 1 to 50, and never more than the stock | A |
+| BR-14 | The driver needs at least one UAE mobile number. The buyer's own number may be foreign if a recipient with a UAE mobile is given | A |
+| BR-15 | The team can move an order to any status, also backwards. Only "Waiting for payment" cannot be chosen, it belongs to the payment. Every change is recorded with name and time. A customer can cancel only until preparation starts | B |
+| BR-16 | An order keeps the names, prices and address from the moment it was placed | A |
+| BR-17 | **Landing page:** up to 4 boxes take turns, in the order the owner gave them (place 1 to 4). Only items whose cover photo has no background. A sold-out box is skipped. Is only one left, it stands without taking turns. Are all sold out, they are all shown and say so | C |
+| BR-18 | The grid shows all visible items: those with a place first, in that order, then the others, oldest first. Sold-out items stay where they are | A |
+| BR-19 | One note per item at most, the first that applies: **Sold out** · **Only n left** (all sizes together at or below the sum of their warning levels) · **New** · **Most ordered** | A |
+| BR-20 | "New" for 14 days after an item was first published | A |
+| BR-21 | "Most ordered" stands on one item only: the one sold most often in the last 30 days, orders that were cancelled or never paid left out. No sales, no note | B |
+| BR-22 | An item is on offer when an old price is set that is higher than the price. Old and new price are shown | B |
+| BR-23 | Order numbers start at 1001 | A |
+| BR-24 | All dates and times are Dubai time | A |
+| BR-25 | At most 3 unfinished cash orders per phone number or email | A |
+| BR-26 | Delivery only to emirates that are switched on, for one fee | C |
+| BR-27 | When the shop pauses orders, everything can be looked at but not ordered, and the shop says so | A |
+| BR-28 | An item can be shown in the shop when it has a name and a sentence in both languages and at least one size, every size with a price above 0. Without a photo it can be shown too, with a warning in the admin | A |
+| BR-29 | Amount to collect = the total, as long as the order is neither paid nor cancelled. A card order that was never paid and is taken on by the team anyway becomes a cash order | A |
+
+**Worked examples.** These rows are unit tests (`P2A-01`), with a tax number set and the sample prices.
+
+| Cart | Items | Subtotal | Discount | Delivery | Total | VAT inside |
+|---|:-:|--:|--:|--:|--:|--:|
+| 4 × Pistachio, 6 pieces, at 54 | 4 | 216.00 | 0.00 | 0.00 | **216.00** | 10.29 |
+| 3 × Pistachio, 6 pieces, at 54 | 3 | 162.00 | 0.00 | 30.00 | **192.00** | 9.14 |
+| 1 × Evening Box, 25 pieces, at 240 | 1 | 240.00 | 0.00 | 30.00 | **270.00** | 12.86 |
+| 1 × Evening Box, 16 pieces, at 165 with a ribbon at 10, and 1 × Raspberry, 6 pieces, at 54 | 2 | 229.00 | 0.00 | 30.00 | **259.00** | 12.33 |
+| The same with `WELCOME10` (10%: 22.90, rounded to 23.00) | 2 | 229.00 | 23.00 | 30.00 | **236.00** | 11.24 |
+| 2 × Rose Box, 9 pieces, at 95 with `EVENING25` (25 off) | 2 | 190.00 | 25.00 | 30.00 | **195.00** | 9.29 |
+| 3 × Pistachio at 54, one of them with a greeting card at 8 | 3 | 170.00 | 0.00 | 30.00 | **200.00** | 9.52 |
+| 1 × Pistachio at 54 with a code of 60 off | 1 | 54.00 | 54.00 | 30.00 | **30.00** | 1.43 |
+| 2 × Evening Box, 16 pieces, each with a ribbon | 2 | 350.00 | 0.00 | 30.00 | **380.00** | 18.10 |
+| 5 × Saffron Box, 16 pieces, at 165, 15% off, at most 60 | 5 | 825.00 | 60.00 | 0.00 | **765.00** | 36.43 |
+
+---
+
+## 3. Functional requirements: shop
+
+### Entry and sign-in
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ENT-01 | M | The first visit to the home page offers Google, Apple or "Continue as guest" | The choice sits on the glass slab, on phones on the lower part of the screen, not in a popup. It is remembered for 180 days. A link straight to an item never shows it. Adding to the cart, ordering or signing in counts as the choice too |
+| FR-ENT-02 | M | A guest continues with one tap | No data is asked. The slab gives way to the boxes, the page does not reload |
+| FR-ENT-03 | M | Sign in with Google | Works on localhost and in production. Cancelling returns to the same page with a calm message |
+| FR-ENT-04 | M | Sign in with Apple | Works on a public HTTPS address. Without its keys the button is hidden |
+| FR-ENT-05 | M | Signing in keeps the place and the cart | Signing in from checkout returns to checkout with everything still filled in |
+| FR-ENT-06 | M | Earlier guest orders with the same verified email appear in the account | Order as a guest, sign in with that email: the order is listed |
+| FR-ENT-07 | M | Sign out | The account asks to sign in again. The cart on this device stays |
+| FR-ENT-08 | M | Visitors who come from Instagram and similar apps do not end in a dead end | Google refuses to sign in inside these apps. There "Continue as guest" comes first, and instead of the Google button one line says "To sign in, open this page in Safari or Chrome." with "Copy link" |
+
+### Home and text pages
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-HOM-01 | M | The stage shows one message, the most useful one | In this order: a running order (from the day before it is due), the first-visit choice, "Welcome back" (once per visit), otherwise the boxes |
+| FR-HOM-02 | M | **Up to four boxes take turns by themselves** (`BR-17`) | Every 6.5 seconds the box sinks into the liquid chocolate, the liquid changes its colour, the next box rises. Name, sentence and price change with it. A thin line under the current box is the clock |
+| FR-HOM-03 | M | The visitor stays in charge of the boxes | A tap on a line (a name on wide screens) or a swipe shows that box at once and the clock starts anew. A pause button. The clock waits while the stage is out of view, the phone menu is open, the mouse rests on the shelf, a finger is down or the keyboard focus is in the shelf. With "Stop the movement" or reduced motion nothing turns by itself |
+| FR-HOM-04 | M | All chocolates in one calm grid | Under the stage, 3 columns, on phones 2. Photo, name, price ("from" with several sizes), old price, one note by `BR-19`. "Chocolates" in the header leads here |
+| FR-HOM-05 | M | A tile comes alive | Its own chocolate starts to flow when the mouse or the keyboard reaches it, on touch screens in the row in the middle of the screen |
+| FR-HOM-06 | M | Who we are and what delivery costs | One block: where we deliver, the fee, from how many items it is free. Always from the settings. A link to About us |
+| FR-HOM-07 | M | About us, Refunds, Privacy, Terms | Both languages, linked in the footer. About us also shows areas, fee and times of delivery, from the settings |
+| FR-HOM-08 | S | A returning customer sees their last order with "Order it again" | What is available goes into the cart, what is missing is named |
+
+### One chocolate
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ITM-01 | M | The chocolate stands still on its own moving ground, further photos as small pictures | Usable with the keyboard, by swiping on phones, and with the small pictures. Each photo has a description in both languages |
+| FR-ITM-02 | M | Choose a size | Each size shows its price and state. On a phone all sizes are visible before anything is scrolled. A sold-out size cannot be chosen. The smallest one that is available is preselected |
+| FR-ITM-03 | M | Earliest delivery | Directly under the sizes, from the same function as the checkout |
+| FR-ITM-04 | M | "Make it a gift" | Closed until it is opened. Holds the name in chocolate (only boxes), ribbon and greeting card. Never preselected. Ticking one changes the price on the button at once. The card opens a field for its text |
+| FR-ITM-05 | M | The name appears on a small chocolate plaque while typing | Directly under the field, because the keyboard of a phone hides the rest. Limit and characters from `BR-12` |
+| FR-ITM-06 | M | Quantity | Limits from `BR-13`. The reason is said when the limit is reached |
+| FR-ITM-07 | M | The button shows the exact price of what is selected | (size + extras) × quantity, always |
+| FR-ITM-08 | M | Contents and shelf life in one line | "Contains milk, soy and nuts. Best within 3 weeks, between 16 and 18 °C." |
+| FR-ITM-09 | M | Sold-out item | Says so instead of the button and shows up to three items that are available |
+
+### Cart
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-CRT-01 | M | The cart opens after adding | One ring runs through the liquid, then the cart takes the place of the slab. It is a page of its own, `/cart`: the Back button and "Close" both return |
+| FR-CRT-02 | M | **The items are what one sees** | One compact row per item. At 390 × 664 at least four rows are visible at once, at 1440 × 900 at least six. No subtotal, no delivery row, no VAT line: only the total with delivery and "Checkout" |
+| FR-CRT-03 | M | Change the quantity, remove a line | Minus at 1 removes the line. It turns into "The Evening Box removed. Undo" and stays so until the cart is closed. The total follows at once |
+| FR-CRT-04 | M | The way to free delivery | "2 more items and delivery is free" with a thin line that fills up, then "Delivery is free" |
+| FR-CRT-05 | M | The total comes from the server | Includes delivery and the discount code if one is set |
+| FR-CRT-06 | M | Problems show on the line | "Only 2 left." with "Take 2". "Sold out." with "Continue without it". "The price is now 170, it was 165." |
+| FR-CRT-07 | M | The cart survives | Reload, language change, sign-in and 30 days on the same device |
+| FR-CRT-08 | M | Empty cart | "Your cart is empty" and the way to the chocolates. No total and no "Checkout" |
+| FR-CRT-09 | M | Change a line | Its name opens the item with everything filled in. "Save changes" replaces the line instead of adding one |
+
+### Checkout
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-CHK-01 | M | One page with four questions: when, where, who, how to pay | The date comes first, so nobody types an address for a day that is not available. On wide screens the order stays visible beside the form |
+| FR-CHK-02 | M | As soon as possible, or a day and a time | "As soon as possible" is preselected when it is offered. Days and times appear only after "Choose a day and time": Today, Tomorrow, three more days, "Another date". What cannot be chosen stays visible with one word: Full, Closed, Too late. If "as soon as possible" is not offered, the first possible time is preselected and one sentence says why |
+| FR-CHK-03 | M | Address in three fields: emirate, area, "Street, building and flat" | Only active emirates. The note for the driver appears after "Add a note for the driver" |
+| FR-CHK-04 | M | Name, mobile, email | Guests need no account. The browser can fill them in |
+| FR-CHK-05 | M | "Someone else will receive it" | Asks for the recipient's name and UAE mobile. Card is then preselected. With cash it says: "The person receiving it will be asked to pay." |
+| FR-CHK-06 | M | Cash on delivery or card | No extra charge for either |
+| FR-CHK-07 | M | Discount code behind "I have a discount code" | See Discounts |
+| FR-CHK-08 | M | The amounts are explained here, once | Subtotal, discount, delivery, total. "Prices include VAT" by `BR-07` |
+| FR-CHK-09 | M | Signed-in customers find everything filled in, from their account and their last order | A returning customer finishes in four taps. Everyone else sees one line: "Sign in to use your saved address and codes." |
+| FR-CHK-10 | M | Clear errors | "Place order" is never greyed out. Pressed too early, it leads to the first missing field, with the message next to it. Nothing typed is lost, not even by a reload |
+| FR-CHK-11 | M | One press, one order | The button shows progress. Double clicks and bad connections never create a second order |
+| FR-CHK-12 | M | Something changed while filling in the form | Old and new total, or the full delivery time, are shown and the customer decides again. If something sold out: "Take 2" or "Continue without it", with the new total |
+| FR-CHK-13 | M | No distractions | Header with only the wordmark and "Back to cart", footer with only Refunds, Privacy and Terms. On phones total and "Place order" stay in the bar at the lower edge, every field has a row of its own |
+| FR-CHK-14 | M | One last look at the order before paying | On phones one line, "2 items, Show", opens all lines with sizes, extras and texts. On wide screens they stand beside the form |
+| FR-CHK-15 | S | Connection lost | "You are offline. Everything you typed is safe." |
+
+### Discounts
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-DSC-01 | M | Type a code in the checkout | Upper or lower case, spaces and Arabic digits are forgiven |
+| FR-DSC-02 | M | Codes on the account are listed at checkout | One tap applies one. Codes that do not fit this order say why |
+| FR-DSC-03 | M | Precise answers | Unknown, ended, not started yet, already used, used up, for another account, or "This code needs an order of 150. You are 22 away." |
+| FR-DSC-04 | M | One code at a time, removable | A new one replaces the old one |
+| FR-DSC-05 | M | Limits hold when many people use a code at once | The last use is given to one person only |
+
+### Payment
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-PAY-01 | M | Cash on delivery | The order is received at once |
+| FR-PAY-02 | M | Card page for demonstration | Looks real, says "Demonstration", a test number is already filled in so that nobody types a real card, sends no card data to the server |
+| FR-PAY-03 | M | The chocolates are held for 30 minutes while paying | The page says until when. After a failure: try another card, or pay cash instead |
+| FR-PAY-04 | M | Only the server decides that an order is paid | Opening the success address by hand changes nothing |
+| FR-PAY-05 | M | Returning to an unfinished payment | The order page offers "Finish paying" while the time lasts |
+| FR-PAY-06 | M | "Change order" on the card page, or the Back button | The unpaid order is cancelled, its stock is free again, the checkout is filled in as before |
+| FR-PAY-07 | M | A real gateway (Phase 7) | Hosted page of the provider, signed webhook, refunds |
+
+### Order page
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ORD-01 | M | Status, expected time, items, texts, address and amounts behind a secret link | The status stands on the slab, beside the chocolate that was ordered |
+| FR-ORD-02 | M | A clear moment of success after ordering | "Thank you, Sara", when it arrives. The cart is empty again |
+| FR-ORD-03 | M | The status updates by itself | Within 30 seconds |
+| FR-ORD-04 | M | Find an order with its number and email | Limited per address. A wrong pair gives one neutral answer |
+| FR-ORD-05 | M | "Need to change something?" | WhatsApp, and "Cancel order" until preparation starts. Asks once, then confirms. Later the heading is "Do you have a question?" with WhatsApp and "Call us" |
+| FR-ORD-06 | M | Printable receipt | Tax invoice layout when a tax number is set |
+| FR-ORD-07 | M | A guest is invited to keep the order by signing in | One quiet block under the details |
+| FR-ORD-08 | M | A changed time is said openly | "The time has changed. Your order now arrives today between 7 pm and 10 pm." The page never shows a time that has passed as if it were still coming |
+
+### Account
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ACC-01 | M | One page with all orders: the running one large, earlier ones as rows | Also after signing out and in again, on any device |
+| FR-ACC-02 | S | "Order it again" | As `FR-HOM-08` |
+| FR-ACC-03 | M | Discount codes of the account with value, condition and end | "Use it" puts one into the checkout |
+| FR-ACC-04 | M | Name, mobile, language of the emails | Can be changed. The address comes from the last order |
+| FR-ACC-05 | M | Delete the account | Login, codes and devices are removed. Orders stay for bookkeeping without a link to the login |
+
+### Notifications
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-NTF-01 | M | Emails to the customer: received, on the way, delivered, cancelled, new delivery time | In the customer's language. Readable without images |
+| FR-NTF-02 | M | Browser notifications for the customer, if they ask for them | The permission question appears only after pressing "Tell me when it leaves" |
+| FR-NTF-03 | M | Browser notification to the team for each new order | Per device, switched on at the top of the Orders page, so that staff reach it too |
+| FR-NTF-04 | M | Failed emails are visible on the order | With "Send again" |
+| FR-NTF-05 | M | On iPhone and iPad: explain the Home Screen step | Shown only there |
+
+### Language, light and dark, movement, screens
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-LNG-01 | M | Everything in Arabic and English | Also errors, emails, page titles and the admin. A test fails if a text is missing in one language |
+| FR-LNG-02 | M | True right-to-left layout | Order, alignment, arrows, swiping and animations are mirrored. Numbers, prices and phone numbers are not |
+| FR-LNG-03 | M | Switching the language stays on the page | Cart and typed text are kept |
+| FR-LNG-04 | M | Light and dark mode | **Light:** white chocolate with ribbons of milk chocolate. **Dark:** dark chocolate. Follows the device until the visitor chooses. No flash while loading. Switch in the footer and in the phone menu; the page melts from one into the other |
+| FR-LNG-05 | M | Every screen from 320 to 2560 pixels wide, phones also lying on their side | No sideways scrolling, nothing cut off, targets of at least 44 pixels |
+| FR-LNG-06 | M | "Stop the movement" | In the footer and the phone menu. Works at once, is remembered, stops the boxes too. The device setting for reduced motion is respected without asking |
+| FR-LNG-07 | M | Menu on phones | Opens in the place of the slab, the links low where the thumb is: Chocolates, About us, Find my order, Sign in (or "Your orders"), then language, light or dark, "Stop the movement". Escape and "Close" bring back what was there |
+
+---
+
+## 4. Functional requirements: admin
+
+### Shell
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ADM-01 | M | Separate sign-in at `/admin/login` with email and password | Customers cannot enter. "Forgot password" works |
+| FR-ADM-02 | M | Sidebar: Dashboard, Orders, Clients, Stock, Chocolates, Discount codes, Settings | The number of new orders is a plain number next to "Orders" |
+| FR-ADM-03 | M | Works on a phone and a tablet | Every daily task can be done on a 390-pixel screen |
+| FR-ADM-04 | M | Mistakes can be undone | "Undo" for small actions. A question only before things that cannot be undone |
+| FR-ADM-05 | M | Unsaved changes are protected | A warning before leaving, and what failed is said in words |
+| FR-ADM-06 | M | Your own corner: name, language, light or dark, "Sign out" | At the end of the sidebar, on phones at the end of the row of pages |
+
+### Orders
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-AOR-01 | M | List sorted by when each order is due, with what to make, number and client, total, status | What is still to do stands on top, finished orders below it. Filter by status. "All" really shows all, page by page. Card orders that wait for payment appear only there, without a next step. Search by number, name, phone or email |
+| FR-AOR-02 | M | Everything about one order in one place | Items, sizes, extras and their texts, the name in chocolate in large letters, address with map link, phone, payment, amount to collect, history |
+| FR-AOR-03 | M | One button for the next step | "Start preparing", "Send out", "Mark as delivered" |
+| FR-AOR-04 | M | Change to any status | Optional note, checkbox "Tell the customer", rules from `BR-15`. Going back from "On the way" or "Delivered" asks for the new time |
+| FR-AOR-05 | M | New orders arrive by themselves | Within 15 seconds, without losing the place in the list. "Sound for new orders" can be switched on |
+| FR-AOR-06 | M | Print an order slip | Without any price when someone else receives the order. If that person pays, only "Collect in cash 259" |
+| FR-AOR-07 | M | Two people, one order | The second one sees what the first one changed instead of overwriting it |
+| FR-AOR-08 | M | Mark a payment as given back (owner) | Recorded in the history |
+| FR-AOR-09 | M | Edit address, phone, delivery time | Recorded in the history. The customer sees the new time (`FR-ORD-08`). Items cannot be changed |
+| FR-AOR-10 | S | Preparation list for a day | Every item and size with the total number to make, and all names in chocolate |
+| FR-AOR-11 | S | Note for the team | Never visible to the customer |
+
+### Clients, stock
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ACL-01 | M | Number of clients, and a list with name, contact, orders, amount spent, last order | Search. Sorted by the last order, page by page |
+| FR-ACL-02 | M | One client: contact, orders, codes | |
+| FR-ACL-03 | M | Give a client a discount code | It appears in their account at once |
+| FR-AST-01 | M | **All stock on one page:** six blocks, every size with minus, number, plus | One "Save" for everything that was changed. Works with a thumb |
+| FR-AST-02 | M | Low stock is marked | The warning level is set per size in the editor |
+| FR-AST-03 | M | Sold out in the admin means sold out in the shop | At once for new visitors, within 30 seconds on open pages |
+| FR-AST-04 | M | Orders and edits at the same time stay correct | [ARCHITECTURE 7.6](ARCHITECTURE.md#76-editing-stock-and-items) |
+
+### Chocolates
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-AMN-01 | M | List of items with photo, price, stock, place on the landing page | Items that are not in the shop are marked |
+| FR-AMN-02 | M | Create and edit an item | Name and sentence in both languages, sizes, name in chocolate yes or no, allergens, shelf life, visible |
+| FR-AMN-03 | M | Change a price or set an offer | Visible in the shop at once. Past orders do not change |
+| FR-AMN-04 | M | Add several photos at once | Progress per photo. One bad file does not stop the others |
+| FR-AMN-05 | M | Replace, remove and reorder **one** photo, or make it the cover | The other photos are untouched. Works by dragging and with buttons. Removing offers "Undo" |
+| FR-AMN-06 | M | Remove an item from the shop | It disappears, stays in old orders and reports, and can be restored |
+| FR-AMN-07 | M | How often an item was ordered | "84 sold in 61 orders" on the item |
+| FR-AMN-08 | M | Choose the moving background of an item | Four pictures that move: Chocolate, Raspberry, Pistachio, Saffron, in the mode the owner is looking at |
+| FR-AMN-09 | M | Photos with a transparent background are recognised and framed by themselves | "No background" or "Has its own background" under each photo. Same size and same foot line in the shop, whatever the original looked like |
+| FR-AMN-10 | M | Choose the place of a box on the landing page, 1 to 4 | Rule `BR-17`. A place that is taken is swapped |
+| FR-AMN-11 | M | One "Save" for the whole item page | "2 unsaved changes", Discard, Save. Photo changes also wait for Save |
+
+### Discount codes, settings, team
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ADC-01 | M | Create, edit and switch off codes | Percent or amount, at most, orders from, start, end, total uses, uses per client, only for chosen clients |
+| FR-ADC-02 | M | See how a code performs | Uses and total discount given |
+| FR-ASE-01 | M | Pause new orders with one switch | `BR-27`. Orders already placed continue |
+| FR-ASE-02 | M | Delivery: emirates, fee, free from this many items | Applies to the next quote |
+| FR-ASE-03 | M | Delivery times with an optional limit of orders, minutes for "as soon as possible", closed days | The checkout follows at once |
+| FR-ASE-04 | M | Extras: name, price, question for the customer, on or off | Offered with every item |
+| FR-ASE-05 | M | Shop name, phone, WhatsApp, email, language of the emails to the team, tax number, trade licence, About text | |
+| FR-ASE-06 | M | Team: invite, change role, switch off, send a new password link | The last owner cannot be switched off or become staff |
+
+### Dashboard and export
+
+| ID | P | Requirement | Accepted when |
+|---|:-:|---|---|
+| FR-ADB-01 | M | Four plain numbers: sales today, sales in the period, orders, clients | "11 orders so far" and "18 new" as small text below. No tiles, no boxes |
+| FR-ADB-02 | M | What needs attention | Directly under the numbers. Low and sold-out sizes, failed emails, payments to give back. Each line leads to the place to fix it |
+| FR-ADB-03 | M | Sales per day | One calm bar chart, readable without colours, with "Show as table" |
+| FR-ADB-04 | M | Most ordered: number sold, in how many orders, sales | All items |
+| FR-ADB-05 | M | Orders by status, average order | |
+| FR-ADB-06 | M | Period: 14, 30 or 90 days | |
+| FR-EXP-01 | M | Export orders, order items, clients, items and stock as CSV | Opens in Excel with correct Arabic |
+
+---
+
+## 5. Non-functional requirements
+
+### Experience and design
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-UX-01 | **Simple and calm.** One main action per screen, one message at a time | Review in every design loop |
+| NFR-UX-02 | **Still piece, moving ground, one slab of glass.** Never glass or movement on lists, forms or the admin | [DESIGN.md](DESIGN.md) |
+| NFR-UX-03 | **At least three improvement loops per screen group** before a phase closes | Log in [design/UX-LOOPS.md](design/UX-LOOPS.md) |
+| NFR-UX-04 | Design score of at least 34 of 40, no open P0 or P1 finding | `/impeccable critique` |
+| NFR-UX-05 | Nothing looks machine-made: no pills around numbers, no gradient text, no rows of identical cards | [DESIGN 6](DESIGN.md#6-dos-and-donts) |
+| NFR-UX-06 | A guest orders a small pack in under 90 seconds, a returning customer in under 30 | Timed run on a phone |
+| NFR-UX-07 | Every state is designed: loading, empty, error, sold out, offline, long texts, no photo | State tables in [PAGES.md](PAGES.md) |
+| NFR-UX-08 | **Phone first.** Every page is designed, built and judged at the size a phone browser really shows: 390 × 664 and 360 × 600. Before anything is scrolled, the main action is visible in the lower half, within reach of the thumb, and so is the first question of the page | `npm run test:layout` on every page, one iPhone and one Android at every gate with screens |
+
+### Speed and capacity
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-PRF-01 | Largest content visible in under 2.5 s, layout shift under 0.1, reaction under 200 ms, on a mid-range phone with 4G | Lighthouse and a real phone |
+| NFR-PRF-02 | 95% of page requests answered in under 500 ms with 200 people shopping | `npm run test:load`, first at gate 3, again in Phase 6 |
+| NFR-PRF-03 | At most 200 KB of compressed JavaScript on arrival for home and item page. An empty page has 160 | Network panel, [ARCHITECTURE 13](ARCHITECTURE.md#page-weight) |
+| NFR-PRF-04 | A photo on a phone is at most 200 KB | Check of generated sizes. Samples today: 60 to 130 KB at 960 px |
+| NFR-PRF-05 | The moving ground never slows the page: no single task above 50 ms, scrolling stays smooth, no work while it is out of sight | Performance panel on a real mid-range phone |
+| NFR-SCL-01 | **Ready to grow without a rewrite:** the app keeps nothing in memory that another copy would need. Two copies work side by side | Tests pass with two containers |
+| NFR-SCL-02 | 50 people buying the last 10 at once: exactly 10 orders | Integration test |
+| NFR-SCL-03 | Every list is read page by page, every query uses an index, no query runs once per row | Reviewer, and the query log at gate 3 and 5 |
+
+### Reliability
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-REL-01 | No order is lost or doubled | Tests in [ARCHITECTURE 20](ARCHITECTURE.md#20-testing) |
+| NFR-REL-02 | A failing email or push service never stops an order | Test with the mail server switched off |
+| NFR-REL-03 | The app starts again by itself after a crash or restart of the PC | `restart: unless-stopped`, health check |
+| NFR-REL-04 | Nightly backup, restored successfully at least once before launch | Written protocol in PROGRESS.md |
+| NFR-REL-05 | The shop works without WebGL, without notifications and with a slow connection | Tests with each switched off |
+| NFR-REL-06 | **Edge cases are planned, not discovered.** Every phase file lists them, and each one has a test or a written manual check | Tables "Edge cases" in [phases](PHASES.md) |
+
+### Security and privacy
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-SEC-01 | Every admin page and action checks the role on the server | Automatic test over all routes and roles |
+| NFR-SEC-02 | No card data touches our server | Code review and network check |
+| NFR-SEC-03 | All protections in [ARCHITECTURE 15](ARCHITECTURE.md#15-security) are in place | Reviewer in every phase, `/security-review` in Phase 3, 4 and 6 |
+| NFR-SEC-04 | No secrets in the repository or the image | Scan before each release |
+| NFR-PRV-01 | Only data needed for the order is collected, and no tracking cookies are used | Review. This is also why no cookie banner is needed; the legal adviser confirms |
+| NFR-PRV-02 | People can delete their account. The first release sends no marketing | `FR-ACC-05` |
+
+### Access for everyone
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-A11-01 | WCAG 2.2 level AA | axe on every page, plus a manual check |
+| NFR-A11-02 | The whole purchase works with the keyboard and with a screen reader, in both languages | Manual run in Phase 6 |
+| NFR-A11-03 | Every drag or swipe has a button alternative | Review |
+| NFR-A11-04 | Reduced motion and reduced transparency are respected, the movement and the boxes can be stopped by hand | Tests with all three |
+| NFR-A11-05 | Text on the moving stage keeps 4.5 to 1 at every moment, in light and in dark mode | `npm run test:glass` |
+
+### Upkeep, operation, search engines, law
+
+| ID | Requirement | Measured by |
+|---|---|---|
+| NFR-MNT-01 | **Production quality with the simplest code that does it.** The rules in [ARCHITECTURE 5](ARCHITECTURE.md#5-code-rules) | `code-reviewer` |
+| NFR-MNT-02 | **Every task passes the code reviewer** before its commit, in one or two rounds, and every phase once more as a whole | [PHASES, "The reviewer"](PHASES.md#the-reviewer), protocol in PROGRESS |
+| NFR-MNT-03 | `npm run check` is green before every commit | |
+| NFR-MNT-04 | Documents match the code at the end of every session | |
+| NFR-OPS-01 | One command starts everything on a new PC | Tried on a clean copy in Phase 0 and 7 |
+| NFR-OPS-02 | The same image runs locally and in production | Only environment variables differ |
+| NFR-OPS-03 | All data can be exported and moved | [ARCHITECTURE 19](ARCHITECTURE.md#19-backup-export-moving) |
+| NFR-SEO-01 | Titles, descriptions, language alternates, sitemap, product data with price and availability | Rich results test |
+| NFR-LEG-01 | Prices include VAT and say so once a tax number is set (`BR-07`). Dirham symbol as the Central Bank requires: left of the number, same height, never together with "AED" | Review |
+| NFR-LEG-02 | Legal texts, invoice wording, refund rules for food, allergen texts and licence display are approved by the client's adviser before launch | Phase 7 checklist |
+
+---
+
+## 6. Left out on purpose
+
+The client found the first design *"too crowded"*, because *"the items in the whole store will be only 6 items"*. All of this was planned once and removed on 2026-12-28. **Do not build it, do not prepare for it.**
+
+Shop page with categories and search · "On offer" and "New" bands on the home page · "You may also like" · quick "+" on tiles · announcement line · name tablet as a product of its own · items made to order and lead times · address book · location button · Instagram link · subtotal, delivery and VAT in the cart · pages of their own for delivery and for codes on the account · categories, extras per item, focal points, copy and preview of an item in the admin · opening hours besides the delivery times · custom date ranges on the dashboard.
+
+If the range grows beyond about 12 items, categories and a search come back first. Until then the grid is enough.

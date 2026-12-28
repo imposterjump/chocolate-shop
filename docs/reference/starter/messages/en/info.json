@@ -1,0 +1,44 @@
+{
+  "about": {
+    "title": "About us",
+    "delivery": "Delivery",
+    "places": "We deliver to",
+    "fee": "Fee",
+    "free": "Free delivery",
+    "freeFrom": "with {count} items or more",
+    "times": "Times",
+    "every": "{from} to {to}, every day",
+    "cool": "The box travels in a cool bag and reaches you at 18 °C.",
+    "talk": "Talk to us"
+  },
+  "draft": "Draft. The checked text replaces this before the shop opens.",
+  "refunds": {
+    "title": "Refunds",
+    "h1": "Changing your mind",
+    "p1": "You can cancel an order on its page until we start preparing it. If you paid by card, we give the full amount back.",
+    "h2": "If something is wrong",
+    "p2": "Send us a photo on the day of delivery. We replace the box or give your money back.",
+    "h3": "What we cannot take back",
+    "p3": "Chocolate is food. Once it was delivered in good condition we cannot sell it again, so we cannot take it back."
+  },
+  "privacy": {
+    "title": "Privacy",
+    "h1": "What we keep",
+    "p1": "Your name, email, phone, address and order. We need them to bring you your chocolates and to keep our books.",
+    "h2": "What we do not do",
+    "p2": "We do not follow you around the internet, we use no advertising cookies, and we never see your card number.",
+    "h3": "What stays on your device",
+    "p3": "Your cart, your language, light or dark, and whether you are signed in.",
+    "h4": "Your choice",
+    "p4": "You can delete your account at any time on the page “Your orders”."
+  },
+  "terms": {
+    "title": "Terms",
+    "h1": "Your order",
+    "p1": "An order counts once we confirm it by email. Prices are in UAE dirhams.",
+    "h2": "Delivery",
+    "p2": "We deliver at the time you choose. If nobody is there, the driver calls you.",
+    "h3": "Allergies",
+    "p3": "Every chocolate lists what it contains. All are made in one kitchen that works with milk, nuts and soy."
+  }
+}

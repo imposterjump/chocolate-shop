@@ -1,0 +1,30 @@
+{
+  "title": "Your orders",
+  "earlier": "Earlier orders",
+  "more": "Show older orders",
+  "empty": "Nothing here yet",
+  "emptyText": "Your first order will wait for you here.",
+  "codes": {
+    "title": "Your codes",
+    "use": "Use it",
+    "using": "It is ready in your checkout.",
+    "percent": "{value}% off",
+    "fixed": "<price></price> off",
+    "max": "at most <price></price>",
+    "min": "orders from <price></price>",
+    "until": "until {date}"
+  },
+  "details": {
+    "title": "Your details",
+    "change": "Change your details",
+    "language": "Language of our emails",
+    "hint": "Your address is taken from your last order."
+  },
+  "signOut": "Sign out",
+  "delete": {
+    "link": "Delete my account",
+    "title": "Delete your account?",
+    "text": "Your sign-in, your codes and your devices are removed. We must keep past orders for our books, without a link to you signing in. This cannot be undone.",
+    "keep": "Keep my account"
+  }
+}

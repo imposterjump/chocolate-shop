@@ -1,0 +1,138 @@
+# Improvement loops
+
+The client asked for "several enhancement loops when it comes to user journey and UI/UX". This file says how a loop works and records every one, so that nobody repeats an experiment or brings back something that was removed on purpose.
+
+> **The look was approved by the client on 2026-12-28** (loops l to o). Loops in the phases make pages simpler and smoother. They do not invent a new look. A finding that would change what was approved goes on a list for the client.
+
+**Rule:** every phase with screens needs **at least three loops per page group** before it closes (`NFR-UX-03`). The first loop of a new page starts from [preview.html](preview.html), not from an empty page.
+
+---
+
+## How one loop works
+
+1. **Look.** `npm run shots` for the page group: English and Arabic, light and dark, **first 390 × 664 and 360 × 600** (what a phone really shows while the browser's bars are visible), then the full length of the page, then 1440 × 900. Every state from [PAGES.md](../PAGES.md). Look at the pictures themselves, not at the code.
+2. **Walk.** Do the task as one of the [people in the PRD](../PRD.md#3-people), on a phone, with the thumb of one hand, without touching anything the person would not touch. Count taps, hesitate where they would, open the keyboard where they would. Swipe. Press Back.
+3. **Write down** what is wrong, each with a grade:
+   - **P0** the task cannot be finished · **P1** many people will stumble · **P2** annoying or untidy · **P3** taste
+4. **Fix** everything from P0 to P2. Prefer removing over adding.
+5. **Check** with `npm run test:layout` and `npm run test:glass`.
+6. **Record** it below: what was seen, what changed, what was kept on purpose.
+
+### The three questions
+
+| Loop | Question | Look especially at |
+|---|---|---|
+| 1 | **Is it clear?** | Does the page answer the customer's question from [PRD 4](../PRD.md#4-the-journey) **before anything is scrolled on a phone**? Is the main action obvious in three seconds, and under the thumb? Do the words match the [word list](../PAGES.md#words-we-use)? |
+| 2 | **Is it calm?** | What can be removed? Is there one message at a time? Does the piece stand still, is the glass where it belongs, is there enough empty space? Put the page beside the preview |
+| 3 | **Does it hold?** | Long Arabic names, 320 pixels, the phone on its side, the keyboard open, sold out, empty, slow network, keyboard only, movement stopped, large text at 200% |
+
+**Then a pair of fresh eyes:** someone who did not build the page (another agent, or a new session) runs `/impeccable critique`. It scores ten rules from 0 to 4. **34 of 40 or more, and no open P0 or P1**, closes the page group. Otherwise there is a fourth loop.
+
+---
+
+## Log
+
+### Rounds 1 to 6 · Pastry shop, "The Vitrine" · 2026-12-27 · rejected by the client
+
+A white and blush design for the earlier brand. The client said: *"the design isn't as good, take inspiration from Cartier: static items with a dynamic background"*, and changed the brand to luxury chocolate. **The look is gone. Do not bring it back.**
+
+What these rounds taught about the journey is still valid:
+
+- Guests give email and phone at checkout, not at the door.
+- "Earliest delivery" on the item and the choices at checkout come from the same function, so they never contradict each other.
+- The price on the button is the price in the cart is the price on the order.
+- Sold-out items are never recommended.
+- An extra that needs a text asks for it at once: "What should the card say?"
+- The date is the first question at checkout.
+
+### Chocolate, loops a to f · 2026-12-27 · design preview
+
+| Loop | What was wrong | What changed |
+|---|---|---|
+| **a** Idea and glass | The bevel of the glass was too thick and looked like plastic. The cart lay on top of the item slab: two panes at once. Edges of the photo shadows were visible on the liquid. The price stood on the item page three times. A white strip beside the stage | Bevel of 3 pixels that strengthens the light behind it. **The cart takes the place of the slab.** Shadows fade out softly. Price only at the size and on the button |
+| **b** Phone | The bar with the button was see-through and text ran under it. Small photos lay over the slab. The ground ended behind the panel | Solid bar. Photos above the slab. The ground covers the whole stage |
+| **c** Words and details | A bright fold passed behind the text. A white input on the dark stage. The thin lines of the font vanished. The old price came first. One chocolate appeared twice on the home page. Arabic names broke into two lines. A message covered the form. "New" was red | Dark gradient behind words. Fields are part of the glass. Fixed optical size. New price first. "New" is plain text |
+| **d** Both languages, both themes, all sizes | Some texts on live tiles had only 2.35 to 1 contrast at the brightest moment | Contrast is measured in pixels at ten moments of the movement, not guessed. Lowest value now 5.3 |
+| **e** Movement | Header too transparent over dark areas. Nobody had proven that the piece stands still | Header at 94%. Measured: piece 0% change, ground 28 to 41% every 2.5 seconds, 30 pictures a second, no frame above 50 ms |
+| **f** Control and mistakes | No way to stop the movement. The chart had no other form. A deleted photo was gone at once | "Stop the movement", "Show as table", "Photo removed. Undo" in the save bar |
+
+### Chocolate, loops g and h · 2026-12-27 · design preview
+
+| Loop | What was wrong | What changed |
+|---|---|---|
+| **g** Missing states | No design for an item without a photo. Only one example of a sold-out item | The item's own ground as a still gradient, never a grey box with a camera. Two more chocolates |
+| **h** Walked as a customer | **P0:** on phones the menu button did nothing. **P1:** the cart ignored what was added, so the total could not be believed. "+" opened the cart instead of adding. A returning customer had no way to sign in at checkout. A name tablet could be ordered without a name. **P2:** "Pieces sold" in the dashboard, although pieces are the chocolates inside a box. Red error text was unreadable on glass | Phone menu in the place of the slab. The cart, the totals, free delivery from the fourth item and the codes `WELCOME10` and `EVENING25` work in the preview. "Added to cart. View cart". One line "Sign in to use your saved addresses and codes." The missing name is asked for. "Sold". Errors on glass are ivory with an icon. A removed line stays as "removed. Undo". **The cart became a page instead of a layer**, simpler to build and the Back button works |
+
+**Checks after loop h:** 480 page views (24 views of 11 pages, 2 languages, 8 widths, dark mode at two of them) without findings. 52 views of text on the moving stage, 10 moments each, lowest contrast 5.3. The whole journey from the first visit to the order clicked through by a script in both languages, on phone and desktop size, with every total compared: no difference.
+
+**Not checked yet:** real phones, Safari, Firefox, screen readers, a native Arabic reader. No score yet: `/impeccable critique` runs on the real pages in Phase 1.
+
+### Chocolate, loops i, j and k · 2026-12-27 · design preview
+
+The client said: *"the most important thing for me is the mobile layout because most of the users that will use the website will be phone users."* So the preview was looked at again at the size a phone really shows, not at the size of its glass.
+
+| Loop | What was wrong | What changed |
+|---|---|---|
+| **i** Phone first | **P0:** in a low window the first links of the phone menu could not be reached. **P1:** on the item page the sizes and prices lay below the first screen, and four sizes pushed everything else away. The total and "Place order" were at the end of a long page. The sentence with the earliest delivery came before the sizes and was not seen again. The keyboard hid the tablet while a name was typed. **P2:** the header took space while reading. The menu's links were at the top, far from the thumb. Swiping did nothing. Rows of tiles ended with a hole on tablets. Phone numbers inside Arabic sentences were turned round | **One bar at the lower edge with the next step, on every page.** Sizes side by side, all visible at once. "Earliest delivery" under the sizes. The header leaves and returns. Menu links low, near the thumb. Swiping changes the chocolate, mirrored in Arabic. A small tablet right under the field. One field per row at checkout, "Place order" is never greyed out and leads to the first missing field. "2 items, Show" as a last look at the order. Full rows at every width |
+| **j** White and dark chocolate | **P1:** the stage was dark in both modes. On an iPhone the white bar of the browser stood above a dark stage and looked like a mistake, and light mode had nothing of the white and blush the client had chosen. Two inks and two kinds of buttons on one page | **Light mode flows in white chocolate, dark mode in dark chocolate.** One ink and one button per mode, on stage and paper. The glass is clear over white and smoked over dark. Switching melts one into the other |
+| **k** Two fresh readers | One reader walked as the client and as each customer, one checked every rule of the server. **P1:** no card page. No "Today" among the days. A line with a name could not be corrected. An emptied cart still showed totals and "Checkout". The admin had no "Sign out". **P2:** the same chocolate up to three times on the home page. The logo crossed a bright fold and was hard to read for a moment (3.3 to 1) | Card page with "Change order" and "Pay cash on delivery instead". Today, with "Too late" and "Too early" as reasons. "Edit" and "Save changes". An emptied cart keeps only "Undo". Name, language, light or dark, "Sign out" in the admin. No chocolate twice. A soft veil behind the header. The rules for the server went into [ARCHITECTURE 7](../ARCHITECTURE.md#7-core-algorithms) |
+
+**Checks after loop k**
+
+| Check | Result |
+|---|---|
+| The whole journey by touch on 4 phones: English and Arabic, 390 × 664 and 360 × 600, light and dark | 240 single checks, all right. 25 taps from the first visit to the order, everything typed and tried included |
+| Layout: 25 views of 12 pages, 2 languages, 10 screen sizes, dark mode at two of them. 600 page views | Nothing found |
+| Every text on the moving stage and on glass: 136 views, 3,092 texts, 10 moments each, white and dark chocolate | None below 4.5 to 1. Lowest 5.1 in dark mode, 6.7 in light mode |
+| Text on paper | Lowest 5.86 to 1 |
+| Errors planted on purpose (a bar that does not stick, a field of 15 px, a header that stays, a footer behind the bar, faint text) | All found by the checks |
+
+**Not checked yet:** a real iPhone or Android phone, Safari, Firefox, screen readers, a native Arabic reader. The behaviour of the iPhone's bars and keyboard is known only from [reports of other developers](../PRD.md#10-sources).
+
+### Chocolate, loops l to o · 2026-12-28 · design preview, version 2 · **approved**
+
+The client looked at the preview and wrote: *"The application looks good when it comes to the phone, but … there is so many details that is unnecessary because the items in the whole store will be only 6 items. So it's too crowded"*, *"when I press on the cart, only 1 item appears and I have to scroll down for the other 4"*, *"let's make the current layout as the dark theme … one that is chocolatey and that has this drip of chocolate and the background moving … but with a more lighter and more bright theme"*, and *"let's make it 4 boxes … they should shuffle or circle in between them with a timer and with a loading and offloading animation."*
+
+| Loop | What was wrong | What changed |
+|---|---|---|
+| **l** Six items | **P1:** pages built for a catalogue: categories, search, filters, offers band, news band, recommendations, own shop page, 13 items. The admin had pages for categories, extras and delivery | Four boxes and two small packs. **Home is stage, grid of six, one block about delivery.** The admin has seven entries, settings are one page, stock is one page with one Save. Removed parts: [REQUIREMENTS 6](../REQUIREMENTS.md#6-left-out-on-purpose) |
+| **m** Cart | **P1:** of five items one was visible: large rows, a box around each picture, subtotal, delivery, VAT and hints took the rest | One row per item, 56 px. Head and foot are small, only the total stays. **Four rows at 390 × 664, six at 1440 × 900 without scrolling.** The slab is as high as its content |
+| **n** Bright chocolate | The first light mode was plain white liquid: bright, but it could have been milk or silk | White chocolate **with ribbons of milk chocolate** (or raspberry, pistachio, saffron) that flow through it. Ink, glass and gradients follow. The former look is dark mode, unchanged |
+| **o** Four boxes take turns | The visitor had to tap to see another box | Every 6.5 seconds the box sinks into the liquid, a ring runs out, the liquid takes the colour of the next box, the next box rises. The thin line under each name is the clock. Pause button, swipe, tap. |
+
+**Checks of version 2**
+
+| Check | Result |
+|---|---|
+| Layout: every scene, 10 screen sizes, 2 languages, dark mode at two of them. 792 page views | Nothing found |
+| Text on the moving stage and on glass, 10 moments each | None below 4.5 to 1. Lowest 4.56 in light mode, 4.85 in dark mode. **Little room, measure after every change** |
+| The whole journey by script on phone and desktop, both languages | 315 right, 0 wrong |
+
+Two small corrections after these checks were looked at, not measured again.
+
+**Not checked yet:** a real iPhone or Android phone (by us), Safari, Firefox, screen readers, a native Arabic reader.
+
+### Kept on purpose
+
+- **The boxes on the landing page change by themselves, because the client wants it.** It is the only place, and it can be stopped. Everything else waits for the visitor.
+- A chocolate that stands is never animated, not even a little on hover. It moves only when it leaves or arrives.
+- The cart shows no subtotal and no delivery row. Amounts are explained once, at checkout.
+- No colour in the interface, although a page may look plain. A better photo is the answer.
+- No dark stage in light mode and no light stage in dark mode, however good a single picture looks.
+- No row of icons at the bottom of the phone. The lower edge belongs to the one next step.
+- "Place order" is never greyed out. A grey button does not say what is missing.
+- The hero shows no hint "swipe". The lines under it do the same with a tap, and a hint would be one more thing to read.
+
+---
+
+## Template
+
+```
+### Phase N, <page group>, loop <1|2|3> · YYYY-MM-DD · by <who>
+Question: clear | calm | holds
+Looked at: <pages, sizes (phone first), languages, light and dark, as which person>
+Found: P1 … / P2 …
+Changed: …
+Kept on purpose: …
+Score (last loop only): <n>/40, open: <P2/P3 list>
+```

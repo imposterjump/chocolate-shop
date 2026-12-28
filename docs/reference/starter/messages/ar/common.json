@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "chocolates": "الشوكولاتة",
+    "about": "من نحن",
+    "find": "أين طلبي؟",
+    "signIn": "تسجيل الدخول",
+    "orders": "طلباتك",
+    "cart": "السلة",
+    "cartCount": "السلة {count}",
+    "open": "فتح قائمة التنقل",
+    "close": "إغلاق",
+    "home": "الصفحة الرئيسية",
+    "skip": "انتقل إلى المحتوى"
+  },
+  "prefs": {
+    "otherLanguage": "English",
+    "dark": "الوضع الداكن",
+    "light": "الوضع الفاتح",
+    "stop": "إيقاف الحركة",
+    "start": "تشغيل الحركة"
+  },
+  "footer": {
+    "whatsapp": "واتساب",
+    "refunds": "الاسترداد",
+    "privacy": "الخصوصية",
+    "terms": "الشروط",
+    "licence": "رخصة تجارية رقم {number}",
+    "trn": "الرقم الضريبي {number}"
+  },
+  "do": {
+    "save": "حفظ",
+    "discard": "تجاهل",
+    "undo": "تراجع",
+    "change": "تعديل",
+    "remove": "إزالة",
+    "close": "إغلاق",
+    "tryAgain": "حاول مرة أخرى",
+    "copyLink": "نسخ الرابط",
+    "copied": "تم النسخ",
+    "call": "اتصل بنا",
+    "seeAll": "تصفّح كل الشوكولاتة",
+    "working": "لحظة واحدة"
+  },
+  "price": {
+    "aed": "درهم",
+    "was": "بدلًا من",
+    "from": "من",
+    "free": "مجاني"
+  },
+  "note": {
+    "soldOut": "نفدت الكمية",
+    "left": "{count, plural, zero {نفدت الكمية} one {بقيت واحدة فقط} two {بقيت اثنتان فقط} few {بقيت # فقط} many {بقيت # فقط} other {بقيت # فقط}}",
+    "new": "جديد",
+    "mostOrdered": "الأكثر طلبًا",
+    "noPhoto": "بلا صورة بعد"
+  },
+  "items": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
+  "step": {
+    "less": "أقل بواحدة",
+    "more": "أكثر بواحدة",
+    "quantity": "الكمية"
+  },
+  "optional": "اختياري",
+  "loading": "جارٍ التحميل",
+  "offline": "لا يوجد اتصال بالإنترنت. كل ما كتبته محفوظ.",
+  "when": {
+    "today": "اليوم",
+    "tomorrow": "غدًا",
+    "onDay": "يوم {date}",
+    "todayTitle": "اليوم",
+    "tomorrowTitle": "غدًا",
+    "by": "{day} قبل {time}",
+    "between": "{day} بين {from} و{to}",
+    "byShort": "قبل {time}",
+    "range": "{from} – {to}"
+  },
+  "notFound": {
+    "title": "هذه الصفحة غير موجودة",
+    "text": "أما الشوكولاتة فما زالت هنا."
+  },
+  "crash": {
+    "title": "حدث خطأ من جانبنا",
+    "text": "سلتك محفوظة.",
+    "reference": "الرقم المرجعي {code}"
+  },
+  "emirate": {
+    "DUBAI": "دبي",
+    "SHARJAH": "الشارقة",
+    "AJMAN": "عجمان",
+    "ABU_DHABI": "أبوظبي",
+    "UMM_AL_QUWAIN": "أم القيوين",
+    "RAS_AL_KHAIMAH": "رأس الخيمة",
+    "FUJAIRAH": "الفجيرة"
+  },
+  "allergen": {
+    "GLUTEN": "الغلوتين",
+    "MILK": "الحليب",
+    "EGGS": "البيض",
+    "NUTS": "المكسرات",
+    "PEANUTS": "الفول السوداني",
+    "SOY": "الصويا",
+    "SESAME": "السمسم"
+  }
+}

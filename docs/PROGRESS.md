@@ -1,0 +1,207 @@
+# Progress
+
+What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the very next step in [HANDOFF.md](HANDOFF.md).
+
+**How to keep it:** newest entries first. Past tense for what was done, exact file names, no "did some work on". Decisions and failed attempts get a line **every time**: they save the next agent from repeating them. For each task also write what the reviewer found: `Reviewer: 2 rounds, 1 must (stock of equal lines), 2 should`.
+
+**Contents:** [Status](#status) · [Blocked](#blocked) · [Completed](#completed) · [Decisions log](#decisions-log) · [Failed approaches](#failed-approaches) · [Not checked yet](#not-checked-yet) · [Environment status](#environment-status) · [Work log](#work-log)
+
+---
+
+## Status
+
+| Phase | State | Gate |
+|---|---|---|
+| Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
+| 0 Foundation | Not started. Blocked by the missing Docker | |
+| 1 The look | Not started | |
+| 2 The range | Not started | |
+| 3 Ordering | Not started | |
+| 4 People and messages | Not started | |
+| 5 Figures and team | Not started | |
+| 6 Hardening | Not started | |
+| 7 Go-live | Not started. Waits for things from the client | |
+
+There is **no app code** in the project yet. `docs/reference/starter` is a tested configuration, not the app.
+
+---
+
+## Blocked
+
+| What | Why | Who can solve it | Since |
+|---|---|---|---|
+| Phase 0 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. Steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
+| P0-12, second half | A yes to adapting the two skill files `code-review` and `update-docs`. Nothing else waits for it | Client | 2026-12-27 |
+| End of Phase 1 | One iPhone and one Android phone are needed for P1-13 | Client | 2026-12-27 |
+| P7-01 to P7-05 | Domain, server, email service, Apple membership, gateway, photos, legal texts. Full list in [PRD 8](PRD.md#8-what-we-need-from-the-client) | Client | 2026-12-27 |
+
+---
+
+## Completed
+
+| Date | What | Note |
+|---|---|---|
+| 2026-12-28 | **Plan for the executor:** `docs/phases/`, one file per phase with steps, exact values, edge cases, threats and proofs for every task. All documents brought to version 2 | 102 tasks. Written so that the executor does not have to ask |
+| 2026-12-28 | **Two fresh agents read the plan as if they had to build it**, and listed every question, contradiction and mistake | 56 findings, all settled in the documents and the starter. The worst: an old order link emptied today's cart · a late payment without stock was forgotten · giving back a double payment made the driver collect again · the shop would have stayed hidden from search engines · saving an item and placing an order could block each other |
+| 2026-12-28 | `.claude/agents/code-reviewer.md`, and the way it is used in PHASES | The client asked for it. Not tried on real code yet: P0-12 |
+| 2026-12-28 | Starter brought to version 2 and tested again | 21 tables instead of 27, 669 texts in both languages, tokens of both modes, sample data of six items. 77 tests, 4 browser tests, build without settings. Everything run again after the last change of the schema |
+| 2026-12-28 | REQUIREMENTS version 2 | 208 requirements, 10 worked examples checked by a script |
+| 2026-12-28 | Preview version 2, loops l to o | Six items, simple cart, bright light mode, four boxes that take turns. **Approved.** Results in [UX-LOOPS](design/UX-LOOPS.md) |
+| 2026-12-27 | **Phone first:** preview reworked in three more loops (i, j, k), all documents brought in line | One bar with the next step on every page, white chocolate in light mode, card page, 8 new requirements. Results in [UX-LOOPS](design/UX-LOOPS.md) |
+| 2026-12-27 | Last reading of all documents, and the preview made ready for phones that open it inside an app | Every page starts below the control strip, and the strip leaves room for the bar of the app. All checks repeated afterwards: 600 page views and the texts on glass without findings, the whole order tapped through on 4 phones |
+| 2026-12-27 | `check-layout.mjs` and `check-glass.mjs` extended | 10 screen sizes that phones really show, rules for phones, both modes. Tried on errors planted on purpose |
+| 2026-12-27 | Starter improved and tested again | Schema: who did what in the history, changed delivery time, several orders per device, extras that can be ordered again. Google sign-in for many phones behind one address. The image can be built: two settings files broke it |
+| 2026-12-27 | Two independent readers went through the plan, one as the client and the customers, one as a back-end developer | About 50 corrections in the requirements, the pages and the algorithms |
+| 2026-12-27 | Rehearsed the first steps of Phase 0 on a full copy of the project folder | Found and fixed three things: Tailwind also read the skill texts (38 instead of 14 KB of styles), the linter wanted to reformat `CLAUDE.md`, and the app in Docker would not have seen the photos added with `npm run dev` |
+| 2026-12-27 | `docs/reference/starter`: tested configuration of the whole technology set | 47 tests, 4 browser tests, build without settings. Settings, languages, security headers, sign-in with roles, schema of 27 tables, first migration |
+| 2026-12-27 | `docs/reference/check-docs.mjs` | Finds broken links, wrong IDs and requirements without a task |
+| 2026-12-27 | Design preview `docs/design/preview.html`, eleven loops | 25 views of 12 pages, both languages and modes. The journey can be tapped through, totals and codes work |
+| 2026-12-27 | 13 rendered chocolates in `docs/design/assets` | Made by us, free to use. Stand-ins until the real photos exist |
+| 2026-12-27 | `check-layout.mjs`, `check-glass.mjs`, `frame-cutout.mjs` | Measure layout and contrast, prepare photos. Tested, become part of the app in Phases 0 and 1 |
+| 2026-12-27 | PRD, REQUIREMENTS (219), ARCHITECTURE, DESIGN, PAGES, UX-LOOPS, PHASES (120 tasks), CLAUDE.md, HANDOFF, this file | |
+
+---
+
+## Decisions log
+
+The lasting technical decisions with their alternatives are in [ARCHITECTURE 22](ARCHITECTURE.md#22-decisions). Assumptions are in [PRD 6](PRD.md#6-assumptions).
+
+| Date | Decision | Why | Impact |
+|---|---|---|---|
+| 2026-12-28 | **Client:** the bright version is light mode, the earlier one is dark mode | *"I like this new bright one"* | The look is decided. DESIGN, PRD 7 |
+| 2026-12-28 | **Client:** six items, four boxes that take turns on the landing page, a simple cart, less of everything | *"it's too crowded"* | REQUIREMENTS 6 lists what was removed. No categories, no search |
+| 2026-12-28 | **Client:** production level with the simplest and cleanest architecture, a reviewer agent after each task for 1 to 2 rounds, very secure, edge cases covered, scalable | Their message | [PHASES, the reviewer](PHASES.md#the-reviewer), ARCHITECTURE 5 and 16 |
+| 2026-12-28 | **Client:** another agent builds, this one only plans | Their message | `docs/phases/`, HANDOFF is written to the executor |
+| 2026-12-28 | One agent in order is the normal way, lanes are optional | Six items, small code. Merging costs more than it saves | PHASES, "Several agents" |
+| 2026-12-28 | Uses of a code are counted from the orders, the table for them and the counter are gone. `stockHeld` is gone too: an order holds its stock as long as it is not cancelled | Every second mark can contradict the first one. Less code in placing, cancelling and bringing back | Schema, ARCHITECTURE 6, 7.4, 7.5 |
+| 2026-12-28 | An order is late after the **end** of its delivery time | Otherwise every order for 4 to 7 pm would be late at 4:01 | `lateFrom` |
+| 2026-12-28 | Every payment is given back on its own, the order stays paid | BR-29: nobody may collect money twice | ARCHITECTURE 7.8, P4B-02 |
+| 2026-12-28 | `compose.prod.yaml` stands alone | Compose adds up the open ports of two files | P7-01 |
+| 2026-12-28 | Four grounds instead of five, "Milk" is gone | In the bright mode it looked like "Chocolate" | Enum `Ground`, admin |
+| 2026-12-28 | No saved addresses, no extras per item, no categories, no page `/shop` | Nobody needs them with six items | Five tables less |
+| 2026-12-28 | The orders page refreshes itself every 15 seconds, no address of its own for news | One part (`Refresh`) does it for shop and admin | P4B-01 |
+| 2026-12-28 | Sign-in and password forms use the browser client of Better Auth | Its limits only count requests to `/api/auth`, not calls on the server | P2C-01 |
+| 2026-12-27 | **Client:** the mobile layout is the most important thing, because most customers use phones | Their message | NFR-UX-08, definition of done, order of the tests, every gate on a phone |
+| 2026-12-27 | One bar at the lower edge with the next step, no row of icons | One hand, one thumb, one next step | DESIGN "Phone first", PAGES 1 |
+| 2026-12-27 | Light mode flows in white chocolate, dark mode in dark chocolate | Keeps the white and blush the client chose, and fits the white bars of the iPhone's browser. One ink and one button per mode is less code | DESIGN, two sets of ground colours. confirmed on 2026-12-28 |
+| 2026-12-27 | Grounds are called Plain, Milk, Raspberry, Pistachio, Saffron | "Dark" and "Ruby" make no sense when the same ground is white chocolate in light mode | Database enum, admin, PAGES |
+| 2026-12-27 | An item remembers when it was saved last. Whoever saves an older version is told and decides | Two open tabs, or the owner on the phone and on the computer, would silently undo each other | `CHANGED_MEANWHILE`, ARCHITECTURE 7.6 |
+| 2026-12-27 | The payment page is closed before an unpaid order is let go | Otherwise someone pays for an order that no longer exists | `close(ref)`, ARCHITECTURE 11. Ask each gateway whether it can do this |
+| 2026-12-27 | One function marks an order as paid | A payment can come twice, late or after a change of mind | ARCHITECTURE 7.8 |
+| 2026-12-27 | Limits per phone number and email are low, per address high | Hundreds of phones in one mobile network can share an address | ARCHITECTURE 15 |
+| 2026-12-27 | Guest first inside Instagram, TikTok, Facebook | Google refuses to sign in there | FR-ENT-08 |
+| 2026-12-27 | WebKit joins the browser tests in Phase 1 instead of Phase 6 | It is the engine of every iPhone | P1-10, one download, ask before |
+| 2026-12-27 | `./uploads` is mounted into the Docker app | Both ways of running share one database, so they must share the photos too | `compose.yaml`. Production uses a volume of its own |
+| 2026-12-27 | Tailwind reads only `src` | Otherwise class names from documents and skills end up in the stylesheet | One line in `globals.css` |
+| 2026-12-27 | Three lanes at most, one owner per file, one lane per phase may change the database | Merge conflicts and competing migrations cost more than they save | replaced on 2026-12-28, see above |
+| 2026-12-27 | The ordering engine (3A) is built before its screens | It is the part that must never be wrong, and the screens depend on it | Order of Phase 3 |
+| 2026-12-27 | Cache Components and partial prefetching off | Stock must be right on every visit, and the security policy needs a fresh nonce per page | ARCHITECTURE 13. Look again with the next major version of Next.js |
+| 2026-12-27 | Changing the language reloads the page | Language, direction and fonts change together. Without a reload the theme script caused an error | `<a hreflang>` instead of the router |
+| 2026-12-27 | House rules are tests | Several agents will work at once. A failing test is noticed | `tests/unit/house-rules.test.ts` |
+| 2026-12-27 | Phase 0 starts from a tested folder instead of `create-next-app` | The generator refuses this folder and switches on what we switch off | `docs/reference/starter` |
+| 2026-12-27 | The cart is a page, not a layer | One implementation, the Back button works | PAGES 3.4 |
+| 2026-12-27 | Neutral technical names (`shop`, `/shop`) | Brand and product changed once already | Database, addresses, package name |
+| 2026-12-27 | "Message on the cake" became a name in chocolate | The same wish in the new product | A-01 in PRD 6 |
+| 2026-12-27 | Design "Set and Molten". First with a dark stage in both modes, see above for what became of it | The client wanted still items on a moving background, for a luxury chocolate brand | Everything visible. Approved on 2026-12-28 |
+| 2026-12-27 | **Client:** the brand is luxury chocolate, inspired by cartier.com: still items, moving background | Their message | Replaced the pastry brand and its design |
+| 2026-12-27 | **Client:** simple, not crowded, elegant, a niche glassy look, several loops for journey and design | Their message | NFR-UX-01 to 04, UX-LOOPS |
+| 2026-12-27 | **Client:** guest details at checkout · sizes, text, extras · day and time slot · more than 3 pieces = free delivery · chosen emirates, one fee · email and website notifications · owners and staff | Their answers to our questions | [PRD 7](PRD.md#7-confirmed-decisions) |
+
+---
+
+## Failed approaches
+
+| Date | Tried | Why it failed | Instead |
+|---|---|---|---|
+| 2026-12-28 | A shop for 13 items with categories, search, offers and recommendations | The client has six items and called it too crowded | One page with a grid. **Do not bring it back** |
+| 2026-12-28 | A cart with subtotal, delivery, VAT and a box around every picture | One of five items was visible | Rows and one total |
+| 2026-12-28 | Playing an animation backwards with the same curve | `reverse` also reverses the curve, the box rose with a jerk | A mirrored curve, see DESIGN, traps |
+| 2026-12-27 | Pastry design in white and blush ("The Vitrine"), six loops | The client did not like it and changed the brand | "Set and Molten". **Do not bring the old look back** |
+| 2026-12-27 | Opening cartier.com by script | The site refuses automated visits. We do not work around that | The client's description, public galleries and case studies. Screenshots from the client are welcome |
+| 2026-12-27 | Photos from Unsplash by script | The site refuses automated visits, like Cartier's | [Openverse](https://openverse.org) has an open interface for free photos and worked for the pastry preview. For the chocolate design we rendered our own stills: the idea needs pieces without a background and all in the same light |
+| 2026-12-27 | A dark stage in light mode too | On an iPhone the white bar of the browser stood above it like a mistake, and nothing was left of white and blush | White chocolate in light mode |
+| 2026-12-27 | Judging the phone at 390 × 844 | That is the glass, not the page. The browser's bars take 180 points, and the sizes of a box fell below the first screen | 390 × 664 and 360 × 600 |
+| 2026-12-27 | `justify-content: flex-end` in the phone menu | On a low screen the first links could not be reached | `margin-top: auto` on the first child |
+| 2026-12-27 | `scroll-padding-bottom` on every page | Each tap moved the home stage a little | Only on pages that have a bar |
+| 2026-12-27 | `stock = stock - quantity` for every size | The database refuses negative stock, so a made-to-order size could never be sold | `CASE WHEN "tracksStock"`, tested |
+| 2026-12-27 | The sign-in limit of Better Auth as it is | It counts Google sign-ins per address like passwords: the fourth phone in the same mobile network was refused. Proven by a test | `customRules` in the starter |
+| 2026-12-27 | Leaving only `tests` out of the Docker image | `vitest.config.ts` imports from it, the build stopped | It is in `.dockerignore` too |
+| 2026-12-27 | Thick bevel on the glass | Looked like plastic | 3 pixels, and the edge strengthens the light behind it |
+| 2026-12-27 | Fading the slab in | The glass turns flat for the whole fade | Move it with `transform` |
+| 2026-12-27 | Cache Components of Next.js | Cannot work together with a security nonce per page | Pages are built on every request |
+| 2026-12-27 | Changing the language without a reload | Script error of the theme package while developing | A plain link |
+| 2026-12-27 | Relying on `import 'server-only'` everywhere | Threw an error in scripts and tests | `tsx --conditions=react-server`, and an empty stand-in for Vitest |
+| 2026-12-27 | Finished package without extra settings for `sharp` | Started normally, failed at the first photo upload | `outputFileTracingIncludes` in `next.config.ts` |
+| 2026-12-27 | Default font fallback of Next.js | Arabic letters appeared in a system font | `adjustFontFallback: false` for the Latin fonts |
+| 2026-12-27 | `npm audit fix --force` | Would install Prisma 8, which Better Auth does not support | `overrides` in `package.json` |
+| 2026-12-27 | TypeScript 7, Prisma 8, web-push 4 | Not supported by the other packages yet | The versions in ARCHITECTURE 2 |
+
+---
+
+## Not checked yet
+
+Written down so that nobody believes it was.
+
+| What | Checked in |
+|---|---|
+| `Dockerfile` and `compose.yaml`: written, never run | P0-11 |
+| The starter on a real PostgreSQL server. So far a small stand-in with one connection was used | P0-05 |
+| The reviewer agent on real code | P0-12 |
+| Several buyers at the same moment: the method is standard, our code for it does not exist yet | P3A-03 |
+| **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping. So far only phone sizes in Edge | P1-13 |
+| Safari and Firefox | P1-10, P6-05 |
+| Which apps the shop recognises as "inside Instagram and similar" | P4A-03, P6-05 |
+| The statements for payments and statuses in ARCHITECTURE 7.5 and 7.8: thought through and read by a second pair of eyes, not run | P3A-04, P3A-05 |
+| Contrast after the last two small corrections of the preview | P1-10 measures the real pages |
+| Screen readers | P6-04 |
+| The Arabic texts, by a native reader | P6-07 |
+| A score for the design by someone who did not make it | P1-14 |
+| Legal texts, tax, licences: we are not lawyers | P7-05 |
+
+---
+
+## Environment status
+
+| What | State | Note |
+|---|---|---|
+| Node.js 26.15.0, npm 11.21.3, git 2.56.1 | ✅ Installed | |
+| Microsoft Edge | ✅ Installed | Used for browser tests, nothing to download |
+| Virtualisation | ✅ Switched on | Needed by Docker |
+| WSL | ❌ Missing | [HANDOFF](HANDOFF.md#for-the-client-install-docker) |
+| Docker Desktop | ❌ Missing | The same |
+| Git repository | ❌ Not created | P0-02, after the client's yes |
+| `.env` | ❌ Not created | P0-04 |
+| Google sign-in | ⏳ Phase 4 | Free. Until then a demonstration sign-in |
+| Browser notification keys (VAPID) | ⏳ Phase 4 | We create them ourselves, free |
+| Email service, domain, server | ⏳ Phase 7 | Locally Mailpit catches every email |
+| Apple sign-in | ⏳ Phase 7 | Needs a paid membership and a real domain |
+| Card gateway | ⏳ Phase 7 | Demonstration until then |
+
+---
+
+## Work log
+
+### Session: 2026-12-28 · Version 2 approved, plan written for the executor
+
+**Done:**
+- Reworked the preview after the client's feedback: six items, a cart that shows its items, a bright light mode, four boxes that take turns. The client approved it.
+- Brought the starter to version 2 and tested it again. It is a copy outside the project that was run; the project itself still has no app code.
+- Rewrote REQUIREMENTS, PAGES, DESIGN and PHASES, wrote eight phase files, corrected ARCHITECTURE and PRD.
+- Created the reviewer agent.
+
+**Not done, next:** P0-01, by the executor agent. See [HANDOFF](HANDOFF.md).
+
+
+### Session: 2026-12-27 · Planning, design direction, technology check, phone first
+
+**Done:**
+- Reworked everything for phones after the client said that most customers will use one: preview, both checks, requirements, pages, design, architecture and phases.
+- Turned the brief and eight answers into requirements, business rules with worked examples, page descriptions and a journey.
+- Designed and rejected a pastry look with the client, then "Set and Molten" for the chocolate brand. Eleven loops on a clickable preview.
+- Built and tested the whole technology set outside the project and saved the result as the starter.
+- Split the work into 8 phases and 120 tasks with lanes for several agents.
+
+**Not done, next:**
+- Everything in Phase 0. It waits for Docker and the client's yes.
+
+**Decisions made:** see the log above.

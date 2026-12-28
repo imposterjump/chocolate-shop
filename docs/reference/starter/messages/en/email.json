@@ -1,0 +1,49 @@
+{
+  "greeting": "Hello {name},",
+  "contact": "Questions? Call or write to us: <ltr>{phone}</ltr>",
+  "received": {
+    "subject": "We have your order {number}",
+    "text": "Thank you. Your order arrives {when}.",
+    "button": "See your order"
+  },
+  "way": {
+    "subject": "Your order {number} is on its way",
+    "text": "Your chocolates have just left our kitchen.",
+    "cash": "Please have {total} ready in cash.",
+    "button": "See your order"
+  },
+  "delivered": {
+    "subject": "Your order {number} was delivered",
+    "text": "We hope you enjoy every piece.",
+    "button": "Order it again"
+  },
+  "cancelled": {
+    "subject": "Your order {number} was cancelled",
+    "text": "Nothing will be delivered.",
+    "paid": "We will give your money back.",
+    "button": "See your order"
+  },
+  "time": {
+    "subject": "Your order {number} has a new time",
+    "text": "Your order now arrives {when}.",
+    "button": "See your order"
+  },
+  "team": {
+    "subject": "New order {number}, {when}, {total}",
+    "text": "A new order has arrived.",
+    "button": "Open the order",
+    "cancelled": "Order {number} was cancelled by the customer"
+  },
+  "invite": {
+    "subject": "You are now part of the {shop} team",
+    "text": "Choose a password and you can start. The link works for 24 hours.",
+    "button": "Choose a password"
+  },
+  "password": {
+    "subject": "Choose a new password",
+    "text": "The link works for 24 hours. If you did not ask for it, you can ignore this email.",
+    "button": "Choose a password"
+  },
+  "aed": "{amount} AED",
+  "from": "from {name}"
+}

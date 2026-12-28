@@ -1,0 +1,104 @@
+{
+  "nav": {
+    "chocolates": "Chocolates",
+    "about": "About us",
+    "find": "Find my order",
+    "signIn": "Sign in",
+    "orders": "Your orders",
+    "cart": "Cart",
+    "cartCount": "Cart {count}",
+    "open": "Open navigation",
+    "close": "Close",
+    "home": "Home page",
+    "skip": "Skip to the content"
+  },
+  "prefs": {
+    "otherLanguage": "عربي",
+    "dark": "Dark mode",
+    "light": "Light mode",
+    "stop": "Stop the movement",
+    "start": "Start the movement"
+  },
+  "footer": {
+    "whatsapp": "WhatsApp",
+    "refunds": "Refunds",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "licence": "Trade licence {number}",
+    "trn": "Tax number {number}"
+  },
+  "do": {
+    "save": "Save",
+    "discard": "Discard",
+    "undo": "Undo",
+    "change": "Change",
+    "remove": "Remove",
+    "close": "Close",
+    "tryAgain": "Try again",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "call": "Call us",
+    "seeAll": "See all chocolates",
+    "working": "One moment"
+  },
+  "price": {
+    "aed": "AED",
+    "was": "was",
+    "from": "from",
+    "free": "Free"
+  },
+  "note": {
+    "soldOut": "Sold out",
+    "left": "Only {count} left",
+    "new": "New",
+    "mostOrdered": "Most ordered",
+    "noPhoto": "No photo yet"
+  },
+  "items": "{count, plural, one {# item} other {# items}}",
+  "step": {
+    "less": "One less",
+    "more": "One more",
+    "quantity": "Quantity"
+  },
+  "optional": "optional",
+  "loading": "Loading",
+  "offline": "You are offline. Everything you typed is safe.",
+  "when": {
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "onDay": "on {date}",
+    "todayTitle": "Today",
+    "tomorrowTitle": "Tomorrow",
+    "by": "{day} by {time}",
+    "between": "{day} between {from} and {to}",
+    "byShort": "by {time}",
+    "range": "{from} – {to}"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The chocolates are still here."
+  },
+  "crash": {
+    "title": "Something went wrong on our side",
+    "text": "Your cart is safe.",
+    "reference": "Reference {code}"
+  },
+  "emirate": {
+    "DUBAI": "Dubai",
+    "SHARJAH": "Sharjah",
+    "AJMAN": "Ajman",
+    "ABU_DHABI": "Abu Dhabi",
+    "UMM_AL_QUWAIN": "Umm Al Quwain",
+    "RAS_AL_KHAIMAH": "Ras Al Khaimah",
+    "FUJAIRAH": "Fujairah"
+  },
+  "allergen": {
+    "GLUTEN": "gluten",
+    "MILK": "milk",
+    "EGGS": "eggs",
+    "NUTS": "nuts",
+    "PEANUTS": "peanuts",
+    "SOY": "soy",
+    "SESAME": "sesame"
+  }
+}

@@ -1,0 +1,195 @@
+/* Only src: otherwise class names are collected from docs and skills too, and the stylesheet almost triples */
+@import "tailwindcss" source("..");
+
+/* ── Tokens of docs/DESIGN.md ────────────────────────────────────────────
+   Light mode is white chocolate with ribbons of milk chocolate, dark mode is dark chocolate.
+   --air and --pane are bare numbers, because they are used in different strengths: rgb(var(--air) / .6) */
+:root {
+  --paper: #fff;
+  --tile: #faf5ee;
+  --line: #eadfd4;
+  --field: #8f7767;
+  --ink: #24130c;
+  --muted: #6b564a;
+  --btn: #35190f;
+  --btn-hover: #54301f;
+  --on-btn: #fff;
+  --ok: #2c6a41;
+  --warn: #875100;
+  --danger: #a8201a;
+  --chart: #86421f;
+
+  --air: 255 250 243;
+  --pane: 255 252 247;
+  --solid: #fffaf4;
+  --lift: rgb(255 255 255 / 0.66);
+  --glint: rgb(255 255 255 / 0.38);
+  --smoke: 0.46;
+  --see: saturate(1.05) brightness(1.05);
+  --bend: blur(1.5px) brightness(0.9) saturate(1.7);
+  --drop: 0 60px 90px -50px rgb(92 58 32 / 0.5);
+  --rim: rgb(255 255 255 / 0.96), rgb(255 255 255 / 0.3) 24%, rgb(255 255 255 / 0.06) 62%, rgb(255 255 255 / 0.7);
+
+  /* thin lines and borders in the colour of the text around them */
+  --hair: color-mix(in srgb, currentColor 20%, transparent);
+  --edge: color-mix(in srgb, currentColor 48%, transparent);
+
+  /* measures: phones first */
+  --roof: env(safe-area-inset-top, 0px);
+  --safe: env(safe-area-inset-bottom, 0px);
+  --bar: 60px;
+  --gut: max(clamp(18px, 4vw, 60px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --slab: auto;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --k: 1; /* Arabic display letters are drawn smaller, this evens them out */
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --paper: #0f0907;
+  --tile: #19100d;
+  --line: #33261f;
+  --field: #8d7a71;
+  --ink: #f5ece5;
+  --muted: #b8a79e;
+  --btn: #f5ece5;
+  --btn-hover: #fff;
+  --on-btn: #1d110d;
+  --ok: #8fcf9f;
+  --warn: #e6b45c;
+  --danger: #f3968a;
+  --chart: #cf8656;
+
+  --air: 14 6 3;
+  --pane: 20 9 6;
+  --solid: #170b08;
+  --lift: rgb(248 240 233 / 0.15);
+  --glint: rgb(122 70 48 / 0.22);
+  --smoke: 0.36;
+  --see: saturate(1.4) brightness(0.66);
+  --bend: blur(2px) brightness(2.1) saturate(1.4);
+  --drop: 0 60px 90px -50px rgb(0 0 0 / 0.8);
+  --rim: rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.08) 30%, rgb(255 255 255 / 0.04) 66%, rgb(255 255 255 / 0.22);
+  color-scheme: dark;
+}
+
+[dir="rtl"] {
+  --k: 1.1;
+}
+
+@media (min-width: 901px) {
+  :root {
+    --bar: 76px;
+    --slab: clamp(400px, 35vw, 500px);
+  }
+}
+
+/* Only our own colours and sizes exist: bg-paper, text-muted, border-line, md:grid-cols-3 … */
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-tile: var(--tile);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-btn: var(--btn);
+  --color-btn-hover: var(--btn-hover);
+  --color-on-btn: var(--on-btn);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-chart: var(--chart);
+  --color-solid: var(--solid);
+  --color-lift: var(--lift);
+  --color-hair: var(--hair);
+  --color-edge: var(--edge);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 600px; /* large phones, small tablets */
+  --breakpoint-md: 901px; /* the slab stands beside the piece */
+  --breakpoint-lg: 1200px; /* names in the hero, full layout */
+  --breakpoint-xl: 1280px; /* admin: details beside the list */
+
+  --radius-*: initial;
+  --ease-out: var(--ease);
+  --font-display: var(--font-bodoni), var(--font-amiri), serif;
+  --font-body: var(--font-hanken), var(--font-plex), system-ui, sans-serif;
+}
+
+/* Headings. The size comes from --fs: class="display [--fs:1.42rem]" */
+@utility display {
+  font-family: var(--font-bodoni), var(--font-amiri), serif;
+  font-weight: 400;
+  font-size: calc(var(--fs, 1.75rem) * var(--k));
+  font-variation-settings: "opsz" 24;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+
+  [dir="rtl"] & {
+    line-height: 1.32;
+    letter-spacing: 0;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--paper);
+  }
+
+  html {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    color: var(--ink);
+    font: 400 1rem / 1.6 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  [dir="rtl"] body {
+    line-height: 1.8;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  a,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* A click during a page transition would be lost */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: has to win over every other rule */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: the same */
+    transition-duration: 0.01ms !important;
+  }
+}

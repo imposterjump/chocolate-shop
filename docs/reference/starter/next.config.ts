@@ -1,0 +1,28 @@
+import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
+
+const nextConfig: NextConfig = {
+  output: 'standalone',
+  // Without this the finished package lacks sharp's own library and every photo upload fails.
+  outputFileTracingIncludes: { '/*': ['node_modules/sharp/**/*', 'node_modules/@img/**/*'] },
+  // Off on purpose: pages are built per request, because stock must be right and the security policy needs a fresh nonce.
+  cacheComponents: false,
+  partialPrefetching: false,
+  poweredByHeader: false,
+  experimental: { agentUpgrade: false },
+  turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
+  // The six chocolates stand on the home page. /shop alone is only typed by hand
+  redirects: async () => [{ source: '/:locale(en|ar)/shop', destination: '/:locale#all', permanent: false }],
+  headers: async () => [
+    {
+      source: '/:path*',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Permissions-Policy', value: 'geolocation=(), camera=(), microphone=()' },
+      ],
+    },
+  ],
+};
+
+export default createNextIntlPlugin('./src/i18n/request.ts')(nextConfig);

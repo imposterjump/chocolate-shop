@@ -1,0 +1,126 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!**/*.md", "!docs", "!public", "!prisma/migrations", "!.claude", "!.agent"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "domains": {
+      "next": "recommended",
+      "react": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      "nursery": {
+        "noFloatingPromises": "error"
+      },
+      "style": {
+        "noProcessEnv": "error",
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": {
+            "maxLines": 250,
+            "skipBlankLines": true
+          }
+        }
+      },
+      "suspicious": {
+        "noConsole": "error"
+      },
+      "performance": {
+        "noImgElement": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/app/**", "src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noJsxLiterals": {
+              "level": "error",
+              "options": {
+                "allowedStrings": ["·", "–", "+"]
+              }
+            },
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@/server/db": "Pages read through src/server/queries and change things through src/server/actions.",
+                  "@/generated/prisma/client": "Only src/server talks to the database.",
+                  "next/link": "Use Link from @/i18n/navigation, it keeps the language.",
+                  "next/navigation": {
+                    "importNames": ["redirect", "usePathname", "useRouter"],
+                    "message": "Take these from @/i18n/navigation, they keep the language."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/lib/env.ts",
+        "src/server/db.ts",
+        "src/proxy.ts",
+        "src/instrumentation.ts",
+        "scripts/**",
+        "tests/**",
+        "prisma/**",
+        "*.config.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noProcessEnv": "off"
+          },
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/ui/photo.tsx", "src/components/stage/piece.tsx"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noImgElement": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["tests/**", "prisma/seed.ts", "src/lib/ground/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    }
+  ]
+}

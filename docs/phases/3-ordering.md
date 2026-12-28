@@ -1,0 +1,317 @@
+# Phase 3: Ordering
+
+**Goal:** the whole way from the cart to the order page, correct even when many people order at the same second.
+**Afterwards one can see:** a guest fills the cart, answers four questions, pays in cash or on the demonstration card page, and follows the order. The owner manages codes and settings.
+**Read first:** [ARCHITECTURE 7](../ARCHITECTURE.md#7-core-algorithms) **completely, twice**, [11](../ARCHITECTURE.md#11-payments), [14](../ARCHITECTURE.md#14-background-work), [15](../ARCHITECTURE.md#15-security), [20](../ARCHITECTURE.md#20-testing). [PAGES 3.4 to 3.8](../PAGES.md#34-cart--cart), [4.7, 4.8](../PAGES.md#47-discount-codes--admincodes--owner). All business rules.
+**Before starting:** the [open questions](../HANDOFF.md#open-questions-for-the-client) about free delivery, codes and cancelling. No answer: build what REQUIREMENTS says, it is one setting or one line each.
+**Order:** 3A completely, then 3B, 3C, then the end of the phase.
+
+> **This is the phase where simple never means less careful.** Money, stock and payment always get two rounds of review.
+
+**Contents:** [3A Engine](#3a-engine) · [3B Customer](#3b-customer) · [3C Owner](#3c-owner) · [End of the phase](#end-of-the-phase) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 3](#gate-3) · [Traps](#traps)
+
+---
+
+## 3A Engine
+
+No screens. Everything is proved by integration tests against the real PostgreSQL. Build helpers for tests once, in `tests/integration/shop.ts`: `givenShop()` (settings, windows, extras), `givenItem({ stock, priceFils })`, `givenCode()`, `orderInput({...})`, `atOnce(n, fn)` (`Promise.allSettled`). Every test creates its own data and passes `now`.
+
+### P3A-01 · Quote
+
+**File:** `services/quote.ts` · **Read:** [ARCHITECTURE 7.2](../ARCHITECTURE.md#72-quote)
+
+1. `loadBuyable(db)`: all items, sizes and extras with two queries. One function `whatIsWrong(line, buyable, wantedPerSize)` decides for the quote **and** for the order.
+2. `quoteCart(db, lines, ctx)` returns a `Quote`. It never throws because of a cart. Unknown size ids are left out.
+3. The code: `loadCode(db, text, { customerId, phone, email })` = `cleanCode`, look it up, count its uses and those of this customer or phone (orders with this `discountCodeId` that are not cancelled), assigned or not. Then `checkCode`. `placeOrder` uses the same function again after locking the row. A failing code gives `code: { code, failure }` and **no discount**, the quote stays valid.
+4. Then `calculateTotals` with the settings. `vatRateBps` is 0 without a tax number.
+5. **Action `getQuote`** (`server/actions/cart.ts`, `shopAction`): zod: at most 30 lines, quantity 1 to 50, lengths from `lib/limits.ts`. The lines come from `localStorage` and can hold anything: use `.catch` per line so that one broken line does not lose the others.
+
+**Tests:** the worked examples again through the database · T14's first half: two lines of the same size share the stock in the order of the cart: 1 left, two lines of 1 → the first is fine, the second is sold out · less in stock, sold out, hidden, removed, size removed, extra switched off · changed price reported once · name on an item without plaque is dropped · shop paused · unknown code, own code, code of somebody else.
+**Commit:** `P3A-01 quote (FR-CRT-05, 06, BR-13)`
+
+### P3A-02 · Place an order
+
+**File:** `services/orders.ts` · **Read:** [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), steps 1 to 9. **Follow the steps in their order.**
+
+1. Check input with zod in the action, business rules in the service. `token`: 16 random bytes as base64url. `number` comes from the database.
+2. Split the service by responsibility, each part a plain function in the same file or beside it: `findByKey`, `checkOpen` (paused, emirate, time, mobile, open cash orders), `takeStock`, `findOrCreateCustomer`, `useCode`, `writeOrder`. `placeOrder` reads like the numbered list in ARCHITECTURE.
+3. `takeStock(tx, needs)` and `giveBackStock(tx, needs)` live in `services/stock.ts`, sorted by id. Everybody uses these two.
+4. Errors: `OUT_OF_STOCK` with `name` (in the language of the order) and `count`; `AREA_CLOSED` with the emirate; `PRICE_CHANGED` with `totalFils`.
+5. `dueAt`: start of the window, or `asap.by` from `listDeliveryTimes`, so that the order page says the same time as the checkout.
+6. `locale` is the language of the page. The first `OrderEvent`: type `STATUS`, by `CUSTOMER`, from nothing to the first status.
+
+**Tests:** cash order from beginning to end with all columns compared · card order: `AWAITING_PAYMENT`, expires in 30 minutes, stock taken · **T3** total changed in the browser · **T10** second size sold out: nothing changed at all, also no customer · **T14** same size twice · paused, closed emirate, closed day, time full, time over since midnight · foreign mobile with and without recipient · the fourth open cash order · a guest whose email has a login: the login's name stays · code used up, not mine, minimum not reached · an old order keeps its price after the item was changed (`BR-16`) · order numbers go up · **two orders with the same new email at once: two orders, one customer**.
+**Commit:** `P3A-02 place an order (BR-08, 14, 16, 23, 25 to 27)`
+
+### P3A-03 · Many at the same moment
+
+**File:** `tests/integration/many.test.ts`. Real parallel calls, each with its own connection from the pool.
+
+| Test | Setup | Expected |
+|---|---|---|
+| **T1** | 50 buyers, 10 in stock | exactly 10 orders, 40 × `OUT_OF_STOCK`, stock 0 |
+| **T2** | the same key 5 times | one order, five equal answers |
+| **T5** | a code with one use left, 10 buyers | one order with the discount, 9 × `CODE_LIMIT` |
+| **T6** | window with 1 place, 5 buyers | one order, 4 × `SLOT_FULL` |
+| **T11** | the same key twice, 1 in stock, code with one use | one order, both answers show it |
+| Crossed | 40 orders of two sizes, half of them in the opposite order | no deadlock (`40P01`), stock fits |
+| Mixed | 100 orders, cancellations, stock edits **and `saveItem` on the same items** at random, fixed seed | at the end: stock = start + edits + given back − ordered, for every size |
+
+Run the file 20 times in a row. If one run fails, there is a mistake, not bad luck. Prisma turns a refused unique index into `P2002` and a deadlock into `P2034`: only the first is expected here, and only for the key.
+**Commit:** `P3A-03 fifty buyers, ten boxes (NFR-SCL-02, NFR-REL-01)`
+
+### P3A-04 · Change a status, cancel
+
+**File:** `services/status.ts` · **Read:** [ARCHITECTURE 7.5](../ARCHITECTURE.md#75-changing-a-status)
+
+`changeStatus` does what `effectsOf` says, `cancelByCustomer` is a thin wrapper. Lock order: order, window, sizes, code. `isLate` comes from `lateFrom`, a new time is checked with `teamMayChoose`.
+**Tests:** every pair of the table in P2A-03 that has an effect · **T4** cancel twice at once · cancel while the team starts preparing: one of the two wins; the team is told `STATUS_CHANGED`, the customer `TOO_LATE`, never the name of a team member · bring back with and without stock, with a full window, with a used-up code (`told`) · `DELIVERED` and back for a cash order · to `AWAITING_PAYMENT` is refused · without `when` where a new time is needed: `VALIDATION`.
+**Commit:** `P3A-04 statuses and cancelling (BR-09, 10, 15, 29)`
+
+### P3A-05 · Payment and the minute timer
+
+**Files:** `server/payments/{provider,demo}.ts`, `services/payments.ts`, `server/timer.ts` (started by `start.ts`), `app/api/payments/webhook/route.ts` · **Read:** [ARCHITECTURE 7.8](../ARCHITECTURE.md#78-a-payment-arrives), 11, 14
+
+1. The interface as written there. `demo.start` returns `/<locale>/checkout/pay/<token>` and a random `ref`. `close` answers `CLOSED`. `readWebhook` answers `null`: the demonstration has no webhook, its page calls an action.
+2. `startPayment(db, token, now)`: only while the order waits and the time is not over. One `Payment` row per attempt.
+3. `recordPayment` with the table of 7.8. **It is the only code that sets `paymentStatus: 'PAID'` for a card.**
+4. **`closePayments`**, and who calls it: the table in [ARCHITECTURE 11](../ARCHITECTURE.md#11-payments). Then `switchToCash`, and `changeOrder(db, token, now)`: unknown or cancelled → `FREE`. Waiting → `closePayments`, then `changeStatus` to `CANCELLED` by `CUSTOMER` (**not `SYSTEM`**: 7.8 brings back what the system cancelled) → `FREE`, without a message. Everything else, also paid in this moment → `ORDERED`.
+5. **Timer:** one `setTimeout` that starts itself again 60 s after the end of a run. Jobs, each in its own `try`:
+   - `expireUnpaidOrders(db, now)` as in [ARCHITECTURE 14](../ARCHITECTURE.md#14-background-work), at most 100 per run,
+   - photos without an item older than 24 hours, except keys in `OrderItem.imageKey`,
+   - rows of `RateLimitBucket` and `rateLimit` that are over,
+   - push devices 30 days after their order was finished.
+   Not started in tests, scripts and while building.
+6. Whoever reads an order whose time is over expires it first (`queries/orders.ts` calls `expireUnpaidOrders(db, now, orderId)`).
+7. Webhook address: 404 while the provider is `demo`.
+
+**Tests: T12, every row of 7.8** · payment and expiry at the same moment, 20 times · amount different from the order: order not paid, payment `PAID` with what arrived, `REFUND_NEEDED` · **late and sold out: the payment is still stored as `PAID` after the transaction** · "Change order", then the old payment arrives: not brought back, `REFUND_NEEDED` · switched to cash, delivered, then the card payment arrives: `REFUND_NEEDED` · paid twice, one given back: the order stays paid · after each of these the query of [7.8](../ARCHITECTURE.md#78-a-payment-arrives) finds exactly the money to give back · one broken order does not stop the others · clean-up leaves the photo of an old order.
+**Commit:** `P3A-05 payment and timer (FR-PAY-03, 04)`
+
+### P3A-06 · Limits against misuse
+
+**File:** `services/limits.ts`: `takeOne(db, key, max, seconds, now)` with one statement: `INSERT … ON CONFLICT (key) DO UPDATE SET count = CASE WHEN "RateLimitBucket"."resetAt" < $now THEN 1 ELSE "RateLimitBucket".count + 1 END, … RETURNING count` (the table name is needed, `count` alone is ambiguous). Constants in `lib/limits.ts`. Only this table is a hundred times higher when `APP_ENV` is `local`:
+
+| What | Key | In 10 minutes |
+|---|---|--:|
+| Place an order | `order:<phone>`, `order:<email>` | 5 |
+| Place an order | `order-ip:<ip>` | 60 |
+| Try a code: counts only answers `CODE_UNKNOWN`, not every quote | `code-ip:<ip>` | 100 |
+| Find an order | `find-ip:<ip>`, `find:<email>` | 60, 10 |
+| Demonstration payment | `pay:<token>` | 20 |
+
+Phone and email are hashed in the key (SHA-256 with the app's secret): the table holds no personal data. The address comes from the last value of `X-Forwarded-For`, see [ARCHITECTURE 15](../ARCHITECTURE.md#15-security). Answer: `RATE_LIMITED`.
+**Tests:** the limit, one above, after the time · 30 calls at once count 30.
+**Commit:** `P3A-06 limits (NFR-SEC-03)`
+
+### P3A-07 · Sample orders and first load test
+
+1. The seed adds about 40 orders of the last 30 days **through `placeOrder` and `changeStatus`** with a changed `now`, from a fixed seed: one due today, one late, one with a changed time, one cancelled, one paid and cancelled (to give back). Stock is set back to the values of the sample data afterwards.
+2. `scripts/load.mjs` with autocannon (`npm run test:load`): 200 connections for 60 s on home and item page of the finished build, then the same again while a second script calls `placeOrder` 200 times within 60 s on the same database. Server Actions have no address that a load tool could call, and it is the database that has to cope. Report 50%, 95%, 99% and errors.
+3. **Target:** 95% under 500 ms, no error except `OUT_OF_STOCK`. The PC is server and visitor at the same time, so write down its load too. Not reached: look at the query log before changing anything.
+
+**Commit:** `P3A-07 sample orders, first load test (NFR-PRF-02)`
+
+---
+
+## 3B Customer
+
+### P3B-01 · Cart
+
+**Read:** [PAGES 3.4](../PAGES.md#34-cart--cart), [DESIGN, Cart](../DESIGN.md#cart). In the preview: `cart`, `cl`, `ln`, with `&full=1` and `&pane=empty`. **Files:** `lib/cart.ts`, `components/shop/cart/{cart,line,use-cart}.tsx`, `app/[locale]/(shop)/cart/page.tsx`
+
+1. **`lib/cart.ts`**: `localStorage` key `cart`: `{ v: 1, at, lines, last: { photoKey, ground }, ordered?: token }`. `ordered` = the order placed from this cart ([7.4](../ARCHITECTURE.md#74-placing-an-order), steps 7 to 9). Pure functions `addLine` (same size, name, extras and texts → quantity adds up), `setQuantity`, `removeLine`, `replaceLine`, `cleanCart` (unknown shape or older than 30 days → empty). Reading is in `try`: private windows can refuse. `useSyncExternalStore` with the `storage` event, so that two tabs agree.
+2. **Ids** for lines and order keys from `crypto.getRandomValues`.
+3. **The page:** the server renders the frame, the lines appear in the browser. No flash of "Your cart is empty": show row shapes until the first read.
+4. **Rows first:** each change shows at once, `getQuote` follows 250 ms after the last change; an older answer that arrives late is ignored (count the requests). While waiting the total keeps its place, slightly muted, `aria-busy`.
+5. **Remove** keeps the row's height: `cart.removed` and "Undo". Focus goes to "Undo".
+6. **Problems on the line** as in the table of PAGES, with their one button. `Checkout` with an open problem: `cart.problem.first`, scroll, focus.
+7. **Add to cart** on the item page: ring, then `router.push('/cart')`. `?line=<id>` fills the item page, `replaceLine`, back.
+8. "Close" and Escape go back in history if the visitor came from the shop, otherwise to `/`.
+9. Header: "Cart 2" from the same store, also in the phone menu. On phones it takes the place of the language, which moves into the menu. After ordering, signing in or adding: cookie `entry`.
+
+**Measured:** four rows without scrolling at 390 × 664, six at 1440 × 900. Put both into `test:layout`.
+**Edge cases:** 30 lines · name of 60 characters with three extras · all lines removed one after the other · two tabs · storage full or forbidden (works until the tab is closed, no error) · price changed since adding · language changed with an open cart · no answer from the server (`cart.offline`, rows stay).
+**Tests:** unit for `lib/cart.ts`, browser for adding, changing, removing, undoing, both languages.
+**Commit:** `P3B-01 cart (FR-CRT-01 to 09)`
+
+### P3B-02 · Checkout: the four questions
+
+**Read:** [PAGES 3.5](../PAGES.md#35-checkout--checkout), [DESIGN, Fields](../DESIGN.md#fields), [Choice cells](../DESIGN.md#choice-cells). In the preview: `checkout` with `&gift=1`. **Files:** `app/[locale]/(shop)/checkout/page.tsx`, `components/shop/checkout/{form,when,where,who,how,last-look}.tsx`, `components/ui/calendar.tsx`
+
+1. One `<form>`, one state object, stored in `sessionStorage` after each change (key `checkout`). **Never** name, phone or address in the address bar or in a log.
+2. **When:** options from the server (`getDeliveryOptions`). "As soon as possible" preselected when offered. Not offered: the days are open, `first` is selected, `checkout.when.todayOver` with `whenText`. Days: Today, Tomorrow, three more, "Another date" → calendar dialog: one month, week from Monday, 44 px cells, arrow keys, previous and next month, only the 31 days can be chosen.
+3. **Where:** cells for active emirates (one emirate: just its name), area, line. "Add a note for the driver" opens a field.
+4. **Who:** name, mobile, email. "Someone else will receive it" → recipient's name and UAE mobile, card is preselected. The buyer's mobile may be foreign then.
+5. **How:** cash, card. In production with the demonstration provider: only cash, and the block says it as a sentence.
+6. **Last look** on phones: `<details>` with small photos, "2 items", "Show".
+7. zod schema `orderSchema` in `lib/order-schema.ts`, used by the form **and** the action. Messages from `checkout.missing.*`.
+8. Errors appear after pressing "Place order", and per field after leaving it once it was wrong. Never while typing the first time.
+
+**Edge cases:** all of PAGES 3.5 · a chosen day is over because the page was open past midnight · the browser fills in `+971 50 123 4567` or an address with a line break · Arabic name in the English page · going to the cart and back · reload in the middle.
+**Commit:** `P3B-02 checkout questions (FR-CHK-01 to 06)`
+
+### P3B-03 · Checkout: code, amounts, placing the order
+
+**Files:** `components/shop/checkout/{code,sums}.tsx`, `server/actions/checkout.ts`
+
+1. **Code:** link → field → "Apply" → `getQuote` with the code. Failure: the text of the error code under the field, with `<min>` and `<missing>` as `Price`. Success: row "Discount" with "Remove". Kept in `sessionStorage`.
+2. **Amounts** from the quote, never calculated in the browser.
+3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order). The action in this order: zod, `findByKey`, limits, `placeOrder`, for card `startPayment`, `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
+   **On opening** (and on `pageshow` with `persisted`): step 9 of 7.4.
+4. **Answers:**
+
+   | Code | On the page |
+   |---|---|
+   | `PRICE_CHANGED` | `checkout.changed`, the button says `checkout.placeFor` |
+   | `OUT_OF_STOCK`, `NOT_AVAILABLE` | Last look opens at the line with "Take 2" or "Continue without it" |
+   | `SLOT_FULL`, `SLOT_UNAVAILABLE` | New options, focus on the times |
+   | `AREA_CLOSED`, `TOO_MANY_OPEN_ORDERS` | At their question |
+   | `CODE_*` | At the code, which is removed, with the new total |
+   | `ORDERS_PAUSED` | The page's paused state |
+   | `RATE_LIMITED`, `UNKNOWN` | Its text above the button, the same key again |
+   | no answer | `checkout.noAnswer`, the same key again |
+
+5. The cart is **not** emptied here. `checkout` in `sessionStorage` is cleared together with the cart, by the order page.
+
+**Tests** in the browser: double click (one order) · answer blocked after the server has stored the order, then pressed again (one order) · price changed by the owner meanwhile · last box sold meanwhile · reload after typing everything.
+**Commit:** `P3B-03 amounts, codes and placing the order (FR-CHK-07 to 15)`
+
+### P3B-04 · Card page
+
+**Read:** [PAGES 3.6](../PAGES.md#36-card--checkoutpaytoken). In the preview: `pay`. **Files:** `checkout/pay/[token]/page.tsx`, `components/shop/pay.tsx`, `server/actions/payment.ts`
+
+1. Four fields, filled in with the test values. Number: groups of four, only the two test numbers are accepted, checked **in the browser**. The fields have no `name`, `autocomplete="off"`, and stand outside any form that is sent.
+2. "Pay" calls `finishDemoPayment(token, 'PAID' | 'FAILED')`, which only works with the `demo` provider and never in production.
+3. "Change order" is a link to `/checkout`. Together with the Back button that is one way: the checkout calls `changeOrder` when it opens and finds `ordered` in the cart (P3B-03, step 3).
+4. Waiting for an answer: ask the state every 3 s, at most 2 minutes, then show the order page.
+
+**Test:** the network panel shows no digit of the card (`NFR-SEC-02`): the browser test listens to all requests.
+**Commit:** `P3B-04 demonstration card page (FR-PAY-02 to 06)`
+
+### P3B-05 · Order page and receipt
+
+**Read:** [PAGES 3.7](../PAGES.md#37-order--orderstoken). In the preview: `order` with `&pane=prep`. **Files:** `orders/[token]/page.tsx`, `components/shop/order/*`, `queries/orders.ts` (`getOrderByToken`)
+
+1. Everything of the page from one query. The first item gives stage and ground.
+2. The state in words: `order.status.*`, first visit within 10 minutes of ordering: `order.thanks` with the first name.
+3. `Refresh` every 30 s until it is delivered or cancelled.
+4. **Empties the cart** (and `checkout`): when `ordered` in the cart is the token of this page and the order does not wait for payment any more.
+5. **Cancel:** dialog, action `cancelOrder(token)`: `closePayments` if it waits for payment, then `cancelByCustomer`. The team's push and emails come in Phase 4.
+   `order.late` from `lateFrom` on. `order.paidTooLate`: cancelled by `SYSTEM` and a payment that is `PAID`. `order.cancelledPaid`: cancelled by a person and paid. `order.refunded`: given back.
+6. Address, phone and email are shown completely: who has the link has ordered. The page is not indexed and sends no referrer.
+7. **Receipt** `?print=1`: own print styles, both modes black on white, `order.receipt.invoice` only with a tax number.
+
+**Edge cases:** the whole table of PAGES 3.7 · **yesterday's order opened from the email while today's cart is full: the cart stays** · an item that was removed since (photo from `imageKey`) · 30 lines on the receipt (second page repeats the head) · opened in the other language (the page in that language, the texts of the order in both are stored).
+**Commit:** `P3B-05 order page and receipt (FR-ORD-01 to 08)`
+
+### P3B-06 · Find my order, running order on the home stage
+
+1. `/track`: number (Latin or Arabic digits) and email. Both must fit: redirect to the order. Otherwise `order.find.none`, always the same text and about the same time. Limits of P3A-06.
+2. Home stage state 1: `runningOrder(customerId | last_order cookie, now)`: not finished, from the day before `dueAt` on. Several: the next due.
+3. Add "Find my order" to phone menu and footer.
+
+**Commit:** `P3B-06 find my order, running order (FR-ORD-04, FR-HOM-01)`
+
+---
+
+## 3C Owner
+
+### P3C-01 · Discount codes in the admin
+
+**Read:** [PAGES 4.7](../PAGES.md#47-discount-codes--admincodes--owner). In the preview: `codes`. List, new, edit, switch off. No deleting: used codes belong to old orders.
+Rules: code 3 to 20 characters `A-Z 0-9`, unique (`admin.codes.exists`) · percent 1 to 100 whole, amount and "at most" in steps of 25 fils · end not before start · uses at least 1 · `perCustomerLimit` at least 1. The sentence on top is built from `admin.codes.say*` by a pure function with tests, in both languages.
+"Used" and "Given away" come from one grouped query over the orders that are not cancelled.
+**Commit:** `P3C-01 discount codes (FR-ADC-01, 02)`
+
+### P3C-02 · Settings
+
+**Read:** [PAGES 4.8](../PAGES.md#48-settings--adminsettings--owner), blocks 1 to 5. In the preview: `settings`. **File:** `services/settings.ts`
+
+One form, one Save, one transaction. Rules:
+
+| Block | Rules |
+|---|---|
+| Delivery | At least one emirate. Fee 0 to 500 AED in steps of 25 fils. Free from 1 to 99 items |
+| Times | Start before end, end at most midnight, no overlap, at most 8. A time that has orders can be removed: the orders keep their stored times, `deliveryWindowId` becomes empty |
+| As soon as possible | Empty or 15 to 600 minutes |
+| Closed days | Today or later. If there are orders on that day, say how many before saving |
+| Extras | Names in both languages, price 0 to 1,000 AED, question in both languages or in none. Removing = switching off |
+| Shop | Phone and WhatsApp through `readPhone`. Tax number 15 digits. Email valid |
+
+**Pause** acts with Save like everything else, and the shop shows it on the next request.
+**Edge cases:** two owners save at the same time (settings have no `updatedAt`: the last one wins, each block that was not touched is not sent) · all times removed (allowed, with a warning that nobody can order).
+**Tests:** each rule · a changed fee is in the next quote · a paused shop refuses an order that was already on its way.
+**Commit:** `P3C-02 settings (FR-ASE-01 to 05)`
+
+---
+
+## End of the phase
+
+### P3-01 · The whole way, tested in a browser
+
+`tests/e2e/order.test.ts`, on `phone-ar`, `phone-en` and `desktop-en`: guest orders two items with a name and a card for tomorrow, in cash · card declined, then paid · Back from the card page and change something · cancel · find the order again. Plus the clock: a guest orders one small pack in under 90 seconds (`NFR-UX-06`), by hand on a phone, twice, the time is written down.
+**Commit:** `P3-01 whole journeys in the browser`
+
+### P3-02 · Loops 1 to 3
+
+[UX-LOOPS](../design/UX-LOOPS.md) for cart, checkout, card, order page, codes, settings. Loop 2 is the most important of the whole project: the client said the journey must be right.
+
+### P3-03 · Phase review, security review, gate 3, hand over
+
+1. Reviewer on the whole phase, up to two rounds.
+2. `/security-review`. Every finding is fixed or explained.
+3. Gate, `git tag phase-3`, `HANDOFF.md`. Stop.
+
+---
+
+## Edge cases
+
+Besides those of each task and the state tables in PAGES:
+
+| Situation | Expected | Proof |
+|---|---|---|
+| Fifty people, ten boxes | Ten orders | T1 |
+| Double click, reload, lost answer | One order | T2, T11, P3B-03 |
+| Two tabs with different carts | The last change counts, no line is lost silently | Browser test |
+| Midnight between choosing and ordering | "Today" of yesterday is refused, new times shown | P3A-02 |
+| Clock of the phone is wrong | Nothing depends on it, `now` is the server's | Reviewer |
+| Payment arrives after the 30 minutes | Row of 7.8 | T12 |
+| Customer cancels while the kitchen starts | One of them wins, the other is told | P3A-04 |
+| Owner removes the item, the size, the extra, the code, the time while somebody checks out | The right message at the right place, nothing typed is lost | P3A-02, P3B-03 |
+| Total of 0 (100% code, free delivery) | Allowed, as a cash order with nothing to collect: the total shows `common.price.free`. Card is not offered for 0 | P3A-02, P3B-02 |
+| Emoji, line breaks, 200 characters, right-to-left marks in texts | Cleaned or shown correctly, also on receipt | Unit, by hand |
+| Mail server or gateway down | The order exists | P3A-05, P4C-02 |
+| App restarted in the middle of an order | All or nothing | Transaction, by hand |
+
+## Security
+
+| Threat | Protection | Proof |
+|---|---|---|
+| Changed price, total, stock or discount | Only ids and numbers come from the browser | T3 |
+| Reading or cancelling foreign orders | Token of 128 bits, actions take only the token | Test with number and id |
+| Guessing order numbers | Number and email, limits, one neutral answer | P3B-06 |
+| Marking an order as paid | `finishDemoPayment` refuses in production and with a real provider. Otherwise only the signed webhook | Test |
+| Card data on the server | Never sent | Browser test |
+| Blocking all boxes with fake orders | Limits, three open cash orders, unpaid card orders end after 30 minutes | P3A-02, 06 |
+| Trying out codes | Limit per address | P3A-06 |
+| Personal data in logs and addresses | Only order numbers and ids | Reviewer, search in the log after a test run |
+
+## Ready for many
+
+Placing an order: about 12 short statements in one transaction, no network inside. All orders for the same window wait for each other for a few milliseconds: that is wanted. The quote: five queries for any cart. Measured in P3A-07.
+
+## Gate 3
+
+The client orders on their phone: four small packs (free delivery), a box as a gift with a name and a card for tomorrow, once in cash and once by card, once declined. They change the order on the card page, cancel one, find one again. As the owner they pause the shop and create a code. **Then ask the open questions once more, this time with the real thing in front of them.**
+
+## Traps
+
+- Inside a transaction **throw** `Refusal`. Returning keeps what was already written.
+- Prisma's `updateMany` cannot compare two columns or return rows. Use `$executeRaw` and `$queryRaw` as tagged templates.
+- `redirect()` works by throwing. Never call it inside `try`.
+- `after()` runs after the answer. Pass values into it, do not read cookies there.
+- A transaction that waits longer than 5 s for a connection fails with `P2028`: answer `UNKNOWN`, the browser keeps the key and sends it again.
+- PostgreSQL breaks off the whole transaction after an error. A `P2002` can only be caught **outside** of it, and then everything of that try is undone.
+- Never test races with one connection: check that the pool of the tests has at least 10.
+- `position: fixed` in the preview's checkout bar becomes `sticky`.

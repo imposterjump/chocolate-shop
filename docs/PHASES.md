@@ -1,0 +1,265 @@
+# Phases
+
+The order of work. This file holds the overview, the way of working and the list of all tasks with their marks. **How to build each task, step by step, is in one file per phase** in [phases/](phases/). What a thing must do is in [REQUIREMENTS.md](REQUIREMENTS.md), how the system is built in [ARCHITECTURE.md](ARCHITECTURE.md), how it looks in [DESIGN.md](DESIGN.md) and [PAGES.md](PAGES.md).
+
+> **The aim of every task:** production level, with the simplest and cleanest code that reaches it. Very secure, edge cases covered, ready for many people at once. The website is not complicated, and the code must not be either.
+
+**Contents:** [Overview](#overview) · [How to work](#how-to-work) · [The reviewer](#the-reviewer) · [Definition of done](#definition-of-done) · [When to ask the client](#when-to-ask-the-client) · [All tasks](#all-tasks) · [Several agents](#several-agents)
+
+---
+
+## Overview
+
+| Phase | What you can see afterwards | Details | Needed from the client |
+|---|---|---|---|
+| **0 Foundation** | The six chocolates listed in both languages, with and without Docker | [phases/0-foundation.md](phases/0-foundation.md) | A yes to start, Docker Desktop |
+| **1 The look** | The approved preview as a real app: home stage with the four boxes, one chocolate, the frames of shop and admin, **on your own phone** | [phases/1-the-look.md](phases/1-the-look.md) | One iPhone and one Android phone |
+| **2 The range** | Looking around works completely. The owner manages chocolates, photos and stock | [phases/2-the-range.md](phases/2-the-range.md) | Real items and photos help |
+| **3 Ordering** | The whole way from the cart to the order page. Codes and settings | [phases/3-ordering.md](phases/3-ordering.md) | Answers to the [open questions](HANDOFF.md#open-questions-for-the-client) |
+| **4 People and messages** | Google sign-in, account, the order desk, emails, notifications | [phases/4-people-and-messages.md](phases/4-people-and-messages.md) | Google sign-in details |
+| **5 Figures and team** | Dashboard, exports, team | [phases/5-figures-and-team.md](phases/5-figures-and-team.md) | |
+| **6 Hardening** | Proof that it is fast, safe and usable by everyone. A guide for the owner | [phases/6-hardening.md](phases/6-hardening.md) | Someone who reads the Arabic aloud |
+| **7 Go-live** | The real shop, online | [phases/7-go-live.md](phases/7-go-live.md) | Domain, server, gateway, Apple, photos, legal texts |
+
+After Phase 3 the shop can be shown from beginning to end. After Phase 5 everything exists. Phases 6 and 7 make it safe to sell with.
+
+---
+
+## How to work
+
+**One agent works through the tasks in the order of the list.** Each task builds on the ones before it.
+
+### One task
+
+1. **Read** its section in the phase file, the requirements it names, and the documents under "Read" there. Everything needed is written down. Look there before asking.
+2. **Build** it, in the order of its steps. Take names, values and signatures as they are written. If reality disagrees with a step (another API, a wrong value), follow reality, keep the goal, and correct the document in the same commit.
+3. **Look at it** in the running app, if it can be seen: both languages, both modes, first at 390 × 664 and 360 × 600, then at 1440 × 900.
+4. **`npm run check`** is green. (Until P0-05 without the integration tests, see P0-01.)
+5. **The reviewer**, one or two rounds, see below.
+6. **Commit** with the ID: `P2B-02 grid with live tiles (FR-HOM-04, 05)`. One task, one commit. A large task may have several, each of which works.
+7. **Mark** it here: `[x]` and the date. One line in [PROGRESS.md](PROGRESS.md): what was built, what the reviewer found, what was decided, what was not checked.
+
+### One phase
+
+1. Read the whole phase file first, including its edge cases and traps.
+2. All tasks.
+3. Screens go through three loops, see [UX-LOOPS](design/UX-LOOPS.md). The look is approved: loops make it simpler and smoother, they do not invent.
+4. **The reviewer looks at the whole phase**, in Phases 3, 4 and 6 also `/security-review`.
+5. The gate: each phase file ends with one. It is **shown** to the client in the running app, on a phone.
+6. `HANDOFF.md` is rewritten, the state is tagged: `git tag phase-<n>`.
+7. **Stop and wait for the client's yes** before the next phase.
+
+**Marks:** `[ ]` open · `[~]` started · `[x]` done, with the date · `[!]` blocked, with the reason.
+
+---
+
+## The reviewer
+
+A second agent with fresh eyes checks every task before it is committed: [.claude/agents/code-reviewer.md](../.claude/agents/code-reviewer.md). The client asked for it: it *"should loop after the task 1 or 2 times to check that the code that is submitted is clean or not, and is it overcomplicated or straightforward and simple."*
+
+```mermaid
+flowchart LR
+  A[Task built,<br/>check is green] --> B[git add -A]
+  B --> C{code-reviewer<br/>round 1}
+  C -->|PASS| E[Commit]
+  C -->|CHANGES| D[Fix, check again]
+  D --> F{code-reviewer<br/>round 2}
+  F -->|PASS| E
+  F -->|SHOULD left| G[Fix it, or write the<br/>reason in the commit] --> E
+  F -->|MUST left| H[Take the simpler way,<br/>prove it with a test] --> E
+```
+
+1. **When:** after every task that changed code or configuration. Not for tasks that only look, ask or write documents: these have a "–" in the list. Moving the starter (P0-03) counts as such: its code was tested before and is checked again by P0-05.
+2. **How to call it:** start the agent `code-reviewer` with one or two sentences: *"Review task P3A-02, round 1. The changes are staged."* Do not explain or defend the code. It has to be understandable without you, that is part of the test.
+3. **Round 1** always. **Round 2** when round 1 said CHANGES, and always for tasks marked **2×** in the list: money, stock, access, sign-in, payment, personal data. For round 2 say what was changed and where you disagree, with the reason.
+4. **Not more than two rounds.** If a MUST is still open then, the approach is probably too complicated. Rebuild that part in the simplest way that meets the requirement, prove it with a test, and note it in PROGRESS. **Never commit with an open MUST.** If you cannot solve it, mark the task `[!]` and tell the client.
+5. **Disagreeing is allowed,** once, with a reason. The documents decide, not the louder agent.
+6. **Write down** in PROGRESS: `Reviewer: 2 rounds, 1 must (stock of equal lines), 2 should`. The same finding three times becomes a rule in [ARCHITECTURE 5](ARCHITECTURE.md#5-code-rules) or an automatic check.
+7. **At the end of a phase** the same agent looks at everything together: *"Review phase 3, round 1. The phase before is tagged phase-2."* Again one or two rounds.
+
+If the agent is not in the list of agents (it is loaded when a session starts), start a general agent and tell it: *"Follow .claude/agents/code-reviewer.md exactly. Review task …, round 1."*
+
+---
+
+## Definition of done
+
+**A task** is done when
+- it does what "Done when" says in the phase file, seen in the running app,
+- its rows in the table "Edge cases" have a test or a check that was really made,
+- every state of the page in [PAGES.md](PAGES.md) exists, not only the happy one,
+- on a phone the main action and the first answer are visible without scrolling, and `npm run test:layout` finds nothing (from P1-10 on),
+- `npm run check` is green, the reviewer has passed it,
+- nothing is left half done without a line in PROGRESS.
+
+**A phase** is done when all its tasks are, the loops are logged, the reviewer passed the whole phase, the gate was shown and the client said yes, the documents are up to date and the state is tagged.
+
+**Report honestly.** What was not checked is written down as not checked.
+
+---
+
+## When to ask the client
+
+**Already decided, do not ask again:** the look in both modes (approved 2026-12-28), six items with four boxes on the landing page, the simple cart, the technology, the order of work, the reviewer. Assumptions are listed in [PRD 6](PRD.md#6-assumptions); build them as written.
+
+**Ask first, one clear question with a recommendation:** at every gate · before the first commit, and before anything is pushed anywhere · before installing or downloading something that is not in the starter · before deleting or changing files we did not create · when a requirement is wrong or two contradict each other.
+
+**Everything else: decide, write it down in PROGRESS, go on.**
+
+---
+
+## All tasks
+
+**Size:** S, M, L compare the tasks with each other. **Review:** how many rounds at least. "–" means nothing to review.
+
+### Phase 0: Foundation
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [!] | P0-01 | Check the PC. *Blocked: Docker is not installed, steps in [HANDOFF](HANDOFF.md)* | | S | – |
+| [ ] | P0-02 | Version control | | S | – |
+| [ ] | P0-03 | Move the starter into the project | NFR-MNT-03 | S | – |
+| [ ] | P0-04 | Settings in `.env` | NFR-SEC-04 | S | – |
+| [ ] | P0-05 | Database and mail | | S | – |
+| [ ] | P0-06 | Small helpers with tests | BR-01, 14, 24 | M | 1× |
+| [ ] | P0-07 | Contracts: results, errors, types, limits | NFR-MNT-01 | S | 1× |
+| [ ] | P0-08 | Photo service and photo address | FR-AMN-09, NFR-PRF-04 | M | 2× |
+| [ ] | P0-09 | Sample data | | M | 1× |
+| [ ] | P0-10 | The list of six | | S | 1× |
+| [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
+| [ ] | P0-12 | Reviewer tried out, two old skills adapted | NFR-MNT-02, NFR-REL-06 | S | – |
+| [ ] | P0-13 | Phase review, gate 0, hand over | NFR-MNT-04 | S | phase |
+
+### Phase 1: The look
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P1-01 | First parts and the page `/style` | NFR-LEG-01, NFR-UX-05 | M | 1× |
+| [ ] | P1-02 | Parts for choosing and typing | NFR-A11-03 | L | 1× |
+| [ ] | P1-03 | Dialog, short message, bar at the lower edge | FR-ADM-04 | M | 1× |
+| [ ] | P1-04 | The moving ground | FR-LNG-06, NFR-PRF-05, NFR-REL-05 | L | 1× |
+| [ ] | P1-05 | Stage, piece and slab | NFR-UX-02 | M | 1× |
+| [ ] | P1-06 | Frame of the shop: header, phone menu, footer | FR-LNG-02 to 07 | L | 1× |
+| [ ] | P1-07 | Page changes, focus, not found, error, offline | NFR-UX-07 | M | 1× |
+| [ ] | P1-08 | Home stage: four boxes that take turns | FR-HOM-02, 03, BR-17 | L | 1× |
+| [ ] | P1-09 | One chocolate: stage, photos, sizes, price | FR-ITM-01, 02 | M | 1× |
+| [ ] | P1-10 | Checking tools | NFR-A11-05, NFR-UX-08 | M | 1× |
+| [ ] | P1-11 | Frame of the admin | FR-ADM-02, 03, 05, 06 | M | 1× |
+| [ ] | P1-12 | Icon, manifest, picture for shared links | | S | 1× |
+| [ ] | P1-13 | Real phones | NFR-PRF-01 | M | – |
+| [ ] | P1-14 | Loops 1 to 3 and score | NFR-UX-01, 03, 04 | M | 1× |
+| [ ] | P1-15 | Phase review, gate 1, hand over | | S | phase |
+
+### Phase 2: The range
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P2A-01 | Rule: totals | BR-02 to 07 | M | 2× |
+| [ ] | P2A-02 | Rule: delivery times | BR-11 | M | 1× |
+| [ ] | P2A-03 | Rules: codes and statuses | BR-15, FR-DSC-03 | S | 1× |
+| [ ] | P2B-01 | Query of the shop: order, notes, offers | BR-18 to 22, BR-28 | M | 1× |
+| [ ] | P2B-02 | Grid with live tiles, "From our kitchen to your door" | FR-HOM-04 to 06 | M | 1× |
+| [ ] | P2B-03 | One chocolate, complete | FR-ITM-03 to 09, BR-12, 13 | L | 1× |
+| [ ] | P2B-04 | About us and legal pages | FR-HOM-07 | S | 1× |
+| [ ] | P2B-05 | Titles, sitemap, data for search engines | NFR-SEO-01 | S | 1× |
+| [ ] | P2C-01 | Team sign-in and roles | FR-ADM-01, NFR-SEC-01 | L | 2× |
+| [ ] | P2C-02 | The access test | NFR-SEC-01 | M | 2× |
+| [ ] | P2C-03 | List of chocolates, remove and restore | FR-AMN-01, 06 | S | 1× |
+| [ ] | P2C-04 | Editor: texts, sizes, prices, places | FR-AMN-02, 03, 08, 10, 11 | L | 2× |
+| [ ] | P2C-05 | Editor: photos | FR-AMN-04, 05, 09 | L | 2× |
+| [ ] | P2C-06 | Stock on one page | FR-AST-01 to 04 | M | 2× |
+| [ ] | P2-01 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
+| [ ] | P2-02 | Phase review, gate 2, hand over | | S | phase |
+
+### Phase 3: Ordering
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P3A-01 | Quote | FR-CRT-05, 06, BR-13 | M | 2× |
+| [ ] | P3A-02 | Place an order | BR-08, 14, 16, 23, 25 to 27, FR-PAY-01 | L | 2× |
+| [ ] | P3A-03 | Many at the same moment | NFR-SCL-02, NFR-REL-01, FR-DSC-05 | M | 2× |
+| [ ] | P3A-04 | Change a status, cancel | BR-09, 10, 15, 29 | M | 2× |
+| [ ] | P3A-05 | Payment and the minute timer | FR-PAY-03, 04, NFR-SEC-02 | L | 2× |
+| [ ] | P3A-06 | Limits against misuse | NFR-SEC-03 | S | 2× |
+| [ ] | P3A-07 | Sample orders and first load test | NFR-PRF-02, NFR-SCL-03 | M | 1× |
+| [ ] | P3B-01 | Cart | FR-CRT-01 to 09 | L | 1× |
+| [ ] | P3B-02 | Checkout: the four questions | FR-CHK-01 to 06, NFR-PRV-01 | L | 1× |
+| [ ] | P3B-03 | Checkout: code, amounts, placing the order | FR-CHK-07, 08, 10 to 15, FR-DSC-01, 03, 04 | L | 2× |
+| [ ] | P3B-04 | Card page | FR-PAY-02, 03, 05, 06 | M | 2× |
+| [ ] | P3B-05 | Order page and receipt | FR-ORD-01 to 03, 05, 06, 08, BR-07 | L | 2× |
+| [ ] | P3B-06 | Find my order, running order on the home stage | FR-ORD-04, FR-HOM-01 | S | 2× |
+| [ ] | P3C-01 | Discount codes in the admin | FR-ADC-01, 02 | M | 1× |
+| [ ] | P3C-02 | Settings | FR-ASE-01 to 05 | L | 1× |
+| [ ] | P3-01 | The whole way, tested in a browser | NFR-UX-06 | M | 1× |
+| [ ] | P3-02 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
+| [ ] | P3-03 | Phase review, security review, gate 3, hand over | NFR-SEC-03 | M | phase |
+
+### Phase 4: People and messages
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P4A-01 | Google, Apple and the demonstration sign-in | FR-ENT-03, 04 | M | 2× |
+| [ ] | P4A-02 | Guest orders move into the account | FR-ENT-06 | M | 2× |
+| [ ] | P4A-03 | Sign-in in the shop, welcome slab, inside Instagram | FR-ENT-01, 02, 05, 07, 08 | L | 1× |
+| [ ] | P4A-04 | Account | FR-ACC-01, 03 to 05, NFR-PRV-02 | L | 2× |
+| [ ] | P4A-05 | The shop knows its customers | FR-CHK-09, FR-DSC-02, FR-HOM-08, FR-ACC-02, FR-ORD-07 | M | 2× |
+| [ ] | P4B-01 | Order desk: list and new orders | FR-AOR-01, 05 | L | 1× |
+| [ ] | P4B-02 | Order desk: one order | FR-AOR-02 to 04, 07, 08, 11 | L | 2× |
+| [ ] | P4B-03 | Edit the delivery | FR-AOR-09, FR-ORD-08 | M | 2× |
+| [ ] | P4B-04 | Slip and preparation list | FR-AOR-06, 10 | M | 1× |
+| [ ] | P4B-05 | Clients | FR-ACL-01 to 03 | M | 2× |
+| [ ] | P4C-01 | The emails | FR-NTF-01 | L | 1× |
+| [ ] | P4C-02 | Sending, results, "Send again" | FR-NTF-04, NFR-REL-02 | M | 1× |
+| [ ] | P4C-03 | Browser notifications for customers and team | FR-NTF-02, 03, 05 | M | 2× |
+| [ ] | P4-01 | Loops 1 to 3, the clock | NFR-UX-03, 04, 06 | M | 1× |
+| [ ] | P4-02 | Phase review, security review, gate 4, hand over | NFR-SEC-03 | M | phase |
+
+### Phase 5: Figures and team
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P5A-01 | Queries for the figures | FR-ADB-01, 04, 05, 06, BR-21 | M | 1× |
+| [ ] | P5A-02 | Dashboard | FR-ADB-01 to 06 | L | 1× |
+| [ ] | P5A-03 | "84 sold in 61 orders" on each chocolate | FR-AMN-07 | S | 1× |
+| [ ] | P5A-04 | Export | FR-EXP-01, NFR-OPS-03 | M | 2× |
+| [ ] | P5B-01 | Team | FR-ASE-06 | M | 2× |
+| [ ] | P5-01 | Loops 1 to 3 | NFR-UX-03, 04, 05 | S | 1× |
+| [ ] | P5-02 | Phase review, gate 5, hand over | | S | phase |
+
+### Phase 6: Hardening
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P6-01 | Many people at once, two copies of the app | NFR-PRF-02, NFR-SCL-01, 03 | M | 1× |
+| [ ] | P6-02 | Speed on a real phone | NFR-PRF-01, 03, 04, 05 | M | 1× |
+| [ ] | P6-03 | Security | NFR-SEC-02 to 04 | L | 2× |
+| [ ] | P6-04 | Usable by everyone | NFR-A11-01, 02, 04 | M | 1× |
+| [ ] | P6-05 | Other browsers, and everything switched off once | FR-LNG-05, NFR-REL-02, 05 | M | 1× |
+| [ ] | P6-06 | Backup and restore | NFR-REL-04 | M | 1× |
+| [ ] | P6-07 | The Arabic is read aloud | FR-LNG-01, 02 | S | – |
+| [ ] | P6-08 | Guide for the owner | | M | – |
+| [ ] | P6-09 | Tidy up | NFR-MNT-01 | M | 1× |
+| [ ] | P6-10 | Phase review, security review, gate 6, hand over | NFR-SEC-03 | S | phase |
+
+### Phase 7: Go-live
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P7-01 | Server, domain, HTTPS, test address | NFR-OPS-01, 02 | L | 2× |
+| [ ] | P7-02 | Google and Apple for real | FR-ENT-03, 04 | M | 2× |
+| [ ] | P7-03 | Real email | FR-NTF-01 | S | 1× |
+| [ ] | P7-04 | Real payment gateway | FR-PAY-07 | L | 2× |
+| [ ] | P7-05 | Name, items, photos, legal texts | NFR-LEG-02 | M | 1× |
+| [ ] | P7-06 | Nightly backup and a watchful eye | NFR-REL-03, 04 | M | 1× |
+| [ ] | P7-07 | Rehearsal | NFR-UX-06 | M | – |
+| [ ] | P7-08 | Opening day, gate 7 | | S | phase |
+
+---
+
+## Several agents
+
+Not needed. One agent in order is the normal way, and the simplest. If the client wants to go faster, **two agents at most, in Phases 2 to 5**, after the A tasks of the phase are committed: one takes the B tasks, one the C tasks. Then:
+
+- Each works in its own `git worktree` with its own `.env`: another port in `APP_URL` and another database name. **Otherwise the tests of the two delete each other's data.**
+- Only the first one changes the database, `components/ui`, `components/stage` and `globals.css`.
+- Each task still goes through the reviewer. Merge one branch after the other, `npm run check` after each merge.
+- `PHASES.md`, `PROGRESS.md` and `HANDOFF.md` are written by the first one only.

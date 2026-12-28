@@ -1,0 +1,322 @@
+# Phase 2: The range
+
+**Goal:** everything around the six chocolates works, on both sides. Customers look around, the owner manages.
+**Afterwards one can see:** the complete home page and item page with notes, offers, gift options and delivery time. The owner signs in, changes a price, a photo or the stock, and the shop shows it.
+**Read first:** [REQUIREMENTS 2](../REQUIREMENTS.md#2-business-rules) with the worked examples, [ARCHITECTURE](../ARCHITECTURE.md) 5, 7.1, 7.3, 7.5, 7.6, 7.7, 8, 10, [PAGES 3.1 to 3.3, 3.11](../PAGES.md#3-shop), [4.1, 4.4, 4.6](../PAGES.md#4-admin).
+**Order:** 2A, 2B, 2C, then the loops. 2A has no screens and is needed by everything later.
+
+**Contents:** [2A Rules](#2a-pure-rules) · [2B Shop](#2b-shop) · [2C Admin](#2c-admin) · [End of the phase](#end-of-the-phase) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 2](#gate-2) · [Traps](#traps)
+
+---
+
+## 2A Pure rules
+
+All in `src/server/rules`. No database, no clock, no `next`, no `async`. Input and output types from [ARCHITECTURE 5, Contracts](../ARCHITECTURE.md#contracts). Write the test table first, then the function.
+
+### P2A-01 · Rule: totals
+
+**File:** `rules/totals.ts`, `tests/unit/totals.test.ts`
+
+1. `calculateTotals(input: PricingInput): Totals`, exactly as in [ARCHITECTURE 7.1](../ARCHITECTURE.md#71-totals). About 25 lines.
+2. **Tests:** all ten worked examples of REQUIREMENTS 2, written as a table with the same names, so that both can be compared by eye.
+3. More tests: empty cart (everything 0, also delivery) · 100% off · fixed amount larger than the goods · percent with a maximum · rounding exactly in the middle (`22.875` → `23.00`) · no tax number (`vatRateBps: 0`) · free from 1 item · fee 0.
+4. **2,000 random carts** from a fixed seed (a few lines, no package): total = subtotal − discount + delivery · discount between 0 and subtotal · everything divisible by 25 except VAT · `itemsUntilFree` is 0 exactly when delivery is 0 · nobody pays less for more of the same item, apart from the delivery that falls away.
+
+**Commit:** `P2A-01 totals with all worked examples (BR-02 to 07)`
+
+### P2A-02 · Rule: delivery times
+
+**File:** `rules/delivery.ts`, `tests/unit/delivery.test.ts` · **Read:** [ARCHITECTURE 7.3](../ARCHITECTURE.md#73-delivery-times)
+
+`listDeliveryTimes(input: DeliveryInput): DeliveryOptions`. `ready = asapMinutes ?? 120`. Windows sorted by start. Calculate in minutes of the Dubai day (`dubaiMinute`), not with `Date` differences.
+
+**Tests**, with four windows 10–13, 13–16, 16–19, 19–22 and 120 minutes:
+
+| Now (Dubai) | As soon as possible | Today | `first` |
+|---|---|---|---|
+| 09:59 | no | all four | window 10–13 today |
+| 10:00 | by 12:00 | all four | as soon as possible |
+| 13:12 | by 15:15 (rounded up to 5) | 10–13 too late | as soon as possible |
+| 14:00 | by 16:00 | 13–16 still possible | as soon as possible |
+| 14:01 | by 16:05 | 13–16 too late | as soon as possible |
+| 20:00 | by 22:00 | only 19–22 | as soon as possible |
+| 20:01 | no | nothing | tomorrow 10–13 |
+| 00:00 | no | all four | window 10–13 today |
+| 13:00, today closed | no | closed | tomorrow 10–13 |
+| 13:00, tomorrow full, `asapMinutes` null, today closed | no | closed | the day after tomorrow |
+| no windows | no | no windows | `null` |
+| all 31 days closed | no | closed | `null` |
+
+Also: `maxOrders: 0` is always full · a day that is closed **and** has bookings is closed · 31 December to 1 January · the list has exactly 31 days.
+
+`findWhen(options, when)` in the same file answers whether a chosen time is still possible: `null` or the error code `SLOT_UNAVAILABLE` or `SLOT_FULL`. The checkout and `placeOrder` both use it. For the team `teamMayChoose(day, window, now)`: true while the end of the window is still ahead and the day is at most 30 days away; full, closed and too late are only a hint there.
+
+`lateFrom(order)`, also here: with a window its **end** (`atDubai(day, windowEnd)`), as soon as possible: `dueAt`. **Tests:** an order for 4 to 7 pm is not late at 4:01, not at 6:59, but at 7:00 · as soon as possible by 3:15 is late at 3:15 · a window that ends at midnight.
+
+**Commit:** `P2A-02 delivery times (BR-11)`
+
+### P2A-03 · Rules: codes and statuses
+
+**Files:** `rules/codes.ts`, `rules/status.ts` with tests
+
+**`checkCode(code, order)`** returns the first that applies, in this order, otherwise `null`:
+
+| # | Condition | Code | `details` |
+|--:|---|---|---|
+| 1 | not active | `CODE_UNKNOWN` | |
+| 2 | `now` before `startsAt` | `CODE_NOT_STARTED` | `date` |
+| 3 | `now` after `endsAt` | `CODE_EXPIRED` | `date` |
+| 4 | `assignedOnly` and not on this account | `CODE_NOT_YOURS` | |
+| 5 | `used >= usageLimit` | `CODE_LIMIT` | |
+| 6 | `usedByCustomer >= perCustomerLimit` | `CODE_USED` | |
+| 7 | subtotal below `minSubtotalFils` | `CODE_MIN_SUBTOTAL` | `minFils`, `missingFils` |
+
+`CodeFacts` = the fields of `DiscountCode` named here. `used` and `usedByCustomer` are counted from the orders that are not cancelled (P3A-01). "Ends on 31 December" is stored as the last millisecond of that Dubai day. `cleanCode(text)`: Latin digits, no spaces, upper case.
+
+**`nextStatus(status)`**: NEW → PREPARING → OUT_FOR_DELIVERY → DELIVERED → `null`. AWAITING_PAYMENT and CANCELLED → `null`.
+
+**`effectsOf(order, to)`** with `OrderFacts = { status, paymentMethod, paymentStatus, isLate }`. `isLate` = `now >= lateFrom(order)`, the service calculates it. Meaning of each effect: [ARCHITECTURE 7.5](../ARCHITECTURE.md#75-changing-a-status).
+
+| From → to | stock | payment | becomesCash | needsNewTime | tellByDefault |
+|---|---|---|:-:|:-:|:-:|
+| NEW → PREPARING | | | | | no, there is no message |
+| NEW, PREPARING → OUT_FOR_DELIVERY | | | | | yes |
+| NEW, PREPARING, OUT_FOR_DELIVERY → DELIVERED | | cash: PAID | | | yes |
+| anything → CANCELLED | GIVE_BACK | from DELIVERED, cash: UNPAID | | | yes |
+| DELIVERED → NEW, PREPARING, OUT_FOR_DELIVERY | | cash: UNPAID | | yes | no |
+| OUT_FOR_DELIVERY → NEW, PREPARING | | | | yes | no |
+| PREPARING → NEW | | | | | no |
+| CANCELLED → anything | TAKE | see below | a card order that is not PAID | if late, but not to DELIVERED | no |
+| AWAITING_PAYMENT → anything but CANCELLED | | see below | yes | if late, but not to DELIVERED | no |
+| to the same status, or to AWAITING_PAYMENT | never: `effectsOf` throws, the service answers `VALIDATION` before | | | | |
+
+**Payment in the two rows "see below"**, after `becomesCash` was applied: a cash order that goes to DELIVERED is `PAID`, every other cash order is `UNPAID`, a card order that is paid stays as it is (`null`).
+
+A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash paid, card paid, card refunded), late and not late, so that no case is forgotten.
+
+**Commit:** `P2A-03 codes and statuses (BR-15, FR-DSC-03)`
+
+---
+
+## 2B Shop
+
+### P2B-01 · Query of the shop
+
+**Files:** `server/queries/shop.ts`, `rules/shop.ts`, `components/shop/refresh.tsx` · **Read:** [ARCHITECTURE 7.7](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page), `BR-17` to `BR-22`, `BR-28`
+
+1. `getShop()` and `rules/shop.ts` exist since P1-08. Everything else is sorting in memory by more pure functions there: `gridOrder`, `noteFor(item, now, mostOrderedId)`, `offerOf(item)` ("from" is the lowest price of an available size; if none is available, of all).
+2. `mostOrderedId(now)`: one SQL sum over `OrderItem` joined with `Order` of the last 30 days without `CANCELLED` and `AWAITING_PAYMENT`, highest quantity, remembered 10 minutes in the module. No orders: `null`.
+3. **`Refresh`** (client, no output): `router.refresh()` every 30 s while the page is visible, and when it becomes visible again after more than 30 s. Used on home and item.
+
+**Tests:** order with and without places · each note alone and the priority between two · "Only 3 left" with several sizes · day 14 and day 15 for "New" · old price equal or lower: no offer · equal sales: the older item.
+**Commit:** `P2B-01 order, notes and offers (BR-18 to 22, 28)`
+
+### P2B-02 · Grid and "From our kitchen to your door"
+
+**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,live-tiles,who-we-are}.tsx`
+
+1. Section `id="all"` with `scroll-margin-top` for the header. Three columns, phones two.
+2. **Tile** (server): ground `<canvas>`, piece, `h3` with a link over the whole tile, price, note.
+3. **`LiveTiles`** (client, one for the whole grid): mouse and focus by `:hover` and `:focus-within`; on touch one `IntersectionObserver` with `rootMargin: '-45% 0px'` marks the row in the middle. Only marked tiles are painted.
+4. **Who we are:** places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything.
+5. The states of the table in PAGES 3.1.
+
+**Edge cases:** five items (the empty place stays plain) · one item · all sold out · names of two lines (tiles of a row stay equally high) · an item without photo between others · seven emirates in one sentence.
+**Commit:** `P2B-02 grid with live tiles (FR-HOM-04 to 06)`
+
+### P2B-03 · One chocolate, complete
+
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque}.tsx`, `queries/delivery.ts`, `queries/extras.ts`
+
+1. **`getDeliveryOptions(now)`**: settings, windows, and one `groupBy` of booked orders per day and window for the next 31 days (not cancelled, only `SCHEDULED`), then `listDeliveryTimes`.
+2. **Earliest delivery:** `item.early` with `whenText`. None: `item.noDelivery` with the phone number, the button stays away.
+3. **Make it a gift** (`Fold`): name on the plaque (only `hasPlaque`), then each available extra. Ticked extra with a question: text field directly below.
+4. **Name on the plaque:** at most 20 characters counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. The plaque below shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
+5. **State of the form** in one reducer-free component: size, quantity, name, extras with texts. The price on the button = (size + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
+6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`.
+7. **Contents:** `item.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
+8. **All sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
+9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid.
+
+**Edge cases:** the size sells out while the page is open (the refresh marks it; if it was selected, it stays selected, marked, and the button explains) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
+**Tests:** counting and cleaning of the name · price on the button for all combinations (unit) · browser: open the gift, type a name on a phone, the plaque is visible above the keyboard (`window.visualViewport`), the price changes.
+**Commit:** `P2B-03 one chocolate, complete (FR-ITM-03 to 09, BR-12, 13)`
+
+### P2B-04 · About us and legal pages
+
+**Read:** [PAGES 3.11](../PAGES.md#311-about-us-and-legal-pages). One small component `TextPage` (title, blocks). About us: text from the settings, line breaks become paragraphs, never HTML. Delivery facts from the settings. Legal texts from `messages/*/info.json`, with `info.draft` as a visible line when `APP_ENV` is not `production`. Put the links into header, phone menu and footer (P1-06).
+**Commit:** `P2B-04 about us and legal pages (FR-HOM-07)`
+
+### P2B-05 · Titles, sitemap, data for search engines
+
+1. `generateMetadata` on every page: title, description, `alternates.languages` with `en`, `ar`, `x-default`, canonical without query.
+2. `sitemap.ts` (home, items, about, legal, both languages, `lastModified` of items) and `robots.ts` (no admin, account, cart, checkout, orders, api). Outside production `robots.ts` forbids everything. **`export const dynamic = 'force-dynamic'` in both:** they lie outside `[locale]`, so Next.js would build them once, without settings, and the shop would stay forbidden for search engines for ever.
+3. Item page: JSON-LD `Product` with `offers` per size (price as `95.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`, with the nonce. This is the only allowed `dangerouslySetInnerHTML`; give it a `rule-ok` with the reason.
+4. Pages with a secret link: `robots: { index: false }` and `referrer: 'no-referrer'`.
+
+**Tests:** an item name with `</script>` does not break the page · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt`, with `local` it does not.
+**Commit:** `P2B-05 titles, sitemap, product data (NFR-SEO-01)`
+
+---
+
+## 2C Admin
+
+### P2C-01 · Team sign-in and roles
+
+**Read:** [ARCHITECTURE 8](../ARCHITECTURE.md#8-sign-in-and-roles), [PAGES 4.1](../PAGES.md#41-sign-in--adminlogin). **Files:** `server/session.ts`, `server/actions/wire.ts`, `server/notifications/mail.ts`, `lib/auth-client.ts`, `app/[locale]/admin/{login,forgot,reset}/page.tsx`, panel layout
+
+1. **`server/session.ts`**
+   ```ts
+   export const currentUser = cache(async (): Promise<{ id; name; email; role } | null>)   // from the session in the database. banned → null
+   export async function requireRole(role: 'staff' | 'owner'): Promise<User>
+   // nobody, or a customer → redirect to /admin/login · staff on an owner page → notFound()
+   ```
+   No cookie cache of Better Auth: a changed role or a switched-off account must count at once.
+2. **`wire.ts`** as in [ARCHITECTURE 5, rule 2](../ARCHITECTURE.md#5-code-rules). `teamAction` checks the role **before** it looks at the input, answers `NOT_ALLOWED`, then `safeParse`, answers `VALIDATION` with the first wrong field, then calls the function. An unexpected error is logged with the name of the action, without the input, and answered with `UNKNOWN`.
+3. **Sign in, forgot, reset go through the browser client** (`better-auth/react`, `lib/auth-client.ts`), not through `auth.api` in an action: **the limits of Better Auth only count requests to `/api/auth`.** Calls on the server would allow unlimited guessing.
+4. **`mail.ts`**: `sendMail({ to, subject, html, text })` with nodemailer. In this phase only the password email uses it, as plain sentences from `email.password.*`. Phase 4 gives it a layout.
+5. `sendResetPassword` in `auth.ts`: only for roles `staff` and `owner`, link `${APP_URL}/${teamLocale}/admin/reset?token=${token}`. The reset page removes the token from the address bar after reading it.
+6. **Messages:** one neutral text for wrong email, wrong password and switched-off account (`admin.login.wrong`). `admin.login.tooMany` after answer 429. A signed-in customer sees `admin.login.noAccess`.
+7. After signing in: owner → `/admin` (until Phase 5 it redirects to `/admin/items`), staff → `/admin/orders` (until Phase 4 `/admin/stock`). The panel layout calls `requireRole('staff')` and shows the frame of P1-11. **Every page calls `requireRole` again**: layouts are not run again on every navigation.
+8. Create `/admin/items` (owner) and `/admin/stock` (staff) as empty pages with their title and `requireRole`, so that signing in leads somewhere and P2C-02 has something to test. P2C-03 and P2C-06 fill them.
+
+**Tests** (integration, next to the existing ones): switched-off account cannot enter and an open session ends · password email only to the team · a link works once and ends after 24 hours · eleven wrong tries are slowed down.
+**Commit:** `P2C-01 team sign-in and roles (FR-ADM-01, NFR-SEC-01)`
+
+### P2C-02 · The access test
+
+**File:** `tests/integration/access.test.ts`, `tests/e2e/access.test.ts`. **Written before the admin pages, so that it grows with them.**
+
+1. **Actions:** import every file in `server/actions/admin/` (`import.meta.glob`), call every export without input as nobody, customer, staff, owner. Expected: `NOT_ALLOWED` for the first two and for staff on owner actions, `VALIDATION` for those who may. Which actions staff may call is a **list in the test**, so that opening one up is a conscious step. Sessions are real: sign in with `auth.api`, pass the cookie through a mocked `next/headers`.
+2. **Every export is built with `teamAction`:** a plain text search over the files, it fails for any `export async function`.
+3. **Every page** below `admin/(panel)` contains `requireRole(`: text search.
+4. **In the browser:** all addresses of the map in PAGES 2 as nobody (login), customer (no access), staff (404 on owner pages). Later the handlers `api/uploads` and `api/export/*`.
+
+**To prove that it works:** for a moment add an action without `teamAction` and remove `requireRole` from a page, see both turn red, undo it. There is no real action yet; from P2C-03 on the test also fails when it finds none.
+**Commit:** `P2C-02 nobody gets in who should not (NFR-SEC-01)`
+
+### P2C-03 · List of chocolates
+
+**Read:** [PAGES 4.6](../PAGES.md#46-chocolates--adminitems--owner). In the preview: `items`. **Files:** `app/[locale]/admin/(panel)/items/page.tsx`, `server/queries/items.ts`, `server/actions/admin/items.ts`
+
+Rows: photo, name, price ("from"), stock of all sizes, `admin.items.place`. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`.
+**Commit:** `P2C-03 list, remove, restore (FR-AMN-01, 06)`
+
+### P2C-04 · Editor: texts, sizes, prices, places
+
+**Read:** [PAGES 4.6, One item](../PAGES.md#46-chocolates--adminitems--owner), [ARCHITECTURE 7.6](../ARCHITECTURE.md#76-editing-stock-and-items), `BR-01`, `BR-17`, `BR-22`, `BR-28`. In the preview: `editor`. **Files:** `items/new`, `items/[id]`, `components/admin/items/{editor,sizes,ground-choice,shop-block}.tsx`, `services/items.ts`
+
+```ts
+type ItemInput = {
+  id?: string; updatedAt?: Date;                       // both or none
+  nameEn; nameAr; descriptionEn; descriptionAr: string;
+  slug: string; ground: Ground; hasPlaque: boolean; isVisible: boolean; stagePosition: 1 | 2 | 3 | 4 | null;
+  allergens: Allergen[]; shelfLifeWeeks: number | null;
+  sizes: { id?: string; nameEn; nameAr: string; priceFils: number; compareAtFils: number | null; seen: number; wanted: number; lowStockAt: number }[];
+  photos: { id: string; altEn: string; altAr: string }[];   // in their order, the first is the cover
+};
+```
+
+1. **One form, one Save.** State in one object; "2 unsaved changes" is the number of changed blocks and fields compared with the loaded state.
+2. **`saveItem`** in one transaction: lock the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (**not** `FOR UPDATE`: that and an order at the same moment would wait for each other, [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), last paragraph), compare `updatedAt` (`CHANGED_MEANWHILE`), check the rules below, sizes sorted by id (stock by difference, never by number), new sizes, missing sizes get `archivedAt`, photos (attach, detach, `position`, texts), `publishedAt` when it becomes visible for the first time, `updatedAt` always, and **last** `slug` and the places (empty both, then set).
+3. **Rules on the server**, the browser only shows them earlier:
+
+   | Rule | Answer |
+   |---|---|
+   | Visible needs names, sentences, a size, prices above 0 | `VALIDATION`, `field: 'isVisible'`, the page shows `admin.edit.missing` with the list |
+   | Price and old price in steps of 25 fils, at most 10,000 AED | `admin.edit.priceStep` |
+   | Old price above the price | `admin.edit.oldLower` |
+   | Stock 0 to 9,999 | |
+   | Address: from the English name, changeable, unique. Taken: `-2`, `-3` | |
+   | At least one size always. The last one cannot be removed | |
+
+4. **Moving background:** the only place in the admin where the ground moves, four small canvases, `role="radiogroup"`.
+5. **Landing page:** Not there, 1 to 4, each with the name of who has it now. `admin.edit.landingNeedsCut` when the cover has a background.
+6. **Leaving:** `LeaveGuard`. **Removing:** dialog, then back to the list with "Undo".
+
+**Edge cases:** two owners edit the same item · an order arrives between opening and saving (stock by difference) · price typed with Arabic digits or a comma · all sizes removed and a new one added · a size that is in old orders is removed (archived, the orders keep their text) · saved without a photo and visible (allowed, with a warning) · Save pressed twice · session ended meanwhile (`NOT_ALLOWED`, nothing typed is lost).
+**Tests** (integration): each rule · swapping places, also with a third item · parallel saves · stock stays right when sold meanwhile · past orders do not change (later, in Phase 3: price change after an order).
+**Commit:** `P2C-04 item editor (FR-AMN-02, 03, 08, 10, 11)`
+
+### P2C-05 · Editor: photos
+
+**Read:** [PAGES 4.6, Photos](../PAGES.md#46-chocolates--adminitems--owner). **Files:** `components/admin/items/photos.tsx`, `app/api/uploads/route.ts`
+
+1. **`POST /api/uploads`**: one file per request as the raw body. Order of checks: `Origin` equals `APP_URL` · owner · `Content-Length` at most 12 MB, and the reading stops at the limit even if the header lied · `savePhoto`. Answers 201 with the row, 400 with `VALIDATION`, 403, 413.
+2. **In the browser:** `<input type="file" multiple accept="image/jpeg,image/png,image/webp">` and dropping files. At most 2 uploads at a time, progress with `XMLHttpRequest`, each photo on its own. A failed one shows why and "Try again", the others go on.
+3. **Selected photo:** Replace (uploads a new one and takes its place), Make it the cover, Move earlier, Move later, Remove with "Undo", description in both languages.
+4. **Order by dragging** with pointer events and the buttons as the alternative. If dragging does not become good within reason, leave it out: the buttons are enough (`FR-AMN-05` asks for both, so tell the client).
+5. All changes wait for Save. Photos that were uploaded but never saved are removed by the clean-up of P3A-05 after 24 hours.
+6. Phone: the camera and the photo library open by themselves.
+
+**The client's example is a test:** five photos, one is replaced, the other four keep their id, place and text.
+**Edge cases:** the same file twice (two photos, fine) · 30 files at once · connection lost at 60% · iPhone photo (HEIC becomes JPEG by itself, otherwise `admin.edit.photoBad`) · transparent picture with nothing in it · replaced cover without background by one with background (the landing page hint appears) · leaving while uploading.
+**Commit:** `P2C-05 photos, one at a time (FR-AMN-04, 05, 09)`
+
+### P2C-06 · Stock on one page
+
+**Read:** [PAGES 4.4](../PAGES.md#44-stock--adminstock--owner-and-staff), [ARCHITECTURE 7.6](../ARCHITECTURE.md#76-editing-stock-and-items). In the preview: `stock`. **Files:** `stock/page.tsx`, `components/admin/stock/form.tsx`, `services/stock.ts`, `server/actions/admin/stock.ts`
+
+1. `listStock()`: all items that are not removed, also hidden ones, with sizes.
+2. `adjustStock(db, rows)`: only changed rows, one transaction, sizes sorted by id, difference, `RETURNING`. The answer says per size the new number and how many were sold meanwhile.
+3. The row says `admin.stock.corrected` when something was sold. After an unknown result: read again, `admin.stock.unknown`.
+4. Minus and plus are 44 px, the number is a field with `inputmode="numeric"`. Holding a button does not repeat: simple.
+
+**Tests:** shown 10, typed 30, sold 2 meanwhile → 28 · shown 5, typed 0, sold 3 meanwhile → 0, not negative · two people save at the same time · a size that was removed meanwhile is skipped and named.
+**In the browser:** sold out here means sold out in the shop on the next visit, and on an open page within 30 seconds (`FR-AST-03`).
+**Commit:** `P2C-06 stock on one page (FR-AST-01 to 04)`
+
+---
+
+## End of the phase
+
+### P2-01 · Loops 1 to 3
+
+[UX-LOOPS](../design/UX-LOOPS.md) for home, item page, editor, stock. Two walks count most here: *"find a gift for tomorrow with one thumb"* and *"I am the owner, on my phone, and want to change one of five photos"*.
+
+### P2-02 · Phase review, gate 2, hand over
+
+Reviewer on the whole phase, gate below, `git tag phase-2`, `HANDOFF.md`. Stop.
+
+---
+
+## Edge cases
+
+Besides those of each task:
+
+| Situation | Expected | Proof |
+|---|---|---|
+| The owner hides an item while somebody looks at it | Next refresh: `item.gone`, no crash | Browser test |
+| Price changed while the page is open | New price within 30 s, also on the button | Browser test |
+| All delivery times of the next 30 days are full or closed | `item.noDelivery`, no button | Unit and browser |
+| Opened at 23:59:50, chosen at 00:00:10 Dubai time | Times are calculated again by the server | Unit, P3A-02 |
+| Shop without any item, first day | Home shows `home.empty`, admin shows `admin.items.empty` | By hand with an empty database |
+| Owner and staff signed in on the same browser | The newer sign-in counts | By hand |
+
+## Security
+
+| Threat | Protection | Proof |
+|---|---|---|
+| Opening admin pages or calling actions without right | `requireRole`, `teamAction` | P2C-02 |
+| Guessing passwords | Limits of Better Auth in the database, only through `/api/auth` | Test in P2C-01 |
+| Finding out who is in the team | The same answer and roughly the same time for known and unknown emails | Test |
+| Harmful files | Owner only, size, decoded and written anew | P0-08, P2C-05 |
+| Script in names and texts | React escapes, JSON-LD escaped, About text as plain text | Test in P2B-05 |
+| Changing other fields through the form (`mass assignment`) | zod schema names every field, unknown ones are dropped | Reviewer |
+
+## Ready for many
+
+Home: settings, items, most ordered (remembered). Item page: settings, items, extras, windows, one count of bookings. **At most six queries per page, whatever the size of the database.** Turn on the query log once (`log: ['query']`) and count. The count of bookings uses the index `(deliveryDate, deliveryWindowId)`.
+
+## Gate 2
+
+On the client's phone: look around, find a gift for tomorrow, type a name. Then as the owner, also on the phone: change a price, replace one of five photos, move a box to another place, set a size to 0. The shop shows each of them at once.
+
+## Traps
+
+- `auth.api.*` on the server skips the limits of Better Auth. Sign-in and password forms use the browser client.
+- A layout does not run again on every navigation. The role is checked in the page.
+- `revalidatePath` needs the path with the language, or the pattern `'/[locale]/admin/items'` with `'page'`.
+- Stage places are unique in the database: empty first, then set.
+- `Intl.ListFormat` in Arabic writes the "و" itself. Do not build lists with commas.
+- Server Actions accept 1 MB. Files go through the Route Handler.

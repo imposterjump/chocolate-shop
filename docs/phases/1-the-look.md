@@ -1,0 +1,286 @@
+# Phase 1: The look
+
+**Goal:** the approved preview becomes a real app. Everything after this phase is built from these parts.
+**Afterwards one can see:** the home stage with the four boxes taking turns, one chocolate with sizes and price, the frames of shop and admin. In both languages, light and dark, on a real phone.
+**Read first:** [DESIGN](../DESIGN.md) completely, [PAGES 1 and 2](../PAGES.md#1-rules-for-every-page), [ARCHITECTURE 9](../ARCHITECTURE.md#9-languages-numbers-dates), [10.3](../ARCHITECTURE.md#103-the-moving-ground), [13](../ARCHITECTURE.md#13-freshness). Then open [preview.html](../design/preview.html) **in a window of 390 × 664**, light and dark, English and Arabic, and tap through every page.
+**Skills:** `impeccable` when judging screens. `senior-frontend` as a checklist. Ours wins.
+
+> **The look is approved. Port it, do not redesign it.** Measures, colours, curves and times are in the preview's `<style>` and script. Copy values, not markup. Commands to find each part: [DESIGN, table at the top](../DESIGN.md#design-system-layl-placeholder-name).
+
+**Contents:** [Tasks](#tasks) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 1](#gate-1) · [Traps](#traps)
+
+---
+
+## Rules for all parts of this phase
+
+- **Folders:** `components/stage` (Ground, Stage, Piece, Slab, Boxes) · `components/ui` (everything else without business rules) · `components/shop`, `components/admin` (frames). File names in small letters with dashes, one component per file, a named export.
+- **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` there.
+- **Server first:** `'use client'` only where the browser has to react: state, focus, observers, storage. For example fields with state, dialog, toast, phone menu, header, ground, boxes, theme and movement, `error.tsx`, the offline line, choosing a size, `Refresh`, `SaveBar`. As small as possible: the page around them stays a server component.
+- **Texts** come from `messages`. Client components get theirs through `clientTexts('common', 'errors', …)` in the layout. "Missing message" usually means an area is not named there.
+- **Props are few.** A part takes what its uses need today. No `variant` with six values, no `className` passed through "in case".
+
+---
+
+## Tasks
+
+### P1-01 · First parts and the page `/style`
+
+**Files:** `components/ui/{button,link-button,price,photo,icon,note,skeleton,empty}.tsx`, `app/[locale]/style/page.tsx`
+
+| Part | Props | Must do |
+|---|---|---|
+| `Button` | `kind: 'main' \| 'quiet'`, `busy?`, the usual button attributes | 54 px, in the admin 44 px (a CSS variable `--btn-h` set by the admin layout). `busy`: the label stays, a thin line runs along the bottom, `aria-busy`, presses are ignored. The width never changes. Line of light on hover only inside `@media (hover: hover)`. In the preview: `.btn` |
+| `LinkButton` | `href`, `kind` | The same look on our `Link` |
+| `TextLink` (same file) | `href` or `onClick` | Weight 500, underlined, 44 px touch area by `::after` |
+| `Price` | `fils`, `was?`, `from?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol as inline SVG from `<symbol id="dh">`. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
+| `Photo` | `photo: { key, width, height, blurDataUrl, isCutout }`, `alt`, `sizes`, `first?` | `<img>` with `srcset` of the existing widths, width and height. `first`: `fetchpriority="high"`, not lazy. A photo that fails to load is hidden, its ground stays |
+| `Note` | `note` | One of the four notes of `BR-19` as plain text |
+| `Skeleton` | `className` for the size | Tile colour, one line of light. Hidden from screen readers, the area around it says `common.loading` once |
+| `Empty` | `title`, `text?`, `children` | Tile colour, display line, sentence, one action |
+
+`/style` shows every part in every state and grows with each task. `notFound()` when `APP_ENV` is `production`. It is a working tool: no texts from `messages` needed, put `// rule-ok:` or a Biome suppression with the reason "style page" at the top.
+
+**Edge cases:** price 0 (`common.price.free`), 1,234.50, very long button text in Arabic (wraps to two lines, the button grows), photo without `srcset` widths above 960.
+**Done when:** `/en/style` and `/ar/style` look like the preview in both modes at 390 px and 1440 px.
+**Commit:** `P1-01 button, price, photo and the style page (NFR-LEG-01)`
+
+### P1-02 · Parts for choosing and typing
+
+**Files:** `components/ui/{field,option-row,choice-cell,quantity,fold,switch}.tsx`
+
+| Part | Must do |
+|---|---|
+| `Field` | Label above, always visible; "(optional)" as a word; hint; error with icon below, `aria-describedby`, `aria-invalid`. `<input>` or `<textarea>` by prop `lines`. 52 px, 16 px text. Passes `inputMode`, `autoComplete`, `enterKeyHint`, `dir`, `lang`, `maxLength`. Table of all fields: [DESIGN, Fields](../DESIGN.md#fields) |
+| `OptionRow` | Radio or checkbox as a row of 54 px: control, label, price at the end. Radios are round (the one `rule-ok` for `border-radius`), checkboxes square. The whole row can be pressed. `cells` for sizes on phones: side by side, at least 78 × 66 px, 2 px border when selected. Real `<input>` elements, visually hidden, focus ring on the row |
+| `ChoiceCell` | Day, time, emirate. Selected: filled. Not available: tile colour and one word, `aria-disabled`, still reachable so that the reason is read out |
+| `Quantity` | Minus, number, plus, each 44 px. `role="group"` with `common.step.quantity`. At the limit the plus stays and calls `onLimit`. The number is announced politely |
+| `Fold` | `<details>` with title, small line and a plus that turns into a minus |
+| `Switch` | A checkbox that looks like a switch, square corners |
+
+- All of them work without JavaScript inside a `<form>` wherever the browser can.
+- **Never** a red star, never a placeholder instead of a label.
+- Arrow keys inside radio groups follow the reading direction. Real radios do it by themselves.
+
+**Edge cases:** error text of two lines · label of 60 characters · four sizes on a phone (two and two) · one single size (no radio, just the line) · number 50 in the quantity.
+**Commit:** `P1-02 fields, choices and quantity (NFR-A11-03)`
+
+### P1-03 · Dialog, short message, bar
+
+**Files:** `components/ui/{dialog,toast,bar}.tsx`
+
+- **`Dialog`** on Base UI `Dialog`, loaded with `next/dynamic` where it is used. Title as a question, one sentence, two buttons with verbs. The harmless one has the first focus. Wide screens: in the middle, 460 px. Phones: from the lower edge, full width, safe area below. Solid paper, no glass. Background `rgb(0 0 0 / .5)` as a token.
+- **`toast(text, undo?)`** on Base UI `Toast`: ink background, 6 seconds, stays while the pointer or focus is on it. Phones: above the bar, never on it. At most one at a time.
+- **`Bar`**: `position: sticky; bottom: 0`, last child of `main`. Paper or `solid`, one thin line above, `padding-bottom: calc(14px + var(--safe))`. Below 300 px of window height it stops sticking.
+
+**Edge cases:** dialog open and Back pressed: the browser leaves the page and the dialog goes with it, nothing to build · phone lying on its side: the dialog scrolls inside · toast while the keyboard is open.
+**Commit:** `P1-03 dialog, short message, bar`
+
+### P1-04 · The moving ground
+
+**Read:** [ARCHITECTURE 10.3](../ARCHITECTURE.md#103-the-moving-ground), [DESIGN, Ground](../DESIGN.md#ground-the-moving-chocolate). **Files:** `lib/ground/{shader,colours,engine}.ts`, `components/stage/ground.tsx`, `components/ui/movement.tsx`
+
+1. **`shader.ts`**: `FS` from the preview, character by character. Do not "improve" it. The vertex shader is one line in the engine.
+2. **`colours.ts`**: `GROUNDS` for light (6 colours, film `[.06, 0]`, ribbon 1) and dark (4 colours, film `[1.05, .22]`, ribbon 0), keyed by the enum `PLAIN`, `RASPBERRY`, `PISTACHIO`, `SAFFRON`. Table in [DESIGN 2](../DESIGN.md#the-grounds). The CSS fallback gradients `[data-g]` go into `globals.css`.
+3. **`engine.ts`**: port the object `Ground` of the preview, with readable names, as a module with functions (signature in ARCHITECTURE 10.3). Keep these values: width × 0.62, at most 1100 px · a frame at most every 32 ms · colours melt by 0.045 per frame · light follows by 0.06 · ring 2600 ms · calm 0.58 · zoom 3.1 × stage height ÷ piece height · shift from the piece's centre at 60% of its height · start time 18 s, tiles offset by 7.3 s each.
+4. **`ground.tsx`** (client): a `<canvas aria-hidden>` that registers itself on mount and leaves on unmount. Props `ground`, `pitch`, `always?` (meaning and values in ARCHITECTURE 10.3; `pitch` follows from `hasPlaque`, so it needs no field). On a stage it passes the pointer on with `light`, only with `@media (hover: hover)`. The engine is loaded with `import()` after the page is interactive (`requestIdleCallback`, otherwise a timeout of 200 ms).
+5. **Everything stops** when nothing is in view, when the tab is hidden, on `webglcontextlost` (the gradient stays, on `webglcontextrestored` it starts again) and when the first 60 frames need more than 40 ms on average (it freezes the current picture).
+6. **Movement switch:** `movement` in `localStorage`, a class `still` on `<html>`, set before the first paint by **our own** small script in `[locale]/layout.tsx`: `<script nonce={nonce}>` with one string as its child, that reads `movement` in `try` and adds the class. The script of next-themes has no room for it. Words `common.prefs.stop` and `common.prefs.start`.
+7. **`?at=20`** freezes time outside production, for screenshots and measurements.
+
+**Edge cases:** no WebGL · context lost · reduced motion (one still picture) · window resized · 320 px · light to dark while it moves · seven grounds on one page and only one WebGL context · Back button: the canvas is there again and paints.
+**Done when:** side by side with the preview nobody can tell the difference. In Chrome's performance panel no task above 50 ms on a processor slowed down 4 times.
+**Commit:** `P1-04 the moving ground (FR-LNG-06, NFR-PRF-05)`
+
+### P1-05 · Stage, piece and slab
+
+**Files:** `components/stage/{stage,piece,slab}.tsx`, `@utility slab` in `globals.css`
+
+- **`Stage`** (server): `section` with `data-g`, gradient, `Ground`, children. `min-height` and `svh` as in the preview (`.stage`), at least 430 px on a phone lying on its side. Named grid areas on phones: header, words, piece, slab.
+- **`Piece`** (server): `Photo` in a square, `object-fit: contain`. Not a cut-out: the photo fills the stage, `object-fit: cover`, and the ground is not drawn.
+- **`Slab`** (server): the glass of [DESIGN 4](../DESIGN.md#4-elevation) with `::before` and `::after`. Prop `as`. Blur by variable: 7 px, phones 26 px, cart and menu 30 px.
+- Fallbacks: no `backdrop-filter`, `prefers-reduced-transparency`, `forced-colors` → `solid` with a normal border.
+
+**Done when:** a screenshot of the slab over all four grounds in both modes equals the preview. Move the slab with `transform` once and make sure the glass stays glass.
+**Commit:** `P1-05 stage, piece and glass slab (NFR-UX-02)`
+
+### P1-06 · Frame of the shop
+
+**Read:** [PAGES 1](../PAGES.md#1-rules-for-every-page), [DESIGN, Header](../DESIGN.md#header). **Files:** `app/[locale]/(shop)/layout.tsx`, `components/shop/{header,phone-menu,footer,wordmark}.tsx`, `components/ui/{theme-switch,language-link}.tsx`, `server/queries/settings.ts`
+
+1. `getSettings()` reads the one row, wrapped in React `cache()` so that one page asks once.
+2. **Wordmark** is the only place that shows the name. It comes from the settings.
+3. **Header, three forms:** *full* (Chocolates → `/#all`, About us · wordmark · language, Sign in, Cart), *back* (checkout), *change* (card page). A prop, no reading of the address. On a stage transparent with a veil of `air`; after 24 px of scrolling glass. Phones: it leaves when scrolling down more than 8 px, returns with the first move up, never leaves while the focus is inside or the menu is open. Use one scroll listener, `passive`, and a class. No state per pixel.
+4. **"Cart 2"** comes with P3B-01, where the cart exists. Until then the language stands in its place on phones.
+5. **Language:** a plain `<a hreflang>` to the same address in the other language, with the query string ([ARCHITECTURE 9](../ARCHITECTURE.md#9-languages-numbers-dates)).
+6. **Theme:** next-themes. The switch runs inside `document.startViewTransition` when it exists and motion is allowed. Update `<meta name="theme-color">` (`#fffaf3`, `#050202`) and the grounds at the same time.
+7. **Phone menu:** a Base UI dialog in the place of the slab, loaded on demand. Order and position from PAGES. Escape and "Close" bring back what was there, the focus returns to the menu button.
+8. **Footer** from PAGES. **Links to pages that do not exist yet are left out in header, phone menu and footer.** The task that builds the page adds them in all three: P2B-04 (About us, legal pages), P3B-01 (Cart), P3B-06 (Find my order), P4A-03 (Sign in). The complete menu can be seen on `/style`.
+9. **Skip link** `common.nav.skip`, first focusable element.
+
+**Edge cases:** no WhatsApp number (the link disappears) · a shop name of 30 characters at 320 px · the language is switched on `/shop/x?line=…` · theme "follow the device" and the device changes while the page is open · 200% zoom.
+**Done when:** the complete header, menu and footer on `/style` equal the scenes `home&nav=1` and `about&nav=1`, in both languages.
+**Commit:** `P1-06 header, phone menu and footer (FR-LNG-02 to 07)`
+
+### P1-07 · Page changes, focus, not found, error, offline
+
+**Files:** `components/ui/focus-on-change.tsx`, `app/[locale]/{not-found,error}.tsx`, `app/global-error.tsx`, `components/ui/offline.tsx`
+
+1. After a page change inside the shop the focus goes to the `h1` (`tabIndex={-1}`, no ring). Not on the first load, not with the Back button.
+2. **The piece travels:** React `ViewTransition` with the same name on the piece of the tile and of the stage (`piece-<slug>`). Only one element with that name may be visible. 0.8 s, curve from DESIGN. The slab must not fade, see [DESIGN, traps](../DESIGN.md#technical-traps).
+3. **Not found** and **error** as in [PAGES 3.12](../PAGES.md#312-not-found-and-errors). The error page shows `common.crash.reference` with the `digest`, nothing else. `global-error` has no providers: two languages side by side, plain HTML.
+4. **Offline:** one line at the top, `common.offline`, on `offline` and `online`.
+5. Loading shapes for a page change: `loading.tsx` per route as soon as the route exists, in the exact final size.
+
+**Edge cases:** error inside the layout · 404 for `/en/xyz`, for `/xyz` (redirects to `/en/xyz` first) and for a photo · connection lost and back within a second (no flicker: show after 1 s).
+**Commit:** `P1-07 page changes, not found, error, offline (NFR-UX-07)`
+
+### P1-08 · Home stage: four boxes that take turns
+
+**Read:** [DESIGN, The turn of the boxes](../DESIGN.md#the-turn-of-the-boxes), [PAGES 3.1](../PAGES.md#31-home--), `BR-17`. In the preview: `hero`, `turns`, `swap`, `turn`, `run`. **Files:** `components/stage/boxes.tsx`, `server/queries/shop.ts` (`getShop`), `server/rules/shop.ts` (`pickBoxes`), `app/[locale]/(shop)/page.tsx`
+
+1. **`getShop()`** reads all visible items with sizes and photos (`archivedAt: null` for both) in one query, wrapped in `cache()`. The boxes are picked by the rules of [ARCHITECTURE 7.7, point 1](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page). The selection is a pure function `pickBoxes(items)` in `server/rules/shop.ts` with tests: four, three, one, none with a place, all sold out, one sold out, a cover with background.
+2. **The server** renders everything: `h1.sr` with the brand and `home.metaTitle`; all names (`h2`) and sentences in **one** grid cell, only the first visible; the first box; the shelf. Without JavaScript the first box, its price and "See it" work, and the lines are links to the items.
+3. **`Boxes`** (client) holds `current` and a `turning` flag in a ref. Nothing else.
+   - The clock is the CSS animation `fill` on the current line, 6.5 s. `onAnimationEnd` → `turnTo(next)`. **No `setInterval`, no `setTimeout` as a clock.**
+   - The class `wait` pauses it: set by `IntersectionObserver` (threshold .35) and `visibilitychange`. Mouse on the shelf, focus in the shelf and finger on the box pause by CSS alone (`:hover`, `:has(:focus-visible)`, `:active`).
+   - `turnTo(i)`: ignore when turning or already there. Sequence and times exactly as in the table in DESIGN. Preload all covers after the page is interactive, `await img.decode()` before the next box rises.
+   - With `still` or reduced motion: exchange the picture at once.
+4. **Shelf:** buttons with `aria-pressed`, text = name of the box, hidden visually below 1200 px. `role="group"` with `home.turns.label`. Pause button `home.turns.stop` / `start` with the icons `pause` and `play`, remembered as `turns` in `sessionStorage`. Price and "See it" follow the current box.
+5. **Screen readers:** automatic turns are not announced. A turn by hand is (`aria-live` only for that moment).
+6. **Swipe** on the stage as in DESIGN, mirrored in Arabic. A short tap on the box opens the item.
+7. `@property --sink`, `--water`, the keyframes `sink` and the classes `going`, `come` go into `globals.css`.
+
+**Edge cases**
+
+| Situation | Expected |
+|---|---|
+| One box | Stands still, no lines, no pause button |
+| Two taps within a second | The second is ignored |
+| The next photo is slow or fails | The old box stays until it is there. After 4 s without an answer that box is skipped |
+| The tab was hidden for an hour | It goes on from where it was, no run of catch-up turns |
+| Leaving the page in the middle of a turn | No error, no state set after unmount |
+| Language or theme changed during a turn | The turn ends in the new colours |
+| Names of different length, one with two lines | Nothing below moves |
+| Arabic | Lines fill from right to left, swiping is mirrored |
+
+**Test** (`tests/e2e/boxes.test.ts`): turns by itself after 6.5 s · tapping line 3 shows box 3 · pause stops it · with `prefers-reduced-motion` nothing turns in 8 s · price and link belong to the visible box.
+**Commit:** `P1-08 four boxes take turns on the home stage (FR-HOM-02, 03, BR-17)`
+
+### P1-09 · One chocolate: stage, photos, sizes, price
+
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/{page,loading}.tsx`, `components/shop/item/{photos,choose}.tsx`, `getItem(slug)` in `queries/shop.ts`
+
+1. Phone: the piece fills what is left above the slab (`--h`, `--free` in the preview). **All sizes with prices and the bar are visible at 360 × 600 before scrolling.** Wide: slab at the end side.
+2. **Photos:** small pictures only with more than one photo. Tap, swipe, arrow keys. The change uses the same sinking and rising, without a change of colour. A photo with its own background fills the stage.
+3. **Sizes:** a radio group inside a form. Preselected: the smallest that is available. "Only 2 left" at or below the warning level, "Sold out" instead of the price.
+4. **Bar:** quantity and "Add to cart" with the exact price. The button does nothing until Phase 3: it shows the ring in the liquid.
+5. `generateMetadata`: title "The Rose Box · LAYL", the sentence as description.
+
+**Edge cases:** one size · four sizes · all sold out (the real page comes in P2B-03, here the button is missing) · no photo · eight photos · name of 60 characters · Arabic · unknown address → 404.
+**Commit:** `P1-09 one chocolate with sizes and price (FR-ITM-01, 02)`
+
+### P1-10 · Checking tools
+
+1. Move `docs/reference/check-layout.mjs` and `check-glass.mjs` to `scripts/`. Point `PAGES` and `VIEWS` at real addresses of the running app, add the pages of each later task there. Remove what only the preview needs (marked in the file). Scripts `test:layout`, `test:glass`. Point the links in ARCHITECTURE 18 and DESIGN to the new place, `check-docs` finds them.
+2. `scripts/shots.mjs` (`npm run shots`): every page × two languages × two modes × 390 × 664, 360 × 600, 1440 × 900 into `shots/` (git-ignored), with `?at=20`. At most six pages at the same time.
+3. `tests/e2e/a11y.test.ts`: axe on every page, both modes, no serious finding.
+4. Playwright projects: `phone-en` and `phone-ar` first (390 × 664, touch), then `desktop-en`. **WebKit** for both phone projects is a download of about 100 MB: **ask the client first**. Without a yes the projects stay on Edge, and PROGRESS says so.
+
+**Done when:** all three tools find nothing on the pages that exist.
+**Commit:** `P1-10 layout, contrast and screenshot tools (NFR-A11-05, NFR-UX-08)`
+
+### P1-11 · Frame of the admin
+
+**Read:** [DESIGN, Admin](../DESIGN.md#admin), [PAGES 4](../PAGES.md#4-admin). In the preview: `adm`, `bar`, `login`. **Files:** `app/[locale]/admin/(panel)/layout.tsx`, `app/[locale]/admin/login/page.tsx`, `components/admin/{sidebar,table,save-bar,leave-guard}.tsx`
+
+1. **Until P2C-01 nobody can sign in.** So the frame is shown on `/style` with sample entries. The panel layout itself calls `notFound()` in this phase. **There must never be a moment in which an admin page is open to everybody.**
+2. **Sidebar** 216 px, seven entries, number of new orders as plain text. Staff see two. At its end name, language, theme, "Sign out". Phone: a scrolling row on top, the current entry scrolled into view.
+3. **`Table`**: takes columns and rows as children, real `<table>`. Below 700 px each row becomes a block by CSS (`data-label`), no second markup. The whole row is clickable through a link in the first cell.
+4. **`SaveBar`**: appears only with changes, `admin.save.count`, Discard, Save.
+5. **`LeaveGuard`**: `beforeunload` for closing the tab, and a dialog for links inside the app (`admin.save.leave*`).
+
+**Edge cases:** Back button with unsaved changes (the browser cannot be stopped reliably: keep the changes in `sessionStorage` and offer them again, or accept it and write it down. Decide for the simpler way: `beforeunload` plus links) · 100 new orders in the sidebar · an email address of 60 characters.
+**Commit:** `P1-11 frame of the admin (FR-ADM-02, 03, 05, 06)`
+
+### P1-12 · Icon, manifest, picture for shared links
+
+1. **One icon for both languages:** the letter "L" of Bodoni Moda in `#fffaf3` on a square `#050202`, no rounded corners (phones round it themselves). `app/icon.svg` holds the letter as a path, because an icon cannot load a font. A small sharp script `scripts/icons.mjs` makes `apple-icon.png` (180) and the icons 192, 512 and maskable 512 (letter within the inner 80%). It is a placeholder until P7-05.
+2. **`manifest.ts`**: name from the settings, `display: standalone`, colours `#fffaf3`, the icons.
+3. **`opengraph-image.tsx`** for the shop (wordmark on the gradient of "Chocolate") and per item (its cover on its gradient), in the language of the address. Raw colours are allowed here with `rule-ok`.
+4. **`export const dynamic = 'force-dynamic'`** in `manifest.ts` and both `opengraph-image.tsx`. They lie outside `[locale]/layout.tsx` or are treated like files, so Next.js would build them once, without database and settings, and never again.
+
+**Edge cases:** an item without photo · an Arabic name (the image renderer of Next.js needs the font file as data, and joins Arabic letters only with a font that supports it: look at the result) · 30 characters.
+**Done when:** `npm run build` works without a database, and a name changed in the settings appears in the manifest without a new build.
+**Commit:** `P1-12 icon, manifest and share pictures`
+
+### P1-13 · Real phones
+
+Start as soon as P1-09 stands. One iPhone and one mid-range Android, with the client's help.
+
+1. Finished build, not live reload: `APP_URL=http://<address of the PC>:3000` in `.env`, `npm run build`, `npm start`. PC and phone in the same Wi-Fi. Windows asks once about the firewall: that click is the client's.
+2. Go through this list on both, upright and on its side, light and dark, and write the answers into PROGRESS:
+
+| Question | |
+|---|---|
+| Does scrolling stay smooth? Is the phone warm after two minutes? Is the first picture there quickly? | |
+| Do the boxes take turns smoothly, without a jump at the start or the end? | |
+| Does glass look like glass in Safari? | |
+| Do Safari's own bars take the colour of the page, in both modes? | |
+| Does our bar stay at the lower edge while the browser's bars come and go, **and after the keyboard was opened and closed**? | |
+| Is it clear of the iPhone's home line, and the text clear of the camera when the phone lies on its side? | |
+| Can everything be reached with the thumb of one hand? | |
+| Does a swipe on the box ever trigger the browser's "back"? | |
+| Text size of the phone set to large: does anything break? | |
+
+3. Afterwards set `APP_URL` back to `localhost`.
+
+Without phones at hand: write "not checked on real phones" into HANDOFF and PROGRESS and bring it to the gate. Do not claim it.
+
+### P1-14 · Loops 1 to 3 and score
+
+As in [UX-LOOPS](../design/UX-LOOPS.md): home stage, item page, both frames. `/impeccable init` once (answers are in PRD and DESIGN), `/impeccable critique` at the end by an agent that did not build it. Target 34 of 40, no open P0 or P1. **A finding that would change the approved look is not built but put on the list for the client.**
+
+### P1-15 · Phase review, gate 1, hand over
+
+Reviewer on the whole phase, gate below, `git tag phase-1`, `HANDOFF.md` rewritten. Stop.
+
+---
+
+## Edge cases
+
+Each task lists its own. These concern all of them:
+
+| Situation | Expected | Proof |
+|---|---|---|
+| JavaScript off or not loaded yet | Gradient, first box, texts, prices, links work | Browser test with `javaScriptEnabled: false` |
+| No WebGL | Gradient instead of the liquid, everything else the same | Browser test with `--disable-gpu --disable-webgl` |
+| Reduced motion, reduced transparency, high contrast mode | Calm, solid, readable | Browser tests with emulation |
+| 320 px, 200% zoom, large text | No sideways scrolling, nothing cut off | `test:layout`, by hand |
+| Switched language | Direction, fonts, texts change, the page stays | `tests/e2e/languages.test.ts` |
+| Back button | Earlier page at its scroll position, the ground moves again | Browser test |
+
+## Security
+
+| Threat | Protection in this phase |
+|---|---|
+| Admin pages visible before the sign-in exists | Panel layout answers 404 until P2C-01 |
+| `/style` in production | 404 |
+| Scripts from elsewhere | The policy in `proxy.ts` stays as it is. If something is blocked, change the code, not the policy |
+
+## Ready for many
+
+At most 200 KB of compressed script on arrival (`NFR-PRF-03`; an empty page has 160): check the network panel after P1-06, P1-08 and P1-09. Engine, dialog and phone menu are loaded on demand. Two queries for the home page: settings and items.
+
+## Gate 1
+
+The client opens home and one chocolate **on their own phone first**, then on a computer, in both languages and both modes, with the movement running and stopped. The question is not "do you like it?", that was answered, but **"is this what you approved, and what can we still take away?"** They said that some things may still have to be removed: ask for it here.
+
+## Traps
+
+- All of [DESIGN, technical traps](../DESIGN.md#technical-traps). The most expensive one: fading a slab or its parent makes the glass flat.
+- `100vh` is taller than what a phone shows. Use `svh` for stages.
+- `Price` is always left-to-right. A logical margin on it pushes the wrong way in Arabic.
+- A phone that opens this PC over the Wi-Fi uses plain `http`. There `crypto.randomUUID`, notifications and copying to the clipboard are missing, and Google sign-in does not accept the address. That is not a bug of the shop.
+- React Strict Mode mounts twice in development. The engine must survive register, leave, register.
+- Tailwind only sees complete class names. Never build them from pieces.
+- Before using an API of Next.js from memory, read its guide in `node_modules/next/dist/docs/`.
