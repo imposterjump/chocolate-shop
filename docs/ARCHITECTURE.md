@@ -142,7 +142,7 @@ src/
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, env, result, types, limits, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, photo, env, result, types, limits, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -621,15 +621,17 @@ interface Storage { put(key: string, data: Buffer, type: string): Promise<void>;
 
 `STORAGE_DRIVER=local` writes to a folder. An S3 version is one more file when needed.
 
+**`get` opens the file with the first read and closes it when the reader stops.** When a visitor is gone before the answer begins, Next.js never touches the body: a plain file stream stays open for ever (3,000 such requests left about 1,270 files open, **measured**). A `Blob` solves that but keeps files open for a while when somebody leaves in the middle of a photo, which is everyday on a phone. The small generator in `storage.ts` does both right.
+
 **Each photo is its own record.** Replace, remove, reorder and "Make it the cover" act on one photo and never touch the others (`FR-AMN-05`). In the item editor these changes wait for "Save" (`FR-AMN-11`): the upload itself happens at once, attaching it happens on save.
 
 **The `Photo` component** renders a plain `<img>` with `srcset`, `sizes`, width, height and the blurred preview. We do not use the Next.js image optimiser: our sizes are ready, and it would only cost processor time. The first piece on a page gets `fetchpriority="high"` and is never lazy: it is the largest content on the screen.
 
 ### 10.2 Framing cut-outs
 
-Photos come from different days and people. `frameCutout` finds the solid part of the picture, ignores the soft shadow, scales it to the same optical size and lets it stand on the same line in a square frame. The tested code is in [reference/frame-cutout.mjs](reference/frame-cutout.mjs) (0.4 to 0.6 seconds per photo). Two traps it already avoids: sharp's own `trim()` runs before a channel is extracted, and it cuts soft shadows into visible rectangles.
+Photos come from different days and people. `frameCutout` finds the solid part of the picture, ignores the soft shadow, scales it to the same optical size and lets it stand on the same line in a square frame. The code is in [services/photos.ts](../src/server/services/photos.ts) (0.4 to 0.6 seconds per photo). Two traps it already avoids: sharp's own `trim()` runs before a channel is extracted, and it cuts soft shadows into visible rectangles.
 
-An empty picture throws `EMPTY_CUTOUT`; tell the owner in words.
+Three limits decide the size: the width, the height (otherwise an upright pack loses its top) and the area. A wide shadow runs out softly before the edge of the frame, otherwise it ends in a visible line. A picture with nothing solid in it is refused like a broken file: `VALIDATION`, field `file`.
 
 ### 10.3 The moving ground
 
@@ -988,7 +990,7 @@ New decisions go into the log in [PROGRESS.md](PROGRESS.md); the lasting ones ar
 | 12 | No animation library | motion, GSAP | CSS and React's `ViewTransition` cover the design |
 | 13 | Demo payment behind an interface | Wait for the gateway | The client sees the full journey now, and swapping is one file |
 | 14 | Moving ground as one small shader | A looping video, three.js, animated CSS gradients | A video needs one large file per colour, cannot react to the piece's place and shows its seam. three.js is a large library for one flat plane. Gradients look like gradients |
-| 15 | The server frames every cut-out | Let the owner crop, fixed photo rules | The same optical size and foot line without any work for the owner. Tested, see `reference/frame-cutout.mjs` |
+| 15 | The server frames every cut-out | Let the owner crop, fixed photo rules | The same optical size and foot line without any work for the owner. Tested, see `server/services/photos.ts` |
 | 16 | The cart is a page, not a drawer | An overlay on every page | One implementation, the Back button works, no focus trap. The stage shows the item added last, so from an item page it still looks as if only the slab changed. The client asked for a cart that shows all items at a glance, so it holds rows and a total, nothing else |
 | 17 | `/shop` and `shop` as neutral technical names | The brand or product name | Name and range changed once already. Addresses and databases should not |
 | 18 | Cache Components and partial prefetching off | The new defaults of Next.js | Right stock on every request, a nonce for every page, one rule instead of many. To be revisited with the next major version |

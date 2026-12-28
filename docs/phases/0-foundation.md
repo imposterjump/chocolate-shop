@@ -22,7 +22,7 @@ Nothing is installed by the agent here. Steps for the client: [HANDOFF, install 
 | `docker run --rm hello-world` | "Hello from Docker!" (downloads a tiny image, covered by the client's yes) |
 | `Get-NetTCPConnection -State Listen -LocalPort 3000,5432,8025,1025` in PowerShell | nothing found: the ports are free |
 
-**If Docker is missing:** mark `[!]`, tell the client, and do meanwhile P0-02 to P0-04, P0-06 and P0-07. They need no database. Everything else waits. **Until P0-05 is done, "check is green" means:** everything in `npm run check`, but with `vitest run --project unit` at the end. Say so when you call the reviewer. P0-05 then runs the full check over all of it.
+**If Docker is missing:** mark `[!]`, tell the client, and do meanwhile P0-02 to P0-04, P0-06 and P0-07. They need no database. For P0-08 to P0-10 and the pages of Phase 1 the stand-in database is enough, see [HANDOFF, Without Docker](../HANDOFF.md#without-docker). P0-05 runs everything once more against the real one.
 **If port 5432 is taken:** change the left number in `compose.yaml` (`127.0.0.1:5433:5432`) and the port in `.env`. Never stop a program that is not ours.
 
 ### P0-02 · Version control
@@ -158,15 +158,15 @@ whenText(t: Translator, locale, when: { type: 'ASAP'; dueAt: Date } | { type: 'S
 **Read:** [ARCHITECTURE 10](../ARCHITECTURE.md#10-photos).
 **Files:** `src/server/storage.ts`, `src/server/services/photos.ts`, `src/app/media/[...key]/route.ts`, `tests/integration/photos.test.ts`.
 
-1. **Storage** with the three functions of the interface in ARCHITECTURE 10.1. Local driver: files below `env.UPLOADS_DIR`. A key must match `/^products\/[a-z0-9]+(\/\d+\.webp)?$/`, anything else throws. Write to a temporary name in the same folder and rename, so that nobody ever reads half a file.
+1. **Storage** with the three functions of the interface in ARCHITECTURE 10.1. Local driver: files below `env.UPLOADS_DIR`. A key is a file, `/^products\/[a-z0-9]+\/\d+\.webp$/`, or for `remove` a folder, `/^products\/[a-z0-9]+$/`. `put` and `remove` throw on anything else, `get` answers `null`, because its key comes from an address. Write to a temporary name in the same folder and rename, so that nobody ever reads half a file.
 2. **`savePhoto(db, file: Buffer): Promise<Result<PhotoRow>>`**
    1. Larger than `UPLOAD_MAX_BYTES` → `VALIDATION` with `field: 'size'`.
    2. `sharp(file, { limitInputPixels: 50_000_000, failOn: 'error' }).metadata()`; the format must be `jpeg`, `png` or `webp`, only one frame. Otherwise, and whenever sharp throws: `VALIDATION` with `field: 'file'`.
-   3. Cut-out or not: `isCutout` from [frame-cutout.mjs](../reference/frame-cutout.mjs). Move that file's two functions into `services/photos.ts`, typed, delete the original, and point the links in ARCHITECTURE 10.2 and here to the new place (`check-docs` finds them).
+   3. Cut-out or not: `stats().isOpaque`. A cut-out goes through `frameCutout`. The version from the planning (`reference/frame-cutout.mjs`) cut the top off upright pieces and wide shadows at the edge, both are corrected in `services/photos.ts`.
    4. Sizes: cut-out 480, 960, 1600 square · others 480, 960, 1600, 2400 wide, never larger than the original. `webp({ quality: 82, alphaQuality: 90, effort: 4 })`. sharp drops metadata by itself; do not call `withMetadata`.
-   5. Blurred preview: 16 px wide WebP as a data address, at most 700 characters.
+   5. Blurred preview: WebP of 16 px on its longer side as a data address, at most 700 characters.
    6. The id is made first, `randomBytes(12).toString('hex')` (letters and digits only, the key allows no dashes). Row in `ProductImage` with this `id`, `productId: null`, `key: products/<id>`, `isCutout`, width and height of the largest file. Write the files first, then the row. If the row fails, remove the files. `PhotoRow` is Prisma's `ProductImage`.
-3. **Photo address** `GET /media/products/<id>/<width>.webp`: 200 with `Content-Type: image/webp`, `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`. Unknown or strange keys: 404 without a message. It streams, it does not load the whole file.
+3. **Photo address** `GET /media/products/<id>/<width>.webp`: 200 with `Content-Type: image/webp`, `Cache-Control: public, max-age=31536000, immutable`, `X-Content-Type-Options: nosniff`. Unknown or strange keys: 404 without a message. It streams, it does not load the whole file, opens it with the first read and closes it when the visitor leaves (ARCHITECTURE 10.1).
 4. sharp uses all cores by default: `sharp.concurrency(2)`, otherwise an upload slows down the shop.
 
 **Tests:** a cut-out PNG is framed (the solid part stands on 77% ± 1% of the height) · a normal JPEG stays as it is · a PNG with a fully opaque alpha channel counts as a normal photo · an empty transparent picture gives `VALIDATION` · a text file named `.png` gives `VALIDATION` · GPS data is gone · an upright iPhone photo (EXIF 6) is turned · `../../.env` as a key gives 404.

@@ -119,10 +119,10 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-02 | Version control · 2026-12-28 | | S | – |
 | [x] | P0-03 | Move the starter into the project · 2026-12-28 | NFR-MNT-03 | S | – |
 | [x] | P0-04 | Settings in `.env` · 2026-12-28 | NFR-SEC-04 | S | – |
-| [ ] | P0-05 | Database and mail | | S | – |
+| [~] | P0-05 | Database and mail. *Tables, owner and the 7 database tests work with a stand-in (2026-12-28). PostgreSQL 18 and the mail catcher wait for Docker* | | S | – |
 | [x] | P0-06 | Small helpers with tests · 2026-12-28 | BR-01, 14, 24 | M | 1× |
 | [x] | P0-07 | Contracts: results, errors, types, limits · 2026-12-28 | NFR-MNT-01 | S | 1× |
-| [ ] | P0-08 | Photo service and photo address | FR-AMN-09, NFR-PRF-04 | M | 2× |
+| [x] | P0-08 | Photo service and photo address · 2026-12-28 | FR-AMN-09, NFR-PRF-04 | M | 2× |
 | [ ] | P0-09 | Sample data | | M | 1× |
 | [ ] | P0-10 | The list of six | | S | 1× |
 | [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |

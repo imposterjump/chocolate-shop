@@ -13,8 +13,8 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | Phase | State | Gate |
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
-| 0 Foundation | **Started on 2026-12-28.** Done: P0-02, 03, 04, 06, 07 and the skills of P0-12. The rest waits for Docker | |
-| 1 The look | Not started | |
+| 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
+| 1 The look | Next, after P0-08 to P0-10. The client said "continue next phase" on 2026-12-28 | |
 | 2 The range | Not started | |
 | 3 Ordering | Not started | |
 | 4 People and messages | Not started | |
@@ -30,7 +30,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | What | Why | Who can solve it | Since |
 |---|---|---|---|
-| P0-05, P0-08 to P0-11, the reviewer on the whole phase (P0-12), P0-13 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. The installer lies in the Downloads folder of the PC, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
+| P0-05 with the real PostgreSQL, P0-11, the reviewer on the whole phase (P0-12), P0-13 with gate 0 | WSL and Docker Desktop are not installed. They need administrator rights and one restart. The installer lies in the Downloads folder of the PC, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker) | Client | 2026-12-27 |
 | End of Phase 1 | One iPhone and one Android phone are needed for P1-13 | Client | 2026-12-27 |
 | P7-01 to P7-05 | Domain, server, email service, Apple membership, gateway, photos, legal texts. Full list in [PRD 8](PRD.md#8-what-we-need-from-the-client) | Client | 2026-12-27 |
 
@@ -40,6 +40,8 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-28 | **P0-08** `src/server/storage.ts`, `server/services/photos.ts`, `lib/photo.ts`, `app/media/[...key]/route.ts`. `docs/reference/frame-cutout.mjs` is now part of the service and was deleted | 37 tests with a database, 184 without. Eight mistakes made on purpose, all noticed. All sample photos looked at: every piece stands on the same line. Reviewer: 2 rounds, 1 must (an upright pack lost its top), 5 should (files left open when a visitor leaves, four tests that proved too little or were missing, one wrong sentence), 2 notes. All solved. Found by us in between: wide shadows ended in a visible line |
+| 2026-12-28 | **P0-05, as far as it goes without Docker:** the tables, `owner:ensure` (twice) and the 7 older database tests on a stand-in, PostgreSQL 17.5 in memory | How to start it: [HANDOFF, Without Docker](HANDOFF.md#without-docker). The tests also pass with the clock of the PC in New York |
 | 2026-12-28 | **P0-12, second half:** `.claude/skills/code-review` and `update-docs` adapted to this project | `code-review` points to the agent, `update-docs` names our files and when each is written. Before that they asked for MongoDB, a delivery company and Egyptian pounds. The old versions are in the first commit. `update-docs` was started and followed for this commit. Right after the change the session still gave out the old text, a few minutes later the new one. `code-review` is listed with its new description, not started yet. Reviewer: not needed (–) |
 | 2026-12-28 | **P0-07** `src/lib/result.ts`, `limits.ts`, `types.ts`, with a test for `settle` | The compiler compared every type with the contract in ARCHITECTURE 5: no difference. `PhotoRow` is missing on purpose and comes with the photo service, because `types.ts` must not load the database client. An error code without a text does not compile. Reviewer: 1 round, 0 must, 0 should, 1 note (the name in chocolate has 20 characters, not letters), solved |
 | 2026-12-28 | **P0-06** `src/lib`: `money`, `digits`, `phone`, `dates`, `when`, `slug`, `csv`, each with its test. `types.ts` begins with `Translator` | 105 new tests, 175 in all. Ten mistakes made on purpose, all noticed. Reviewer: 2 rounds, 0 must, 5 should (Arabic thousands mark in prices, text keys not checked, time zone not proved, zero in brackets in phone numbers, limits of phone numbers without a test), 2 notes, all solved. **To know:** `(0)` is left out of every number, so an Italian landline written as `+39 (0)6` loses a zero it needs. Accepted |
@@ -75,6 +77,10 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-28 | **Client:** go on with the next phase, Docker comes later | *"its fine continue next phase and will setup docker later on"* | Phase 1 begins before gate 0. P0-08 to P0-10 are done first, because its pages show their photos and items. Gate 0 stays open |
+| 2026-12-28 | Until Docker is there, a stand-in database runs from the packages we already have (PGlite, a part of Prisma) | The pages of Phase 1 need items. Nothing is downloaded or added to the project | Only on this PC, see HANDOFF. It is PostgreSQL 17.5 with one shared connection, so nothing about many people at once is proved with it |
+| 2026-12-28 | A photo file is opened with the first read and closed when the visitor leaves | A plain file stream stays open for ever when the visitor is gone before the answer begins | `server/storage.ts`, ARCHITECTURE 10.1, two tests |
+| 2026-12-28 | Cut-outs may be at most 66% of the frame high, and their shadow runs out softly before the edge | The version from the planning cut the top off upright packs and showed a line where a wide shadow ended | `server/services/photos.ts`, three tests |
 | 2026-12-28 | **Client:** the documents, above all HANDOFF, are updated after every step, not only at the end of a session | Their message | CLAUDE.md, HANDOFF, later the skill `update-docs` |
 | 2026-12-28 | `showDay` is told what "now" is | It leaves out the year only in this year. A function that reads the clock cannot be tested | `lib/dates.ts`, phase file of Phase 0 |
 | 2026-12-28 | A UAE number that lacks digits is refused, although it has a country code | Otherwise "+971 50 123 456" would be taken for a foreign number, and nobody could call the customer | `lib/phone.ts` |
@@ -126,6 +132,8 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Tried | Why it failed | Instead |
 |---|---|---|---|
+| 2026-12-28 | Proving an open file with 20 HEAD requests against the function `GET` alone, then using a `Blob` | Next.js cancels the body after HEAD, so the reason was wrong. The reviewer measured on a finished build: the leak is a visitor who leaves too early, and the `Blob` keeps files open when one leaves in the middle | A generator that opens on the first read. **Measure on the finished app, not on the function** |
+| 2026-12-28 | `npx prisma dev --help`, to see what the built-in database offers | Even the help text **downloads** a package of 62 MB into the temp folder of Windows, without asking. Not used, nothing started | The server of `@electric-sql/pglite-socket`, which `npm ci` has already installed |
 | 2026-12-28 | `check && git add -A; git commit` in one line | The check failed, `git add` was skipped, but the commit after the `;` ran and saved only half of P0-03. Put right before anything was built on it | `&&` up to the end of the line |
 | 2026-12-28 | `TZ=America/New_York npx vitest run` in Git Bash, to prove that nothing depends on the time zone of the PC | Git Bash does not hand a `TZ` with a slash to Windows programs. The tests ran in Dubai time and proved nothing | `process.env.TZ` in `vitest.config.ts`: all tests run in New York, always |
 | 2026-12-28 | A shop for 13 items with categories, search, offers and recommendations | The client has six items and called it too crowded | One page with a grid. **Do not bring it back** |
@@ -160,10 +168,9 @@ Written down so that nobody believes it was.
 | What | Checked in |
 |---|---|
 | `Dockerfile` and `compose.yaml`: written, never run | P0-11 |
-| The starter on a real PostgreSQL server. So far a small stand-in with one connection was used | P0-05 |
-| The reviewer as the agent `code-reviewer`. So far a general agent followed its file, because agents are loaded when a session starts. It found real mistakes in P0-06 | P0-12 |
-| The integration tests in New York time, set in P0-06 | P0-05 |
-| The skill `code-review`, started as a skill | P0-08, the next task with a review |
+| Everything on a real PostgreSQL 18 server. So far a small stand-in with one connection was used, also for the photo service, the sample data and the pages of Phase 1 | P0-05 |
+| The skill `code-review`, started as a skill. For P0-08 its agent was started directly | P0-09 |
+| Files left open by the photo address, on Linux. Measured on Windows: none | P0-11 |
 | Several buyers at the same moment: the method is standard, our code for it does not exist yet | P3A-03 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping. So far only phone sizes in Edge | P1-13 |
 | Safari and Firefox | P1-10, P6-05 |

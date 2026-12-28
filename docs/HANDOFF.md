@@ -2,19 +2,19 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, in the middle of Phase 0. Everything that needs no Docker is done.*
+*Last update: 2026-12-28, after P0-08.*
 
 ---
 
 ## Where we are
 
-**Phase 0 waits for one thing: Docker on this PC.** Only the client can install it, see [below](#for-the-client-install-docker).
+**The client said on 2026-12-28: go on with the next phase, Docker comes later.** So Phase 0 keeps an open end, and Phase 1 is built with a [stand-in database](#without-docker).
 
 | Done and committed | Waits for Docker |
 |---|---|
-| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-12, second half: the two old skills | P0-05 database and mail · P0-08 photos · P0-09 sample data · P0-10 the list of six · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
+| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-There is no page to look at yet, only a placeholder. The code so far is in `src/lib` (new) and in what the starter brought: settings, languages, sign-in, database schema, all texts, colours.
+There is no page to look at yet, only a placeholder.
 
 | | |
 |---|---|
@@ -29,13 +29,29 @@ There is no page to look at yet, only a placeholder. The code so far is in `src/
 
 ## Next step
 
-As soon as the client says "Docker is ready":
+**[P0-09](phases/0-foundation.md#p0-09--sample-data)** and **[P0-10](phases/0-foundation.md#p0-10--the-list-of-six)**, then [Phase 1](phases/1-the-look.md) from P1-01 on.
+
+**As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
 1. **[P0-01](phases/0-foundation.md#p0-01--check-the-pc)** once more: `docker --version`, `docker compose version`, `docker run --rm hello-world`. The four ports were free on 2026-12-28.
-2. **[P0-05](phases/0-foundation.md#p0-05--database-and-mail)**: `docker compose up -d`, `npm run db:deploy`, `npm run owner:ensure` twice, then the whole `npm run check`. Expected: **185 tests**, 178 without a database and 7 with one. These 7 have never run on this PC, and all tests now run in New York time (`vitest.config.ts`): if one of the 7 fails, look there first.
-3. Then P0-08, P0-09, P0-10, P0-11, the first half of P0-12 and P0-13, one after the other. At gate 0: show the result, stop, wait for the client's yes.
+2. **[P0-05](phases/0-foundation.md#p0-05--database-and-mail)**: `docker compose up -d`, `npm run db:deploy`, `npm run owner:ensure` twice, `npm run db:seed`, then the whole `npm run check` and `npm run test:e2e`. Everything has only run against the stand-in so far (PostgreSQL 17.5, one connection). If something is red now, look at that difference first.
+3. Then P0-11, the first half of P0-12 and P0-13. At gate 0: show the result, stop, wait for the client's yes.
 
-Until P0-05 is done, "check is green" means everything in `npm run check`, but with `vitest run --project unit` at the end.
+### Without Docker
+
+The packages of `npm ci` contain a small PostgreSQL that runs in memory. Start two, in the background, from the project folder:
+
+```bash
+node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5432 --max-connections=30   # for the app
+node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5433 --max-connections=30   # for the tests
+npm run db:deploy && npm run owner:ensure && npm run db:seed                                            # everything is gone after a restart
+DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm run check                 # never without this address
+```
+
+- **It knows only one database and ignores names.** `npm run check` without the address above would empty the database of the app.
+- `DATABASE_URL` in `.env` ends with `?sslmode=disable`, because it knows no encryption. Docker accepts that too, so it can stay.
+- Never `npx prisma dev`: it downloads a package, even for `--help`.
+- It proves nothing about many people at the same moment.
 
 **Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
 
@@ -108,7 +124,7 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 
 - **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknowns are Docker and real phones, above all Safari on an iPhone. Both come early on purpose.
 - The preview shows how it looks and moves, PAGES says what is on a page. The differences are [listed there](PAGES.md#not-in-the-preview).
-- **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer). That worked for P0-06 and P0-07.
+- **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer). That worked for P0-06 and P0-07, since P0-08 the agent itself is there.
 - **Join commands with care:** `check && git add -A; git commit` commits even when the check fails. It happened once. Use `&&` up to the end.
 - Git Bash does not hand `TZ=America/New_York` or a path like `/app` to Windows programs unchanged. PowerShell does.
 - `npm run db:reset` deletes everything in the local database. Prisma asks an agent for the client's yes each time. You hardly ever need it.
