@@ -1,10 +1,12 @@
-import { afterAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test } from 'vitest';
 import type { Prisma } from '@/generated/prisma/client';
 import { db } from '@/server/db';
 import { listItems } from '@/server/queries/items';
 
+const cleanUp = () => db.product.deleteMany();
+beforeAll(cleanUp); // what an interrupted run has left
 afterAll(async () => {
-  await db.product.deleteMany();
+  await cleanUp();
   await db.$disconnect();
 });
 

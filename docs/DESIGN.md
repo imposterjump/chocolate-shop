@@ -411,10 +411,12 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - `::before` and `::after` are siblings on purpose. Glass inside glass cannot see the page.
 - Glass over plain white is only a grey box. No stage behind it, no glass.
 - Give the bar at the lower edge the `solid` colour. Content scrolls under it.
-- Without `backdrop-filter`, and with `prefers-reduced-transparency`, the slab becomes `solid`.
+- Without `backdrop-filter`, and with `prefers-reduced-transparency`, the slab becomes `solid`, and so does the header as soon as something scrolls underneath it.
 - `scrollbar-gutter: stable` leaves an empty strip beside a stage. Do not use it.
 - **High contrast mode** takes backgrounds and shadows away. So everything that has a shape is drawn with a border: frames, dots, ticks, the handle of a switch, lines. What is filled when it is chosen gets `Highlight` and `HighlightText` there, together with `forced-color-adjust: none`: without it the browser puts a plate behind the words, white on white.
 - Do not use `light-dark()`: iPhones that stayed on iOS 16 do not know it. The two modes are two blocks of variables.
+- **Parts that are loaded when they are needed can fail to arrive.** With `next/dynamic` the whole page then breaks and the error page stands there, also without a connection (**checked**). So the phone menu catches it: nothing opens, the page stays, and the line "You are offline" says why. The next press tries again.
+- **A link to the address that is already there does not scroll** in Next.js, for example "Chocolates" pressed for the second time. `header-frame.tsx` does it for every link of the page.
 - During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 
 **The turn of the boxes**
@@ -430,6 +432,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - **Safari on iOS 26 ignores `theme-color`** and takes the colour of its own bars from the background of `body` and from fixed elements at the edge ([details](https://benfrain.com/ios26-safari-theme-color-tab-tinting-with-fixed-position-elements/)). Give `html` the `air` colour of the ground on pages with a stage, paper elsewhere, and set `theme-color` for Chrome and older iPhones anyway (`#fffaf3`, dark `#050202`).
 - **The dark behind a dialog** is `absolute` and as large as the page on iPhones (`dialog-dim`). Since iOS 26 the page shows behind Safari's bars, and something `fixed` ends above them.
 - `justify-content: flex-end` in something that scrolls makes the first entries unreachable on a low screen. Use `margin-top: auto` on the first child.
+- **Safari gives a button that is pressed no focus, and draws a frame around whatever a script focuses then.** So nothing is focused by hand after a press, and the phone menu takes the focus itself, not its first button (`initialFocus`). With a frame inside it the header would stay on the page while reading on. For the keyboard nothing changes. Imitated in Edge, an iPhone has to confirm it (P1-13).
 - Hover rules only inside `@media (hover: hover)`. On a touch screen they stick after a tap.
 - **Swiping:** `touch-action: pan-y` on the stage, at least 44 px and clearly sideways (1.4 times more than up or down), mirrored in Arabic. Leave the first 24 px at both edges to the browser's own "back" gesture.
 
@@ -523,7 +526,7 @@ Days, times, emirates.
 - Minus, number, plus. 44 px targets, no box. At the limit the plus stays and explains: "Only 2 left".
 
 ### Header
-- Start: Chocolates, About us. Middle: wordmark. End: language, sign in (or the first name), "Cart 2" with a plain number.
+- Start: Chocolates, About us. Middle: wordmark. End: language, sign in (or the first name), "Cart 2" with a plain number. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
 - On a stage it is transparent, with a soft veil of `air` behind it. Once scrolled it becomes glass, and paper glass after the stage has gone.
 - Phone: menu, wordmark, cart. On the very first visit the language takes the place of the empty cart. It leaves while reading on and returns with the first move upwards. It never leaves while something in it has the focus.
 - Checkout and card: only the way back and the wordmark.
@@ -587,7 +590,7 @@ The look stands or falls with the photos. This list goes to the photographer.
 - **Do** show one main action per screen.
 - **Do** write like a person: short, warm, exact.
 - **Do** design the Arabic page as Arabic, not as a mirrored English page. Read it aloud.
-- **Do** keep every target at 44 px or more, and give focus a visible 2 px ring.
+- **Do** keep every target at 44 px or more, in both directions, and give focus a visible 2 px ring. A short word such as «عربي» is narrower: the look `wide-touch` enlarges what can be pressed, not what is seen.
 - **Do** use the same word for the same thing everywhere ([words](PAGES.md#words-we-use)).
 - **Do** test text against the worst moment of the movement, in both modes.
 

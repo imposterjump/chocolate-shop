@@ -3,7 +3,9 @@
 @import "./parts.css";
 @import "./forms.css";
 @import "./stage.css";
+@import "./frame.css";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* A phone lying on its side, and the smallest ones */
 @custom-variant low (@media (width < 901px) and (height <= 520px));
 
@@ -194,6 +196,11 @@
   :focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 3px;
+  }
+
+  /* The phone menu, a title after a page change: whoever gets the focus only to go on from there is nothing to press */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
   }
 }
 

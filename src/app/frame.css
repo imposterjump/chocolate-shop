@@ -1,0 +1,251 @@
+/* The frame of the shop: header, phone menu, footer */
+
+/* The first thing the keyboard reaches */
+@utility skip {
+  position: absolute;
+  inset-inline-start: var(--gut);
+  top: 0;
+  z-index: 40;
+  padding: 14px 18px;
+  background: var(--ink);
+  color: var(--paper);
+
+  outline-color: var(--ink);
+
+  &:not(:focus) {
+    transform: translateY(-101%);
+  }
+}
+
+/* What stands on paper: under the header, not wider than it can be read */
+@utility page {
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: calc(var(--head) + 22px) var(--gut) 0;
+
+  @media (width >= 901px) {
+    padding-top: calc(var(--head) + 46px);
+  }
+}
+
+/* A short word is as easy to hit as a long one */
+@utility wide-touch {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 -11px;
+  }
+}
+
+@utility wordmark {
+  @apply wide-touch;
+
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-end: -0.3em; /* the space after the last letter would push the name out of the middle */
+  font-family: var(--font-bodoni), var(--font-amiri), serif;
+  font-size: calc(var(--fs) * var(--k));
+  font-variation-settings: "opsz" 18;
+  line-height: 1;
+  letter-spacing: 0.3em;
+
+  [dir="rtl"] & {
+    margin: 0;
+    letter-spacing: 0;
+  }
+
+  /* A long name goes over two lines, so that it fits between the menu and the cart */
+  &[data-long] {
+    --fs: 17px;
+    display: inline-block;
+    align-content: center;
+    margin: 0;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+}
+
+/* Words in the header. The line comes when it is meant */
+@utility nav-link {
+  @apply text-link;
+
+  font-weight: 400;
+  white-space: nowrap;
+  background-size: 0 1px;
+
+  @media (hover: hover) {
+    &:hover {
+      background-size: 100% 1px;
+    }
+  }
+}
+
+/* Rows of words to tap: footer and phone menu */
+@utility words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+
+  > * {
+    @apply wide-touch;
+
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  @media (hover: hover) {
+    > :hover {
+      color: var(--ink);
+    }
+  }
+}
+
+@utility menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: -10px; /* the drawing starts where the page starts */
+
+  @media (forced-colors: active) {
+    background: Canvas; /* the browser puts such a plate only behind words */
+  }
+
+  :root:has(.menu) & {
+    visibility: hidden; /* "Close" stands in its place */
+  }
+}
+
+/* As large as the screen, but only its two children can be touched: the name of the shop stays usable */
+@utility menu {
+  position: fixed;
+  inset: 0;
+  z-index: 31;
+  display: grid;
+  grid-template: var(--head) minmax(0, 1fr) / 100%;
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  > .nav-link {
+    place-self: center start;
+    margin: var(--roof) var(--gut) 0;
+  }
+
+  &[data-starting-style] > .menu-panel {
+    transform: translateX(calc(var(--way) * -60px));
+  }
+}
+
+@utility menu-panel {
+  --blur: 30px;
+  --smoke: 0.6;
+  min-height: 0;
+  transition: transform 0.55s var(--ease);
+
+  &.slab {
+    margin: 0 8px 8px;
+  }
+}
+
+/* The links stand low, near the thumb. Their auto margin, not justify-content: that makes the first ones unreachable
+   on a low screen */
+@utility menu-words {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  height: 100%;
+  padding: 34px max(24px, var(--side)) calc(10px + var(--safe));
+  overflow: auto;
+}
+
+/* The menu takes the place of what stood there. There is never more than one slab of glass */
+:root:has(.menu) .slab:not(.menu-panel) {
+  visibility: hidden;
+}
+
+@utility footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(24px, 4vw, 60px);
+  margin-top: 64px;
+  padding: 20px var(--gut) calc(14px + var(--safe));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+
+  @media (width >= 901px) {
+    margin-top: clamp(72px, 9vw, 120px);
+    padding-block: 30px calc(26px + var(--safe));
+  }
+}
+
+/* Sticky, not fixed, for the same reason as the bar at the lower edge. It takes no room: a stage begins under it at the
+   very top, and a page on paper leaves it free (utility page) */
+@utility header {
+  --glass: color-mix(in srgb, var(--paper) 94%, transparent);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 16px;
+  height: var(--head);
+  margin-bottom: calc(-1 * var(--head));
+  padding: var(--roof) var(--gut) 0;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition:
+    transform 0.4s var(--ease),
+    background 0.3s;
+
+  /* On a stage: glass once something scrolls underneath, before that only a veil in the colour of the distance. It ends
+     above the words of the stage, otherwise their letters would be paler at the top */
+  :root:has(.stage) &:not(.past) {
+    --glass: rgb(var(--pane) / 0.62);
+
+    &:not(.scrolled) {
+      background: none;
+      backdrop-filter: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 -14px;
+        z-index: -1;
+        background: linear-gradient(rgb(var(--air) / 0.6) 40%, transparent);
+        pointer-events: none;
+      }
+    }
+  }
+
+  /* Where there is no glass, nothing shines through */
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--solid);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--solid);
+    backdrop-filter: none;
+  }
+
+  @media (width < 901px) {
+    &.away:not(:has(:focus-visible)) {
+      transform: translateY(-101%);
+    }
+  }
+}
+
+/* One mode melts into the other */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.6s;
+}

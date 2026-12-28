@@ -1,12 +1,10 @@
 // biome-ignore-all lint/style/noJsxLiterals: style page, a tool for the team that is never online
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { Toasts, toast } from '@/components/ui/toast';
-
-const Dialog = dynamic(() => import('@/components/ui/dialog').then((file) => file.Dialog));
 
 export function Overlays({ arabic }: { arabic: boolean }) {
   const say = (en: string, ar: string) => (arabic ? ar : en);

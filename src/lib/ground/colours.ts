@@ -24,6 +24,9 @@ export const GROUNDS = {
   },
 } satisfies Record<Theme, { ribbon: number; film: [number, number] } & Record<Ground, string[]>>;
 
+/** The bars of the browser continue the distance of the plain ground. */
+export const BARS = { light: '#fffaf3', dark: '#050202' };
+
 /** The six colours one after the other, as 18 numbers from 0 to 1. Without a ribbon the body takes its place. */
 export function coloursOf(theme: Theme, ground: Ground): number[] {
   const [folds = '', body = '', light = '', distance = '', shade = body, ribbon = body] = GROUNDS[theme][ground];

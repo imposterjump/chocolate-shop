@@ -138,7 +138,9 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 ### P3B-02 · Checkout: delivery or pickup, and the four questions
 
-**Read:** [PAGES 3.5](../PAGES.md#35-checkout--checkout), [DESIGN, Fields](../DESIGN.md#fields), [Choice cells](../DESIGN.md#choice-cells). In the preview: `checkout` with `&gift=1`. **Files:** `app/[locale]/(shop)/checkout/page.tsx`, `components/shop/checkout/{form,way,when,where,who,how,last-look}.tsx`, `components/ui/calendar.tsx`
+**Read:** [PAGES 3.5](../PAGES.md#35-checkout--checkout), [DESIGN, Fields](../DESIGN.md#fields), [Choice cells](../DESIGN.md#choice-cells). In the preview: `checkout` with `&gift=1`. **Files:** `app/[locale]/(checkout)/checkout/page.tsx`, `components/shop/checkout/{form,way,when,where,who,how,last-look}.tsx`, `components/ui/calendar.tsx`
+
+**The frame:** checkout and card page show only the way back, the name of the shop and a short footer (Refunds, Privacy, Terms). So they stand in a group of their own without a layout, `(checkout)`, and each of the two pages brings its frame: `<Header back={{ href, text }} />` (exists since P1-06), `main`, and `<Footer isShort />` (built here).
 
 1. One `<form>`, one state object, stored in `sessionStorage` after each change (key `checkout`). **Never** name, phone or address in the address bar or in a log.
 2. **Delivery or pickup** (`FR-CHK-16`): `Options` with `cells`, the price of each at its end (`feeIfDeliveredFils`, "Free"). Only when `getTimes` has a `pickup`. Delivery is preselected. The change asks for a new quote. All fields stay in the state, also those that are not shown now.
@@ -182,7 +184,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 ### P3B-04 · Card page
 
-**Read:** [PAGES 3.6](../PAGES.md#36-card--checkoutpaytoken). In the preview: `pay`. **Files:** `checkout/pay/[token]/page.tsx`, `components/shop/pay.tsx`, `server/actions/payment.ts`
+**Read:** [PAGES 3.6](../PAGES.md#36-card--checkoutpaytoken). In the preview: `pay`. **Files:** `app/[locale]/(checkout)/checkout/pay/[token]/page.tsx`, `components/shop/pay.tsx`, `server/actions/payment.ts`
 
 1. Four fields, filled in with the test values. Number: groups of four, only the two test numbers are accepted, checked **in the browser**. The fields have no `name`, `autocomplete="off"`, and stand outside any form that is sent.
 2. "Pay" calls `finishDemoPayment(token, 'PAID' | 'FAILED')`, which only works with the `demo` provider and never in production.

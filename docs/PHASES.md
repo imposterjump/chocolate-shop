@@ -139,7 +139,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P1-03 | Dialog, short message, bar at the lower edge · 2026-12-28 | FR-ADM-04 | M | 1× |
 | [x] | P1-04 | The moving ground · 2026-12-28 | FR-LNG-06, NFR-PRF-05, NFR-REL-05 | L | 1× |
 | [x] | P1-05 | Stage, piece and slab · 2026-12-28 | NFR-UX-02 | M | 1× |
-| [ ] | P1-06 | Frame of the shop: header, phone menu, footer | FR-LNG-02 to 07 | L | 1× |
+| [x] | P1-06 | Frame of the shop: header, phone menu, footer · 2026-12-29 | FR-LNG-02 to 07 | L | 1× |
 | [ ] | P1-07 | Page changes, focus, not found, error, offline | NFR-UX-07 | M | 1× |
 | [ ] | P1-08 | Home stage: four boxes that take turns | FR-HOM-02, 03, BR-17 | L | 1× |
 | [ ] | P1-09 | One chocolate: stage, photos, price | FR-ITM-01, 02 | M | 1× |

@@ -39,7 +39,7 @@ In the preview: `dashboard`, `dashboard&table=1`. **Files:** `(panel)/page.tsx`,
 1. Period by `?days=14`, links, no script.
 2. Numbers are plain text with a word above. On phones "Sales today" large in its own row.
 3. **Needs attention** disappears when it is empty. Each line leads to the place where it is fixed.
-4. **Chart:** Recharts, loaded with `next/dynamic` only here. One series in `--chart`, bars up to 24 px with rounded tops, value only on the highest day, tooltip on hover and focus, time from the start side in both languages. **"Show as table"** is a real table and what screen readers get.
+4. **Chart:** Recharts, loaded only here and only when it is needed ([ARCHITECTURE 13](../ARCHITECTURE.md#13-freshness), "Page weight"). One series in `--chart`, bars up to 24 px with rounded tops, value only on the highest day, tooltip on hover and focus, time from the start side in both languages. **"Show as table"** is a real table and what screen readers get.
 5. 90 days on a phone: bars per week instead of per day (sum in the browser).
 
 **Edge cases:** first day (0 everywhere, `admin.dash.empty`) · one single order · one day with 50 times more than the others · 1,000,000 AED · reduced motion (no growing bars).

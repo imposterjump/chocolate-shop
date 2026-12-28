@@ -66,7 +66,8 @@
   }
 }
 
-/* The line is a background, so it can draw itself away. ::after makes the touch area 44 px high */
+/* The line is a background, so it can draw itself away. ::after makes the touch area 44 px high, and as wide even for
+   the shortest word */
 @utility text-link {
   position: relative;
   display: inline-block;
@@ -92,7 +93,7 @@
   &::after {
     content: "";
     position: absolute;
-    inset: -9px -8px;
+    inset: -9px -10px;
   }
 }
 

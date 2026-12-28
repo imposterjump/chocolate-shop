@@ -9,6 +9,10 @@ const DRAWINGS = {
       />
     ),
   },
+  menu: {
+    box: '0 0 24 24',
+    path: <path stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" d="M4 9h16M4 15.500h11" />,
+  },
   warn: {
     box: '0 0 24 24',
     path: (

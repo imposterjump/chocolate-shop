@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after P0-14: the client's three new rules in the data model.*
+*Last update: 2026-12-29, after P1-06.*
 
 ---
 
@@ -14,7 +14,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-14 one box of 15, pickup and 24 hours in the data · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`).
+**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark.
 
 **To look at:** `npm run dev`, then `localhost:3000/en/style` or `/ar/style`: every finished part of the design in every state, it grows with each task. `localhost:3000` itself is still the plain list of Phase 0, P1-08 replaces it.
 
@@ -40,7 +40,7 @@ They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files an
 
 ## Next step
 
-**[P1-06](phases/1-the-look.md#p1-06--frame-of-the-shop)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
+**[P1-07](phases/1-the-look.md#p1-07--page-changes-focus-not-found-error-offline)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 

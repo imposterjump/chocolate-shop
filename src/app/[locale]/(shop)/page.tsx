@@ -7,7 +7,7 @@ export default async function Home() {
   const [t, locale, items] = await Promise.all([getTranslations(), getLocale(), listItems()]);
   const arabic = locale === 'ar';
   return (
-    <main>
+    <section id="all" className="page">
       <h1>{t('home.title')}</h1>
       <ul>
         {items.map(({ id, nameEn, nameAr, priceFils, images: [cover] }) => (
@@ -25,6 +25,6 @@ export default async function Home() {
           </li>
         ))}
       </ul>
-    </main>
+    </section>
   );
 }

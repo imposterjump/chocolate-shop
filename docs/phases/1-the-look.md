@@ -69,7 +69,7 @@
 
 **Files:** `components/ui/{dialog,toast,bar}.tsx`
 
-- **`Dialog`** on Base UI `Dialog`. The shop loads it with `next/dynamic` where it is used, because every kilobyte counts there. The admin imports it directly: a dialog must also open without a connection, otherwise the page breaks and takes with it what was typed. It is open as long as it is rendered, so it needs no `open`. Title as a question, one sentence, two buttons with verbs. The harmless one comes first and has the first focus. Wide screens: in the middle, 460 px. Phones: from the lower edge, full width, safe area below. Solid paper, no glass. Background `rgb(0 0 0 / .5)` as a token.
+- **`Dialog`** on Base UI `Dialog`. The shop loads it when it is needed, because every kilobyte counts there, and catches a file that does not arrive (see `menu-button.tsx`). The admin imports it directly: a dialog must also open without a connection, otherwise the page breaks and takes with it what was typed. It is open as long as it is rendered, so it needs no `open`. Title as a question, one sentence, two buttons with verbs. The harmless one comes first and has the first focus. Wide screens: in the middle, 460 px. Phones: from the lower edge, full width, safe area below. Solid paper, no glass. Background `rgb(0 0 0 / .5)` as a token.
 - **`toast(text, undo?)`** on Base UI `Toast`: ink background, 6 seconds, stays while the pointer or focus is on it. Phones: above the bar and above the keyboard, never on it. **Below a dialog**, there it would lie on the harmless button. At most one at a time. **"Undo" closes the message first**, so it can only be pressed once and the focus returns to where it was. `<Toasts />` stands once in the layout that needs it. It adds 17 KB on arrival, with `next/dynamic` too, because it is rendered at once. So only where messages are shown: so far that is the admin, the "Undo" of the cart stands in the row itself.
 - **`Bar`**: `position: sticky; bottom: 0`, last child of `main`. **`main` has no padding at the sides**, a `div` inside it has, so the bar runs from edge to edge. Its colour is the token `--sheet`: paper, `solid` on a slab. One thin line above, `padding-bottom: calc(14px + var(--safe))`. Below 300 px of window height it stops sticking.
 
@@ -106,16 +106,16 @@
 
 ### P1-06 · Frame of the shop
 
-**Read:** [PAGES 1](../PAGES.md#1-rules-for-every-page), [DESIGN, Header](../DESIGN.md#header). **Files:** `app/[locale]/(shop)/layout.tsx`, `components/shop/{header,phone-menu,footer,wordmark}.tsx`, `components/ui/{theme-switch,language-link}.tsx`, `server/queries/settings.ts`
+**Read:** [PAGES 1](../PAGES.md#1-rules-for-every-page), [DESIGN, Header](../DESIGN.md#header). **Files:** `app/[locale]/(shop)/layout.tsx`, `components/shop/{header,header-frame,menu-button,phone-menu,footer,whatsapp,wordmark}.tsx`, `components/ui/{theme-switch,language-link}.tsx`, `server/queries/settings.ts`, `app/frame.css`
 
 1. `getSettings()` reads the one row, wrapped in React `cache()` so that one page asks once.
 2. **Wordmark** is the only place that shows the name. It comes from the settings.
-3. **Header, three forms:** *full* (Chocolates → `/#all`, About us · wordmark · language, Sign in, Cart), *back* (checkout), *change* (card page). A prop, no reading of the address. On a stage transparent with a veil of `air`; after 24 px of scrolling glass. Phones: it leaves when scrolling down more than 8 px, returns with the first move up, never leaves while the focus is inside or the menu is open. Use one scroll listener, `passive`, and a class. No state per pixel.
+3. **Header, three forms:** *full* (Chocolates → `/#all`, About us · wordmark · language, Sign in, Cart), *back* (checkout), *change* (card page). A prop, no reading of the address. On a stage transparent with a veil of `air`; after 24 px of scrolling glass, `solid` for whoever asks for less transparency. A link to the address that is already there (`/#all` for the second time) has to scroll too. Phones: it leaves when scrolling down more than 8 px, returns with the first move up, never leaves while the focus is inside or the menu is open. Use one scroll listener, `passive`, and a class. No state per pixel.
 4. **"Cart 2"** comes with P3B-01, where the cart exists. Until then the language stands in its place on phones.
 5. **Language:** a plain `<a hreflang>` to the same address in the other language, with the query string ([ARCHITECTURE 9](../ARCHITECTURE.md#9-languages-numbers-dates)).
 6. **Theme:** next-themes. The switch runs inside `document.startViewTransition` when it exists and motion is allowed. Update `<meta name="theme-color">` (`#fffaf3`, `#050202`) and the grounds at the same time.
-7. **Phone menu:** a Base UI dialog in the place of the slab, loaded on demand. Order and position from PAGES. Escape and "Close" bring back what was there, the focus returns to the menu button.
-8. **Footer** from PAGES. **Links to pages that do not exist yet are left out in header, phone menu and footer.** The task that builds the page adds them in all three: P2B-04 (About us, legal pages), P3B-01 (Cart), P3B-06 (Find my order), P4A-03 (Sign in). The complete menu can be seen on `/style`.
+7. **Phone menu:** a Base UI dialog in the place of the slab, loaded on demand. Order and position from PAGES. Escape, "Close" and the Back button of Android (`CloseWatcher`, other browsers do not offer that) bring back what was there, the menu itself takes the focus and gives it back to the menu button. A phone that is turned and becomes wider than 900 px closes it.
+8. **Footer** from PAGES. **Links to pages that do not exist yet are left out in header, phone menu and footer.** The task that builds the page adds them in all three: P2B-04 (About us, legal pages), P3B-01 (Cart), P3B-06 (Find my order), P4A-03 (Sign in). They are already written behind `all &&`, the task takes that away. The complete frame can be seen on `/style/stage`.
 9. **Skip link** `common.nav.skip`, first focusable element.
 10. **`viewport-fit=cover`** in the root layout (`export const viewport`). Without it `--safe`, `--roof` and `--side` stay 0 on every iPhone, and the page ends beside the camera instead of running under it.
 
@@ -233,6 +233,9 @@ Start as soon as P1-09 stands. One iPhone and one mid-range Android, with the cl
 | Does our bar stay at the lower edge while the browser's bars come and go, **and after the keyboard was opened and closed**? | |
 | Is it clear of the iPhone's home line, and the text clear of the camera when the phone lies on its side? | |
 | Can everything be reached with the thumb of one hand? | |
+| Android: does the Back button close the open menu and stay on the page? | |
+| Menu opened and closed with the finger: does a frame stay around anything? Does the header still leave while reading on? | |
+| iPhone with VoiceOver: where does it go on after the menu was closed? | |
 | Does a swipe on the box ever trigger the browser's "back"? | |
 | Text size of the phone set to large: does anything break? | |
 

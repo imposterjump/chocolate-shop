@@ -1,3 +1,4 @@
+import type { Viewport } from 'next';
 import { Amiri, Bodoni_Moda, Hanken_Grotesk, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -8,11 +9,15 @@ import { Drawings } from '@/components/ui/drawings';
 import { clientTexts } from '@/i18n/client-texts';
 import { routing } from '@/i18n/routing';
 import { env } from '@/lib/env';
+import { BARS } from '@/lib/ground/colours';
 import { movementScript } from '@/lib/movement';
 import '../globals.css';
 
 // Every page is built for the request: stock must be right, and the security policy needs a fresh nonce.
 export const dynamic = 'force-dynamic';
+
+// On an iPhone the page runs under the camera and the home line. What must stay clear of them uses --roof, --side, --safe
+export const viewport: Viewport = { viewportFit: 'cover' };
 
 // adjustFontFallback must be off: the extra fallback font would catch Arabic letters before our Arabic font does.
 const bodoni = Bodoni_Moda({
@@ -42,6 +47,10 @@ export default async function RootLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} dir={dir} className={fonts} suppressHydrationWarning>
+      <head>
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={BARS.light} />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BARS.dark} />
+      </head>
       <body>
         <script nonce={nonce}>{movementScript(env.APP_ENV !== 'production')}</script>
         <Drawings />

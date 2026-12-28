@@ -7,8 +7,8 @@ type Props = { title: string; text: string; onClose: () => void; children: React
 
 /**
  * Open as long as it is rendered. Put the harmless button first: the first one gets the focus.
- * It weighs 20 KB: the shop loads it with next/dynamic, the admin imports it directly, so that it opens without a
- * connection too.
+ * It weighs 20 KB: the shop loads it when it is needed (see menu-button.tsx), the admin imports it directly, so that it
+ * opens without a connection too.
  */
 export function Dialog({ title, text, onClose, children }: Props) {
   return (
