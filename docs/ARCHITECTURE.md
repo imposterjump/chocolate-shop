@@ -197,7 +197,7 @@ export class Refusal extends Error { constructor(readonly failure: Failure) }
 export const settle = async <T>(work: () => Promise<T>): Promise<Result<T>>   // runs a transaction, turns a Refusal into a Result
 ```
 
-   **Inside a transaction it is the other way round.** Returning there would keep what was already written, for example the first of two sizes taken from stock. So a service throws `new Refusal({ code })` inside `$transaction`, which undoes everything, and `settle` turns it into a `Result` just outside. Only `Refusal` is caught there; every other error goes up and is logged.
+   **Inside a transaction it is the other way round.** Returning there would keep what was already written, for example the first of two items taken from stock. So a service throws `new Refusal({ code })` inside `$transaction`, which undoes everything, and `settle` turns it into a `Result` just outside. Only `Refusal` is caught there; every other error goes up and is logged.
 
 8. **Server Components by default.** Add `'use client'` only to the smallest part that needs it.
 9. **Files stay short.** Above about 250 lines, split by responsibility.
@@ -236,30 +236,30 @@ A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a
 
 ### Contracts
 
-Agreed in Phase 0 (`P0-07`), so that later phases fit together. Names and shapes are fixed; add a field when it is needed, do not rename.
+Agreed in Phase 0 (`P0-07`, changed once in `P0-14` for pickup, 24 hours and one size), so that later phases fit together. Names and shapes are fixed; add a field when it is needed, do not rename.
 
 ```ts
 // rules/ : pure
 calculateTotals(input: PricingInput): Totals                                            // rules/totals.ts
-listDeliveryTimes(input: DeliveryInput): DeliveryOptions                                // rules/delivery.ts
+listTimes(input: TimesInput): Times                                                     // rules/times.ts, for a delivery and for a pickup
+checkTime(times: Times, when: When): 'SLOT_UNAVAILABLE' | 'SLOT_FULL' | 'SLOT_TOO_SOON' | null   // rules/times.ts
 checkCode(code: CodeFacts, order: { subtotalFils: number; used: number; usedByCustomer: number; isAssigned: boolean; now: Date }): Failure | null   // rules/codes.ts
 nextStatus(status: OrderStatus): OrderStatus | null                                     // rules/status.ts
 effectsOf(order: OrderFacts, to: OrderStatus): StatusEffects                             // rules/status.ts
-lateFrom(order: { dueAt; deliveryDate; windowEnd }): Date                                // rules/delivery.ts. From then on an order is late, see 7.3
 
 // services/ : change things
-quoteCart(db, lines: CartLine[], ctx: { code?: string; customerId?: string; phone?: string; email?: string; now: Date }): Promise<Quote>
+quoteCart(db, lines: CartLine[], ctx: { isPickup: boolean; code?: string; customerId?: string; phone?: string; email?: string; now: Date }): Promise<Quote>
 placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string }>>
 changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[] }>>
 cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
-editDelivery(db, input: { orderId: string; updatedAt: Date; address: Address; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
+editDetails(db, input: { orderId: string; updatedAt: Date; address: Address | null; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
 expireUnpaidOrders(db, now: Date, orderId?: string): Promise<void>                      // all that are over, or only this one
 closePayments(db, orderId: string, now: Date): Promise<'CLOSED' | 'PAID'>               // before an unpaid order is let go, see 11
 changeOrder(db, token: string, now: Date): Promise<'FREE' | 'ORDERED'>                  // "Change order": FREE = go on in the checkout, ORDERED = show the order
 startPayment(db, token: string, now: Date): Promise<Result<{ redirectUrl: string }>>    // after the commit, and again for "Finish paying"
 recordPayment(db, input: { provider: string; ref: string; amountFils: number; result: 'PAID' | 'FAILED'; now: Date }): Promise<{ orderId: string; outcome: 'DONE' | 'KNOWN' | 'REFUND_NEEDED' } | null>   // null: nobody knows this payment
 switchToCash(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
-adjustStock(db, rows: { sizeId: string; seen: number; wanted: number }[]): Promise<Result<{ sizeId: string; stock: number; sold: number }[]>>
+adjustStock(db, rows: { productId: string; seen: number; wanted: number }[]): Promise<Result<{ productId: string; stock: number; sold: number }[]>>
 saveItem(db, input: ItemInput, now: Date): Promise<Result<{ id: string; slug: string }>>
 savePhoto(db, file: Buffer): Promise<Result<PhotoRow>>
 takeOne(db, key: string, max: number, seconds: number, now: Date): Promise<boolean>     // services/limits.ts
@@ -269,45 +269,48 @@ takeOne(db, key: string, max: number, seconds: number, now: Date): Promise<boole
 type Text = { en: string; ar: string };
 type ItemNote = { code: 'SOLD_OUT' | 'NEW' | 'MOST_ORDERED' } | { code: 'LEFT'; count: number };   // BR-19
 type Actor = { type: 'TEAM'; userId: string } | { type: 'CUSTOMER' } | { type: 'SYSTEM' };
-type When = 'ASAP' | { date: string; windowId: string };                   // date as 2026-12-28, Dubai
+type When = { day: string; windowId: string };                             // what the browser sends. day as 2026-12-28, Dubai
 type CartLine = {
   id: string;                                                              // random, made by the browser. /shop/x?line=<id> edits this line
-  sizeId: string; quantity: number; inscription?: string;
+  productId: string; quantity: number; inscription?: string;
   extras: { extraId: string; text?: string }[];
-  seenFils?: number;                                                       // price of one piece with extras as this browser saw it last. Only to say "it was 165"
+  seenFils?: number;                                                       // price of one box with extras as this browser saw it last. Only to say "it was 165"
 };
 type PricingInput = {
   lines: { quantity: number; unitFils: number; extrasFils: number }[];
   code?: { type: 'PERCENT' | 'FIXED'; value: number; maxDiscountFils: number | null };
-  deliveryFeeFils: number; freeDeliveryFromItems: number; vatRateBps: number;   // vatRateBps 0 without a tax number
+  deliveryFeeFils: number; freeDeliveryFromItems: number; vatRateBps: number;   // fee 0 for a pickup, vatRateBps 0 without a tax number
 };
 type Totals = { itemCount: number; subtotalFils: number; discountFils: number; deliveryFeeFils: number; totalFils: number; vatFils: number; itemsUntilFree: number };
 type QuoteLine = CartLine & {
-  slug: string; name: Text; sizeName: Text; photoKey: string | null; ground: Ground;
+  slug: string; name: Text; photoKey: string | null; ground: Ground;
   extraNames: { extraId: string; name: Text; priceFils: number }[];
-  unitFils: number; lineFils: number; left: number;                        // unitFils: size plus extras. left: what is there for this line, see 7.2
+  unitFils: number; lineFils: number; left: number;                        // unitFils: price plus extras. left: what is there for this line, see 7.2
 };
 type Problem = { lineId: string } & (
   | { code: 'OUT_OF_STOCK'; left: number }                                 // these two block the order
   | { code: 'NOT_AVAILABLE'; extraId?: string }
   | { code: 'PRICE_CHANGED'; wasFils: number; nowFils: number });          // this one only informs
-type Quote = Totals & { lines: QuoteLine[]; problems: Problem[]; code: { code: string; failure?: Failure } | null; paused: boolean };
-type DeliveryInput = {
+type Quote = Totals & {
+  lines: QuoteLine[]; problems: Problem[]; code: { code: string; failure?: Failure } | null; paused: boolean;
+  feeIfDeliveredFils: number;                                              // what a delivery of this cart costs, also while pickup is chosen
+};
+type TimesInput = {
   windows: { id: string; startMinute: number; endMinute: number; maxOrders: number | null }[];
-  closedDates: string[]; asapMinutes: number | null;
-  booked: Record<string, number>;                                          // key: `${date} ${windowId}`
+  closedDays: string[]; hoursAhead: number;                                // 24: nothing begins earlier than that after ordering
+  booked: Record<string, number>;                                          // key: `${day} ${windowId}`
   now: Date;
 };
-type DeliveryOptions = {
-  asap: { by: Date } | null;
-  days: { date: string; closed: boolean; windows: { id: string; start: number; end: number; reason?: 'FULL' | 'TOO_LATE' }[] }[]; // 31 days, begins with today
-  first: When | null;                                                      // "Earliest delivery", and what the checkout preselects
+type Times = {
+  days: { day: string; closed: boolean; windows: { id: string; from: Date; until: Date; reason?: 'FULL' | 'TOO_SOON' }[] }[]; // 31 days, begins with today
+  first: (When & { from: Date; until: Date }) | null;                      // the earliest possible time: on the item page, and preselected in the checkout
 };
 type Address = { emirate: Emirate; area: string; line: string; note?: string };
 type Contact = { name: string; email: string; phone: string; recipient?: { name: string; phone: string } };
 type PlaceOrderInput = {
   key: string; lines: CartLine[]; code?: string; totalSeenFils: number; when: When;
-  address: Address; contact: Contact; payment: 'CASH' | 'CARD'; locale: 'en' | 'ar';
+  address: Address | null;                                                 // null: the customer picks it up at the branch
+  contact: Contact; payment: 'CASH' | 'CARD'; locale: 'en' | 'ar';
 };
 type OrderFacts = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; isLate: boolean };
 type StatusEffects = { stock: 'GIVE_BACK' | 'TAKE' | null; payment: 'PAID' | 'UNPAID' | null; becomesCash: boolean; needsNewTime: boolean; tellByDefault: boolean };
@@ -319,7 +322,7 @@ type Translator = ReturnType<typeof createTranslator<Messages>>;           // of
 
 ## 6. Data model
 
-The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 21 tables, four of them from Better Auth. The first migration is ready as well and was applied to an empty database (**checked**). It ends with two statements Prisma cannot express: the stock can never be negative, and order numbers start at 1001.
+The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 20 tables, four of them from Better Auth. The migrations were applied to an empty database (**checked**). They hold a few statements that Prisma cannot express; they are listed at the top of the schema.
 
 ```mermaid
 erDiagram
@@ -328,24 +331,23 @@ erDiagram
   Customer ||--o{ CustomerCode : holds
   DiscountCode ||--o{ CustomerCode : "assigned to"
   DiscountCode ||--o{ Order : "used in"
-  Product ||--|{ ProductSize : "sold as"
   Product ||--o{ ProductImage : shows
   Order ||--|{ OrderItem : contains
   OrderItem ||--o{ OrderItemExtra : with
   Extra ||--o{ OrderItemExtra : "chosen as"
   Order ||--o{ OrderEvent : logs
   Order ||--o{ Payment : "paid by"
-  DeliveryWindow ||--o{ Order : "booked for"
+  TimeWindow ||--o{ Order : "booked for"
 ```
 
 | Decision | Reason |
 |---|---|
 | **Guests live in `Customer`, not in `User`** | Better Auth refuses a Google sign-in when a `User` with that email exists but was never verified (**checked** in the 1.7.32 source). A guest stored as a `User` could never sign in with Google later. `Customer.userId` stays empty until the first sign-in, then their old orders appear by themselves |
 | **`User` means a login**, `Customer` means a buyer | Staff are users without being customers |
-| **Price and stock sit on `ProductSize`** | Every item has at least one size |
-| **No categories, no extras per item, no address table** | Six items. Extras are offered with every item, the address of a returning customer is taken from the last order, name and mobile from the `Customer` |
+| **Price and stock sit on `Product`** | Every item is one box of 15 pieces (`BR-30`). The 15 stands once, in `lib/limits.ts` |
+| **No categories, no extras per item, no address table** | Six items. Extras are offered with every item, the address of a returning customer is taken from the last delivery, name and mobile from the `Customer` |
 | **Orders copy names, prices, address and photo key** | Editing or removing an item never changes a past order |
-| **Items and sizes are archived, not deleted.** Extras are switched off | Old orders and reports keep working |
+| **Items are archived, not deleted.** Extras are switched off | Old orders and reports keep working |
 | **`stagePosition` is unique, 1 to 4** | Two items can never share a place on the landing page. Swapping: empty both, then set both, in one transaction |
 | **Statuses, emirates and allergens are database enums** | A typing mistake cannot reach the data |
 | **An order holds its stock exactly as long as it is not `CANCELLED`** | No second mark that could contradict the status. Changing the status is one `UPDATE` with the old status as a condition, so stock is given back once, never twice |
@@ -354,11 +356,14 @@ erDiagram
 | **`extraId` on `OrderItemExtra`** | "Order it again" has to know which extra it was |
 | **`timeChangedAt` on `Order`** | The order page can say openly that the time has moved |
 | **One device, several orders**: `(endpoint, orderId)` is unique in `PushSubscription` | Whoever has two orders gets news about both. Customers' devices always belong to an order, team devices to a person. PostgreSQL treats two empty `orderId` as different, so before saving a team device, delete its row without an order |
-| **`dueAt` on `Order`** | Start of the chosen window, or the time "as soon as possible" promised (`asap.by`). One column to sort the kitchen's work, **not to decide what is late**: that is `lateFrom` in 7.3 |
+| **`dueFrom` and `dueUntil` on `Order`** | The chosen time as two moments, copied, so that changing the times of the day never moves an order. `dueFrom` sorts the kitchen's work, **an order is late from `dueUntil` on** |
+| **`isPickup` on `Order`** | A pickup is an order like any other, without address and fee, not a second kind of order. The statuses stay the same; for a pickup `OUT_FOR_DELIVERY` means "ready at the branch" and `DELIVERED` "picked up", and one function chooses the words |
+| **`CHECK` on `Order`** | The database itself refuses a delivery without an address and a pickup with a fee |
+| **`CHECK` on `Product`: visible only with a price** | Nobody can put a box into the shop for 0 by mistake |
 | **`isCutout` on `ProductImage`** | Found out once at upload. Decides whether the photo stands on the moving ground and may be on the landing page |
 | **`ProductImage.productId` may be empty** | Photos are uploaded before the item is saved. What is not attached within 24 hours is removed |
 | **`CHECK (stock >= 0)`** | The database itself refuses to oversell, even if code is wrong |
-| **`StoreSettings` has exactly one row** | Everything the owner can change about the shop. `emirates` and `closedDates` are lists in that row, no tables |
+| **`StoreSettings` has exactly one row** | Everything the owner can change about the shop. `emirates` and `closedDays` are lists in that row, no tables. `offersPickup` cannot be switched on without the address of the branch in both languages. It is a switch of its own, so that the address stays there for pickups that are already ordered |
 
 ---
 
@@ -369,13 +374,13 @@ erDiagram
 Pure function, one place, used by the cart, the checkout and the order. Rules `BR-01` to `BR-07`, with worked examples in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules).
 
 ```
-line      = quantity × (size price + its extras)
+line      = quantity × (price + its extras)
 subtotal  = sum of lines
 itemCount = sum of quantities                         (a box is one item, extras never count)
 discount  = PERCENT: Math.round(subtotal × value ÷ 100 ÷ 25) × 25, at most maxDiscount
             FIXED:   value
             never more than subtotal
-delivery  = itemCount >= freeDeliveryFromItems ? 0 : deliveryFee
+delivery  = itemCount >= freeDeliveryFromItems ? 0 : deliveryFee          (a pickup is calculated with a deliveryFee of 0)
 total     = subtotal − discount + delivery
 vat       = vatRateBps is 0 ? 0 : round(total × rate ÷ (10000 + rate))      (rate 500 = 5%)
 itemsUntilFree = delivery is 0 ? 0 : freeDeliveryFromItems − itemCount
@@ -389,29 +394,32 @@ The cart in the browser holds only ids, quantities and texts, plus photo and gro
 
 **What can be bought.** Decide this in one function (`services/quote.ts`) and use it for the quote and the order:
 
-- An item: visible, not removed, its size not removed. Otherwise `NOT_AVAILABLE`.
+- An item: visible, not removed. Otherwise `NOT_AVAILABLE`.
 - An extra: `isAvailable`. Otherwise `NOT_AVAILABLE` with its `extraId`.
-- Stock: enough left. **Two lines can hold the same size** with different names on them, so the stock is handed out in the order of the cart. A line that gets all it wants is fine. The first one that does not is `OUT_OF_STOCK` with what is left **for it**, the next ones with 0. "Only 1 left. Take 1" then always solves the problem of its line.
+- Stock: enough left. **Two lines can hold the same item** with different names on them, so the stock is handed out in the order of the cart. A line that gets all it wants is fine. The first one that does not is `OUT_OF_STOCK` with what is left **for it**, the next ones with 0. "Only 1 left. Take 1" then always solves the problem of its line.
 - A line that cannot be bought at all (gone, or 0 left) counts 0 in the totals and not as an item. A line with too few left counts with the wanted quantity: the customer has to decide.
-- A size id nobody knows (tampered with, or from another database) is left out of the answer. The browser removes such lines.
+- An id nobody knows (tampered with, or from another database) is left out of the answer. The browser removes such lines.
 - `PRICE_CHANGED` when `seenFils` is set and differs. The browser then stores the new price as seen, so it is said once.
 - A name on an item without a plaque is dropped silently, a longer one is cut by the schema.
 
-All six items, their sizes and the extras are loaded with two queries, whatever the cart holds.
+- **Pickup:** the fee is 0 (`BR-31`). The checkout says which way was chosen. The cart asks in the same way with what the checkout remembers, otherwise as a delivery.
 
-### 7.3 Delivery times
+All six items and the extras are loaded with two queries, whatever the cart holds.
 
-Input: windows, closed dates, minutes for "as soon as possible", orders already booked per day and window, `now`. All times in `Asia/Dubai` (UTC+4 all year, no clock changes).
+### 7.3 Times for delivery and pickup
 
-- **As soon as possible** is offered when `asapMinutes` is set, today is not closed, `now` is not before the start of the first window, and `now + asapMinutes` is not after the end of the last window. `by` = `now + asapMinutes`, rounded up to 5 minutes.
-- **The days** begin with today and end 30 days later (`DAYS_AHEAD` in `lib/limits.ts`). A closed date stays in the list, marked as closed.
-- **A window** can be chosen unless one of these is true. The first one that fits is the reason:
-  1. `TOO_LATE`: `now + (asapMinutes ?? 120)` is after the end of the window,
-  2. `FULL`: booked orders ≥ `maxOrders`, if a limit is set. Orders "as soon as possible" do not count, cancelled ones neither.
-- **`first`** is what the item page calls "Earliest delivery" and what the checkout preselects: as soon as possible if offered, otherwise the first window that can be chosen, otherwise `null`.
-- No windows at all: `asap` is `null`, `first` is `null`.
-- **Late** is one function, `lateFrom(order)`: for a chosen time the **end** of the window (`atDubai(day, windowEnd)`), for "as soon as possible" `dueAt`. After that, and while it is not delivered or cancelled, an order is late: in the admin, on the order page, on the home stage, and when a cancelled order is brought back.
-- **The team has more freedom:** it may choose every time whose end is still ahead, up to 30 days. "Full", "Closed" and "Too late" are only shown to it as a hint.
+**Nothing begins earlier than 24 hours after ordering** (`BR-11`). Input: the times of the day, closed days, the hours ahead, what is booked already per day and time, `now`. All times in `Asia/Dubai` (UTC+4 all year, no clock changes).
+
+- **The days** begin with today and end 30 days later (`DAYS_AHEAD` in `lib/limits.ts`). A closed day stays in the list, marked as closed.
+- **A time** can be chosen unless one of these is true. The first one that fits is the reason:
+  1. `TOO_SOON`: it **begins** before `now + hoursAhead`. Exactly 24 hours is enough,
+  2. `FULL`: booked deliveries ≥ `maxOrders`, if a limit is set. Cancelled orders and pickups do not count.
+- **`first`** is the first time that can be chosen on a day that is not closed, otherwise `null`. The item page writes it as "The earliest is …", the checkout preselects it.
+- **The checkout** does not show the days on which every time begins too soon. With 24 hours it therefore starts with tomorrow, late in the evening with the day after.
+- **`checkTime`** says whether a chosen time is still possible. The checkout asks it, and **`placeOrder` asks it again with the clock of the server**: a form that was open too long, a wrong clock on the phone or an invented request cannot get around the 24 hours. A day or a time that is not in the list, or a closed day: `SLOT_UNAVAILABLE`.
+- **Pickup** is the same function with its own hours ahead, without bookings and without limits. `getTimes(now)` in `queries/times.ts` gives both: `{ delivery, pickup }`, `pickup` is `null` when the shop does not offer it.
+- **Late** is an order that is not delivered or cancelled when its time is over (`dueUntil <= now`): in the admin, on the order page, on the home stage, and when a cancelled order is brought back.
+- **The team has more freedom:** it may choose every time whose end is still ahead, up to 30 days. "Full", "Closed" and "Too soon" are only shown to it as a hint.
 
 ### 7.4 Placing an order
 
@@ -431,8 +439,8 @@ sequenceDiagram
   S->>D: quote again from the database
   S-->>B: PRICE_CHANGED if the total differs from the one seen
   S->>D: BEGIN
-  S->>D: lock the delivery window, count booked orders
-  S->>D: take stock, size by size
+  S->>D: lock the time, count booked deliveries
+  S->>D: take stock, item by item
   S->>D: create or find the customer
   S->>D: lock the discount code, count its uses
   S->>D: create the order
@@ -446,14 +454,14 @@ sequenceDiagram
 1. **Same key, same answer.** If an order with this `idempotencyKey` exists, return it (`findByKey`). The action asks this directly after validating, **before the limits**, so that a retry is never refused as "too many". A double click, a retry or a lost connection can never create two orders. If two requests race, the unique index stops the second (Prisma error `P2002`); catch that error outside the transaction and return the first order.
    - **The browser** makes the key at the first press and keeps it with the `checkout` texts. **It keeps the key** when no answer came, and after `UNKNOWN` and `RATE_LIMITED`: the order may exist. It sends the same key again, also after a reload. **It throws the key away** after success and after every other refusal. `crypto.randomUUID` is missing on plain `http` addresses other than localhost: use `crypto.getRandomValues`.
    - **Before `placeOrder` returns any refusal, it looks for the key once more.** The first of two equal requests may have taken the last box, and the second must not tell the same person that it is sold out.
-2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`), the time can be chosen (`SLOT_UNAVAILABLE`, or `SLOT_FULL`), the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash).
+2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`) or, without an address, pickup is offered (`PICKUP_CLOSED`), the time can be chosen (`checkTime`), for a delivery the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash).
 3. **Quote again** from the database. A problem that blocks, or an error of the code, is returned. If the total differs from the one the customer saw, return `PRICE_CHANGED` with the new total.
-4. **Transaction**, default isolation, locks always taken in this order, everywhere, to avoid deadlocks: **order, window, item, sizes by id, customer, code.**
-   1. If the window has a limit: `SELECT ... FROM "DeliveryWindow" WHERE id = $1 FOR UPDATE`, count orders for that date and window that are not cancelled, stop with `SLOT_FULL` if none is left.
-   2. For each size, **sorted by id**, lines with the same size added up first: `UPDATE "ProductSize" SET stock = stock - $qty WHERE id = $id AND "archivedAt" IS NULL AND stock >= $qty`. Zero rows changed means `OUT_OF_STOCK`: throw, so that everything is undone.
+4. **Transaction**, default isolation, locks always taken in this order, everywhere, to avoid deadlocks: **order, time, items by id, customer, code.**
+   1. A delivery whose time has a limit: `SELECT ... FROM "TimeWindow" WHERE id = $1 FOR NO KEY UPDATE`, count the deliveries for that day and time that are not cancelled, stop with `SLOT_FULL` if none is left.
+   2. For each item, **sorted by id**, lines with the same item added up first: `UPDATE "Product" SET stock = stock - $qty WHERE id = $id AND "archivedAt" IS NULL AND stock >= $qty`. Zero rows changed means `OUT_OF_STOCK`: throw, so that everything is undone.
    3. The `Customer`. Signed in, it is `ctx.customerId`: fill in the mobile if it is still empty. As a guest, by lower-case email, in three statements that also work when two first orders arrive at once: `createMany({ data: [guest], skipDuplicates: true })`, then `updateMany({ where: { email, userId: null }, data: { name, phone } })`, then read it. Name and phone follow the newest order, but **a customer who has a login is left exactly as they are**, because anybody can type any email.
    4. If there is a code: lock its row (`SELECT id FROM "DiscountCode" WHERE id = $1 FOR NO KEY UPDATE`), then read it and its uses again and ask `checkCode`. Uses = orders with this `discountCodeId` that are not cancelled; uses of this person = those of them with the same customer or the same phone. The row is locked by now, so two people cannot both take the last use.
-   5. Insert the order with its `dueAt`, `discountCodeId`, items, extras and the first `OrderEvent`.
+   5. Insert the order with `dueFrom`, `dueUntil`, `discountCodeId`, items, extras and the first `OrderEvent`.
 5. **Cash:** status `NEW`. **Card:** status `AWAITING_PAYMENT`, `paymentExpiresAt = now + 30 minutes`. Stock is already taken.
 6. **After the commit**, in the action: a card order gets its payment page through `startPayment`. If the gateway does not answer, the order still exists, and the customer lands on the order page with "Finish paying". Then the messages, with `after()`. The service does neither, so tests can call it without Next.js. A failed email never fails an order.
 7. **The answer is `{ token, next }`, not a redirect:** the browser has to remember which order belongs to its cart. It writes `ordered: token` into the cart, drops the key and goes to `next`, the order page or the payment page.
@@ -464,7 +472,7 @@ The conditional `UPDATE` is what makes this safe: PostgreSQL makes the second bu
 
 Use Prisma's `$transaction(async (tx) => ...)` with `maxWait: 5000, timeout: 10000`, and `tx.$executeRaw` for the statements above. **Never call the network inside the transaction.**
 
-**Why a new line of an order does not block the item editor:** inserting an `OrderItem` puts a light lock on its item (`FOR KEY SHARE`). `FOR UPDATE` on the item would wait for it and make both sides wait for each other. So whoever edits an item locks it with `FOR NO KEY UPDATE`, see 7.6.
+**Every lock is written `FOR NO KEY UPDATE`, never `FOR UPDATE`.** Both make two writers wait for each other. But a new order also puts a light lock (`FOR KEY SHARE`) on every row it points to, its time and its items, and `FOR UPDATE` would block that one as well: a pickup that has taken its box waits for the time, a delivery that holds the time waits for the box, and the database has to end one of them.
 
 ### 7.5 Changing a status
 
@@ -484,14 +492,14 @@ stateDiagram-v2
 The diagram shows the normal path. **The team may move an order to any status, forwards or backwards** (`BR-15`). `effectsOf` in `rules/status.ts` says what a change does, `changeStatus` does it in one transaction:
 
 1. `UPDATE ... WHERE id = $id AND status = $expected`. Zero rows means a colleague changed it first: return `STATUS_CHANGED` with name and time of the last event. This also locks the order, so two people who cancel at the same time give the stock back once.
-2. **To `CANCELLED`:** set `cancelledAt`, give the stock back, sizes by id. The use of a code and the place in the delivery time are free again by themselves, because both are counted from orders that are not cancelled.
+2. **To `CANCELLED`:** set `cancelledAt`, give the stock back, items by id. The use of a code and the place in the time are free again by themselves, because both are counted from orders that are not cancelled.
 3. **From `CANCELLED` to anything else:** take the stock again with the statement from 7.4. Not enough means the change is refused, and the message names the item. Clear `cancelledAt`. A code or a time that is full by now does not stop the team: lock both rows, count, go through, and let `told` say so.
 4. **To `DELIVERED`:** set `deliveredAt`; a cash order becomes `PAID`. **Away from `DELIVERED`, also to `CANCELLED`:** clear `deliveredAt`; a cash order goes back to `UNPAID`.
 5. **Never to `AWAITING_PAYMENT`.** Only placing a card order leads there.
 6. **A card order that is not `PAID` and goes to anything but `CANCELLED` becomes a cash order**, `UNPAID` (`BR-29`): one that waited for payment and is taken on by the team, and a cancelled one whose money was given back. The page says so before.
-7. **A new time is needed** (`when` is required, otherwise `VALIDATION`) when the order goes back from `OUT_FOR_DELIVERY` or `DELIVERED`, and when it comes from `CANCELLED` or `AWAITING_PAYMENT` and is late by now (`lateFrom`). Never when it goes to `DELIVERED`. `when` sets `dueAt`, day and window, and `timeChangedAt`. The same happens when the team edits the delivery time.
+7. **A new time is needed** (`when` is required, otherwise `VALIDATION`) when the order goes back from `OUT_FOR_DELIVERY` or `DELIVERED`, and when it comes from `CANCELLED` or `AWAITING_PAYMENT` and is late by now. Never when it goes to `DELIVERED`. `when` sets `dueFrom`, `dueUntil`, `windowId` and `timeChangedAt`. The same happens when the team edits the time.
 8. Write an `OrderEvent` with who, from, to and the note.
-9. After the commit, the action notifies the customer if the box is ticked. **The box is only there for changes that have a message** ([12](#12-notifications)): on the way, delivered, cancelled, a new time. It is ticked by default for a step forward and unticked for a correction.
+9. After the commit, the action notifies the customer if the box is ticked. **The box is only there for changes that have a message** ([12](#12-notifications)): on the way or ready, delivered or picked up, cancelled, a new time. It is ticked by default for a step forward and unticked for a correction.
 
 The team takes on or cancels an order that waits for payment: the action calls `closePayments` first, see [11](#11-payments).
 
@@ -499,13 +507,13 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 
 ### 7.6 Editing stock and items
 
-**Stock.** An order may arrive while someone is typing. The page sends, for each changed row, the number it showed (`seen`) and the number typed (`wanted`), and the server applies the difference, in one transaction: lock the rows (`SELECT id, stock FROM "ProductSize" WHERE id IN (...) ORDER BY id FOR NO KEY UPDATE`), calculate `max(0, stock + wanted - seen)`, write. If 10 was shown, 30 was typed and 2 were sold meanwhile, the result is 28, not 30. The answer carries the new number and `sold = max(0, seen - stock before)`, and the row says what happened.
+**Stock.** An order may arrive while someone is typing. The page sends, for each changed row, the number it showed (`seen`) and the number typed (`wanted`), and the server applies the difference, in one transaction: lock the rows (`SELECT id, stock FROM "Product" WHERE id IN (...) ORDER BY id FOR NO KEY UPDATE`), calculate `max(0, stock + wanted - seen)`, write. If 10 was shown, 30 was typed and 2 were sold meanwhile, the result is 28, not 30. The answer carries the new number and `sold = max(0, seen - stock before)`, and the row says what happened.
 
 - **No answer came:** never send a difference twice by itself. Read the numbers again and show what is true.
 
-**The item editor** saves stock the same way, size by size. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; "Save anyway" sends that newer time. Every save sets `updatedAt`, also when only a size or a photo changed.
+**The item editor** saves the stock the same way. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; "Save anyway" sends that newer time. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
 
-**Locks in the item editor:** first the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (not `FOR UPDATE`, see the end of 7.4). Then the sizes by id. `slug` and `stagePosition` last, because changing a unique column takes the strongest lock.
+**Locks in the item editor:** the item and the one whose place it takes, both in one statement and sorted by id, before anything else is read. An order takes its items in the same order, so one waits for the other and never both.
 
 **A place on the landing page that is taken:** the item that had it gets the old place of this one, or none. Because the column is unique, both are emptied first.
 
@@ -513,7 +521,7 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 
 ### 7.7 What stands where on the home page
 
-One query (`queries/shop.ts`, `getShop`) loads all visible items with sizes and photos. Everything else is sorting in memory:
+One query (`queries/shop.ts`, `getShop`) loads all visible items with their photos. Everything else is sorting in memory:
 
 1. **The boxes:** items with a place whose cover is a cut-out, by place, without sold-out ones. None left: all of them, with "Sold out". No item has a place: the first two items with a cut-out cover.
 2. **The grid:** items with a place first, then by `createdAt`, oldest first.
@@ -534,7 +542,7 @@ A gateway may report a payment twice, late, or after the customer has changed th
 |---|---|
 | waits for payment | `NEW`, paid, messages go out |
 | is running and unpaid (the customer had switched to cash, or the team took it on) | Payment method `CARD`, paid. Nothing to collect at the door |
-| was cancelled because the 30 minutes were over: its last event of the type `STATUS` is by `SYSTEM` | **First look, then act:** lock its sizes by id and compare. Enough for all of them: take the stock, `NEW` and paid. Not enough: it stays cancelled, `REFUND_NEEDED`. **Do not throw here:** that would also undo step 3, and nobody would ever know about the money |
+| was cancelled because the 30 minutes were over: its last event of the type `STATUS` is by `SYSTEM` | **First look, then act:** lock its items by id and compare. Enough for all of them: take the stock, `NEW` and paid. Not enough: it stays cancelled, `REFUND_NEEDED`. **Do not throw here:** that would also undo step 3, and nobody would ever know about the money |
 | was cancelled by a person (also by "Change order"), or is paid already | It stays as it is, `REFUND_NEEDED` |
 
 An order that comes back this way may be late by now. The team sees that at the top of its list and calls.
@@ -565,11 +573,11 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 - **Changing plugins changes tables.** Run `npx auth@1.7.32 generate --config src/server/auth.ts --output prisma/schema.prisma --yes`, then `npm run db:migrate`.
 - Account linking for `google` and `apple` by verified email.
 
-**On first sign-in** (`databaseHooks.user.create.after`, and again on every sign-in as a safety net): only for the role `customer`: find the `Customer` with the same verified email. If it exists, set its `userId`. If not, create it. Past guest orders are then already on the account. There is no saved address: the checkout is filled in from the last order.
+**On first sign-in** (`databaseHooks.user.create.after`, and again on every sign-in as a safety net): only for the role `customer`: find the `Customer` with the same verified email. If it exists, set its `userId`. If not, create it. Past guest orders are then already on the account. There is no saved address: the checkout is filled in from the last delivery.
 
 **Inviting staff:** the owner enters name, email and role. The server creates the user without a password and with `emailVerified: true`, then calls `requestPasswordReset`. The email is the invitation (`email.invite`) as long as the person has no `Account` row with `providerId = 'credential'`, afterwards the ordinary password email (`email.password`). The person sets a password through the emailed link; Better Auth creates the password record if there is none (**checked**). If the email already belongs to a customer, the role changes and the link is sent all the same: without a password they could not enter the admin. `sendResetPassword` must do nothing for users with the role `customer`, so the password route stays closed to them. The `user` it receives has no `role` in its type: read the role from the database.
 
-**Access checks.** A cookie check in `proxy.ts` would not be secure, so there is none. Every admin page and every action calls `requireRole('staff')` or `requireRole('owner')` from `server/session.ts` itself. There must always be at least one active owner: `services/team.ts` locks the rows of all owners who are not switched off (`FOR UPDATE`), counts them, then changes one. Two owners who remove each other at the same moment cannot both succeed.
+**Access checks.** A cookie check in `proxy.ts` would not be secure, so there is none. Every admin page and every action calls `requireRole('staff')` or `requireRole('owner')` from `server/session.ts` itself. There must always be at least one active owner: `services/team.ts` locks the rows of all owners who are not switched off, counts them, then changes one. Two owners who remove each other at the same moment cannot both succeed.
 
 **Inside Instagram, TikTok and Facebook** Google refuses to sign in ([its rule](https://developers.googleblog.com/en/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/), error `disallowed_useragent`), and a page cannot force the phone to open Safari or Chrome. `lib/in-app-browser.ts` recognises these apps by the user agent (`Instagram`, `FBAN`, `FBAV`, `TikTok`, `musical_ly`, `BytedanceWebview`, and `; wv)` on Android), and the slab shows the guest first and "Copy link" (`FR-ENT-08`). The list is from memory and must be tried on real phones in Phase 4. If it guesses wrong, nothing is lost: guests can do everything. The cart lies in that app's own storage and does not move to Safari.
 
@@ -717,16 +725,16 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 |---|---|---|---|---|
 | Order received (or card paid) | yes, with full details | no | yes | yes |
 | Being prepared | no | no | no | no |
-| On the way | yes | yes | no | no |
-| Delivered | yes, short | yes | no | no |
+| On the way, or ready at the branch | yes | yes | no | no |
+| Delivered, or picked up | yes, short | yes | no | no |
 | Cancelled | yes | yes | yes, if the customer cancelled | no |
-| The delivery time was changed | yes, if "Tell the customer" is ticked (it is by default) | yes, the same | no | no |
+| The time was changed | yes, if "Tell the customer" is ticked (it is by default) | yes, the same | no | no |
 | A card order was never paid and ran out | no: nobody wants a message about something they gave up | no | no | no |
 | Staff invitation, password reset | yes | no | no | no |
 
-- Sent with `after()`, so the customer never waits for a mail server. **Every email** is written as an `OrderEvent` (type `NOTIFICATION`, with `message` = its key in `email.json`: `received`, `way`, `delivered`, `cancelled`, `time`, `team`, and `failed`); a failure shows on the order with a "Send again" button. A later success with the same key settles it. Push is not written there: a device that is switched off is not a problem of the order. Its errors go to the log.
+- Sent with `after()`, so the customer never waits for a mail server. **Every email** is written as an `OrderEvent` (type `NOTIFICATION`, with `message` = its key in `email.json`: `received`, `way`, `ready`, `delivered`, `pickedUp`, `cancelled`, `time`, `team`, and `failed`); a failure shows on the order with a "Send again" button. A later success with the same key settles it. Push is not written there: a device that is switched off is not a problem of the order. Its errors go to the log.
 - Language: a customer with a login gets the one chosen in the account (`Customer.locale`), a guest the one used when ordering. Emails to the shop and invitations use `teamLocale` from the settings. Emails are plain functions returning `{ subject, html, text }`, one layout for both directions. Write "AED" in emails, because mail apps cannot show the new symbol.
-- **Push** needs the visitor's permission. Ask only after they press "Tell me when it leaves" on the order page, never on arrival. The device is tied to that one order, for guests and signed-in customers alike. The team switches it on at the top of the Orders page; only devices of people whose account is active get a message.
+- **Push** needs the visitor's permission. Ask only after they press "Tell me when it leaves" (for a pickup "Tell me when it is ready") on the order page, never on arrival. The device is tied to that one order, for guests and signed-in customers alike. The team switches it on at the top of the Orders page; only devices of people whose account is active get a message.
 - **iPhone and iPad** receive push only if the site was added to the Home Screen (iOS 16.4 or newer). Email is therefore the channel that reaches everyone. Show the Home Screen hint only on those devices.
 - Push needs a service worker (`public/sw.js`), a web manifest and VAPID keys. Pass the public key from the server, not through `NEXT_PUBLIC_`. Remove subscriptions that answer 404 or 410.
 - The orders page of the admin also refreshes itself every 15 seconds and plays a short sound when an order has the status `NEW` that did not have it at the last look, if the sound is on. So a card order rings when it is paid, not before. No socket, no extra address.
@@ -777,7 +785,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 
 | Threat | Protection |
 |---|---|
-| Changed prices or totals in the browser | The server calculates everything again (7.4) |
+| Changed prices, totals or times in the browser | The server calculates everything again, the 24 hours with its own clock (7.4) |
 | Someone opens admin pages or calls admin actions | `requireRole` in every page and action, tested for every role |
 | Guessing order links | 128-bit random token. Tracking by number needs the matching email too |
 | Password guessing | Rate limits in the database, at least 12 characters, sessions end when the password changes |
@@ -813,7 +821,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
 | `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was typed so far, and the key of a press that got no answer ([7.4](#74-placing-an-order)) |
 
-All limits stand in one place, `lib/limits.ts`. With `APP_ENV=local` the numbers **per 10 minutes** (P3A-06) are a hundred times higher, the business rules such as 3 open cash orders or 50 pieces are not, otherwise browser tests and a demonstration would lock themselves out; the test of the limiter passes its own number.
+All limits stand in one place, `lib/limits.ts`. With `APP_ENV=local` the numbers **per 10 minutes** (P3A-06) are a hundred times higher, the business rules such as 3 open cash orders or 50 of one item are not, otherwise browser tests and a demonstration would lock themselves out; the test of the limiter passes its own number.
 
 Behind Caddy take the client address from `X-Forwarded-For`, and only because Caddy sets it. Without Caddy, Next.js fills it in itself. With a second proxy or a CDN in front, the header holds several addresses, and Better Auth then puts **all visitors into one single count** unless `advanced.ipAddress.trustedProxies` names the proxies. If the public address differs from the app's own, list it in `serverActions.allowedOrigins`.
 
@@ -926,7 +934,7 @@ Traps:
 
 | Kind | Tool | What it proves |
 |---|---|---|
-| Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), delivery times, codes, statuses, phones, digits, dates, CSV |
+| Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates, CSV |
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
 | End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1440 × 900 |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |
@@ -936,20 +944,22 @@ Tests that must exist before launch, because these mistakes cost money. The numb
 
 | # | Test | Task |
 |--:|---|---|
-| T1 | 50 simultaneous orders for a size with 10 in stock: exactly 10 succeed, stock ends at 0 | P3A-03 |
+| T1 | 50 simultaneous orders for an item with 10 in stock: exactly 10 succeed, stock ends at 0 | P3A-03 |
 | T2 | The same key sent 5 times at once: one order, five equal answers | P3A-03 |
 | T3 | A total changed in the browser is refused | P3A-02 |
 | T4 | Cancel twice at the same time: the stock comes back once | P3A-04 |
 | T5 | The last use of a discount code, claimed by 10 people at once: one succeeds | P3A-03 |
-| T6 | A delivery window with 1 place left and 5 orders at once: one succeeds | P3A-03 |
+| T6 | A time with 1 place left and 5 deliveries at once: one succeeds, and a pickup for the same time still works | P3A-03 |
 | T7 | Staff cannot open, call or export anything meant for the owner | P2C-02, grows with every admin task |
 | T8 | A guest order appears after signing in with the same email | P4A-02 |
 | T9 | Nobody can sign up with a password, staff cannot make themselves owner, guessing passwords is slowed down, ten phones behind one address can sign in | **exists** in `tests/integration/sign-in.test.ts` |
-| T10 | An order of two sizes, the second one sold out: refused, and the stock of the first is unchanged | P3A-02 |
+| T10 | An order of two items, the second one sold out: refused, and the stock of the first is unchanged | P3A-02 |
 | T11 | The same key twice at once, with 1 in stock and a code that works once: one order, and **both** answers show it | P3A-03 |
 | T12 | A payment reported twice; after the 30 minutes, with and without stock left; after switching to cash; after the customer cancelled: always the row of [7.8](#78-a-payment-arrives) | P3A-05 |
 | T13 | Two owners who remove each other at the same moment: one owner is left | P5B-01 |
-| T14 | Two lines with the same size and different names, together more than the stock: refused | P3A-02 |
+| T14 | Two lines with the same item and different names, together more than the stock: refused | P3A-02 |
+| T15 | A time that begins in 23 hours and 59 minutes: refused with `SLOT_TOO_SOON`, whatever the browser sent. In exactly 24 hours: accepted. The same for a pickup with its own hours | P2A-02, P3A-02 |
+| T16 | A pickup pays no delivery, with one item and with ten. When the shop does not offer pickup it is refused | P3A-02 |
 
 Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, so nothing has to be downloaded. **WebKit, the engine of Safari on every iPhone, joins in Phase 1** (one download, ask the client first), Firefox in Phase 6. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
 
@@ -961,19 +971,19 @@ Never replace the database with a fake one in these tests; the locking *is* what
 
 The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data.ts): `ITEMS`, `PHOTOS`, `CODES`, `CLIENTS`. `prisma/seed.ts` puts it into the database. `npm run db:seed` is safe to run twice: it skips what exists, by `slug`, `code` and `email`, and saves a photo again whose files or row are gone. It is meant for samples that nobody has edited: whoever moves their photos or changes the address of a box gets a photo twice or an error. With `APP_ENV=production` it refuses. All names, texts and prices are placeholders until the client sends the real range.
 
-| Item | Arabic | Sizes and prices (AED) | Stock | Ground | Notes |
-|---|---|---|---|---|---|
-| The Evening Box | علبة المساء | 9 pieces 95 · 16 pieces 165 · 25 pieces 240 | 18 · 24 · 9 | Chocolate | place 1, name in chocolate |
-| The Rose Box | علبة الورد | the same | 14 · 11 · **2** | Raspberry | place 2, name, "Only 2 left" |
-| The Garden Box | علبة البستان | the same | 16 · 12 · 6 | Pistachio | place 3, name |
-| The Saffron Box | علبة الزعفران | the same | 21 · **4** · 8 | Saffron | place 4, name, "New" |
-| Raspberry and rose | توت وورد | 6 pieces 54 · 12 pieces 98 | 24 · **3** | Raspberry | |
-| Pistachio and orange blossom | فستق وزهر البرتقال | 6 pieces 54 (was 60) · 12 pieces 98 | 30 · 17 | Pistachio | on offer |
+| Item, always 15 pieces | Arabic | Price (AED) | Stock | Ground | Notes |
+|---|---|--:|--:|---|---|
+| The Evening Box | علبة المساء | 165 | 24 | Chocolate | place 1, name in chocolate |
+| The Rose Box | علبة الورد | 155 | 14 | Raspberry | place 2, name |
+| The Garden Box | علبة البستان | 155 | 16 | Pistachio | place 3, name |
+| The Saffron Box | علبة الزعفران | 175 | 21 | Saffron | place 4, name, "New" |
+| Raspberry and rose | توت وورد | 140 | **3** | Raspberry | "Only 3 left" |
+| Pistachio and orange blossom | فستق وزهر البرتقال | 135, was 150 | 30 | Pistachio | on offer |
 
 **Codes:** `WELCOME10` 10% off, once per client. `EVENING25` 25 AED off from 150 AED, only on Omar's account. `EID15` 15%, at most 60 AED, switched off.
-**Extras, delivery times, settings:** created by `npm run owner:ensure`: gift ribbon 10, greeting card 8 with its question; four times from 10 am to 10 pm with 12 orders each; Dubai, Sharjah and Ajman; 30 AED, free from 4 items; 2 hours for "as soon as possible".
+**Extras, delivery times, settings:** created by `npm run owner:ensure`: gift ribbon 10, greeting card 8 with its question; four times from 10 am to 10 pm with 12 deliveries each; Dubai, Sharjah and Ajman; 30 AED, free from 4 items; 24 hours ahead. **Pickup and the address of the branch come from the samples only**, because the address is invented: a real shop begins without pickup, until the owner types the real one and switches it on.
 **People:** one owner from `.env`, six invented clients at `example.com`.
-**Orders:** the seed of Phase 3 adds about 40 orders of the last 30 days, so that the dashboard has something to show, among them one for today, one late, one with a changed time, one cancelled and one with a payment to give back.
+**Orders:** the seed of Phase 3 adds about 40 orders of the last 30 days, so that the dashboard has something to show, among them one for today, one late, one with a changed time, one cancelled, two pickups and one with a payment to give back.
 
 **Photos:** `design/assets/*.webp`, transparent background. They were rendered for this project with our own code, so there is nothing to license and nothing to download. The ten that `PHOTOS` names are copied to `prisma/photos/`, because the image does not contain `docs/`. The seed sends them through the normal upload path, which also tests it. Real photos of the real chocolates replace them before launch.
 
@@ -1014,4 +1024,7 @@ New decisions go into the log in [PROGRESS.md](PROGRESS.md); the lasting ones ar
 | 27 | Six items: no categories, no search, no filters, no own shop page | A full catalogue | The client: *"the items in the whole store will be only 6 items"*. The grid on the home page is the catalogue. The database would hold more items; the pages would need a new look then |
 | 28 | Four boxes take turns on the landing page | Tapping only, a slider package | The client's wish. The clock is a CSS animation, so pausing, reduced motion and a hidden tab cost no code |
 | 29 | A reviewer agent after every task, at most two rounds | Review at the end of a phase, or not at all | The client's wish. Small changes are reviewed well, large ones are not. Two rounds are enough to find what matters and few enough to keep moving, see [PHASES](PHASES.md#the-reviewer) |
-| 30 | No saved addresses, the last order fills in the checkout | An address book | Nobody missed it in the walks. One page, one table and three forms less |
+| 30 | No saved addresses, the last delivery fills in the checkout | An address book | Nobody missed it in the walks. One page, one table and three forms less |
+| 31 | Price and stock on the item itself, no table for sizes | A table with one row per item, "in case sizes come back" | The client: all boxes have the same size. One table, one lock and one step less in every order. Sizes can be added again with a migration, like anything else |
+| 32 | Pickup is a mark on the order | A second kind of order, statuses of its own | The same stock, payment, messages and list. Different are the address, the fee and a few words |
+| 33 | The 24 hours count to the beginning of a time, are checked by one function for the item page, the checkout and the server, and are a number in the settings | Counting to its end, a fixed rule in the forms | "It takes at least 24 hours" is then true for the first minute of every time. The forms cannot differ from the server |

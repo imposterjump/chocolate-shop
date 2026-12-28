@@ -15,7 +15,7 @@ The order of work. This file holds the overview, the way of working and the list
 | **0 Foundation** | The six chocolates listed in both languages, with and without Docker | [phases/0-foundation.md](phases/0-foundation.md) | A yes to start, Docker Desktop |
 | **1 The look** | The approved preview as a real app: home stage with the four boxes, one chocolate, the frames of shop and admin, **on your own phone** | [phases/1-the-look.md](phases/1-the-look.md) | One iPhone and one Android phone |
 | **2 The range** | Looking around works completely. The owner manages chocolates, photos and stock | [phases/2-the-range.md](phases/2-the-range.md) | Real items and photos help |
-| **3 Ordering** | The whole way from the cart to the order page. Codes and settings | [phases/3-ordering.md](phases/3-ordering.md) | Answers to the [open questions](HANDOFF.md#open-questions-for-the-client) |
+| **3 Ordering** | The whole way from the cart to the order page, delivered or picked up. Codes and settings | [phases/3-ordering.md](phases/3-ordering.md) | Answers to the [open questions](HANDOFF.md#open-questions-for-the-client) |
 | **4 People and messages** | Google sign-in, account, the order desk, emails, notifications | [phases/4-people-and-messages.md](phases/4-people-and-messages.md) | Google sign-in details |
 | **5 Figures and team** | Dashboard, exports, team | [phases/5-figures-and-team.md](phases/5-figures-and-team.md) | |
 | **6 Hardening** | Proof that it is fast, safe and usable by everyone. A guide for the owner | [phases/6-hardening.md](phases/6-hardening.md) | Someone who reads the Arabic aloud |
@@ -99,7 +99,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 ## When to ask the client
 
-**Already decided, do not ask again:** the look in both modes (approved 2026-12-28), six items with four boxes on the landing page, the simple cart, the technology, the order of work, the reviewer. Assumptions are listed in [PRD 6](PRD.md#6-assumptions); build them as written.
+**Already decided, do not ask again:** the look in both modes (approved 2026-12-28), six boxes of 15 pieces with four of them on the landing page, delivery or pickup, at least 24 hours ahead, the simple cart, the technology, the order of work, the reviewer. Assumptions are listed in [PRD 6](PRD.md#6-assumptions); build them as written.
 
 **Ask first, one clear question with a recommendation:** at every gate · before the first commit, and before anything is pushed anywhere · before installing or downloading something that is not in the starter · before deleting or changing files we did not create · when a requirement is wrong or two contradict each other.
 
@@ -125,6 +125,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-08 | Photo service and photo address · 2026-12-28 | FR-AMN-09, NFR-PRF-04 | M | 2× |
 | [x] | P0-09 | Sample data · 2026-12-28 | | M | 1× |
 | [x] | P0-10 | The list of six · 2026-12-28 | | S | 1× |
+| [ ] | P0-14 | One box of 15, pickup, 24 hours: the data and the contracts. *New rules of the client, 2026-12-28* | BR-30, 31 | M | 2× |
 | [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
 | [~] | P0-12 | Reviewer tried out, two old skills adapted. *The skills are adapted (2026-12-28). The reviewer on the whole phase comes after P0-11* | NFR-MNT-02, NFR-REL-06 | S | – |
 | [ ] | P0-13 | Phase review, gate 0, hand over | NFR-MNT-04 | S | phase |
@@ -141,7 +142,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [ ] | P1-06 | Frame of the shop: header, phone menu, footer | FR-LNG-02 to 07 | L | 1× |
 | [ ] | P1-07 | Page changes, focus, not found, error, offline | NFR-UX-07 | M | 1× |
 | [ ] | P1-08 | Home stage: four boxes that take turns | FR-HOM-02, 03, BR-17 | L | 1× |
-| [ ] | P1-09 | One chocolate: stage, photos, sizes, price | FR-ITM-01, 02 | M | 1× |
+| [ ] | P1-09 | One chocolate: stage, photos, price | FR-ITM-01, 02 | M | 1× |
 | [ ] | P1-10 | Checking tools | NFR-A11-05, NFR-UX-08 | M | 1× |
 | [ ] | P1-11 | Frame of the admin | FR-ADM-02, 03, 05, 06 | M | 1× |
 | [ ] | P1-12 | Icon, manifest, picture for shared links | | S | 1× |
@@ -154,7 +155,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
 | [ ] | P2A-01 | Rule: totals | BR-02 to 07 | M | 2× |
-| [ ] | P2A-02 | Rule: delivery times | BR-11 | M | 1× |
+| [ ] | P2A-02 | Rule: times, never earlier than 24 hours | BR-11 | M | 2× |
 | [ ] | P2A-03 | Rules: codes and statuses | BR-15, FR-DSC-03 | S | 1× |
 | [ ] | P2B-01 | Query of the shop: order, notes, offers | BR-18 to 22, BR-28 | M | 1× |
 | [ ] | P2B-02 | Grid with live tiles, "From our kitchen to your door" | FR-HOM-04 to 06 | M | 1× |
@@ -164,7 +165,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [ ] | P2C-01 | Team sign-in and roles | FR-ADM-01, NFR-SEC-01 | L | 2× |
 | [ ] | P2C-02 | The access test | NFR-SEC-01 | M | 2× |
 | [ ] | P2C-03 | List of chocolates, remove and restore | FR-AMN-01, 06 | S | 1× |
-| [ ] | P2C-04 | Editor: texts, sizes, prices, places | FR-AMN-02, 03, 08, 10, 11 | L | 2× |
+| [ ] | P2C-04 | Editor: texts, price, stock, places | FR-AMN-02, 03, 08, 10, 11 | L | 2× |
 | [ ] | P2C-05 | Editor: photos | FR-AMN-04, 05, 09 | L | 2× |
 | [ ] | P2C-06 | Stock on one page | FR-AST-01 to 04 | M | 2× |
 | [ ] | P2-01 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
@@ -175,20 +176,20 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
 | [ ] | P3A-01 | Quote | FR-CRT-05, 06, BR-13 | M | 2× |
-| [ ] | P3A-02 | Place an order | BR-08, 14, 16, 23, 25 to 27, FR-PAY-01 | L | 2× |
+| [ ] | P3A-02 | Place an order, delivery or pickup | BR-08, 11, 14, 16, 23, 25 to 27, 31, FR-PAY-01 | L | 2× |
 | [ ] | P3A-03 | Many at the same moment | NFR-SCL-02, NFR-REL-01, FR-DSC-05 | M | 2× |
 | [ ] | P3A-04 | Change a status, cancel | BR-09, 10, 15, 29 | M | 2× |
 | [ ] | P3A-05 | Payment and the minute timer | FR-PAY-03, 04, NFR-SEC-02 | L | 2× |
 | [ ] | P3A-06 | Limits against misuse | NFR-SEC-03 | S | 2× |
 | [ ] | P3A-07 | Sample orders and first load test | NFR-PRF-02, NFR-SCL-03 | M | 1× |
 | [ ] | P3B-01 | Cart | FR-CRT-01 to 09 | L | 1× |
-| [ ] | P3B-02 | Checkout: the four questions | FR-CHK-01 to 06, NFR-PRV-01 | L | 1× |
+| [ ] | P3B-02 | Checkout: delivery or pickup, and the four questions | FR-CHK-01 to 06, 16, NFR-PRV-01 | L | 1× |
 | [ ] | P3B-03 | Checkout: code, amounts, placing the order | FR-CHK-07, 08, 10 to 15, FR-DSC-01, 03, 04 | L | 2× |
 | [ ] | P3B-04 | Card page | FR-PAY-02, 03, 05, 06 | M | 2× |
 | [ ] | P3B-05 | Order page and receipt | FR-ORD-01 to 03, 05, 06, 08, BR-07 | L | 2× |
 | [ ] | P3B-06 | Find my order, running order on the home stage | FR-ORD-04, FR-HOM-01 | S | 2× |
 | [ ] | P3C-01 | Discount codes in the admin | FR-ADC-01, 02 | M | 1× |
-| [ ] | P3C-02 | Settings | FR-ASE-01 to 05 | L | 1× |
+| [ ] | P3C-02 | Settings | FR-ASE-01 to 05, 07 | L | 1× |
 | [ ] | P3-01 | The whole way, tested in a browser | NFR-UX-06 | M | 1× |
 | [ ] | P3-02 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
 | [ ] | P3-03 | Phase review, security review, gate 3, hand over | NFR-SEC-03 | M | phase |
@@ -204,7 +205,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [ ] | P4A-05 | The shop knows its customers | FR-CHK-09, FR-DSC-02, FR-HOM-08, FR-ACC-02, FR-ORD-07 | M | 2× |
 | [ ] | P4B-01 | Order desk: list and new orders | FR-AOR-01, 05 | L | 1× |
 | [ ] | P4B-02 | Order desk: one order | FR-AOR-02 to 04, 07, 08, 11 | L | 2× |
-| [ ] | P4B-03 | Edit the delivery | FR-AOR-09, FR-ORD-08 | M | 2× |
+| [ ] | P4B-03 | Edit the details | FR-AOR-09, FR-ORD-08 | M | 2× |
 | [ ] | P4B-04 | Slip and preparation list | FR-AOR-06, 10 | M | 1× |
 | [ ] | P4B-05 | Clients | FR-ACL-01 to 03 | M | 2× |
 | [ ] | P4C-01 | The emails | FR-NTF-01 | L | 1× |

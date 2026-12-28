@@ -1,6 +1,6 @@
 {
   "metaTitle": "Handmade chocolate, delivered",
-  "metaText": "Boxes of handmade chocolate, delivered in the UAE today or on the day you choose.",
+  "metaText": "Boxes of handmade chocolate, delivered in the UAE on the day you choose.",
   "see": "See it",
   "turns": {
     "label": "Our boxes",
@@ -30,8 +30,9 @@
   "empty": "We are filling the shelves.",
   "who": {
     "title": "From our kitchen to your door",
-    "places": "We only deliver. Every box is packed for you and brought to your door in {places}.",
+    "places": "Every box holds {pieces} pieces. We pack it for you and bring it to your door in {places}.",
     "fee": "Delivery costs <price></price>. With {count} items or more it is free.",
-    "free": "Delivery is free."
+    "free": "Delivery is free.",
+    "pickup": "You can also pick up your order at our branch, without a fee."
   }
 }

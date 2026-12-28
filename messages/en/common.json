@@ -39,6 +39,7 @@
     "copyLink": "Copy link",
     "copied": "Copied",
     "call": "Call us",
+    "map": "Open the map",
     "seeAll": "See all chocolates",
     "working": "One moment"
   },
@@ -65,6 +66,8 @@
   "loading": "Loading",
   "offline": "You are offline. Everything you typed is safe.",
   "when": {
+    "ahead": "Delivery takes at least {hours, plural, one {# hour} other {# hours}}.",
+    "aheadPickup": "We need at least {hours, plural, one {# hour} other {# hours}} to prepare your order.",
     "today": "today",
     "tomorrow": "tomorrow",
     "onDay": "on {date}",

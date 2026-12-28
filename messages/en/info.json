@@ -3,11 +3,14 @@
     "title": "About us",
     "delivery": "Delivery",
     "places": "We deliver to",
+    "ahead": "Order ahead",
+    "aheadBy": "at least {hours, plural, one {# hour} other {# hours}}",
     "fee": "Fee",
     "free": "Free delivery",
     "freeFrom": "with {count} items or more",
     "times": "Times",
     "every": "{from} to {to}, every day",
+    "pickup": "Pickup",
     "cool": "The box travels in a cool bag and reaches you at 18 °C.",
     "talk": "Talk to us"
   },
@@ -17,9 +20,9 @@
     "h1": "Changing your mind",
     "p1": "You can cancel an order on its page until we start preparing it. If you paid by card, we give the full amount back.",
     "h2": "If something is wrong",
-    "p2": "Send us a photo on the day of delivery. We replace the box or give your money back.",
+    "p2": "Send us a photo on the day you receive it. We replace the box or give your money back.",
     "h3": "What we cannot take back",
-    "p3": "Chocolate is food. Once it was delivered in good condition we cannot sell it again, so we cannot take it back."
+    "p3": "Chocolate is food. Once you have received it in good condition we cannot sell it again, so we cannot take it back."
   },
   "privacy": {
     "title": "Privacy",
@@ -36,8 +39,8 @@
     "title": "Terms",
     "h1": "Your order",
     "p1": "An order counts once we confirm it by email. Prices are in UAE dirhams.",
-    "h2": "Delivery",
-    "p2": "We deliver at the time you choose. If nobody is there, the driver calls you.",
+    "h2": "Delivery and pickup",
+    "p2": "We deliver at the time you choose. If nobody is there, the driver calls you. If you chose pickup, your order waits for you at our branch.",
     "h3": "Allergies",
     "p3": "Every chocolate lists what it contains. All are made in one kitchen that works with milk, nuts and soy."
   }

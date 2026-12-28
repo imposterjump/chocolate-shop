@@ -6,22 +6,29 @@
   "hide": "Hide",
   "onPlaque": "On the plaque: {text}",
   "onCard": "On the card: {text}",
+  "way": {
+    "title": "Delivery or pickup?",
+    "delivery": "Delivery",
+    "pickup": "Pickup"
+  },
   "when": {
     "title": "When should it arrive?",
-    "asap": "As soon as possible",
+    "titlePickup": "When will you pick it up?",
+    "first": "The earliest time",
     "pick": "Choose a day and time",
     "day": "Day",
     "time": "Time",
     "another": "Another date",
     "full": "Full",
     "closed": "Closed",
-    "tooLate": "Too late",
-    "todayOver": "Today is over. The next possible delivery is {when}.",
+    "tooSoon": "Too soon",
     "earlier": "Earlier month",
     "later": "Later month"
   },
   "where": {
     "title": "Where should it go?",
+    "titlePickup": "Where to find us",
+    "bring": "Your order number is enough. Somebody else can pick it up for you too.",
     "emirate": "Emirate",
     "area": "Area",
     "line": "Street, building and flat",
@@ -40,6 +47,7 @@
   "how": {
     "title": "Payment",
     "cash": "Cash on delivery",
+    "cashPickup": "Cash at the branch",
     "card": "Card",
     "cashOther": "The person receiving it will be asked to pay."
   },
@@ -80,7 +88,7 @@
     "cvc": "Security code",
     "owner": "Name on the card",
     "pay": "Pay",
-    "cash": "Pay cash on delivery instead",
+    "cash": "Pay in cash instead",
     "change": "Change order",
     "declined": "Your bank declined the card. Nothing was charged.",
     "another": "Try another card",

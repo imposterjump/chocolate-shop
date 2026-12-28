@@ -157,18 +157,18 @@ Home                One chocolate       Cart                Checkout
 │ =   LAYL  Cart│   │ =   LAYL  Cart│   │ =   LAYL  Cart│   │ Back    LAYL  │
 │The Evening Box│   │               │   │┌─────────────┐│   │ Checkout      │
 │  one sentence │   │     piece     │   ││Your cart   X││   │ 2 items   Show│
-│               │   │    ○  ○  ○    │   ││2 more and …_││   │               │
-│               │   │┌─────────────┐│   ││▫ name    165││   │ When should   │
-│     box       │   ││ Name        ││   ││  size   −1+ ││   │ it arrive?    │
-│               │   ││ [9][16][25] ││   ││▫ name     54││   │ ◉ As soon as… │
-│┌─────────────┐│   ││ Earliest …  ││   ││▫ name    108││   │ ○ A day and … │
-││━━ ── ── ── ⏸││   ││ Make a gift+││   ││▫ name     95││   │               │
-││ from 95[See]││   │├─────────────┤│   │├─────────────┤│   ├───────────────┤
-│└─────────────┘│   ││− 1 +[Add 95]││   ││422[Checkout]││   │ 259 [Place…]  │
+│               │   │    ○  ○  ○    │   ││1 more and …_││   │[Delivery 30  ]│
+│               │   │┌─────────────┐│   ││▫ name    175││   │[Pickup   Free]│
+│     box       │   ││ Name        ││   ││  ribbon −1+ ││   │ When should   │
+│               │   ││15 pieces 165││   ││▫ name    140││   │ it arrive?    │
+│┌─────────────┐│   ││ 24 hours …  ││   ││         −1+ ││   │ ◉ Tomorrow …  │
+││━━ ── ── ── ⏸││   ││ Make a gift+││   ││▫ name    155││   │ ○ A day and … │
+││ 165   [See] ││   │├─────────────┤│   │├─────────────┤│   ├───────────────┤
+│└─────────────┘│   ││−1+ [Add 165]││   ││500[Checkout]││   │ 353 [Place…]  │
 └───────────────┘   └┴─────────────┴┘   └┴─────────────┴┘   └───────────────┘
 ```
 
-- **The One Bar Rule.** The next step always waits in the same place: a bar at the lower edge, in reach of the thumb. Home: price and "See it". Item: quantity and "Add to cart 95". Cart: total and "Checkout". Checkout: total and "Place order". Card: total and "Pay".
+- **The One Bar Rule.** The next step always waits in the same place: a bar at the lower edge, in reach of the thumb. Home: price and "See it". Item: quantity and "Add to cart 165". Cart: total and "Checkout". Checkout: total and "Place order". Card: total and "Pay".
 - **The First Screen Rule.** Before anything is scrolled, a page answers its first question. The piece takes the space that is left, never the other way round.
 - **The Items First Rule.** In the cart the items are the page. Four rows must be visible at 390 × 664. Amounts are explained once, at checkout, not in the cart.
 - **Real sizes.** A phone with 390 × 844 points shows only 390 × 664 of a page while the browser's own bars are visible. Design for 390 × 664 and 360 × 600. Use `svh`, never `vh`.
@@ -200,7 +200,7 @@ Hero (home)                     Item, welcome, order            Cart
 
 | Width | Changes |
 |---|---|
-| up to 599 px | **The starting point.** One column. The slab stands on the lower part of the stage, 8 px from the edges. Grid with 2 columns, sizes side by side, days in 3 and times in 2 columns. Header: menu, wordmark, cart. The four boxes are lines without names |
+| up to 599 px | **The starting point.** One column. The slab stands on the lower part of the stage, 8 px from the edges. Grid with 2 columns, delivery and pickup side by side, days in 3 and times in 2 columns. Header: menu, wordmark, cart. The four boxes are lines without names |
 | 600 to 900 px | The same with more room |
 | 901 to 1199 px | Slab beside the piece, at least 400 px wide. Grid with 3 columns |
 | 1200 px and more | Full layout, the names of the boxes stand above their lines |
@@ -488,9 +488,10 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - The component is always left-to-right. To push it to the end of a row, let the label next to it grow (`flex: 1`). A logical margin on the price itself goes the wrong way in Arabic.
 - The official shape is `<symbol id="dh">` in the preview. No font contains it, so `components/ui/drawings.tsx` draws it once per page and `Icon` points at it.
 
-### Option rows (size, extras, payment)
+### Option rows (delivery or pickup, extras, payment)
 - Full-width rows of 54 px, separated by thin lines. Control, label, price at the end. The whole row can be pressed.
-- **Sizes on phones** stand side by side instead: name above price, at least 78 px wide and 66 px high, two and two if there are four. Selected: a 2 px border and a slightly lighter pane (`lift`).
+- **Delivery or pickup on phones** stands side by side instead: name above price, at least 78 px wide and 66 px high. Selected: a 2 px border and a slightly lighter pane (`lift`). This is the look the approved preview gave to sizes.
+- **A row without a control** is a line that only says something: "A box of 15 pieces" and its price.
 - An extra that needs a text opens its field directly under the row. Nothing paid is ever preselected.
 
 ### Folded parts
@@ -515,7 +516,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 
 ### Choice cells
 Days, times, emirates.
-- Days in 6 columns, on phones 3. Times in 4, on phones 2. Emirates in 3 or 4, on phones 2 or 3, whatever leaves no hole. Selected: filled with the button colour. Not available: tile colour, no border, one word under it: Full, Closed, Too late.
+- Days in 6 columns, on phones 3. Times in 4, on phones 2. Emirates in 3 or 4, on phones 2 or 3, whatever leaves no hole. Selected: filled with the button colour. Not available: tile colour, no border, one word under it: Full, Closed, Too soon.
 - "Another date" opens a calendar of one month in a dialog, on phones from the lower edge: 7 columns with cells of at least 44 px, the week starts on Monday, days that cannot be chosen are muted. Built from our own cells, no date picker package.
 
 ### Quantity
@@ -570,7 +571,7 @@ Days, times, emirates.
 
 The look stands or falls with the photos. This list goes to the photographer.
 
-1. One box or one chocolate per photo, nothing else in it.
+1. One box or one chocolate per photo, nothing else in it. An open box shows **all its 15 pieces**: people count.
 2. Camera about 30 degrees above the table, straight in front, the same for all photos.
 3. Soft light from above and slightly left, no hard flash.
 4. Delivered as PNG or WebP with a **transparent background**, soft shadow kept if possible, at least 2000 px wide.

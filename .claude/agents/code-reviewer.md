@@ -116,9 +116,9 @@ VERDICT: PASS | CHANGES
 Task P3A-02, round 1. 7 files read. npm run check: green, 214 tests.
 
 MUST
-1. src/server/services/orders.ts:88  Two lines with the same size are checked one by one, so 3 + 3 pass with 5 in stock.
+1. src/server/services/orders.ts:88  Two lines with the same item are checked one by one, so 3 + 3 pass with 5 in stock.
    Why it matters: oversells, and the transaction fails later with an unreadable error.
-   Fix: add up quantities per sizeId before the loop (ARCHITECTURE 7.4, step 4.2). Test: T14.
+   Fix: add up quantities per productId before the loop (ARCHITECTURE 7.4, step 4.2). Test: T14.
 
 SHOULD
 2. src/lib/order-builder.ts  The class has one caller and holds no state.

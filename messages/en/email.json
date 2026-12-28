@@ -4,6 +4,7 @@
   "received": {
     "subject": "We have your order {number}",
     "text": "Thank you. Your order arrives {when}.",
+    "textPickup": "Thank you. You can pick up your order {when}.",
     "button": "See your order"
   },
   "way": {
@@ -12,24 +13,37 @@
     "cash": "Please have {total} ready in cash.",
     "button": "See your order"
   },
+  "ready": {
+    "subject": "Your order {number} is ready",
+    "text": "Your chocolates are waiting for you at our branch.",
+    "cash": "Please pay {total} there in cash.",
+    "button": "See your order"
+  },
   "delivered": {
     "subject": "Your order {number} was delivered",
     "text": "We hope you enjoy every piece.",
     "button": "Order it again"
   },
+  "pickedUp": {
+    "subject": "Your order {number} was picked up",
+    "text": "We hope you enjoy every piece.",
+    "button": "Order it again"
+  },
   "cancelled": {
     "subject": "Your order {number} was cancelled",
-    "text": "Nothing will be delivered.",
+    "text": "You do not need to do anything.",
     "paid": "We will give your money back.",
     "button": "See your order"
   },
   "time": {
     "subject": "Your order {number} has a new time",
     "text": "Your order now arrives {when}.",
+    "textPickup": "You can now pick up your order {when}.",
     "button": "See your order"
   },
   "team": {
     "subject": "New order {number}, {when}, {total}",
+    "subjectPickup": "New order {number} for pickup, {when}, {total}",
     "text": "A new order has arrived.",
     "button": "Open the order",
     "cancelled": "Order {number} was cancelled by the customer"

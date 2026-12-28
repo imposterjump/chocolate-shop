@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-28, after P1-05 and the change to AVIF photos.*
+*Last update: 2026-12-28, after the client's three new rules were written into the plan.*
 
 ---
 
@@ -21,17 +21,26 @@ The state right now, for whoever continues. **Brought up to date with every task
 | | |
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
+| **What changed last** | The client's message of 2026-12-28, see below. It is in all documents, not yet in the code |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
 | How to build each task, step by step | [phases/](phases/), now [1-the-look.md](phases/1-the-look.md) |
 | The approved look | [design/preview.html](design/preview.html) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."* · *"there should be a database that supports deploying on a server in case we wanted to switch"* · *"the most important users that will use the app is phone users, so make sure you handle that first and then all the other screens, this web app should work with all kind of devices and screens"*
 
+### Three new rules, 2026-12-28
+
+1. **All boxes have the same size, 15 pieces.** One price, one stock, nothing to choose (`BR-30`).
+2. **Pickup at the branch, without a fee** (`BR-31`). The first question of the checkout, only when the owner has switched it on.
+3. **Never earlier than 24 hours after ordering** (`BR-11`). Said on the chocolate's page and in the checkout, and checked by the server when the order is placed.
+
+They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files and in the texts of both languages. **The code still has the old rules until P0-14 is done.** The approved preview is older too: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
+
 ---
 
 ## Next step
 
-**[P1-06](phases/1-the-look.md#p1-06--frame-of-the-shop)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
+**[P0-14](phases/0-foundation.md#p0-14--one-box-of-15-pickup-24-hours-ahead)**: the three new rules in the database and the contracts. Then [P1-06](phases/1-the-look.md#p1-06--frame-of-the-shop) and the rest of [Phase 1](phases/1-the-look.md) in order.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -74,7 +83,8 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 ## Decided. Do not ask, do not change
 
 - The look in both modes. Pages can become simpler, not different. The client said *"there is still some things that will need to be removed"*: ask at gate 1 what.
-- Six items: four boxes that take turns on the landing page, two small packs. No categories, no search.
+- Six items, each a box of 15 pieces. Four of them take turns on the landing page. No sizes, no categories, no search.
+- Delivery or pickup without a fee, never earlier than 24 hours after ordering.
 - The cart: rows and one total.
 - The technology and its exact versions. The order of the tasks. The reviewer after every task, one or two rounds.
 - All rules in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), also those marked as assumptions.
@@ -84,17 +94,19 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## Open questions for the client
 
-None of them stops Phase 0, 1 or 2. **Ask the first three when Phase 3 begins.** No answer: build what stands in REQUIREMENTS.
+None of them stops Phase 0, 1 or 2. The first two were asked on 2026-12-28. **Ask again when Phase 3 begins,** together with 3 to 5. No answer: build what stands in REQUIREMENTS.
 
 | # | Question | Our suggestion | Needed before |
 |--:|---|---|---|
-| 1 | A box counts as one item, so a box for 240 pays for delivery while four small packs for 216 do not. Should an order from 200 AED travel for free too? | Yes, add it. **Not built until they say yes** | Phase 3 |
-| 2 | A discount code reduces the chocolates, not the 30 AED for delivery. Good? | Yes | Phase 3 |
-| 3 | Customers can cancel by themselves until preparation starts. Good? | Yes | Phase 3 |
-| 4 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
-| 5 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
-| 6 | The real name, logo, six items and photos | Placeholders until then | Phase 7 |
-| 7 | The address of the GitHub repository, and whether it is private. `CLAUDE.md` and the folder `.claude` are part of the project, so everybody who can open the repository sees them. Keep them in, or leave them out? | Private, and keep them in: the next agent needs them | Before the first upload |
+| 1 | Is there one branch for pickup, or several? | One. Built for one, several would be more work | Phase 3 |
+| 2 | May a pickup be earlier than 24 hours after ordering? | 24 hours like a delivery, until they say otherwise. It is one number in the settings | Phase 3 |
+| 3 | A discount code reduces the chocolates, not the 30 AED for delivery. Good? | Yes | Phase 3 |
+| 4 | Customers can cancel by themselves until preparation starts. Good? | Yes | Phase 3 |
+| 5 | The address of the branch in both languages. Can people come at the same times as the deliveries, 10 am to 10 pm? | An invented address until then, and yes | Phase 4 |
+| 6 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
+| 7 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
+| 8 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
+| 9 | The address of the GitHub repository, and whether it is private. `CLAUDE.md` and the folder `.claude` are part of the project, so everybody who can open the repository sees them. Keep them in, or leave them out? | Private, and keep them in: the next agent needs them | Before the first upload |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 

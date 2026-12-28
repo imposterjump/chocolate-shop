@@ -4,6 +4,7 @@
   "received": {
     "subject": "استلمنا طلبك رقم {number}",
     "text": "شكرًا لك. يصلك طلبك {when}.",
+    "textPickup": "شكرًا لك. يمكنك استلام طلبك {when}.",
     "button": "عرض الطلب"
   },
   "way": {
@@ -12,24 +13,37 @@
     "cash": "جهّز من فضلك {total} نقدًا.",
     "button": "عرض الطلب"
   },
+  "ready": {
+    "subject": "طلبك رقم {number} جاهز للاستلام",
+    "text": "الشوكولاتة بانتظارك في الفرع.",
+    "cash": "المبلغ المطلوب هناك {total} نقدًا.",
+    "button": "عرض الطلب"
+  },
   "delivered": {
     "subject": "تم توصيل طلبك رقم {number}",
     "text": "نتمنى أن تستمتع بكل حبة.",
     "button": "اطلبها مجددًا"
   },
+  "pickedUp": {
+    "subject": "تم استلام طلبك رقم {number}",
+    "text": "نتمنى أن تستمتع بكل حبة.",
+    "button": "اطلبها مجددًا"
+  },
   "cancelled": {
     "subject": "أُلغي طلبك رقم {number}",
-    "text": "لن نوصل هذا الطلب.",
+    "text": "لا يلزمك فعل أي شيء.",
     "paid": "سنعيد إليك المبلغ.",
     "button": "عرض الطلب"
   },
   "time": {
     "subject": "موعد جديد لطلبك رقم {number}",
     "text": "يصلك طلبك الآن {when}.",
+    "textPickup": "يمكنك استلام طلبك {when}.",
     "button": "عرض الطلب"
   },
   "team": {
     "subject": "طلب جديد رقم {number}، {when}، {total}",
+    "subjectPickup": "طلب استلام جديد رقم {number}، {when}، {total}",
     "text": "وصل طلب جديد.",
     "button": "فتح الطلب",
     "cancelled": "ألغى العميل الطلب رقم {number}"

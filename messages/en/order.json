@@ -5,20 +5,28 @@
     "NEW": "We have your order",
     "PREPARING": "We are preparing your order",
     "OUT_FOR_DELIVERY": "Your chocolates are on the way",
+    "READY": "Your chocolates are ready for you",
     "DELIVERED": "Enjoy them",
+    "PICKED_UP": "Enjoy them",
     "CANCELLED": "This order was cancelled"
   },
   "step": {
     "NEW": "Received",
     "PREPARING": "Being prepared",
     "OUT_FOR_DELIVERY": "On the way",
-    "DELIVERED": "Delivered"
+    "READY": "Ready for you",
+    "DELIVERED": "Delivered",
+    "PICKED_UP": "Picked up"
   },
   "thanks": "Thank you, {name}",
   "thanksText": "We have your order. It arrives {when}.",
+  "thanksTextPickup": "We have your order. You can pick it up {when}.",
   "arrives": "It arrives {when}.",
+  "arrivesPickup": "You can pick it up {when}.",
   "delivered": "Delivered on {date}.",
+  "deliveredPickup": "Picked up on {date}.",
   "timeChanged": "The time has changed. Your order now arrives {when}.",
+  "timeChangedPickup": "The time has changed. You can now pick up your order {when}.",
   "late": "Your order is taking longer than planned. We are on it.",
   "finish": "Finish paying",
   "finishUntil": "Your chocolates are held until {time}.",
@@ -27,6 +35,7 @@
   "paidTooLate": "Your payment arrived, but the last box was already gone. We will give your money back.",
   "notify": {
     "ask": "Tell me when it leaves",
+    "askPickup": "Tell me when it is ready",
     "on": "We will tell you on this device.",
     "denied": "Your browser does not allow notifications. We will email you instead.",
     "iphone": "On an iPhone, tap Share, then “Add to Home Screen”, and open the shop from there. We will email you in any case."
@@ -34,8 +43,10 @@
   "yours": "Your order",
   "print": "Print receipt",
   "to": "Delivering to",
+  "toPickup": "Pick it up at",
   "pay": {
     "cash": "Cash on delivery",
+    "cashPickup": "Cash at the branch",
     "card": "Paid by card",
     "open": "Card, not paid yet"
   },

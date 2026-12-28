@@ -1,7 +1,7 @@
 # Phase 2: The range
 
 **Goal:** everything around the six chocolates works, on both sides. Customers look around, the owner manages.
-**Afterwards one can see:** the complete home page and item page with notes, offers, gift options and delivery time. The owner signs in, changes a price, a photo or the stock, and the shop shows it.
+**Afterwards one can see:** the complete home page and item page with notes, offers, gift options and the earliest time for a delivery. The owner signs in, changes a price, a photo or the stock, and the shop shows it.
 **Read first:** [REQUIREMENTS 2](../REQUIREMENTS.md#2-business-rules) with the worked examples, [ARCHITECTURE](../ARCHITECTURE.md) 5, 7.1, 7.3, 7.5, 7.6, 7.7, 8, 10, [PAGES 3.1 to 3.3, 3.11](../PAGES.md#3-shop), [4.1, 4.4, 4.6](../PAGES.md#4-admin).
 **Order:** 2A, 2B, 2C, then the loops. 2A has no screens and is needed by everything later.
 
@@ -18,42 +18,42 @@ All in `src/server/rules`. No database, no clock, no `next`, no `async`. Input a
 **File:** `rules/totals.ts`, `tests/unit/totals.test.ts`
 
 1. `calculateTotals(input: PricingInput): Totals`, exactly as in [ARCHITECTURE 7.1](../ARCHITECTURE.md#71-totals). About 25 lines.
-2. **Tests:** all ten worked examples of REQUIREMENTS 2, written as a table with the same names, so that both can be compared by eye.
-3. More tests: empty cart (everything 0, also delivery) · 100% off · fixed amount larger than the goods · percent with a maximum · rounding exactly in the middle (`22.875` → `23.00`) · no tax number (`vatRateBps: 0`) · free from 1 item · fee 0.
+2. **Tests:** all twelve worked examples of REQUIREMENTS 2, written as a table with the same names, so that both can be compared by eye.
+3. More tests: empty cart (everything 0, also delivery) · 100% off · fixed amount larger than the goods · percent with a maximum · rounding exactly in the middle (`22.875` → `23.00`) · no tax number (`vatRateBps: 0`) · free from 1 item · fee 0, which is also how a pickup is calculated.
 4. **2,000 random carts** from a fixed seed (a few lines, no package): total = subtotal − discount + delivery · discount between 0 and subtotal · everything divisible by 25 except VAT · `itemsUntilFree` is 0 exactly when delivery is 0 · nobody pays less for more of the same item, apart from the delivery that falls away.
 
 **Commit:** `P2A-01 totals with all worked examples (BR-02 to 07)`
 
-### P2A-02 · Rule: delivery times
+### P2A-02 · Rule: times for delivery and pickup
 
-**File:** `rules/delivery.ts`, `tests/unit/delivery.test.ts` · **Read:** [ARCHITECTURE 7.3](../ARCHITECTURE.md#73-delivery-times)
+**File:** `rules/times.ts`, `tests/unit/times.test.ts` · **Read:** [ARCHITECTURE 7.3](../ARCHITECTURE.md#73-times-for-delivery-and-pickup)
 
-`listDeliveryTimes(input: DeliveryInput): DeliveryOptions`. `ready = asapMinutes ?? 120`. Windows sorted by start. Calculate in minutes of the Dubai day (`dubaiMinute`), not with `Date` differences.
+**This is the client's rule: never earlier than 24 hours after ordering.**
 
-**Tests**, with four windows 10–13, 13–16, 16–19, 19–22 and 120 minutes:
+`listTimes(input: TimesInput): Times`, the same for a delivery and for a pickup, only the input differs. Times of the day sorted by start. Each time becomes two moments with `atDubai`, and only moments are compared: then midnight and the end of the year need no rule of their own. A closed day keeps its times in the list, because the team may choose them all the same.
 
-| Now (Dubai) | As soon as possible | Today | `first` |
-|---|---|---|---|
-| 09:59 | no | all four | window 10–13 today |
-| 10:00 | by 12:00 | all four | as soon as possible |
-| 13:12 | by 15:15 (rounded up to 5) | 10–13 too late | as soon as possible |
-| 14:00 | by 16:00 | 13–16 still possible | as soon as possible |
-| 14:01 | by 16:05 | 13–16 too late | as soon as possible |
-| 20:00 | by 22:00 | only 19–22 | as soon as possible |
-| 20:01 | no | nothing | tomorrow 10–13 |
-| 00:00 | no | all four | window 10–13 today |
-| 13:00, today closed | no | closed | tomorrow 10–13 |
-| 13:00, tomorrow full, `asapMinutes` null, today closed | no | closed | the day after tomorrow |
-| no windows | no | no windows | `null` |
-| all 31 days closed | no | closed | `null` |
+**Tests**, on 28 December, with the times 10–13, 13–16, 16–19, 19–22 and 24 hours:
 
-Also: `maxOrders: 0` is always full · a day that is closed **and** has bookings is closed · 31 December to 1 January · the list has exactly 31 days.
+| Now (Dubai) | `first` |
+|---|---|
+| 00:00, 09:59 and 10:00 | 29 December, 10–13. **Exactly 24 hours is enough** |
+| 10:01 | 29 December, 13–16 |
+| 14:00 | 29 December, 16–19 |
+| 19:00 | 29 December, 19–22 |
+| 19:01 and 23:59 | 30 December, 10–13 |
+| 14:00, tomorrow closed | 30 December, 10–13 |
+| 14:00, tomorrow 16–19 full | 29 December, 19–22 |
+| 13:00, 2 hours ahead | 28 December, 16–19 |
+| 13:00, 0 hours ahead | 28 December, 13–16 |
+| no times, or all 31 days closed | `null` |
 
-`findWhen(options, when)` in the same file answers whether a chosen time is still possible: `null` or the error code `SLOT_UNAVAILABLE` or `SLOT_FULL`. The checkout and `placeOrder` both use it. For the team `teamMayChoose(day, window, now)`: true while the end of the window is still ahead and the day is at most 30 days away; full, closed and too late are only a hint there.
+Also: `maxOrders: 0` is always full · too soon **and** full says `TOO_SOON` · a day that is closed and has bookings is closed · a time that ends at midnight · 31 December to 1 January · the list has exactly 31 days and begins with today.
 
-`lateFrom(order)`, also here: with a window its **end** (`atDubai(day, windowEnd)`), as soon as possible: `dueAt`. **Tests:** an order for 4 to 7 pm is not late at 4:01, not at 6:59, but at 7:00 · as soon as possible by 3:15 is late at 3:15 · a window that ends at midnight.
+**`checkTime(times, when)`** answers whether a chosen time is still possible: `null`, or `SLOT_TOO_SOON`, `SLOT_FULL`, `SLOT_UNAVAILABLE`. The checkout and `placeOrder` both use it. **Tests: T15** (23 hours and 59 minutes: refused, exactly 24 hours: accepted) · yesterday, the 32nd day, a closed day and an id that does not exist are `SLOT_UNAVAILABLE`.
 
-**Commit:** `P2A-02 delivery times (BR-11)`
+**`teamMayChoose(times, when, now)`** for the admin: true while the end of the time is still ahead. Too soon, full and closed are only a hint there.
+
+**Commit:** `P2A-02 times, never earlier than 24 hours (BR-11)`
 
 ### P2A-03 · Rules: codes and statuses
 
@@ -75,7 +75,7 @@ Also: `maxOrders: 0` is always full · a day that is closed **and** has bookings
 
 **`nextStatus(status)`**: NEW → PREPARING → OUT_FOR_DELIVERY → DELIVERED → `null`. AWAITING_PAYMENT and CANCELLED → `null`.
 
-**`effectsOf(order, to)`** with `OrderFacts = { status, paymentMethod, paymentStatus, isLate }`. `isLate` = `now >= lateFrom(order)`, the service calculates it. Meaning of each effect: [ARCHITECTURE 7.5](../ARCHITECTURE.md#75-changing-a-status).
+**`effectsOf(order, to)`** with `OrderFacts = { status, paymentMethod, paymentStatus, isLate }`. `isLate` = `dueUntil <= now`, the service calculates it: an order for 4 to 7 pm is not late at 6:59, but at 7:00. Meaning of each effect: [ARCHITECTURE 7.5](../ARCHITECTURE.md#75-changing-a-status).
 
 | From → to | stock | payment | becomesCash | needsNewTime | tellByDefault |
 |---|---|---|:-:|:-:|:-:|
@@ -104,11 +104,11 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 
 **Files:** `server/queries/shop.ts`, `rules/shop.ts`, `components/shop/refresh.tsx` · **Read:** [ARCHITECTURE 7.7](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page), `BR-17` to `BR-22`, `BR-28`
 
-1. `getShop()` and `rules/shop.ts` exist since P1-08. Everything else is sorting in memory by more pure functions there: `gridOrder`, `noteFor(item, now, mostOrderedId)`, `offerOf(item)` ("from" is the lowest price of an available size; if none is available, of all).
+1. `getShop()` and `rules/shop.ts` exist since P1-08. Everything else is sorting in memory by more pure functions there: `gridOrder`, `noteFor(item, now, mostOrderedId)`. The old price of an offer (`oldPriceOf`) exists since P1-09.
 2. `mostOrderedId(now)`: one SQL sum over `OrderItem` joined with `Order` of the last 30 days without `CANCELLED` and `AWAITING_PAYMENT`, highest quantity, remembered 10 minutes in the module. No orders: `null`.
 3. **`Refresh`** (client, no output): `router.refresh()` every 30 s while the page is visible, and when it becomes visible again after more than 30 s. Used on home and item.
 
-**Tests:** order with and without places · each note alone and the priority between two · "Only 3 left" with several sizes · day 14 and day 15 for "New" · old price equal or lower: no offer · equal sales: the older item.
+**Tests:** order with and without places · each note alone and the priority between two · "Only 3 left" at the warning level and one above it · day 14 and day 15 for "New" · old price equal or lower: no offer · equal sales: the older item.
 **Commit:** `P2B-01 order, notes and offers (BR-18 to 22, 28)`
 
 ### P2B-02 · Grid and "From our kitchen to your door"
@@ -118,7 +118,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 1. Section `id="all"` with `scroll-margin-top` for the header. Three columns, phones two.
 2. **Tile** (server): ground `<canvas>`, piece, `h3` with a link over the whole tile, price, note.
 3. **`LiveTiles`** (client, one for the whole grid): mouse and focus by `:hover` and `:focus-within`; on touch one `IntersectionObserver` with `rootMargin: '-45% 0px'` marks the row in the middle. Only marked tiles are painted.
-4. **Who we are:** places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything.
+4. **Who we are:** places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything. `home.who.pickup` when the shop offers it.
 5. The states of the table in PAGES 3.1.
 
 **Edge cases:** five items (the empty place stays plain) · one item · all sold out · names of two lines (tiles of a row stay equally high) · an item without photo between others · seven emirates in one sentence.
@@ -126,32 +126,32 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 
 ### P2B-03 · One chocolate, complete
 
-**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque}.tsx`, `queries/delivery.ts`, `queries/extras.ts`
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque}.tsx`, `queries/times.ts`, `queries/extras.ts`
 
-1. **`getDeliveryOptions(now)`**: settings, windows, and one `groupBy` of booked orders per day and window for the next 31 days (not cancelled, only `SCHEDULED`), then `listDeliveryTimes`.
-2. **Earliest delivery:** `item.early` with `whenText`. None: `item.noDelivery` with the phone number, the button stays away.
+1. **`getTimes(now): Promise<{ delivery: Times; pickup: Times | null }>`**: settings, times of the day, and one `groupBy` of booked deliveries by `windowId` and `dueFrom` for the next 31 days (not cancelled, no pickups). Then `listTimes` once for each way. `pickup` is `null` when the shop does not offer it, and has neither bookings nor limits.
+2. **How long it takes:** `common.when.ahead` stands there since P1-09, behind it now `item.early` with `whenText`. No delivery possible: the earliest pickup with `common.when.aheadPickup`. Neither: `item.noDelivery` with the phone number, the button stays away.
 3. **Make it a gift** (`Fold`): name on the plaque (only `hasPlaque`), then each available extra. Ticked extra with a question: text field directly below.
 4. **Name on the plaque:** at most 20 characters counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. The plaque below shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
-5. **State of the form** in one reducer-free component: size, quantity, name, extras with texts. The price on the button = (size + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
+5. **State of the form** in one reducer-free component: quantity, name, extras with texts. The price on the button = (price + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
 6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`.
 7. **Contents:** `item.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
-8. **All sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
+8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
 9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid.
 
-**Edge cases:** the size sells out while the page is open (the refresh marks it; if it was selected, it stays selected, marked, and the button explains) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
+**Edge cases:** the box sells out while the page is open (the refresh says "Sold out" and shows what is ready) · the 24 hours move on while the page is open (the refresh says the new earliest time) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
 **Tests:** counting and cleaning of the name · price on the button for all combinations (unit) · browser: open the gift, type a name on a phone, the plaque is visible above the keyboard (`window.visualViewport`), the price changes.
 **Commit:** `P2B-03 one chocolate, complete (FR-ITM-03 to 09, BR-12, 13)`
 
 ### P2B-04 · About us and legal pages
 
-**Read:** [PAGES 3.11](../PAGES.md#311-about-us-and-legal-pages). One small component `TextPage` (title, blocks). About us: text from the settings, line breaks become paragraphs, never HTML. Delivery facts from the settings. Legal texts from `messages/*/info.json`, with `info.draft` as a visible line when `APP_ENV` is not `production`. Put the links into header, phone menu and footer (P1-06).
+**Read:** [PAGES 3.11](../PAGES.md#311-about-us-and-legal-pages). One small component `TextPage` (title, blocks). About us: text from the settings, line breaks become paragraphs, never HTML. Facts about delivery, the hours ahead (`info.about.ahead`) and, if it is offered, pickup with the address of the branch and "Open the map", all from the settings. The map link is `mapLink(address)` in `lib/map.ts`, which the checkout, the order page and the admin use later. Legal texts from `messages/*/info.json`, with `info.draft` as a visible line when `APP_ENV` is not `production`. Put the links into header, phone menu and footer (P1-06).
 **Commit:** `P2B-04 about us and legal pages (FR-HOM-07)`
 
 ### P2B-05 · Titles, sitemap, data for search engines
 
 1. `generateMetadata` on every page: title, description, `alternates.languages` with `en`, `ar`, `x-default`, canonical without query.
 2. `sitemap.ts` (home, items, about, legal, both languages, `lastModified` of items) and `robots.ts` (no admin, account, cart, checkout, orders, api). Outside production `robots.ts` forbids everything. **`export const dynamic = 'force-dynamic'` in both:** they lie outside `[locale]`, so Next.js would build them once, without settings, and the shop would stay forbidden for search engines for ever.
-3. Item page: JSON-LD `Product` with `offers` per size (price as `95.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`, with the nonce. This is the only allowed `dangerouslySetInnerHTML`; give it a `rule-ok` with the reason.
+3. Item page: JSON-LD `Product` with one offer (price as `165.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`, with the nonce. This is the only allowed `dangerouslySetInnerHTML`; give it a `rule-ok` with the reason.
 4. Pages with a secret link: `robots: { index: false }` and `referrer: 'no-referrer'`.
 
 **Tests:** an item name with `</script>` does not break the page · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt`, with `local` it does not.
@@ -199,12 +199,12 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 
 **Read:** [PAGES 4.6](../PAGES.md#46-chocolates--adminitems--owner). In the preview: `items`. **Files:** `app/[locale]/admin/(panel)/items/page.tsx`, `server/queries/items.ts`, `server/actions/admin/items.ts`
 
-Rows: photo, name, price ("from"), stock of all sizes, `admin.items.place`. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`.
+Rows: photo, name, price, stock, `admin.items.place`. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`.
 **Commit:** `P2C-03 list, remove, restore (FR-AMN-01, 06)`
 
-### P2C-04 · Editor: texts, sizes, prices, places
+### P2C-04 · Editor: texts, price, stock, places
 
-**Read:** [PAGES 4.6, One item](../PAGES.md#46-chocolates--adminitems--owner), [ARCHITECTURE 7.6](../ARCHITECTURE.md#76-editing-stock-and-items), `BR-01`, `BR-17`, `BR-22`, `BR-28`. In the preview: `editor`. **Files:** `items/new`, `items/[id]`, `components/admin/items/{editor,sizes,ground-choice,shop-block}.tsx`, `services/items.ts`
+**Read:** [PAGES 4.6, One item](../PAGES.md#46-chocolates--adminitems--owner), [ARCHITECTURE 7.6](../ARCHITECTURE.md#76-editing-stock-and-items), `BR-01`, `BR-17`, `BR-22`, `BR-28`. In the preview: `editor`. **Files:** `items/new`, `items/[id]`, `components/admin/items/{editor,selling,ground-choice,shop-block}.tsx`, `services/items.ts`
 
 ```ts
 type ItemInput = {
@@ -212,29 +212,29 @@ type ItemInput = {
   nameEn; nameAr; descriptionEn; descriptionAr: string;
   slug: string; ground: Ground; hasPlaque: boolean; isVisible: boolean; stagePosition: 1 | 2 | 3 | 4 | null;
   allergens: Allergen[]; shelfLifeWeeks: number | null;
-  sizes: { id?: string; nameEn; nameAr: string; priceFils: number; compareAtFils: number | null; seen: number; wanted: number; lowStockAt: number }[];
+  priceFils: number; compareAtFils: number | null;      // 0: no price yet, the item stays hidden
+  seen: number; wanted: number; lowStockAt: number;     // stock by difference, as on the stock page
   photos: { id: string; altEn: string; altAr: string }[];   // in their order, the first is the cover
 };
 ```
 
 1. **One form, one Save.** State in one object; "2 unsaved changes" is the number of changed blocks and fields compared with the loaded state.
-2. **`saveItem`** in one transaction: lock the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (**not** `FOR UPDATE`: that and an order at the same moment would wait for each other, [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), last paragraph), compare `updatedAt` (`CHANGED_MEANWHILE`), check the rules below, sizes sorted by id (stock by difference, never by number), new sizes, missing sizes get `archivedAt`, photos (attach, detach, `position`, texts), `publishedAt` when it becomes visible for the first time, `updatedAt` always, and **last** `slug` and the places (empty both, then set).
+2. **`saveItem`** in one transaction: lock the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (**not** `FOR UPDATE`: that and an order at the same moment would wait for each other, [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), last paragraph), compare `updatedAt` (`CHANGED_MEANWHILE`), check the rules below, stock by difference, never by number, photos (attach, detach, `position`, texts), `publishedAt` when it becomes visible for the first time, `updatedAt` always, and **last** `slug` and the places (empty both, then set).
 3. **Rules on the server**, the browser only shows them earlier:
 
    | Rule | Answer |
    |---|---|
-   | Visible needs names, sentences, a size, prices above 0 | `VALIDATION`, `field: 'isVisible'`, the page shows `admin.edit.missing` with the list |
+   | Visible needs names, sentences and a price above 0 | `VALIDATION`, `field: 'isVisible'`, the page shows `admin.edit.missing` with the list. The database refuses it too |
    | Price and old price in steps of 25 fils, at most 10,000 AED | `admin.edit.priceStep` |
    | Old price above the price | `admin.edit.oldLower` |
    | Stock 0 to 9,999 | |
    | Address: from the English name, changeable, unique. Taken: `-2`, `-3` | |
-   | At least one size always. The last one cannot be removed | |
 
 4. **Moving background:** the only place in the admin where the ground moves, four small canvases, `role="radiogroup"`.
 5. **Landing page:** Not there, 1 to 4, each with the name of who has it now. `admin.edit.landingNeedsCut` when the cover has a background.
 6. **Leaving:** `LeaveGuard`. **Removing:** dialog, then back to the list with "Undo".
 
-**Edge cases:** two owners edit the same item · an order arrives between opening and saving (stock by difference) · price typed with Arabic digits or a comma · all sizes removed and a new one added · a size that is in old orders is removed (archived, the orders keep their text) · saved without a photo and visible (allowed, with a warning) · Save pressed twice · session ended meanwhile (`NOT_ALLOWED`, nothing typed is lost).
+**Edge cases:** two owners edit the same item · an order arrives between opening and saving (stock by difference) · price typed with Arabic digits or a comma · the price of a visible box is emptied (refused with the reason) · saved without a photo and visible (allowed, with a warning) · Save pressed twice · session ended meanwhile (`NOT_ALLOWED`, nothing typed is lost).
 **Tests** (integration): each rule · swapping places, also with a third item · parallel saves · stock stays right when sold meanwhile · past orders do not change (later, in Phase 3: price change after an order).
 **Commit:** `P2C-04 item editor (FR-AMN-02, 03, 08, 10, 11)`
 
@@ -257,12 +257,12 @@ type ItemInput = {
 
 **Read:** [PAGES 4.4](../PAGES.md#44-stock--adminstock--owner-and-staff), [ARCHITECTURE 7.6](../ARCHITECTURE.md#76-editing-stock-and-items). In the preview: `stock`. **Files:** `stock/page.tsx`, `components/admin/stock/form.tsx`, `services/stock.ts`, `server/actions/admin/stock.ts`
 
-1. `listStock()`: all items that are not removed, also hidden ones, with sizes.
-2. `adjustStock(db, rows)`: only changed rows, one transaction, sizes sorted by id, difference, `RETURNING`. The answer says per size the new number and how many were sold meanwhile.
+1. `listStock()`: all items that are not removed, also hidden ones.
+2. `adjustStock(db, rows)`: only changed rows, one transaction, items sorted by id, difference, `RETURNING`. Raw SQL, so that `updatedAt` stays as it is: it belongs to the editor. The answer says for each item the new number and how many were sold meanwhile.
 3. The row says `admin.stock.corrected` when something was sold. After an unknown result: read again, `admin.stock.unknown`.
 4. Minus and plus are 44 px, the number is a field with `inputmode="numeric"`. Holding a button does not repeat: simple.
 
-**Tests:** shown 10, typed 30, sold 2 meanwhile → 28 · shown 5, typed 0, sold 3 meanwhile → 0, not negative · two people save at the same time · a size that was removed meanwhile is skipped and named.
+**Tests:** shown 10, typed 30, sold 2 meanwhile → 28 · shown 5, typed 0, sold 3 meanwhile → 0, not negative · two people save at the same time · an item that was removed meanwhile is skipped and named · the editor can still save after the stock was changed here.
 **In the browser:** sold out here means sold out in the shop on the next visit, and on an open page within 30 seconds (`FR-AST-03`).
 **Commit:** `P2C-06 stock on one page (FR-AST-01 to 04)`
 
@@ -288,7 +288,7 @@ Besides those of each task:
 |---|---|---|
 | The owner hides an item while somebody looks at it | Next refresh: `item.gone`, no crash | Browser test |
 | Price changed while the page is open | New price within 30 s, also on the button | Browser test |
-| All delivery times of the next 30 days are full or closed | `item.noDelivery`, no button | Unit and browser |
+| All times of the next 30 days are full or closed | `item.noDelivery`, no button. With pickup: its earliest time and the button | Unit and browser |
 | Opened at 23:59:50, chosen at 00:00:10 Dubai time | Times are calculated again by the server | Unit, P3A-02 |
 | Shop without any item, first day | Home shows `home.empty`, admin shows `admin.items.empty` | By hand with an empty database |
 | Owner and staff signed in on the same browser | The newer sign-in counts | By hand |
@@ -306,11 +306,11 @@ Besides those of each task:
 
 ## Ready for many
 
-Home: settings, items, most ordered (remembered). Item page: settings, items, extras, windows, one count of bookings. **At most six queries per page, whatever the size of the database.** Turn on the query log once (`log: ['query']`) and count. The count of bookings uses the index `(deliveryDate, deliveryWindowId)`.
+Home: settings, items, most ordered (remembered). Item page: settings, items, extras, times, one count of bookings. **At most six queries per page, whatever the size of the database.** Turn on the query log once (`log: ['query']`) and count. The count of bookings uses the index `(windowId, dueFrom)`.
 
 ## Gate 2
 
-On the client's phone: look around, find a gift for tomorrow, type a name. Then as the owner, also on the phone: change a price, replace one of five photos, move a box to another place, set a size to 0. The shop shows each of them at once.
+On the client's phone: look around, find a gift for tomorrow, type a name. Then as the owner, also on the phone: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
 
 ## Traps
 

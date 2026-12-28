@@ -1,7 +1,7 @@
 # Phase 1: The look
 
 **Goal:** the approved preview becomes a real app. Everything after this phase is built from these parts.
-**Afterwards one can see:** the home stage with the four boxes taking turns, one chocolate with sizes and price, the frames of shop and admin. In both languages, light and dark, on a real phone.
+**Afterwards one can see:** the home stage with the four boxes taking turns, one chocolate with its price, the frames of shop and admin. In both languages, light and dark, on a real phone.
 **Read first:** [DESIGN](../DESIGN.md) completely, [PAGES 1 and 2](../PAGES.md#1-rules-for-every-page), [ARCHITECTURE 9](../ARCHITECTURE.md#9-languages-numbers-dates), [10.3](../ARCHITECTURE.md#103-the-moving-ground), [13](../ARCHITECTURE.md#13-freshness). Then open [preview.html](../design/preview.html) **in a window of 390 × 664**, light and dark, English and Arabic, and tap through every page.
 **Skills:** `impeccable` when judging screens. `senior-frontend` as a checklist. Ours wins.
 
@@ -15,7 +15,7 @@
 
 - **Folders:** `components/stage` (Ground, Stage, Piece, Boxes) · `components/ui` (everything else without business rules) · `components/shop`, `components/admin` (frames). File names in small letters with dashes, one component per file, a named export.
 - **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` in the file of its kind beside it: `parts.css`, `forms.css` (P1-02), `stage.css` (P1-04), `frame.css` (P1-06), `boxes.css` (P1-08). One file for everything would be too long.
-- **Server first:** `'use client'` only where the browser has to react: state, focus, observers, storage. For example fields with state, dialog, toast, phone menu, header, ground, boxes, theme and movement, `error.tsx`, the offline line, choosing a size, `Refresh`, `SaveBar`. As small as possible: the page around them stays a server component.
+- **Server first:** `'use client'` only where the browser has to react: state, focus, observers, storage. For example fields with state, dialog, toast, phone menu, header, ground, boxes, theme and movement, `error.tsx`, the offline line, choosing a quantity, `Refresh`, `SaveBar`. As small as possible: the page around them stays a server component.
 - **Texts** come from `messages`. Client components get theirs through `clientTexts('common', 'errors', …)` in the layout. "Missing message" usually means an area is not named there.
 - **Props are few.** A part takes what its uses need today. No `variant` with six values, no `className` passed through "in case".
 
@@ -32,7 +32,7 @@
 | `Button` | `kind: 'main' \| 'quiet'`, `busy?`, the usual button attributes | 54 px, in the admin 44 px (a CSS variable `--btn-h` set by the admin layout). `busy`: the label stays, a thin line runs along the bottom, `aria-busy`, presses are ignored. The width never changes. Line of light on hover only inside `@media (hover: hover)`. In the preview: `.btn` |
 | `LinkButton` | `href`, `kind` | The same look on our `Link` |
 | `TextLink` (same file) | `href` or `onClick` | Weight 500, underlined, 44 px touch area by `::after` |
-| `Price` | `fils`, `was?`, `from?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol by `Icon`: `drawings.tsx` puts every small drawing on the page once, `Icon` points at it. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
+| `Price` | `fils`, `was?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol by `Icon`: `drawings.tsx` puts every small drawing on the page once, `Icon` points at it. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
 | `Photo` | `photo: { key, width, height, blurDataUrl, isCutout }`, `alt`, `sizes`, `first?` | `<img>` with `srcset` of the existing widths (`photoWidths` in `lib/photo.ts`), width and height. Give `sizes` so that a phone takes the file of 960 px (`NFR-PRF-04`): more than two pixels for each point are sharp enough, with less than half the data of 1600 px (samples: at most 40 instead of 101 KB) and a third of the memory. `first`: `fetchpriority="high"`, not lazy. A photo that fails to load is hidden, its ground stays |
 | `Note` | `note` | One of the four notes of `BR-19` as plain text |
 | `Skeleton` | `className` for the size | Tile colour, one line of light. Hidden from screen readers, the area around it says `common.loading` once |
@@ -51,8 +51,8 @@
 | Part | Must do |
 |---|---|
 | `Field` | Label above, always visible; "(optional)" as a word; hint; error with icon below, `aria-describedby`, `aria-invalid`. `<input>` or `<textarea>` by prop `lines`. 52 px, 16 px text. Passes `inputMode`, `autoComplete`, `enterKeyHint`, `dir`, `lang`, `maxLength`. Table of all fields: [DESIGN, Fields](../DESIGN.md#fields) |
-| `OptionRow` | Radio or checkbox as a row of 54 px: control, label, price at the end. Radios are round (the one `rule-ok` for `border-radius`), checkboxes square. The whole row can be pressed. Without `type` it is only a line, for an item with one size. Real `<input>` elements, drawn by us, focus ring on the row |
-| `Options` (same file) | The question and its rows, in a `<fieldset>`. With `cells` the rows stand side by side on phones, for sizes: at least 78 × 66 px, two and two if there are four, 2 px border when selected |
+| `OptionRow` | Radio or checkbox as a row of 54 px: control, label, price at the end. Radios are round (the one `rule-ok` for `border-radius`), checkboxes square. The whole row can be pressed. Without `type` it is only a line, for "A box of 15 pieces" and its price. Real `<input>` elements, drawn by us, focus ring on the row |
+| `Options` (same file) | The question and its rows, in a `<fieldset>`. With `cells` the rows stand side by side on phones, for delivery or pickup: at least 78 × 66 px, 2 px border when selected |
 | `ChoiceCell` | Day (72 px high, `above` says "Today"), time, emirate (60 px). Selected: filled. Not available: tile colour and one word, `aria-disabled`, still reachable so that the reason is read out |
 | `Quantity` | Minus, number, plus, each 44 px. `role="group"` with `common.step.quantity`. At the limit the plus stays and calls `onLimit`. The number is announced politely |
 | `Fold` | `<details>` with title, small line and a plus that turns into a minus |
@@ -62,7 +62,7 @@
 - **Never** a red star, never a placeholder instead of a label.
 - Arrow keys inside radio groups follow the reading direction. Real radios do it by themselves.
 
-**Edge cases:** error text of two lines · label of 60 characters · four sizes on a phone (two and two) · one single size (no radio, just the line) · number 50 in the quantity.
+**Edge cases:** error text of two lines · label of 60 characters · two choices side by side on a phone · a row with nothing to choose (no radio, just the line) · number 50 in the quantity.
 **Commit:** `P1-02 fields, choices and quantity (NFR-A11-03)`
 
 ### P1-03 · Dialog, short message, bar
@@ -140,7 +140,7 @@
 
 **Read:** [DESIGN, The turn of the boxes](../DESIGN.md#the-turn-of-the-boxes), [PAGES 3.1](../PAGES.md#31-home--), `BR-17`. In the preview: `hero`, `turns`, `swap`, `turn`, `run`. **Files:** `components/stage/boxes.tsx`, `server/queries/shop.ts` (`getShop`), `server/rules/shop.ts` (`pickBoxes`), `app/[locale]/(shop)/page.tsx`
 
-1. **`getShop()`** replaces `listItems()` of P0-10, move it and its test along. It reads all visible items with sizes and photos (`archivedAt: null` for both) in one query, wrapped in `cache()`. The boxes are picked by the rules of [ARCHITECTURE 7.7, point 1](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page). The selection is a pure function `pickBoxes(items)` in `server/rules/shop.ts` with tests: four, three, one, none with a place, all sold out, one sold out, a cover with background.
+1. **`getShop()`** replaces `listItems()` of P0-10, move it and its test along. It reads all visible items with their photos in one query, wrapped in `cache()`. The boxes are picked by the rules of [ARCHITECTURE 7.7, point 1](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page). The selection is a pure function `pickBoxes(items)` in `server/rules/shop.ts` with tests: four, three, one, none with a place, all sold out, one sold out, a cover with background.
 2. **The server** renders everything: `h1.sr` with the brand and `home.metaTitle`; all names (`h2`) and sentences in **one** grid cell, only the first visible; the first box; the shelf. Without JavaScript the first box, its price and "See it" work, and the lines are links to the items.
 3. **`Boxes`** (client) holds `current` and a `turning` flag in a ref. Nothing else.
    - The clock is the CSS animation `fill` on the current line, 6.5 s. `onAnimationEnd` → `turnTo(next)`. **No `setInterval`, no `setTimeout` as a clock.**
@@ -168,18 +168,19 @@
 **Test** (`tests/e2e/boxes.test.ts`): turns by itself after 6.5 s · tapping line 3 shows box 3 · pause stops it · with `prefers-reduced-motion` nothing turns in 8 s · price and link belong to the visible box.
 **Commit:** `P1-08 four boxes take turns on the home stage (FR-HOM-02, 03, BR-17)`
 
-### P1-09 · One chocolate: stage, photos, sizes, price
+### P1-09 · One chocolate: stage, photos, price
 
 **Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug). In the preview: `item`, `shots`, `mini`, `opt`. **Files:** `app/[locale]/(shop)/shop/[slug]/{page,loading}.tsx`, `components/shop/item/{photos,choose}.tsx`, `getItem(slug)` in `queries/shop.ts`
 
-1. Phone: the piece fills what is left above the slab (`--h`, `--free` in the preview). **All sizes with prices and the bar are visible at 360 × 600 before scrolling.** Wide: slab at the end side.
+1. Phone: the piece fills what is left above the slab (`--h`, `--free` in the preview). **Name, sentence, price, the 24 hours and the bar are visible at 360 × 600 before scrolling.** Wide: slab at the end side.
 2. **Photos:** small pictures only with more than one photo. Tap, swipe, arrow keys. The change uses the same sinking and rising, without a change of colour. A photo with its own background fills what the slab leaves free.
-3. **Sizes:** a radio group inside a form. Preselected: the smallest that is available. "Only 2 left" at or below the warning level, "Sold out" instead of the price.
-4. **Bar:** quantity and "Add to cart" with the exact price. The button does nothing until Phase 3: it shows the ring in the liquid.
-5. `generateMetadata`: title "The Rose Box · LAYL", the sentence as description.
+3. **The price:** one row, `item.box` with `PIECES_PER_BOX` and at the end the price, on offer with the old one (`BR-22, 30`). There is nothing to choose, so it is no radio group. "Only 2 left" at or below the warning level, "Sold out" instead of the price. The preview still shows sizes there: take its slab and its rows, not the choice.
+4. **The 24 hours** (`BR-11`): directly below, `common.when.ahead` with `deliveryHoursAhead` of the settings. The earliest time follows in P2B-03.
+5. **Bar:** quantity and "Add to cart" with the exact price. The button does nothing until Phase 3: it shows the ring in the liquid.
+6. `generateMetadata`: title "The Rose Box · LAYL", the sentence as description.
 
-**Edge cases:** one size · four sizes · all sold out (the real page comes in P2B-03, here the button is missing) · no photo · eight photos · name of 60 characters · Arabic · unknown address → 404.
-**Commit:** `P1-09 one chocolate with sizes and price (FR-ITM-01, 02)`
+**Edge cases:** on offer and nearly gone at the same time · sold out (the real page comes in P2B-03, here the button is missing) · no photo · eight photos · name of 60 characters · Arabic · unknown address → 404.
+**Commit:** `P1-09 one chocolate with its price (FR-ITM-01, 02)`
 
 ### P1-10 · Checking tools
 

@@ -26,7 +26,7 @@ getAttention(now): Promise<{ stock: …[]; mails: …[]; refunds: …[] }>
 1. **Sales** = `totalFils` of orders that are neither `CANCELLED` nor `AWAITING_PAYMENT`, by the Dubai day of `placedAt`. In SQL: `("placedAt" + interval '4 hours')::date`, because the column holds UTC. The filter uses `placedAt` itself (`>=` start of the first day), so that the index works.
 2. Average = sales ÷ orders, rounded to 25 fils, 0 without orders.
 3. `newClients`: first order in the period.
-4. **Attention:** sizes at or below their warning level, sold out first · failed emails of the last 14 days without a later success of the same order and the same `message` · payments to give back as defined in [7.8](../ARCHITECTURE.md#78-a-payment-arrives).
+4. **Attention:** items at or below their warning level, sold out first · failed emails of the last 14 days without a later success of the same order and the same `message` · payments to give back as defined in [7.8](../ARCHITECTURE.md#78-a-payment-arrives).
 5. Look at each query with `EXPLAIN ANALYZE` on the filled database of `scripts/fill.ts`: 50,000 orders with items over 12 months, straight SQL, a few seconds, only for a database whose name ends with `_test`. Expected: each under 100 ms. If the two attention queries read whole tables, add **partial indexes** by migration (`OrderEvent WHERE failed`, `Payment ("orderId") WHERE status = 'PAID'`).
 
 **Tests:** order at 23:59 and at 00:01 Dubai time · cancelled and unpaid do not count · an order brought back counts again, on its first day · empty database · days without orders · sold and "in how many orders" with two lines of the same item in one order.
@@ -55,7 +55,7 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 **File:** `app/api/export/[type]/route.ts` with `orders`, `clients`, `stock`
 
 1. Owner only. `Content-Disposition: attachment; filename="orders-2026-12-28.csv"`, `Cache-Control: no-store`.
-2. Orders: one line per item, with the order's data repeated, so that Excel can filter: number, placed, due, status, name, phone, email, emirate, area, address, item, size, quantity, name in chocolate, extras, price, line total, subtotal, discount, code, delivery, total, VAT, payment, paid. Amounts as `216.00`, times as `2026-12-28 15:10` Dubai time.
+2. Orders: one line per item, with the order's data repeated, so that Excel can filter: number, placed, due from, due until, delivery or pickup, status, name, phone, email, emirate, area, address, item, quantity, name in chocolate, extras, price, line total, subtotal, discount, code, delivery, total, VAT, payment, paid. Amounts as `216.00`, times as `2026-12-28 15:10` Dubai time.
 3. Read in steps of 1,000 by `id` and stream, so that 50,000 orders do not fill the memory. `toCsv` writes a whole file with its byte order mark: split it here, so that the mark comes once and every step ends with a line break.
 4. Names of the columns in the language of the page.
 5. The buttons stand on Orders, Clients and Stock.
@@ -69,7 +69,7 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 
 1. List: name, email, role, `admin.team.isOff`. Each action works at once, not with Save.
 2. **Invite:** name, email, role. New person: `auth.api.createUser` without a password, `emailVerified: true`, then the link. The email is `email.invite` as long as the person has no `Account` row with `providerId = 'credential'`, afterwards `email.password`. The email belongs to a customer already: the role changes, the link is sent.
-3. **Change the role, switch off:** in one transaction lock all active owners (`SELECT … WHERE role = 'owner' AND NOT banned ORDER BY id FOR UPDATE`), count, refuse with `LAST_OWNER`, change. End the person's sessions, remove their devices.
+3. **Change the role, switch off:** in one transaction lock all active owners (`SELECT … WHERE role = 'owner' AND NOT banned ORDER BY id FOR NO KEY UPDATE`), count, refuse with `LAST_OWNER`, change. End the person's sessions, remove their devices.
 4. **Send a new link:** as "Forgot password".
 5. An owner can change themselves only as long as another owner is left. They are asked first.
 

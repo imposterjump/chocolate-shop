@@ -41,7 +41,7 @@ Lighthouse (phone, slow 4G) for home, item, cart, checkout: largest content unde
 
 1. axe on every page, both modes, both languages: nothing serious.
 2. The whole purchase with the keyboard only, in both languages. Focus always visible, never lost.
-3. The whole purchase with a screen reader: NVDA on Windows (a download: ask first), VoiceOver on the iPhone. The boxes must not chatter, prices must be read as "AED 95", errors must be heard.
+3. The whole purchase with a screen reader: NVDA on Windows (a download: ask first), VoiceOver on the iPhone. The boxes must not chatter, prices must be read as "AED 165", errors must be heard.
 4. 400% zoom, large text on the phone, high contrast mode, reduced motion, reduced transparency.
 
 ### P6-05 · Other browsers, and everything switched off once
@@ -60,7 +60,7 @@ A native speaker reads every page, every error and every email aloud, on a phone
 
 ### P6-08 · Guide for the owner
 
-`docs/OWNER-GUIDE.md`, plain words, Arabic and English, with pictures from the running shop: a new chocolate from photo to landing page · replace one photo · change price and stock · what to do when an order arrives · go back a step, cancel, give money back · pause the shop, closed days · codes · team · read the figures · export · take photos ([DESIGN, photo guide](../DESIGN.md#photo-guide-for-the-owner)) · what to do when something is broken. At most ten pages. Ask one person who did not build it to add a chocolate with it.
+`docs/OWNER-GUIDE.md`, plain words, Arabic and English, with pictures from the running shop: a new chocolate from photo to landing page · replace one photo · change price and stock · what to do when an order arrives, and when somebody comes to pick one up · go back a step, cancel, give money back · pause the shop, closed days, hours ahead, switch pickup on and off · codes · team · read the figures · export · take photos ([DESIGN, photo guide](../DESIGN.md#photo-guide-for-the-owner)) · what to do when something is broken. At most ten pages. Ask one person who did not build it to add a chocolate with it.
 
 ### P6-09 · Tidy up
 

@@ -8,7 +8,7 @@ Why this shop exists, who it is for, what the first release contains, and what s
 
 ## 1. The product in short
 
-An online shop for a luxury chocolate brand in the United Arab Emirates. There is no place to visit: every order is delivered. **The whole range is six items: four boxes and two small packs.** People choose one, add a name in chocolate, a ribbon or a card, in Arabic or English, as a guest or signed in with Google or Apple. They pay in cash on delivery or by card. The team runs everything from an admin side.
+An online shop for a luxury chocolate brand in the United Arab Emirates. **The whole range is six items, each a box of 15 pieces.** People choose one, add a name in chocolate, a ribbon or a card, in Arabic or English, as a guest or signed in with Google or Apple. **The order is delivered, or picked up at the branch without a fee, on a day and at a time at least 24 hours ahead.** They pay in cash or by card. The team runs everything from an admin side.
 
 **Most customers use a phone.** The client called the mobile layout the most important thing. Everything is designed, built and judged on a phone first.
 
@@ -25,7 +25,7 @@ The brand name "LAYL / ليل" is a placeholder.
 | Goal | We know it is reached when |
 |---|---|
 | **It belongs in the hand** | On a phone every page answers its question before anything is scrolled, and the next step waits under the thumb (`NFR-UX-08`). Proven on a real iPhone and a real Android phone in every phase |
-| **Ordering feels effortless** | A guest orders a small pack in under 90 seconds, a returning customer in under 30 (`NFR-UX-06`) |
+| **Ordering feels effortless** | A guest orders a box in under 90 seconds, a returning customer in under 30 (`NFR-UX-06`) |
 | **It feels like a luxury house, not like a template** | The client approved the look on 2026-12-28, in light and in dark. The real app must equal it at the end of Phase 1. Every page group goes through at least three improvement loops |
 | **The owner needs no developer for daily work** | Prices, photos, stock, codes, delivery rules and texts are changed in the admin, also from a phone |
 | **Orders are always right** | No lost, doubled or oversold order, proven by the tests in [ARCHITECTURE 20](ARCHITECTURE.md#20-testing) |
@@ -43,7 +43,7 @@ The names are invented. Use them when testing: "Would Sara manage this, on her p
 | Who | Situation | What they need most | How the shop answers |
 |---|---|---|---|
 | **Sara, sends a gift** | Wants a box at her sister's door in Sharjah tomorrow evening | Certainty about day and time, a personal touch, no price in the box | Day and time come first at checkout. Name in chocolate, greeting card, "Someone else will receive it", delivery slip without prices |
-| **Omar, comes back** | Wants the same box as last time, now, on his phone | Speed | "Welcome back, Omar. Order it again", the checkout is filled in from the last order, four taps |
+| **Omar, comes back** | Wants the same box as last time, on his phone, without thinking about it. Comes past the branch every day | Speed | "Welcome back, Omar. Order it again", the checkout is filled in from the last order, pickup included, four taps |
 | **Lina, has guests** | Needs six boxes for Thursday | Enough stock, exact time, someone to talk to | Up to 50 per line, honest stock, days up to a month ahead, WhatsApp link |
 | **A first visitor** | Follows a link from Instagram on a phone, and stays inside Instagram | To see the chocolate, not a form | A link to an item opens the item. No popups, no forced sign-in. Google does not work inside Instagram, so the guest comes first there |
 | **The owner** | Checks the shop between other things | Numbers at a glance, changes in seconds | Dashboard with plain numbers, every setting in one place, works on a phone |
@@ -60,12 +60,12 @@ flowchart LR
   A[Arrive] --> B{First visit?}
   B -->|Google, Apple<br/>or guest| C[Home<br/>four boxes take turns,<br/>all six below]
   B -->|came with a link| E
-  C --> E[One chocolate<br/>size, name, gift]
+  C --> E[One chocolate<br/>price, name, gift]
   E -->|Add to cart| F[Cart]
-  F --> G[Checkout<br/>when, where, who, how]
+  F --> G[Checkout<br/>delivery or pickup,<br/>when, where, who, how]
   G -->|cash| I[Order page]
   G -->|card| H[Card page] --> I
-  I --> J[Delivered]
+  I --> J[Delivered<br/>or picked up]
   J --> K[Account: order again]
   K --> F
 ```
@@ -76,19 +76,19 @@ flowchart LR
 |---|---|---|---|
 | Arrive | What is this? | One box, one sentence, one choice. Guest is one tap. Four boxes take turns by themselves, slowly, and can be stopped | A popup, a banner, a wall of text |
 | Look around | What do they have and what does it cost? | Six chocolates in one calm grid with prices. The ground of an item starts to flow when it is reached | Hunting for prices, categories and filters nobody needs |
-| Choose | Is it right, and when can I have it? | Size with price, earliest delivery and allergens before the button | A price that changes later |
+| Choose | Is it right, and when can I have it? | 15 pieces, one price, "Delivery takes at least 24 hours" with the earliest time, and the allergens, before the button | A price that changes later. Finding out about the 24 hours at the checkout |
 | Make it personal | Can I add a name? | The name appears in the chocolate while typing | Extras already ticked |
 | Cart | What is in it, and what will it really cost? | All items at a glance, and one total with delivery. "2 more items and delivery is free" | One item visible and the rest hidden behind amounts |
-| Checkout | Will it arrive in the right place at the right time? | Four questions on one page, the date first | An account being forced, typed text being lost |
+| Checkout | Will I have it in the right place at the right time? | One page: delivery or pickup, then the date, then the rest. The earliest time is chosen already | An account being forced, typed text being lost, a time that is refused only at the end |
 | Pay | Is it safe, did it work? | One press, one order. A failed card leads to "Try another card" or "Pay cash instead" | Two orders after a double click |
 | Wait | Where is it? | The order page updates by itself. Email, and a notification if they want one | Having to call |
 | Come back | Do they remember me? | Past orders and codes on the account, the checkout already filled in. "Order it again" | Starting from zero |
 
 ### The owner's day
 
-1. **Morning.** Orders, sorted by when they are due. Texts to write in chocolate are shown in large letters. "Start preparing".
-2. **During the day.** A new order appears by itself, with a sound if wanted. "Send out" tells the customer automatically.
-3. **When something runs low.** The dashboard says "The Saffron Box, 16 pieces: 4 left". One click leads to the page where all stock stands together.
+1. **Morning.** Orders, sorted by when they are due. Because everything is ordered a day ahead, the list for today is complete. Texts to write in chocolate are shown in large letters. "Start preparing".
+2. **During the day.** A new order appears by itself, with a sound if wanted. "Send out", or "Mark as ready" for a pickup, tells the customer automatically.
+3. **When something runs low.** The dashboard says "The Saffron Box: 4 left". One click leads to the page where all stock stands together.
 4. **When something changes.** New price, new photo, new chocolate: edit, save, visible in the shop at once.
 5. **Evening.** Sales today, most ordered, what needs attention tomorrow.
 
@@ -100,8 +100,8 @@ flowchart LR
 
 Everything marked **M** in [REQUIREMENTS.md](REQUIREMENTS.md). In short:
 
-- **Shop:** welcome with Google, Apple or guest · home with four boxes that take turns and all six chocolates · item with sizes, name in chocolate, ribbon and card · cart · checkout with day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
-- **Admin:** dashboard · orders · clients · stock · chocolates with photos · discount codes · settings (delivery, times, extras, shop, team) · CSV export.
+- **Shop:** welcome with Google, Apple or guest · home with four boxes that take turns and all six chocolates · item with name in chocolate, ribbon and card · cart · checkout with delivery or pickup, day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
+- **Admin:** dashboard · orders · clients · stock · chocolates with photos · discount codes · settings (delivery, pickup, times, extras, shop, team) · CSV export.
 - **Everywhere:** Arabic and English, light and dark, every screen size with phones first, emails and browser notifications.
 
 What was planned once and removed because the shop has six items is listed in [REQUIREMENTS 6](REQUIREMENTS.md#6-left-out-on-purpose).
@@ -111,7 +111,7 @@ What was planned once and removed because the shop has six items is listed in [R
 | Idea | Why not now | Prepared? |
 |---|---|---|
 | Real card payments | Needs the gateway's credentials | Yes. One file to write, Phase 7 |
-| **Compose your own box** | The strongest idea for later, but it needs its own design and stock per single chocolate | Partly. Boxes and sizes exist |
+| **Compose your own box** | The strongest idea for later, but it needs its own design and stock per single chocolate | No |
 | WhatsApp messages sent automatically | Needs a business account and usually costs per message | Yes. Notifications have channels. A WhatsApp link is included from the start |
 | Reviews | An empty review list hurts a new shop, and reviews need moderation | No |
 | Wish list, loyalty points | Only useful with regular customers | No |
@@ -122,7 +122,7 @@ What was planned once and removed because the shop has six items is listed in [R
 | Visitor statistics | Would need consent and a cookie banner | No |
 | Two-step sign-in for the team | Recommended before real customers use the shop | Yes, a Better Auth plugin, Phase 7 |
 
-**Excluded by the client:** table reservations, pickup, a physical shop.
+**Excluded by the client:** table reservations. Pickup was excluded at first and came in on 2026-12-28.
 
 ---
 
@@ -132,13 +132,13 @@ Decided by us so that the work can go on. **They are not questions for the execu
 
 | # | Assumption | Why | If it is different | Easy until |
 |---|---|---|---|---|
-| A-01 | "Message on the cake" became **a name in chocolate** on the four boxes, up to 20 characters, free | The same wish, in chocolate | One switch per item | Any time |
-| A-02 | **A box counts as one item** for free delivery, however many chocolates it holds. **Ask** | "More than 3 items" counts what is in the cart | See the note below | Phase 3 |
+| A-01 | "Message on the cake" became **a name in chocolate** on the boxes where the owner allows it (in the samples the four of the landing page), up to 20 characters, free | The same wish, in chocolate | One switch per item | Any time |
+| A-02 | **A box counts as one item** for free delivery, not as 15 | "More than 3 items" counts what is in the cart | See the note below | Any time |
 | A-03 | One discount code per order. It reduces chocolates and extras, **not the delivery fee**. **Ask.** The brief said "from the total order". Example: chocolates 202.50, delivery 30, code 10%. We take off 20.25. On everything it would be 23.25 | Usual practice, and delivery costs the shop money | One function | Phase 3 |
 | A-04 | Customers can cancel until preparation starts. **Ask** | Fair to both sides | One rule | Phase 3 |
 | A-05 | **Sending a gift before the card gateway works:** the person receiving it is asked to pay, and the checkout says so. **Ask** | Cash is the only way to pay until then | A sentence instead of the option | Phase 7 |
 | A-06 | Prices include 5% VAT. "Tax Invoice" appears once a tax number is entered | Usual in the UAE for shop prices | A setting | Phase 6 |
-| A-07 | Delivery times 10 am to 1 pm, 1 to 4, 4 to 7, 7 to 10 pm, at most 12 orders each, up to 30 days ahead. "As soon as possible" means within 2 hours | Placeholder | Settings in the admin | Any time |
+| A-07 | Times 10 am to 1 pm, 1 to 4, 4 to 7, 7 to 10 pm, at most 12 deliveries each, up to 30 days ahead | Placeholder | Settings in the admin | Any time |
 | A-08 | Active emirates: Dubai, Sharjah, Ajman | Placeholder | A switch in the admin | Any time |
 | A-09 | A card order holds its items for 30 minutes | Enough to pay, short enough to sell them to someone else | A constant | Any time |
 | A-10 | At most 3 unfinished cash orders per phone or email | Protects against fake orders | A constant | Any time |
@@ -147,27 +147,31 @@ Decided by us so that the work can go on. **They are not questions for the execu
 | A-13 | Each box turns after 6.5 seconds on the landing page | Long enough to read the name and to look | One value | Any time |
 | A-14 | Names, sentences, prices, allergens and shelf life of the six items are placeholders | We do not know the recipes | Entered in the admin | Phase 7 |
 | A-15 | All other rules marked **A** in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules) | | | |
+| A-16 | **There is one branch.** Its address stands in the settings, with a switch for pickup. **Ask** | They wrote "pickup from branch" | Several branches need a list and one more question at the checkout | Phase 3 |
+| A-17 | **A pickup needs 24 hours too**, and uses the same times of the day as a delivery. **Ask** | The kitchen needs its time either way | A number in the settings for the hours. Own opening hours would be more work | The hours any time |
+| A-18 | The 24 hours count until the **beginning** of the chosen time. Ordered at 2 pm, the earliest is 4 pm to 7 pm tomorrow | Otherwise the driver could be at the door after 21 hours | One function | Phase 3 |
+| A-19 | Whoever picks up needs the order number, nothing else. No time limit after which an uncollected order is given up | The team knows its customers better than a rule | A sentence | Any time |
 
-> **A-02 deserves a decision.** With the rule as given, four small packs for 216 AED travel for free, while one box for 240 AED pays 30 AED. In a luxury shop the best customers may find that odd. A small addition would solve it: *"or from 200 AED"*. It costs one more setting. Recommended, but **not built** until the client says yes.
+> **A-02 has become simple.** As long as there were small packs and large boxes, four small ones for 216 AED would have travelled for free while one box for 240 paid 30. Now every item is a box of 15 pieces at a similar price, and the rule as given is fair: from the 4th box on, delivery is free.
 
 ---
 
 ## 7. Confirmed decisions
 
-Stated in the brief or answered on 2026-12-27 and 28.
+Stated in the brief or answered on 2026-12-27 and 28. Where two answers differ, the newer one stands here.
 
 | Topic | Decision |
 |---|---|
-| Business | Luxury chocolate. Delivery only, UAE, dirhams. No reservations, no pickup |
-| **Range** | **Six items: four boxes and two small packs.** The four boxes stand on the landing page and take turns by themselves, with a timer and an animation for leaving and arriving |
+| Business | Luxury chocolate, UAE, dirhams. Delivery, **and pickup at the branch without a fee** (2026-12-28). No reservations |
+| **Range** | **Six items, all of them boxes of the same size: 15 pieces** (2026-12-28). Four of them stand on the landing page and take turns by themselves, with a timer and an animation for leaving and arriving |
 | **Cart** | Shows the items, not the amounts. All of them at a glance, one total |
 | Entry | Google, Apple or guest. Guests give email and phone at checkout, not before |
-| Items | Several sizes with their own price and stock, a name in chocolate, paid extras |
-| Delivery time | As soon as possible, or a day and a time |
-| Delivery fee | 30 AED in all active emirates, free with more than 3 items. Quantities count, extras do not |
+| Items | One price and one stock each, a name in chocolate, paid extras |
+| **Delivery time** | **A day and a time, never earlier than 24 hours after ordering**, because it takes that long. The shop says so, and the forms check it (2026-12-28) |
+| Delivery fee | 30 AED in all active emirates, free with more than 3 items, **none for a pickup**. Quantities count, extras do not |
 | Discount codes | Listed on the account, or typed at checkout |
 | Messages | Email and website push notifications |
-| Payment | Cash on delivery, and card. The card page is a demonstration until the gateway's details arrive |
+| Payment | Cash, at the door or at the branch, and card. The card page is a demonstration until the gateway's details arrive |
 | Team | Owners do everything. Staff handle orders and stock only |
 | **Phones** | **The mobile layout is the most important thing, because most customers will use a phone** |
 | Languages and themes | Arabic and English with right-to-left layout, light and dark mode, every screen size |
@@ -186,9 +190,10 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 |---|---|---|
 | **WSL and Docker Desktop on this PC** (needs administrator rights and one restart, steps in [HANDOFF.md](HANDOFF.md)) | Start of Phase 0 | Nothing can be built |
 | One iPhone and one mid-range Android phone in the same Wi-Fi, for half an hour | End of Phase 1, then at every gate | Nobody has seen the moving ground on a real phone |
-| Answers to A-02 (free delivery for expensive boxes), A-03 (what a code reduces) and A-04 (until when customers can cancel) | Phase 3 | The rules as written |
+| Answers to A-03 (what a code reduces), A-04 (until when customers can cancel), A-16 (one branch or several) and A-17 (pickup earlier than 24 hours) | Phase 3 | The rules as written |
+| **Address of the branch**, in both languages | Phase 4 | An invented address in the samples. Without one the shop offers delivery only |
 | Google sign-in details (a free Google Cloud project; I will describe the steps) | Phase 4 | A demo sign-in on this PC |
-| The six real items: names, sizes, prices, allergens, shelf life, in both languages | Useful from Phase 2, required for Phase 7 | Six sample items |
+| The six real items: names, prices, allergens, shelf life, in both languages | Useful from Phase 2, required for Phase 7 | Six sample items |
 | **Photos without background**, see the [photo guide](DESIGN.md#photo-guide-for-the-owner) | Useful from Phase 2, required for Phase 7 | Ten rendered pictures |
 | Emirates, delivery times, orders per time, who drives | Useful from Phase 3 | A-07, A-08 |
 | Phone, WhatsApp, email | Useful from Phase 4 | Placeholders |

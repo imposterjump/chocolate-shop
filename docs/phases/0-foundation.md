@@ -117,11 +117,11 @@ export const showDay = (day: string, locale, now: Date): string   // '28 Decembe
 Must be tests: 2026-12-31 20:30 UTC is 2027-01-01 in Dubai · 2026-12-28 19:59:59 UTC is still the 28th, 20:00:00 is the 29th · 28 February 2027 plus 1 · `dayFromDb(dayToDb(x)) === x` · `showClock(0)` is `12 am`, `showClock(720)` is `12 pm`.
 Use `Intl.DateTimeFormat` with `timeZone: 'UTC'` on already shifted dates and `numberingSystem: 'latn'`. Do not rely on the time zone of the computer: `vitest.config.ts` runs all tests in New York, so that a mistake shows on a PC in Dubai too.
 
-**`when.ts`** · one function that says a delivery time in words, used by item, checkout, order, admin and emails:
+**`when.ts`** · one function that says a time in words, for a delivery and for a pickup, used by item, checkout, order, admin and emails:
 ```ts
-whenText(t: Translator, locale, when: { type: 'ASAP'; dueAt: Date } | { type: 'SCHEDULED'; day: string; start: number; end: number }, now: Date): string
+whenText(t: Translator, locale, time: { from: Date; until: Date }, now: Date): string
 ```
-"today by 3:10 pm", "tomorrow between 4 pm and 7 pm", "on 2 January between 10 am and 1 pm", from `common.when`.
+"tomorrow between 4 pm and 7 pm", "on 2 January between 10 am and 1 pm", from `common.when`.
 
 **`slug.ts`** · `slugify('Pistachio & orange blossom')` → `pistachio-orange-blossom`. Only `a-z 0-9 -`, at most 60 characters. Without any Latin letter: `item`.
 
@@ -137,6 +137,7 @@ whenText(t: Translator, locale, when: { type: 'ASAP'; dueAt: Date } | { type: 'S
 
    | Name | Value | Rule |
    |---|---|---|
+   | `PIECES_PER_BOX` | 15 | BR-30 |
    | `MAX_QUANTITY` | 50 | BR-13 |
    | `PLAQUE_MAX`, `CARD_TEXT_MAX` | 20, 200 | BR-12 |
    | `DAYS_AHEAD` | 30 | BR-11 |
@@ -181,10 +182,11 @@ Make the test pictures with sharp inside the test. No binary files in the reposi
 1. Copy the ten pictures named in `PHOTOS` from `docs/design/assets/` to `prisma/photos/`.
 2. `prisma/seed.ts`:
    1. Refuse when `APP_ENV` is `production`.
-   2. Items by `slug`: skip existing ones. Otherwise create with sizes (`position` in order), `allergens`, `shelfLifeWeeks`, `isVisible: true`, `publishedAt` = now minus `daysOnline`, `createdAt` the same day (the grid sorts by it).
+   2. Items by `slug`: skip existing ones. Otherwise create with price and stock, `allergens`, `shelfLifeWeeks`, `isVisible: true`, `publishedAt` = now minus `daysOnline`, `createdAt` the same day (the grid sorts by it).
    3. Photos through `savePhoto`, then `productId`, `position`, `altEn`, `altAr`. The same picture used by two items is saved twice, each item owns its photos.
    4. A photo whose row exists but whose files are missing (`uploads` was deleted): delete the row and save the photo again. No second way of writing files.
    5. Codes by `code`, clients by `email` (name in their language), `EVENING25` on Omar's account.
+   6. Pickup with an invented address of the branch, if the settings have none yet. It is not in `owner:ensure`: a real shop must never offer a pickup at an address that does not exist.
 3. Run it twice. The second run changes nothing and says so.
 4. **It works from an empty database:** create a second one (`docker compose exec db createdb -U shop shop_fresh`), run `db:deploy`, `owner:ensure` and `db:seed` with its `DATABASE_URL` and another `UPLOADS_DIR`, look at the counts, drop it again (`dropdb`, it is our own). Do not use `db:reset` for this: it deletes everything in the real one, and Prisma asks an agent for the client's yes each time.
 
@@ -192,11 +194,36 @@ Make the test pictures with sharp inside the test. No binary files in the reposi
 
 ### P0-10 · The list of six
 
-1. `src/server/queries/items.ts`: replace `countItems` by `listItems()`: visible, not archived, by place then `createdAt`, with sizes and cover.
-2. `src/app/[locale]/(shop)/page.tsx`: heading, then one row each with picture (`<img>` with width and height), name in the page's language, "from 95". Plain HTML. Biome forbids `<img>` outside `Photo`: one `biome-ignore` with the reason "thrown away in Phase 1". **It is thrown away in Phase 1, so no styling and no components.**
+1. `src/server/queries/items.ts`: replace `countItems` by `listItems()`: visible, not archived, by place then `createdAt`, with its cover.
+2. `src/app/[locale]/(shop)/page.tsx`: heading, then one row each with picture (`<img>` with width and height), name in the page's language, its price. Plain HTML. Biome forbids `<img>` outside `Photo`: one `biome-ignore` with the reason "thrown away in Phase 1". **It is thrown away in Phase 1, so no styling and no components.**
 3. The picture carries its description in the language of the page.
 
 **Commit:** `P0-10 list of the six chocolates`
+
+### P0-14 · One box of 15, pickup, 24 hours ahead
+
+The client gave three new rules on 2026-12-28, after P0-10 and P1-05 were built: **every box has 15 pieces** (`BR-30`), **an order can be picked up at the branch without a fee** (`BR-31`), **nothing is delivered earlier than 24 hours after ordering** (`BR-11`). This task brings the foundation in line, so that no later task is built on the old one. It has the number after P0-13 and is done before Phase 1 goes on.
+
+**Read:** [ARCHITECTURE 5, Contracts](../ARCHITECTURE.md#contracts), [6](../ARCHITECTURE.md#6-data-model), [7.3](../ARCHITECTURE.md#73-times-for-delivery-and-pickup), [21](../ARCHITECTURE.md#21-sample-data). **Files:** `prisma/schema.prisma`, a second migration, `prisma/{sample-data,seed}.ts`, `scripts/ensure-owner.ts`, `lib/{types,limits,when}.ts`, `server/queries/items.ts`, the list and `/style`
+
+1. **`Product`** gets `priceFils` (0 = no price yet), `compareAtFils`, `stock` and `lowStockAt`. The table `ProductSize` and the three columns of a size in `OrderItem` go away.
+2. **`DeliveryWindow` becomes `TimeWindow`**, because a pickup has the same times. **`Order`** gets `isPickup`, `dueFrom`, `dueUntil` and `windowId`; emirate, area and address may be empty. "As soon as possible" goes away with its type, its column and its setting.
+3. **`StoreSettings`** gets `deliveryHoursAhead` and `pickupHoursAhead` (both 24), `offersPickup` (off) and `pickupAddressEn`, `pickupAddressAr`. `closedDates` becomes `closedDays`.
+4. **A second migration**, never a changed first one. It carries no old sizes over: no database with data exists yet. It ends with four rules that Prisma cannot express, and the top of the schema lists them:
+
+   | On | `CHECK` |
+   |---|---|
+   | `Product` | `stock >= 0` |
+   | `Product` | visible only with a price above 0 |
+   | `Order` | a pickup, or emirate, area and address are there |
+   | `Order` | a pickup has no fee |
+5. **Samples:** one price and one stock for each item as in ARCHITECTURE 21.
+6. **Contracts** in `lib/types.ts`, `PIECES_PER_BOX` in `lib/limits.ts`, `whenText` with `from` and `until`.
+7. **The list** shows one price. Texts that nobody uses any more leave `messages`.
+
+**Edge cases:** both migrations on an empty database · seed and owner script twice · a branch address that somebody has typed stays when the seed runs again.
+**Tests** (integration): each of the four rules refuses what it should and lets the rest through · the list without sizes. **Unit:** `whenText` for tomorrow, a later day, another year, and today from midnight on.
+**Commit:** `P0-14 one box of 15, pickup and 24 hours in the data (BR-30, 31)`
 
 ### P0-11 · Docker for real
 

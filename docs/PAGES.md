@@ -4,7 +4,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Read before building a page:** its section here, [Rules for every page](#1-rules-for-every-page), and its scene in [design/preview.html](design/preview.html), on a phone size first. This file decides what is on a page, the preview how it looks and moves.
 
-**All words already exist** in `messages/en` and `messages/ar` (669 texts, both languages). Names in `code` below are keys in these files. If a text is missing, write it in both languages in the same tone, see [How we write](#how-we-write).
+**All words already exist** in `messages/en` and `messages/ar` (712 texts, both languages). Names in `code` below are keys in these files. If a text is missing, write it in both languages in the same tone, see [How we write](#how-we-write).
 
 **Contents:** [1 Rules for every page](#1-rules-for-every-page) · [2 Map](#2-map) · [3 Shop](#3-shop) · [4 Admin](#4-admin) · [5 Emails and notifications](#5-emails-and-notifications) · [Words we use](#words-we-use) · [Not in the preview](#not-in-the-preview)
 
@@ -32,7 +32,7 @@ What every page contains, in which order, and how it behaves when something is m
 |---|---|---|
 | Welcome | The box, one sentence, three ways in | "Continue as guest" is the last and strongest button |
 | Home | Name, sentence, box, the four lines | Price, **See it** |
-| One chocolate | Chocolate, name, sentence, **all sizes with prices** | Quantity, **Add to cart 95** |
+| One chocolate | Chocolate, name, sentence, **15 pieces with the price, and how long it takes** | Quantity, **Add to cart 165** |
 | Cart | Way to free delivery, **at least four lines** | Total with delivery, **Checkout** |
 | Checkout | "2 items, Show", the first question with its answer | Total, **Place order** |
 | Card | Total, number, date, code | Total, **Pay** |
@@ -70,7 +70,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | `/track` | Find my order | all | `find` | 3B |
 | `/sign-in` | Sign in | all | `home&pane=first` | 4A |
 | `/account` | Your orders, codes, details | customer | `account` | 4A |
-| `/about` | About us, delivery | all | `about` | 2B |
+| `/about` | About us, delivery and pickup | all | `about` | 2B |
 | `/refunds` `/privacy` `/terms` | Legal texts | all | like `about` | 2B |
 | `/style` | All parts of the design, not in production | team | `states` | 1 |
 | `/admin/login` `/forgot` `/reset` | Sign-in of the team | team | `login` | 2C |
@@ -105,7 +105,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 **Then on paper**, and nothing else:
 
 1. **Our chocolates.** The grid of all six, id `all`. Three columns, on phones two. Order by `BR-18`.
-2. **From our kitchen to your door.** "We only deliver. Every box is packed for you and brought to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 items or more it is free." Names, fee and number come from the settings, `home.who.*`. Link "About us".
+2. **From our kitchen to your door.** "Every box holds 15 pieces. We pack it for you and bring it to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 items or more it is free." "You can also pick up your order at our branch, without a fee." The last sentence only when pickup is offered. Names, fee and number come from the settings, `home.who.*`. Link "About us".
 
 | State | Shows |
 |---|---|
@@ -119,17 +119,17 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | Rule changed to "free from 1 item" or fee 0 | `home.who.free` |
 
 ### 3.2 A tile of the grid
-Photo on tile colour, name, price. "from" with several sizes. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
+Photo on tile colour, name, price. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
 
 ### 3.3 One chocolate · `/shop/[slug]`
-**For:** choosing size and gift with full certainty about price and delivery. **Main action:** Add to cart. **IDs:** `FR-ITM-01` to `09`.
+**For:** choosing with full certainty about price, content and time. **Main action:** Add to cart. **IDs:** `FR-ITM-01` to `09`.
 
 Stage with the piece and small pictures of all its photos (only when there is more than one; if they do not fit, the row scrolls sideways). On the slab, from top to bottom:
 
 1. Name, one sentence.
-2. **Size:** name and price of each, rows on wide screens, cells side by side on phones. The smallest one that is available is selected.
-3. **Earliest delivery** as a sentence: "Earliest delivery is today by 3:10 pm."
-4. **Make it a gift**, closed, with one small line that says what is inside. Opened: on boxes the name on a chocolate plaque with the plaque directly under the field, "Gift ribbon" 10, "Greeting card" 8 which opens "What should the card say?".
+2. **One row:** "A box of 15 pieces" and at the end the price, on offer with the old price struck through behind it. There is nothing to choose.
+3. **How long it takes:** "Delivery takes at least 24 hours. The earliest is tomorrow between 4 pm and 7 pm." (`common.when.ahead`, `item.early`)
+4. **Make it a gift**, closed, with one small line that says what is inside. Opened: where the item allows it the name on a chocolate plaque with the plaque directly under the field, "Gift ribbon" 10, "Greeting card" 8 which opens "What should the card say?".
 5. One line: contents and shelf life.
 6. Always visible at the lower edge: quantity and **Add to cart 175**.
 
@@ -139,12 +139,11 @@ Nothing below the stage except the footer. The browser's title and the picture f
 |---|---|
 | Added | One ring runs through the liquid (0.9 s), then `/cart` opens with the same chocolate on its stage. It looks as if only the slab had changed |
 | Card ticked, text empty | Allowed: an empty card is sent along, the slip says "Blank card" |
-| Opened from the cart (`?line=<id>`) | Size, name, extras and quantity are filled in, "Make it a gift" is open if something in it is used. The button says "Save changes" and leads back to the cart |
-| One size sold out | It stays in its place, with "Sold out" instead of the price, and cannot be chosen |
-| Only n left | "Only 2 left" next to a size at or below its warning level |
-| Everything sold out | `item.soldOut` instead of button and quantity, with up to three available items as small tiles |
+| Opened from the cart (`?line=<id>`) | Name, extras and quantity are filled in, "Make it a gift" is open if something in it is used. The button says "Save changes" and leads back to the cart |
+| Only n left | "Only 2 left" under the row with the price, at or below the warning level |
+| Sold out | "Sold out" instead of the price, `item.soldOut` instead of button and quantity, with up to three available items as small tiles |
 | Quantity at the limit | "Only 2 left" or `item.limit`, the plus stays where it is |
-| No delivery time possible at all | `item.noDelivery` with the phone number |
+| No time for a delivery possible at all | `item.noDelivery` with the phone number. If pickup is possible: its earliest time instead, and the button stays |
 | Hidden or removed item | `item.gone.*` with the grid of the others. Answer code 404 |
 
 ### 3.4 Cart · `/cart`
@@ -155,8 +154,8 @@ Nothing below the stage except the footer. The browser's title and the picture f
 Stage with the chocolate added last. The slab is as high as its content. On phones it stands at the lower edge, on wide screens it hangs under the header at the end side and is at most as high as the window.
 
 1. "Your cart", "Close". Under it one line: "2 more items and delivery is free", with a thin line that fills up.
-2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: size, extras, name in chocolate, separated by commas. They may take two lines, never more. The name is a link that opens the item for changing.
-3. At the lower edge: **the total** with the small words "Total with delivery" (or "Total" when delivery is free) and **Checkout**.
+2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: extras and the name in chocolate, separated by commas, nothing if there are none. They may take two lines, never more. The name is a link that opens the item for changing.
+3. At the lower edge: **the total** with the small words "Total with delivery" (or "Total" when delivery is free or pickup was chosen at the checkout) and **Checkout**.
 
 | State | Shows |
 |---|---|
@@ -172,20 +171,23 @@ Stage with the chocolate added last. The slab is as high as its content. On phon
 | Came from "Order it again" with something missing | `cart.leftOut` on top |
 
 ### 3.5 Checkout · `/checkout`
-**For:** four questions, no doubts. **Main action:** Place order. **IDs:** `FR-CHK-01` to `15`, `FR-DSC-01` to `05`.
+**For:** a few questions, no doubts. **Main action:** Place order. **IDs:** `FR-CHK-01` to `16`, `FR-DSC-01` to `05`.
 
 Header with only "Back to cart" and the wordmark. Title. Signed out: one line `checkout.signIn`.
 
-**The last look.** On phones one row under the title: small photos, "2 items", "Show". It opens all lines with sizes, extras and texts, and "Change" back to the cart. On wide screens the lines stand beside the form.
+**The last look.** On phones one row under the title: small photos, "2 items", "Show". It opens all lines with extras and texts, and "Change" back to the cart. On wide screens the lines stand beside the form.
 
 | Question | Fields |
 |---|---|
-| **When should it arrive?** | "As soon as possible" with "today by 3:10 pm", preselected when it is offered. "Choose a day and time" opens the days: Today, Tomorrow, three more, "Another date" (calendar of one month), then the times. What cannot be chosen stays visible with one word: Full, Closed, Too late |
-| **Where should it go?** | Emirate as cells, **Area**, **Street, building and flat**. "Add a note for the driver" opens one more field |
-| **Your details** | Name, Mobile, Email. "Someone else will receive it" opens their name and UAE mobile |
-| **Payment** | Cash on delivery, Card. For someone else: card preselected, and with cash the note `checkout.how.cashOther` |
+| **Delivery or pickup?** | Two options, on phones as cells side by side: "Delivery" with its fee or "Free", "Pickup" with "Free". Delivery is preselected. Missing when the shop does not offer pickup |
+| **When should it arrive?** For a pickup: **When will you pick it up?** | One sentence first: "Delivery takes at least 24 hours." (`common.when.ahead`, for a pickup `common.when.aheadPickup`). Then "The earliest time" with "tomorrow between 4 pm and 7 pm", preselected. "Choose a day and time" opens the days: the first five that come into question, "Another date" (calendar of one month), then the times. What cannot be chosen stays visible with one word: Full, Closed, Too soon |
+| **Where should it go?** For a pickup: **Where to find us** | Emirate as cells, **Area**, **Street, building and flat**. "Add a note for the driver" opens one more field. For a pickup no field at all: the address of the branch, "Open the map", and `checkout.where.bring` |
+| **Your details** | Name, Mobile, Email. "Someone else will receive it" opens their name and UAE mobile, not for a pickup |
+| **Payment** | Cash on delivery (for a pickup "Cash at the branch"), Card. For someone else: card preselected, and with cash the note `checkout.how.cashOther` |
 
-**Your order** stands beside the form on wide screens and stays in view: lines, "I have a discount code", subtotal, discount, delivery, total, **Place order**, "Prices include VAT.", "By ordering you accept our terms." On phones code and amounts are the last block, while **total and Place order stay in the bar** the whole time.
+**Changing from delivery to pickup and back** changes the total at once and forgets nothing: address and recipient are there again. A time that was chosen stays if it is possible the other way too, otherwise the earliest one is selected.
+
+**Your order** stands beside the form on wide screens and stays in view: lines, "I have a discount code", subtotal, discount, delivery (or "Pickup, Free"), total, **Place order**, "Prices include VAT.", "By ordering you accept our terms." On phones code and amounts are the last block, while **total and Place order stay in the bar** the whole time.
 
 **Discount code:** the link opens a field and "Apply". Signed in: codes of the account above the field, each as a row with what it does, one tap applies it; codes that do not fit say why. After applying: the row "Discount" with "Remove", the link disappears.
 
@@ -194,13 +196,15 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 | State | Shows |
 |---|---|
 | A field is missing | The message under each empty field, the page moves to the first one, which gets the focus |
-| Total changed meanwhile | `checkout.changed` with both totals above the button, which now says "Place order for 238" |
+| Total changed meanwhile | `checkout.changed` with both totals above the button, which now says "Place order for 363" |
 | An item sold out meanwhile | The line in the last look opens with "Only 2 left. **Take 2**" or "Sold out. **Continue without it**", the new total at once |
 | The time filled up | The times are shown again with `errors.SLOT_FULL` |
-| Too late for today | "As soon as possible" is not offered, the days are open and the first possible time is selected, `checkout.when.todayOver` says why |
+| The 24 hours are no longer reached, because the form was open for a while | The times are shown again with `errors.SLOT_TOO_SOON`, the next possible one is selected. Nothing typed is lost |
+| Nothing can be delivered in the next 30 days | `item.noDelivery` at the times. If pickup is possible, it can be chosen above |
 | No answer after pressing | `checkout.noAnswer`. The second press can never create a second order |
 | Orders paused | No form: `errors.ORDERS_PAUSED` |
 | Emirate switched off meanwhile | `errors.AREA_CLOSED` at the cells |
+| Pickup switched off meanwhile | `errors.PICKUP_CLOSED`, delivery is selected |
 | Three open cash orders | `errors.TOO_MANY_OPEN_ORDERS` at the payment |
 | Empty cart | Goes to `/cart` |
 
@@ -210,14 +214,14 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 1. "Demonstration. No real payment is made."
 2. "Pay by card". "Order 1042. Your chocolates are held for you until 2:32 pm."
 3. Card number, expiry, security code, name on the card. **All four are already filled in** (4242 4242 4242 4242, 12 / 30, 123, the name from the order).
-4. "Pay cash on delivery instead".
+4. "Pay in cash instead".
 5. Total and **Pay**, on phones in the bar.
 
 **Going back.** "Change order" and the browser's Back button do the same: the unpaid order is cancelled, its stock is free again, and the checkout is there with everything filled in. The cart was never emptied, so nothing is lost.
 
 | State | Shows |
 |---|---|
-| Declined (4000 0000 0000 0002) | `checkout.pay.declined`, **Try another card**, "Pay cash on delivery instead" |
+| Declined (4000 0000 0000 0002) | `checkout.pay.declined`, **Try another card**, "Pay in cash instead" |
 | Cash instead | The same order becomes a cash order and the order page opens. Three open cash orders already: `errors.TOO_MANY_OPEN_ORDERS` |
 | Time is over | `checkout.pay.over`, **Back to cart**, which is still filled |
 | Already paid | Goes to the order page |
@@ -226,9 +230,9 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 ### 3.7 Order · `/orders/[token]`
 **For:** relief, then knowing what happens. **Main action:** "Tell me when it leaves". **IDs:** `FR-ORD-01` to `08`, `FR-NTF-02`, `05`.
 
-Stage with the first chocolate of the order. On the slab: "Order 1042" · "Thank you, Sara" (the first time) or the current state in words · the expected time · the four steps as thin lines (Received, Being prepared, On the way, Delivered) · **Tell me when it leaves**.
+Stage with the first chocolate of the order. On the slab: "Order 1042" · "Thank you, Sara" (the first time) or the current state in words · the expected time · the four steps as thin lines (Received, Being prepared, On the way, Delivered) · **Tell me when it leaves**. For a pickup: "You can pick it up tomorrow between 4 pm and 7 pm" · Received, Being prepared, Ready for you, Picked up · **Tell me when it is ready**.
 
-On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to**, and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
+On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with the address of the branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
 
 **The cart is emptied here**, not when "Place order" is pressed: when the page shows the order that was placed from this cart and it no longer waits for payment. Another, older order leaves the cart alone.
 
@@ -238,8 +242,8 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 | Being prepared or later | "Do you have a question?" with WhatsApp and "Call us" |
 | The team moved the time | `order.timeChanged` |
 | The time has passed (the **end** of the chosen time) and it is not delivered | `order.late` with WhatsApp and "Call us". Never the old time as if it were still coming |
-| On the way | "Tell me when it leaves" disappears |
-| Delivered | "Enjoy them", "Order it again" |
+| On the way, or ready for pickup | "Tell me when it leaves" disappears. A pickup that is ready is never called late: "Your chocolates are ready for you" stays |
+| Delivered or picked up | "Enjoy them", "Order it again" |
 | Cancelled | `order.status.CANCELLED`, and what happens with the money if it was paid |
 | Paid after the time was over and sold out since | `order.paidTooLate`. The team sees it under "Needs attention" |
 | Too late to cancel | `errors.TOO_LATE` with the number |
@@ -260,7 +264,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 1. **Your orders.** The running order large, with its chocolate, status and "See order". Several running orders stand below each other.
 2. **Earlier orders** as rows: date, items, total, "Order it again". 10 at a time, "Show older orders".
 3. **Your codes**, only if there are any that still work: code, what it does, until when, "Use it".
-4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last order." "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
+4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last delivery." "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
 
 | State | Shows |
 |---|---|
@@ -269,7 +273,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 | Signed out | Goes to `/sign-in?next=/account` |
 
 ### 3.11 About us and legal pages
-Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with four facts (places, fee, free from, times) and "The box travels in a cool bag …", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
+Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with five facts (places, order ahead, fee, free from, times) and "The box travels in a cool bag …", then, if it is offered, "Pickup" with the address of the branch and "Open the map", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
 
 ### 3.12 Not found and errors
 **Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again**, WhatsApp. No technical words, only a short reference the team can look up in the logs.
@@ -288,7 +292,7 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 
 1. Title and the period: last 14, 30 or 90 days.
 2. Four numbers: Sales today ("11 orders so far"), sales in the period, orders ("153 on average"), clients ("18 new"). On phones "Sales today" large in a row of its own.
-3. **Needs attention**, directly below: low and sold-out sizes with "Add stock", failed emails, payments to give back. Missing when all is well.
+3. **Needs attention**, directly below: low and sold-out items with "Add stock", failed emails, payments to give back. Missing when all is well.
 4. **Sales per day:** one chart, "Show as table".
 5. **Most ordered:** all six items: sold, in how many orders, sales.
 6. **Orders by status** as one line of words and numbers.
@@ -300,28 +304,28 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 **For:** the next thing to do. **IDs:** `FR-AOR-01` to `11`.
 
 1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email), owner: "Export".
-2. Tabs with plain numbers: All, New, Preparing, On the way, Delivered, Cancelled. **The page opens on "All", with what is still to do on top:** unfinished orders, the next due first. Below them the finished ones, the newest first.
-3. Table: **Due · To make · Order · Total · Status**, 50 per page. On phones each order is a block: due time and status on top, what to make, then number, name and total.
+2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what is still to do on top:** unfinished orders, the next due first. Below them the finished ones, the newest first.
+3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup at the branch" or the emirate stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
 4. From 1280 px the details open beside the list, below that on their own page with "Back to orders".
 
-**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button** · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit delivery" · payment, emails with "Send again", history, note for the team.
+**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button** · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup at the branch" · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
 
 | State | Shows |
 |---|---|
 | No orders | `admin.orders.empty` |
 | A new order arrives | It appears in its place with a short mark, the list does not jump, the number in the sidebar changes |
 | A colleague was faster | `errors.STATUS_CHANGED` and the current state |
-| Going back a step | "Tell the customer" is missing or not ticked. From "On the way" or "Delivered" it asks for the new delivery time first |
+| Going back a step | "Tell the customer" is missing or not ticked. From "On the way" or "Delivered" (for a pickup "Ready for pickup" or "Picked up") it asks for the new time first |
 | Bringing back a cancelled order | Takes the items out of stock again. If something is gone: `errors.OUT_OF_STOCK`. Code and time are used again even if they are full by now, and the page says so |
 | Taking on an order that waits for payment | `admin.change.unpaid` |
 | Cancelling | A dialog: the items go back into stock, the customer is told, a paid order must be given back |
 
-**What to make** `/admin/orders/prepare?date=2026-12-28`: per item and size the total number, then all names in chocolate with their order number. Made for printing.
+**What to make** `/admin/orders/prepare?day=2026-12-28`: per item the total number, then all names in chocolate with their order number. Made for printing.
 
-**Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 259".
+**Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup at the branch" in large letters instead of an address.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
-**For:** all numbers on one page. Six blocks with picture and name, under each its sizes: name, "Low" or "Sold out", minus, number, plus. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export". `FR-AST-01` to `04`.
+**For:** all numbers on one page. Six rows: picture, name, "Low" or "Sold out", minus, number, plus. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export". `FR-AST-01` to `04`.
 
 | State | Shows |
 |---|---|
@@ -341,7 +345,7 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 | Photos | Row of squares, "Add photos". Selected photo: Replace, Make it the cover, Move earlier, Move later, Remove, description in both languages. Under each: "Cover, no background", "No background", "Has its own background" |
 | Moving background | Four moving pictures: Chocolate, Raspberry, Pistachio, Saffron |
 | Name and sentence | English and Arabic side by side, the Arabic field right-to-left |
-| Sizes, price and stock | One row per size: name in both languages, price, old price, in stock, warn at. "Add a size" |
+| Price and stock | Price, old price, in stock, warn at |
 | In the shop | Visible · turn on the landing page (Not there, 1, 2, 3, 4) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
 | Figures | "84 sold in 61 orders" |
 
@@ -362,14 +366,15 @@ At the end of the page: "Remove this chocolate". One bar at the lower edge, only
 List: code, what it does, valid until, used, given away, on or off. "Add a code". **One code:** code, percent or amount, value, at most, orders from, start, end, total uses, uses per client, "Only for chosen clients", switched on. A sentence at the top always says what it does: "10% off, once per client, no end". `FR-ADC-01`, `02`.
 
 ### 4.8 Settings · `/admin/settings` · owner
-One page, one Save. `FR-ASE-01` to `06`.
+One page, one Save. `FR-ASE-01` to `07`.
 
 1. **Pause new orders** with the consequence in words.
-2. **Delivery:** the seven emirates as switches, fee, "Free from this many items".
-3. **Times of day:** from, to, orders per time. "Add a time". Minutes for "as soon as possible". Closed days.
-4. **Extras:** name, price, question for the customer, on or off.
-5. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
-6. **Team:** name, email, role. "Invite someone", change the role, switch off, send a new link. These act at once and do not wait for Save. The last owner is protected.
+2. **Delivery:** the seven emirates as switches, fee, "Free from this many items", hours ahead.
+3. **Pickup:** a switch, the address of the branch in both languages, hours ahead. It cannot be switched on without both addresses (`admin.set.branchHint`). Switched off, pickups that are already ordered stay as they are.
+4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days.
+5. **Extras:** name, price, question for the customer, on or off.
+6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
+7. **Team:** name, email, role. "Invite someone", change the role, switch off, send a new link. These act at once and do not wait for Save. The last owner is protected.
 
 ---
 
@@ -381,10 +386,13 @@ When they are sent: [ARCHITECTURE 12](ARCHITECTURE.md#12-notifications). Texts: 
 |---|---|---|---|
 | Received | We have your order 1042 | استلمنا طلبك رقم 1042 | See your order |
 | On the way | Your order 1042 is on its way | طلبك رقم 1042 في الطريق إليك | See your order |
+| Ready, for a pickup | Your order 1042 is ready | طلبك رقم 1042 جاهز للاستلام | See your order |
 | Delivered | Your order 1042 was delivered | تم توصيل طلبك رقم 1042 | Order it again |
+| Picked up | Your order 1042 was picked up | تم استلام طلبك رقم 1042 | Order it again |
 | Cancelled | Your order 1042 was cancelled | أُلغي طلبك رقم 1042 | See your order |
 | Time changed | Your order 1042 has a new time | موعد جديد لطلبك رقم 1042 | See your order |
-| Team: new order | New order 1042, tomorrow between 4 pm and 7 pm, 259 AED | طلب جديد رقم 1042، غدًا بين 4 م و7 م، 259 درهم | Open the order |
+| Team: new order | New order 1042, tomorrow between 4 pm and 7 pm, 353 AED | طلب جديد رقم 1042، غدًا بين 4 م و7 م، 353 درهم | Open the order |
+| Team: new pickup | New order 1042 for pickup, tomorrow between 4 pm and 7 pm, 323 AED | طلب استلام جديد رقم 1042، غدًا بين 4 م و7 م، 323 درهم | Open the order |
 | Team: invitation | You are now part of the LAYL team | أهلًا بك في فريق ليل | Choose a password |
 | Team: password | Choose a new password | اختر كلمة مرور جديدة | Choose a password |
 
@@ -400,30 +408,31 @@ One thing has one name, everywhere.
 |---|---|---|
 | Chocolates | الشوكولاتة | Menu, Products, Collection |
 | item, items (in the cart) | قطعة، قطع | product, article |
-| pieces (inside a box) | حبة، حبات | items |
+| pieces (inside a box), "A box of 15 pieces" | حبة، حبات، «علبة من 15 حبة» | items, size |
 | Cart | السلة | Bag, Basket |
 | Add to cart | أضف إلى السلة | Buy now |
 | Checkout | إتمام الطلب | Payment |
 | Place order | تأكيد الطلب | Submit, Confirm |
 | Continue as guest | المتابعة كضيف | Skip |
 | Sign in, Sign out | تسجيل الدخول، تسجيل الخروج | Log in, Login |
-| Size | الحجم | Variant, Option |
 | Make it a gift | اجعلها هدية | Personalise |
 | Gift ribbon, Greeting card | شريط هدية، بطاقة تهنئة | Add-ons |
 | Sold out | نفدت الكمية | Out of stock, Unavailable |
 | Only 3 left | بقيت 3 فقط | Hurry |
 | Delivery | التوصيل | Shipping |
-| As soon as possible | في أقرب وقت | ASAP |
-| Full, Closed, Too late | محجوز، مغلق، انتهى | Unavailable |
+| Pickup, the branch | الاستلام من الفرع، الفرع | Click and collect, Store |
+| The earliest time | أقرب موعد | As soon as possible, ASAP |
+| Full, Closed, Too soon | محجوز، مغلق، مبكر جدًا | Unavailable |
 | Discount code | رمز الخصم | Coupon, Promo, Voucher |
-| Cash on delivery, Card | نقدًا عند الاستلام، بطاقة | COD |
+| Cash on delivery, Cash at the branch, Card | نقدًا عند الاستلام، نقدًا في الفرع، بطاقة | COD |
 | Mobile | رقم الهاتف المتحرك | Phone number |
 | Order 1042 | طلب رقم 1042 | #1042 |
 | Received, Being prepared, On the way, Delivered, Cancelled | استلمنا الطلب، قيد التحضير، في الطريق إليك، تم التوصيل، ملغي | Processing, Shipped |
+| Ready for you, Picked up | جاهز للاستلام، تم الاستلام | Collected |
 | Waiting for payment | بانتظار الدفع | Pending |
 | Order it again | اطلبها مجددًا | Reorder |
 | Find my order | أين طلبي؟ | Track |
-| Tell me when it leaves | أخبرني عند خروج الطلب | Enable notifications |
+| Tell me when it leaves, Tell me when it is ready | أخبرني عند خروج الطلب، أخبرني عندما يجهز الطلب | Enable notifications |
 | Stop the movement | إيقاف الحركة | Pause animations |
 
 Admin words are in `messages/*/admin.json`.
@@ -444,13 +453,19 @@ Admin words are in `messages/*/admin.json`.
 
 Described above and built from the same parts. **Draw it in the running app, on a phone first, and give it its loops.** Where the preview differs from this file, this file is right.
 
+**The preview is older than the client's message about boxes, pickup and 24 hours** (2026-12-28). It still shows sizes, "from", "as soon as possible", delivery on the same day, and everything as a delivery. Take the look from it, not these contents.
+
 | What | In the preview | In the app |
 |---|---|---|
 | Legal pages, sign in as its own page, forgotten password | missing | Like About us, like the welcome slab, like the admin login |
 | Calendar for "Another date" | the button only | A dialog, see [DESIGN](DESIGN.md#choice-cells) |
 | Preparation list, slips, one client, one code | missing | Tables and forms like the pages around them |
+| **Sizes** of a box | three or four to choose from, on every page | One row "A box of 15 pieces" with the price, like an item with one size in the preview. Prices without "from" |
+| **Delivery or pickup** at the checkout | missing | Two options on top, in the look of the sizes: on phones cells side by side with name above price, on wide screens rows |
+| **Time** at the checkout | "As soon as possible, today by 3:10 pm" | The same row with "The earliest time, tomorrow between 4 pm and 7 pm" |
+| Pickup on the order page, in the admin, on the slip | missing | The same places with other words, see 3.7 and 4.3 |
 | One item in the admin | photos, background, sizes | All blocks of the table in 4.6 |
-| Settings | without extras, closed days, About text | All six blocks of 4.8 |
+| Settings | without extras, closed days, About text | All seven blocks of 4.8 |
 | Dashboard | sample figures | "Orders by status", failed emails, payments to give back as well |
 | Closed days, paused shop, offline, changed price, "Take 2", expired payment | missing | The state tables above |
 | Bars at checkout and on the card page | `position: fixed` | `position: sticky`, see [DESIGN, traps](DESIGN.md#technical-traps) |

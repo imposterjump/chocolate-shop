@@ -4,7 +4,7 @@ Working rules for every agent in this project. Short on purpose, the details are
 
 ## What this is
 
-An online shop for **luxury chocolate in the UAE**. Six items, delivery only. Arabic and English, light and dark. Customers order as a guest or with Google or Apple, and pay in cash or by card; the team works in an admin area. One Next.js app holds both, with PostgreSQL, in Docker. It runs on this PC for now and must be able to move to a server without changes in the code.
+An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 pieces with one price. Delivered, or picked up at the branch without a fee, **never earlier than 24 hours after ordering**. Arabic and English, light and dark. Customers order as a guest or with Google or Apple, and pay in cash or by card; the team works in an admin area. One Next.js app holds both, with PostgreSQL, in Docker. It runs on this PC for now and must be able to move to a server without changes in the code.
 
 **What the client asked for, and what every decision is measured by:**
 
