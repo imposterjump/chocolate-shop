@@ -49,7 +49,7 @@ All in `src/server/rules`. No database, no clock, no `next`, no `async`. Input a
 
 Also: `maxOrders: 0` is always full · too soon **and** full says `TOO_SOON` · a day that is closed and has bookings is closed · a time that ends at midnight · 31 December to 1 January · the list has exactly 31 days and begins with today.
 
-**`checkTime(times, when)`** answers whether a chosen time is still possible: `null`, or `SLOT_TOO_SOON`, `SLOT_FULL`, `SLOT_UNAVAILABLE`. The checkout and `placeOrder` both use it. **Tests: T15** (23 hours and 59 minutes: refused, exactly 24 hours: accepted) · yesterday, the 32nd day, a closed day and an id that does not exist are `SLOT_UNAVAILABLE`.
+**`checkTime(times, when)`** answers whether a chosen time is still possible: `null`, or `SLOT_TOO_SOON`, `SLOT_FULL`, `SLOT_UNAVAILABLE`. `placeOrder` uses it. The form of the checkout needs nothing of it: `closed` and `reason` stand in the list it already has. **Tests: T15** (23 hours and 59 minutes: refused, exactly 24 hours: accepted) · yesterday, the 32nd day, a closed day and an id that does not exist are `SLOT_UNAVAILABLE`.
 
 **`teamMayChoose(times, when, now)`** for the admin: true while the end of the time is still ahead. Too soon, full and closed are only a hint there.
 
