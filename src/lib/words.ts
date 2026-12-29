@@ -12,5 +12,11 @@ export const joinWords = (words: string[], locale: Locale) => new Intl.ListForma
 export const firstName = (name: string) =>
   /^(\S+\.\s*)?((عبد|أبو|ابو|أم|ام|abd([\s-]+[ae]l)?|abdul|abdel|abu|umm)[\s-]+)?\S+/iu.exec(name.trim())?.[0] ?? name;
 
+/** By letters as one sees them, so that no Arabic mark and no emoji is cut in half. */
+export function shorten(text: string, max: number) {
+  const letters = Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment);
+  return letters.length > max ? `${letters.slice(0, max).join('')}…` : text;
+}
+
 /** "Name, Price", the same in every browser. */
 export const listWords = (words: string[], locale: Locale) => words.join(locale === 'ar' ? '، ' : ', ');

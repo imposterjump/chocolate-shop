@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
+import { Welcome } from '@/components/shop/entry/welcome';
 import { Grid } from '@/components/shop/grid';
 import { Running } from '@/components/shop/order/running';
 import { Refresh } from '@/components/shop/refresh';
 import { WhatsApp } from '@/components/shop/whatsapp';
 import { WhoWeAre } from '@/components/shop/who-we-are';
-import { Boxes } from '@/components/stage/boxes';
-import { Stage } from '@/components/stage/stage';
+import { OurBoxes } from '@/components/stage/our-boxes';
 import { Empty } from '@/components/ui/empty';
-import { Note } from '@/components/ui/note';
-import { Price } from '@/components/ui/price';
+import { ENTRY } from '@/lib/entry';
 import { getRunningOrder } from '@/server/queries/orders';
+import { signInWays } from '@/server/queries/providers';
 import { getSettings, getShopName } from '@/server/queries/settings';
 import { getShop } from '@/server/queries/shop';
-import { oldPriceOf, pickBoxes } from '@/server/rules/shop';
+import { pickBoxes } from '@/server/rules/shop';
+import { currentUser } from '@/server/session';
 
 /** The title for browsers and search engines, and the first line for screen readers: "LAYL: Chocolate …" */
 async function getTitle() {
@@ -27,57 +28,30 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: title }, description: t('metaText') };
 }
 
-export default async function Home() {
-  const token = (await cookies()).get('last_order')?.value;
-  const [t, title, locale, shop, { acceptingOrders }, order] = await Promise.all([
+export default async function Home({ searchParams }: PageProps<'/[locale]'>) {
+  const [kept, { error }] = await Promise.all([cookies(), searchParams]);
+  const token = kept.get('last_order')?.value;
+  const [t, title, shop, { acceptingOrders }, order, user] = await Promise.all([
     getTranslations('home'),
     getTitle(),
-    getLocale(),
     getShop(),
     getSettings(),
     token ? getRunningOrder(token, new Date()) : null,
+    currentUser(),
   ]);
-  const running = order && <Running order={order} />;
-  const arabic = locale === 'ar';
-
-  const [first, ...others] = pickBoxes(shop).map((item) => {
-    const [cover] = item.images;
-    const photo = cover?.isCutout ? cover : undefined;
-    const name = arabic ? item.nameAr : item.nameEn;
-    return {
-      slug: item.slug,
-      name,
-      text: arabic ? item.descriptionAr : item.descriptionEn,
-      ground: item.ground,
-      hasPlaque: item.hasPlaque,
-      photo,
-      alt: (arabic ? photo?.altAr : photo?.altEn) || name,
-      price:
-        item.stock === 0 ? (
-          <Note note={{ code: 'SOLD_OUT' }} />
-        ) : (
-          <Price fils={item.priceFils} was={oldPriceOf(item)} />
-        ),
-    };
-  });
+  const isNew = !user && !kept.has(ENTRY.name) && signInWays().length > 0;
+  const slab = order ? (
+    <Running order={order} />
+  ) : (
+    (isNew || (error && !user)) && <Welcome next="/" isBack={error !== undefined} />
+  );
+  const hasStage = slab || pickBoxes(shop).length > 0;
 
   return (
     <>
       <h1 className="sr-only">{title}</h1>
-      {first ? (
-        <Boxes
-          slab={running}
-          boxes={[first, ...others]}
-          texts={{ see: t('see'), label: t('turns.label'), stop: t('turns.stop'), start: t('turns.start') }}
-        />
-      ) : (
-        running && (
-          <Stage ground="PLAIN" hasPlaque={false}>
-            {running}
-          </Stage>
-        )
-      )}
-      <section id="all" className={first || running ? 'part scroll-mt-(--roof)' : 'part mt-(--head)'}>
+      <OurBoxes slab={slab || undefined} />
+      <section id="all" className={hasStage ? 'part scroll-mt-(--roof)' : 'part mt-(--head)'}>
         {!acceptingOrders && <p className="mb-6 font-medium">{t('paused')}</p>}
         <h2 className="display">{t('title')}</h2>
         {shop.length > 0 ? (

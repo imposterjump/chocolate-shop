@@ -39,7 +39,7 @@
 
 ### P4A-03 · Sign-in in the shop
 
-**Read:** [PAGES 3.1 state 2](../PAGES.md#31-home--), [3.9](../PAGES.md#39-sign-in--sign-in). In the preview: `home&pane=first`. **Files:** `components/shop/welcome.tsx`, `sign-in/page.tsx`, `lib/in-app-browser.ts`, `lib/next.ts`, `server/actions/entry.ts`
+**Read:** [PAGES 3.1 state 2](../PAGES.md#31-home--), [3.9](../PAGES.md#39-sign-in--sign-in). In the preview: `home&pane=first`. **Files:** `components/shop/entry/*`, `sign-in/page.tsx`, `lib/in-app-browser.ts`, `lib/next.ts`, `server/actions/entry.ts`
 
 1. **Welcome slab** on the first visit (no `entry` cookie, not signed in, no running order). Google, Apple, **Continue as guest** as the last and strongest. The boxes take turns behind it, without lines and words.
 2. **Continue as guest** sets `entry` for 180 days and gives way to the boxes without a page load. Without JavaScript it is a form that does the same.

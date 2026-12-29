@@ -23,7 +23,7 @@ export default async function StageSample({ searchParams }: Props) {
   const t = await getTranslations('home.welcome');
   return (
     <>
-      <Header all />
+      <Header />
       <main>
         {wanted.paper ? (
           <div className="page h-svh">

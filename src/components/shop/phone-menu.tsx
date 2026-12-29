@@ -7,9 +7,12 @@ import { LanguageLink } from '@/components/ui/language-link';
 import { MovementSwitch } from '@/components/ui/movement';
 import { ThemeSwitch } from '@/components/ui/theme-switch';
 import { Link } from '@/i18n/navigation';
+import { type Account, AccountLink } from './account-link';
+
+const LARGE = 'display py-2.25 [--fs:2.05rem]';
 
 /** Open as long as it is rendered. It takes the place of the slab: glass on a stage, paper elsewhere. */
-export default function PhoneMenu({ all, onClose }: { all?: boolean; onClose: () => void }) {
+export default function PhoneMenu({ account, onClose }: { account?: Account; onClose: () => void }) {
   const t = useTranslations('common.nav');
   const [onStage] = useState(() => document.querySelector('.stage') !== null);
   const menu = useRef<HTMLDivElement>(null);
@@ -24,7 +27,7 @@ export default function PhoneMenu({ all, onClose }: { all?: boolean; onClose: ()
   }, [onClose]);
 
   const link = (href: string, text: string) => (
-    <Link href={href} className="display py-2.25 [--fs:2.05rem]">
+    <Link href={href} className={LARGE}>
       {text}
     </Link>
   );
@@ -46,7 +49,7 @@ export default function PhoneMenu({ all, onClose }: { all?: boolean; onClose: ()
                 {link('/#all', t('chocolates'))}
                 {link('/about', t('about'))}
                 {link('/track', t('find'))}
-                {all && link('/sign-in', t('signIn'))}
+                {account && <AccountLink account={account} className={LARGE} />}
               </nav>
               <div className="words border-hair border-t pt-2 font-medium *:min-h-12">
                 <LanguageLink />

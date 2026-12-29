@@ -225,6 +225,24 @@
   }
 }
 
+/* The ways to sign in and "Continue as guest". Side by side where there is room, and on a phone that lies on its side */
+@utility choice {
+  @media (width >= 600px) and (width < 901px) {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @media (width < 901px) and (height <= 520px) {
+    --btn-h: 48px;
+    margin-top: 16px;
+
+    p:not([role]):has(+ &) {
+      display: none;
+    }
+  }
+}
+
 /* Welcome, order: at the lower edge of a phone, at the end side of a wide screen */
 @utility slab-side {
   --blur: 26px; /* on a phone the piece passes behind it while scrolling */

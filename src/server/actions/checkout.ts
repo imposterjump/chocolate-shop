@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { PaymentMethod } from '@/generated/prisma/enums';
 import { type Locale, routing } from '@/i18n/routing';
+import { ENTRY } from '@/lib/entry';
 import { env } from '@/lib/env';
 import { Details, Token } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
@@ -68,7 +69,7 @@ async function follow(order: { orderId: string; token: string; isOld: boolean },
   const kept = { sameSite: 'lax', secure: env.APP_URL.startsWith('https') } as const;
   const jar = await cookies();
   jar.set('last_order', token, { ...kept, httpOnly: true, maxAge: 90 * DAY });
-  jar.set('entry', '1', { ...kept, maxAge: 180 * DAY }); // they know the shop, no welcome any more
+  jar.set(ENTRY.name, '1', ENTRY); // they know the shop, no welcome any more
   return { token, isOld, next: (await openPayment(db, order, now)) ?? `/${locale}/orders/${token}` };
 }
 

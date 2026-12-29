@@ -5,9 +5,12 @@ import { Checkout } from '@/components/shop/checkout/checkout';
 import { Footer } from '@/components/shop/footer';
 import { Header } from '@/components/shop/header';
 import { clientTexts } from '@/i18n/client-texts';
+import { Link } from '@/i18n/navigation';
 import { takesCards } from '@/server/payments/provider';
+import { signInWays } from '@/server/queries/providers';
 import { getBranches, getSettings, getShopName } from '@/server/queries/settings';
 import { getTimes } from '@/server/queries/times';
+import { currentUser } from '@/server/session';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, shop] = await Promise.all([getTranslations('checkout'), getShopName()]);
@@ -16,13 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CheckoutPage() {
   const now = new Date();
-  const [t, locale, settings, branches, times] = await Promise.all([
+  const [t, locale, settings, branches, times, user] = await Promise.all([
     getTranslations(),
     getLocale(),
     getSettings(),
     getBranches(),
     getTimes(now),
+    currentUser(),
   ]);
+  const canSignIn = !user && signInWays().length > 0;
   const inPageLanguage = (branch: (typeof branches)[number]) =>
     locale === 'ar'
       ? { id: branch.id, name: branch.nameAr, address: branch.addressAr }
@@ -32,9 +37,20 @@ export default async function CheckoutPage() {
     <>
       <Header back={{ href: '/cart', text: t('checkout.back') }} />
       <main id="content" className="page">
-        <h1 className="display mb-6.5 [--fs:2.3rem] md:mb-10 md:[--fs:clamp(2.5rem,1.6rem+2.2vw,3.7rem)]">
-          {t('checkout.title')}
-        </h1>
+        <div className="mb-6.5 md:mb-10">
+          <h1 className="display [--fs:2.3rem] md:[--fs:clamp(2.5rem,1.6rem+2.2vw,3.7rem)]">{t('checkout.title')}</h1>
+          {canSignIn && (
+            <p className="mt-2">
+              {t.rich('checkout.signIn', {
+                link: (words) => (
+                  <Link href="/sign-in?next=/checkout" className="text-link">
+                    {words}
+                  </Link>
+                ),
+              })}
+            </p>
+          )}
+        </div>
         {settings.acceptingOrders ? (
           <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'item', 'cart', 'checkout')}>
             <Checkout

@@ -8,17 +8,18 @@
 //   isFull  opened by somebody who has put every chocolate into the cart
 //   path    [name] is the secret of an order, see sample-order.ts
 //   order   opened by the browser that has placed this one
+//   isNew   opened by somebody who was never here before
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; order?: string; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; order?: string; isNew?: boolean; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
 const BOXES = ['.shelf .btn', '.word[data-on] h2', '.word[data-on] p', '.piece', '.shelf > p', '.turns a'];
-const WELCOME = ['.slab .btn[data-kind=main]', '.piece', 'h1', 'h1 + p', '.slab .btn'];
+const WELCOME = ['.slab .btn[data-kind=main]', '.piece', '.slab h2', '.slab h2 + p', '.slab .btn'];
 const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .option) + p'];
 const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button'] };
 
@@ -28,6 +29,9 @@ const GIFT = '.option:has([type=checkbox])';
 /** @type {Page[]} */
 export const PAGES = [
   { name: 'home', path: '', first: BOXES },
+  { name: 'welcome', path: '', isNew: true, first: WELCOME },
+  { name: 'sign-in', path: '/sign-in', first: WELCOME },
+  { name: 'sign-in-back', path: '/sign-in?error=access_denied', first: WELCOME },
   { name: 'item', path: '/shop/the-rose-box', first: ITEM },
   { name: 'item-rare', path: '/shop/raspberry-and-rose', first: ITEM },
   { name: 'item-gift', path: '/shop/the-evening-box', press: 'summary', shows: '.plaque' },
@@ -130,14 +134,16 @@ function secrets() {
 /**
  * Opens one of them, with the liquid frozen at second 20, and waits until it stands still.
  * @param {import('@playwright/test').Page} tab
- * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'order'>} page
+ * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'order' | 'isNew'>} page
  * @param {{ lang?: string; theme: 'light' | 'dark' }} how
  */
-export async function open(tab, { path, status = 200, press, shows, order }, { lang, theme }) {
+export async function open(tab, { path, status = 200, press, shows, order, isNew }, { lang, theme }) {
   await tab.emulateMedia({ colorScheme: theme });
   const cookie = { name: 'last_order', url: BASE };
   if (order) await tab.context().addCookies([{ ...cookie, value: (await secrets())[order] ?? 'missing' }]);
   else await tab.context().clearCookies({ name: cookie.name });
+  if (isNew) await tab.context().clearCookies({ name: 'entry' });
+  else await tab.context().addCookies([{ name: 'entry', value: '1', url: BASE }]);
   const secret = /\[(.+)\]/.exec(path)?.[1];
   const place = secret ? path.replace(`[${secret}]`, (await secrets())[secret] ?? 'missing') : path;
   const address = `${BASE}/${lang}${place}${place.includes('?') ? '&' : '?'}at=20`;

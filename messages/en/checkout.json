@@ -1,7 +1,7 @@
 {
   "title": "Checkout",
   "back": "Back to cart",
-  "signIn": "<link>Sign in</link> to use your saved address and codes.",
+  "signIn": "<link>Sign in</link> and we fill in your last address and show your codes.",
   "show": "Show",
   "hide": "Hide",
   "onPlaque": "On the plaque: {text}",

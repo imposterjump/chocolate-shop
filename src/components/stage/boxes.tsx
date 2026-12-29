@@ -148,7 +148,7 @@ export function Boxes({ boxes, texts, slab }: Props) {
             }}
             tabIndex={-1}
             aria-hidden="true"
-            className="absolute inset-x-[7%] inset-y-[20%]" // the box alone, not the liquid around it
+            className="absolute inset-x-[7%] inset-y-[20%] min-h-11 min-w-11" // the box alone, not the liquid around it
           />
         </div>
       </Travels>

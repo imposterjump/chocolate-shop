@@ -1,10 +1,12 @@
 import 'server-only';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
+import { createAuthMiddleware } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { defaultStatements } from 'better-auth/plugins/admin/access';
+import { ENTRY } from '@/lib/entry';
 import { env } from '@/lib/env';
 import { appleSecret } from './apple-secret';
 import { db } from './db';
@@ -43,6 +45,8 @@ function socialProviders() {
   };
 }
 
+const ROOM = { window: 10, max: 100 };
+
 export const auth = betterAuth({
   baseURL: env.APP_URL,
   secret: env.BETTER_AUTH_SECRET,
@@ -57,7 +61,7 @@ export const auth = betterAuth({
   // Counts are kept in the database: in memory they would not work with two copies of the app.
   // The library allows 3 sign-ins in 10 seconds per address. That is right for passwords, but phones in one
   // mobile network share an address, so Google and Apple need more room.
-  rateLimit: { enabled: true, storage: 'database', customRules: { '/sign-in/social': { window: 10, max: 100 } } },
+  rateLimit: { enabled: true, storage: 'database', customRules: { '/sign-in/social': ROOM, '/sign-in/demo': ROOM } },
   socialProviders: socialProviders(),
   trustedOrigins: ['https://appleid.apple.com'], // Apple answers with a form of its own
   // Google and Apple open the same account when they say that the email is verified. Nothing is trusted without that
@@ -77,6 +81,12 @@ export const auth = betterAuth({
         .catch((error) => log.error(traceOf(error), 'password email failed'));
     },
   },
+  hooks: {
+    // Whoever signs out leaves nothing behind: an order that was placed as a guest belongs to the account by now
+    after: createAuthMiddleware(async (context) => {
+      if (context.path === '/sign-out') context.setCookie('last_order', '', { path: '/', maxAge: 0 });
+    }),
+  },
   databaseHooks: {
     // An email that nobody has proven gets no account: it would keep out its owner, who comes later
     user: { create: { before: async ({ emailVerified }) => (emailVerified ? undefined : false) } },
@@ -84,6 +94,7 @@ export const auth = betterAuth({
       create: {
         // The account works without it, and the next sign-in tries again
         after: async ({ userId }, context) => {
+          context?.setCookie(ENTRY.name, '1', ENTRY); // whoever is signed in needs no welcome any more
           const wanted = context?.getCookie('NEXT_LOCALE') ?? context?.headers?.get('accept-language') ?? '';
           const first = /\b(ar|en)\b/.exec(wanted)?.[0]; // "fr-FR,ar;q=0.8" reads Arabic here, like the pages
           await linkCustomer(db, userId, first === 'ar' ? 'ar' : 'en').catch((error) =>

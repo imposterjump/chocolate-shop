@@ -3,7 +3,9 @@ import { LanguageLink } from '@/components/ui/language-link';
 import { MovementSwitch } from '@/components/ui/movement';
 import { ThemeSwitch } from '@/components/ui/theme-switch';
 import { Link } from '@/i18n/navigation';
+import { getAccountLink } from '@/server/queries/account-link';
 import { getSettings } from '@/server/queries/settings';
+import { AccountLink } from './account-link';
 import { WhatsApp } from './whatsapp';
 import { Wordmark } from './wordmark';
 
@@ -13,10 +15,11 @@ type Props = {
 };
 
 export async function Footer({ isShort }: Props) {
-  const [t, nav, { licence, trn }] = await Promise.all([
+  const [t, nav, { licence, trn }, account] = await Promise.all([
     getTranslations('common.footer'),
     getTranslations('common.nav'),
     getSettings(),
+    !isShort && getAccountLink(),
   ]);
   const legal = (
     <>
@@ -38,6 +41,7 @@ export async function Footer({ isShort }: Props) {
       <nav className="words md:ms-auto">
         <Link href="/about">{nav('about')}</Link>
         <Link href="/track">{nav('find')}</Link>
+        {account && <AccountLink account={account} />}
         <WhatsApp />
         {legal}
       </nav>

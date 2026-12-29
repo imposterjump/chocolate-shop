@@ -158,7 +158,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-CHK-06 | M | Cash or card | No extra charge for either. Cash is paid at the door, for a pickup at the branch |
 | FR-CHK-07 | M | Discount code behind "I have a discount code" | See Discounts |
 | FR-CHK-08 | M | The amounts are explained here, once | Subtotal, discount, delivery (for a pickup "Pickup, free"), total. "Prices include VAT" by `BR-07` |
-| FR-CHK-09 | M | Signed-in customers find everything filled in, from their account and their last order, delivery or pickup included | A returning customer finishes in four taps. Everyone else sees one line: "Sign in to use your saved address and codes." |
+| FR-CHK-09 | M | Signed-in customers find everything filled in, from their account and their last order, delivery or pickup included | A returning customer finishes in four taps. Everyone else sees one line: "Sign in and we fill in your last address and show your codes." |
 | FR-CHK-10 | M | Clear errors | "Place order" is never greyed out. Pressed too early, it leads to the first missing field, with the message next to it. Nothing typed is lost, not even by a reload |
 | FR-CHK-11 | M | One press, one order | The button shows progress. Double clicks and bad connections never create a second order |
 | FR-CHK-12 | M | Something changed while filling in the form | Old and new total, or why the time is no longer possible, are shown and the customer decides again. If something sold out: "Take 2" or "Continue without it", with the new total |
