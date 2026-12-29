@@ -41,10 +41,15 @@ test('a long label in Arabic makes the button higher and stays whole', async ({ 
   expect(needed).toBeLessThanOrEqual(height ?? 0);
 });
 
-test('prices are heard in words', async ({ page }) => {
-  await expect(page.locator('p', { hasText: 'was' }).first()).toHaveText('AED 135 was AED 150');
-  await expect(page.getByText('AED 1,234.50', { exact: true })).toBeVisible();
+test('prices are seen as numbers and heard in words, in the order of the language', async ({ page }) => {
+  const price = page.locator('p', { hasText: '135' }).first();
+  await expect(price.locator('[dir=ltr]')).toHaveText('135');
+  await expect(price.locator('s')).toHaveText('150');
+  await expect(price).toMatchAriaSnapshot('- paragraph: AED 135 was AED 150');
+  await expect(page.getByText('AED 1,234.50', { exact: true })).toBeAttached();
   await expect(page.getByText('Free', { exact: true }).first()).toBeVisible();
+  await page.goto('/ar/style');
+  await expect(price).toMatchAriaSnapshot('- paragraph: 135 درهم بدلًا من 150 درهم');
 });
 
 test('a photo offers only sizes that exist, and one that does not arrive leaves its ground', async ({ page }) => {

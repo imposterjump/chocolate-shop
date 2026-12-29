@@ -65,7 +65,9 @@ test('the choice of the device "reduce motion" counts after an unknown address t
 test('a page that breaks says so in plain words, with a reference for the log', async ({ page }) => {
   const answer = await page.goto('/en/style?crash=1');
   expect(answer?.status()).toBe(500);
-  await expect(page.getByRole('heading', { level: 1, name: 'Something went wrong on our side' })).toBeVisible();
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Something went wrong on our side');
+  await expect(title).toBeFocused();
   await expect(page.getByText(/^Reference \d+$/)).toBeVisible();
   await expect(page.locator('body')).not.toContainText('Asked for'); // the message of the error itself stays on the server
   const again = page.getByRole('button', { name: 'Try again' });
@@ -76,7 +78,7 @@ test('a page that breaks says so in plain words, with a reference for the log', 
   await again.click();
   await expect(again).toHaveAttribute('aria-busy', 'true');
   await expect(again).not.toHaveAttribute('aria-busy');
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the button was a new one
+  await expect(title).toBeFocused(); // the button was a new one
 });
 
 test('one line says that there is no connection, but not for a blink', async ({ page, context }) => {

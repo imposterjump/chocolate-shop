@@ -276,7 +276,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with five facts (places, order ahead, fee, free from, times) and "The box travels in a cool bag …", then, if it is offered, "Pickup" with the address of the branch and "Open the map", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
 
 ### 3.12 Not found and errors
-**Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again** (the thin line runs in it as long as it is trying); WhatsApp stands in the footer right below. No technical words, only a short reference the team can look up in the logs.
+**Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again** (the thin line runs in it as long as it is trying); the title has the focus, because the page one was on is gone; WhatsApp stands in the footer right below. No technical words, only a short reference the team can look up in the logs.
 
 ---
 

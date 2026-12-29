@@ -14,9 +14,12 @@ export function Crash({ error, retry }: Props) {
   const [isTrying, startTrying] = useTransition();
   const code = digestOf(error);
 
-  // The button is gone after a try, whether it helped or not: the title gets the focus
+  // The title gets the focus: at once, because the page one was on is gone, and after a try, because the button is
   const hasTried = useRef(false);
-  useEffect(() => () => void (hasTried.current && focusOn('')), []);
+  useEffect(() => {
+    focusOn('');
+    return () => void (hasTried.current && focusOn(''));
+  }, []);
   const tryAgain = () => {
     hasTried.current = true;
     startTrying(retry);

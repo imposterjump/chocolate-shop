@@ -179,7 +179,7 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 
 ### P4-01 · Loops 1 to 3, the clock
 
-[UX-LOOPS](../design/UX-LOOPS.md) for welcome, account, order desk, clients, emails. Walk the order desk *as the kitchen with full hands* on a phone. The clock: returning customer under 30 seconds, guest under 90, twice each on a phone.
+[UX-LOOPS](../design/UX-LOOPS.md) for welcome, account, order desk, clients, emails. Walk the order desk *as the kitchen with full hands* on a phone. The clock: returning customer under 30 seconds, guest under 90, twice each on a phone. The frame of the admin is scored once more, now that orders and clients can be searched: 34 of 40 or more.
 
 ### P4-02 · Phase review, security review, gate 4, hand over
 

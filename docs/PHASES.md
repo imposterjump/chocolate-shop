@@ -146,8 +146,8 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P1-10 | Checking tools · 2026-12-29 | NFR-A11-05, NFR-UX-08 | M | 1× |
 | [x] | P1-11 | Frame of the admin · 2026-12-29 | FR-ADM-02, 03, 05, 06 | M | 1× |
 | [x] | P1-12 | Icon, manifest, picture for shared links · 2026-12-29 | | S | 1× |
-| [ ] | P1-13 | Real phones | NFR-PRF-01 | M | – |
-| [ ] | P1-14 | Loops 1 to 3 and score | NFR-UX-01, 03, 04 | M | 1× |
+| [!] | P1-13 | Real phones · waits for one iPhone and one Android phone of the client | NFR-PRF-01 | M | – |
+| [x] | P1-14 | Loops 1 to 3 and score · 2026-12-29 | NFR-UX-01, 03, 04 | M | 1× |
 | [ ] | P1-15 | Phase review, gate 1, hand over | | S | phase |
 
 ### Phase 2: The range

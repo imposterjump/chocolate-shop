@@ -112,6 +112,58 @@ Two small corrections after these checks were looked at, not measured again.
 
 **Not checked yet:** a real iPhone or Android phone (by us), Safari, Firefox, screen readers, a native Arabic reader.
 
+### Phase 1, shop (home stage, chocolate page, frame), loop 1 · 2026-12-28 · by the builder
+
+Question: clear
+
+Looked at: home, one chocolate, phone menu, "not found", error. 390 × 664 and 360 × 600 first, then 1440 × 900, both languages and modes, as somebody who comes from a link and asks: what is it, what does it cost, when can it be there?
+
+- **P1** The 24 hours, new since the client's message of 28 December, stood below the first screen at 360 × 600. *The chocolate stands a little smaller on its page (244 instead of 272 px at 390), so name, price, the 24 hours and the button are seen at once.*
+- **P2** A pressed link showed nothing until its page was there. *A thin line runs below it.*
+- **P2** At the limit of the quantity nothing said why. *The reason stands above the bar, and the bar grows upwards, so nothing moves under the thumb.*
+
+Kept on purpose: at 320 × 480 one may have to scroll. Changing the language begins with the first box.
+
+### Phase 1, shop, loop 2 · 2026-12-28 · by fresh eyes (an agent that built nothing, `/impeccable critique`)
+
+Question: calm
+
+Looked at: the same pages in a finished build, as a first visitor, as Omar who wants his box now, and with a screen reader's eyes. **26 of 40.** No P0.
+
+- **P1** For 0.7 s of every turn "See it" already led to the next box while the old one was still seen: 6 of 6 taps opened the wrong one. *Link and price belong to the box one sees.*
+- **P2** Taps on the lines were lost while a box turned. *The last choice counts.* · Back forgot the box. *It is remembered.* · The veil of the header lay over the title, its letters looked like a gradient. *It ends above.* · The menu lay on top of the slab. *The slab hides.* · The lines below the boxes were too pale, 1.6 to 1. *Darker.* · Back on an Android left the page with the menu open. *It closes the menu.* · The sentence at the limit moved the button. · "Try again" looked dead. *The thin line runs in it.*
+- **P3** Hairlines of the title vanished on ordinary computer screens. *The finest letters only on fine screens.* · Minus and plus stood lower than the number. *Centred.* · Prices were read out as «درهم 155». *In the order of the language, «155 درهم».*
+
+Kept on purpose: the small photos stay pale until they are chosen. The questions about the approved look went on the list for the client.
+
+### Phase 1, shop, loop 3 · 2026-12-29 · by the builder and the reviewers, then the same fresh eyes
+
+Question: holds
+
+Looked at: names of 35 letters, 320 px, the phone on its side, text at 200%, zoom, a tab in the background, two fingers, a second tab, photos that come late or never, no connection, no JavaScript, movement stopped, keyboard only.
+
+- **P1** The boxes stopped for good when no other photo had arrived. *They ask again and go on.* · In a hidden tab the clock ran on. *It waits.* · Nobody could enlarge the stage with two fingers. *Allowed.*
+- **P2** The reason at the limit covered the line with the 24 hours, and scrolling did not help. *Room below the last line.* · A finger on the small photos held the page. · After Back another photo was marked than the one on the stage. · A box opened in a second tab stopped the boxes in the first. *All solved.*
+- **P3**, by the fresh eyes: the liquid beside the box opened the chocolate · "Only 3 left" could mean pieces · "Add to cart" did not end where the texts end · "Stop the movement" broke into two lines at 360 px · the error page did not take the focus. *All solved, "Only 3 boxes left".*
+
+Kept on purpose: the error page outside the shop has no link, "Try again" is its one action.
+
+**Score: 35 of 40** by the same fresh eyes, after 26 and 33. No open P0, P1 or P2. Open: **P3** changing the language on the page of a chocolate sets the quantity back to 1, comes with the rest of that page in P2B-03 · whom to write to stands only in the footer. The questions about the approved look are on the list for the client in [HANDOFF](../HANDOFF.md#about-the-look-when-the-client-has-seen-phase-1).
+
+### Phase 1, frame of the admin, loops 1 to 3 · 2026-12-28 and 29 · by the same fresh eyes and the reviewer
+
+Question: clear, calm, holds
+
+Looked at: sign-in, sidebar, table, save bar and the question before leaving on the sample page `/style/admin`, in the same sizes, languages and modes. It is judged as a tool, not as a brand. No P0 and no P1 in any loop.
+
+- **Loop 1**, 28 December, **27 of 40. P2** The row of pages on the phone gave no hint that it goes on. *It fades where it goes on.* **P3** "Sign in to the shop" sounded as if it were for customers. *"Team sign-in".* · «مالك» and «موظف» are words of a form. *«الإدارة», «فريق العمل».* · Dark dialogs had no edge. *A thin line.*
+- **Loop 2**, 29 December, **29 of 40. P2**, by the reviewer: an email of 60 characters pushed the last column out of the page. *Long addresses break.* **P3** Undo and Discard lost the focus. *The title gets it.* · The error page outside the shop did not take the focus. *It does.*
+- **Loop 3**, 29 December, **29 of 40. P2** After a wrong password the next one was typed behind the old one. *It replaces it.*
+
+Kept on purpose: numbers in tables stand at the start, like their headings. An unknown address of the admin shows the page of the shop until P2C-01, before that there are no pages to go back to.
+
+**Score: 29 of 40**, no open P0, P1 or P2. **That is below the 34 we aim for, and a fourth loop cannot change it:** the points are missing for things that do not exist yet. Saving that answers, errors at the fields and a way out of an error come with the first pages (P2C-01 to 06), search with orders and clients (P4B-01, P4B-05), help with P6-08. So the frame is scored again in P2-01 and in P4-01.
+
 ### Kept on purpose
 
 - **The boxes on the landing page change by themselves, because the client wants it.** It is the only place, and it can be stopped. Everything else waits for the visitor.

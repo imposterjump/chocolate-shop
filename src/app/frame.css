@@ -89,7 +89,7 @@
 @utility words {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 28px;
+  gap: 0 22px; /* twice what wide-touch adds, and room for "Stop the movement" on a phone of 360 px */
 
   > * {
     @apply wide-touch;

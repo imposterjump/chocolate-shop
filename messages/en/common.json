@@ -45,7 +45,7 @@
     "working": "One moment"
   },
   "price": {
-    "aed": "AED",
+    "aed": "AED {amount}",
     "was": "was",
     "free": "Free"
   },

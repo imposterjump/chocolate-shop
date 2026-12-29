@@ -492,7 +492,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - **Disabled:** avoid it. Keep the button active and explain what is missing after pressing.
 
 ### Price
-- The dirham symbol, a small space, the number. **The symbol is always left of the number, also in Arabic**, with the same height, never together with "AED". Screen readers hear "AED".
+- The dirham symbol, a small space, the number. **The symbol is always left of the number, also in Arabic**, with the same height, never together with "AED". Screen readers hear the word in the order of the language: "AED 95", "95 درهم".
 - Whole amounts without decimals (`165`), others with two (`212.75`), thousands with a comma.
 - On offer: the new price first, then the old one struck through, with a hidden "was".
 - The component is always left-to-right. To push it to the end of a row, let the label next to it grow (`flex: 1`). A logical margin on the price itself goes the wrong way in Arabic.

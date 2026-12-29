@@ -168,7 +168,7 @@
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
-  border: 1px solid transparent; /* for high contrast mode, like the buttons */
+  border: 1px solid var(--line); /* dark paper on a dark page has no edge of its own */
   background: var(--paper);
   transition: transform 0.4s var(--ease);
 

@@ -32,7 +32,7 @@
 | `Button` | `kind: 'main' \| 'quiet'`, `busy?`, the usual button attributes | 54 px, in the admin 44 px (a CSS variable `--btn-h` set by the admin layout). `busy`: the label stays, a thin line runs along the bottom, `aria-busy`, presses are ignored. The width never changes. Line of light on hover only inside `@media (hover: hover)`. In the preview: `.btn` |
 | `LinkButton` | `href`, `kind` | The same look on our `Link` |
 | `TextLink` (same file) | `href` or `onClick` | Weight 500, underlined, 44 px touch area by `::after` |
-| `Price` | `fils`, `was?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol by `Icon`: `drawings.tsx` puts every small drawing on the page once, `Icon` points at it. Always `dir="ltr"`. Hidden texts `common.price.aed`, `common.price.was` for screen readers, in the order "AED 165, was AED 170" |
+| `Price` | `fils`, `was?` | See [DESIGN, Price](../DESIGN.md#price). Dirham symbol by `Icon`: `drawings.tsx` puts every small drawing on the page once, `Icon` points at it. Always `dir="ltr"`. Screen readers hear `common.price.aed` and `common.price.was` instead of the drawing: "AED 165, was AED 170" |
 | `Photo` | `photo: { key, width, height, blurDataUrl, isCutout }`, `alt`, `sizes`, `first?` | `<img>` with `srcset` of the existing widths (`photoWidths` in `lib/photo.ts`), width and height. Give `sizes` so that a phone takes the file of 960 px (`NFR-PRF-04`): more than two pixels for each point are sharp enough, with less than half the data of 1600 px (samples: at most 40 instead of 101 KB) and a third of the memory. `first`: `fetchpriority="high"`, not lazy. A photo that fails to load is hidden, its ground stays |
 | `Note` | `note` | One of the four notes of `BR-19` as plain text |
 | `Skeleton` | `className` for the size | Tile colour, one line of light. Hidden from screen readers, the area around it says `common.loading` once |
@@ -235,6 +235,7 @@ Start as soon as P1-09 stands. One iPhone and one mid-range Android, with the cl
 |---|---|
 | Does scrolling stay smooth? Is the phone warm after two minutes? Is the first picture there quickly? | |
 | Do the boxes take turns smoothly, without a jump at the start or the end? | |
+| Does the box stay as long as a finger rests on the stage? | |
 | Does glass look like glass in Safari? | |
 | Do Safari's own bars take the colour of the page, in both modes? | |
 | Does our bar stay at the lower edge while the browser's bars come and go, **and after the keyboard was opened and closed**? | |

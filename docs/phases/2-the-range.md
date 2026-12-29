@@ -138,7 +138,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
 9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid.
 
-**Edge cases:** the box sells out while the page is open (the refresh says "Sold out" and shows what is ready) · the 24 hours move on while the page is open (the refresh says the new earliest time) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
+**Edge cases:** the box sells out while the page is open (the refresh says "Sold out" and shows what is ready) · the 24 hours move on while the page is open (the refresh says the new earliest time) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · the language is changed (quantity, name and extras stay as they are) · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
 **Tests:** counting and cleaning of the name · price on the button for all combinations (unit) · browser: open the gift, type a name on a phone, the plaque is visible above the keyboard (`window.visualViewport`), the price changes.
 **Commit:** `P2B-03 one chocolate, complete (FR-ITM-03 to 09, BR-12, 13)`
 
@@ -181,7 +181,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 7. After signing in: owner → `/admin` (until Phase 5 it redirects to `/admin/items`), staff → `/admin/orders` (until Phase 4 `/admin/stock`). The panel layout calls `requireRole('staff')` and puts `AdminFrame` around the page: role, name, number of new orders (0 until Phase 4). The first test in `tests/e2e/admin.test.ts` then expects the sign-in instead of 404. **Every page calls `requireRole` itself**: layouts are not run again on every navigation, and a page is run and sent even when the layout above it refuses (**checked**).
 8. Connect what P1-11 only shows: `components/admin/sign-in.tsx` asks Better Auth, below its button stands "Forgot password?", and "Sign out" in the sidebar ends the session. It keeps `data-leaves`, so unsaved changes are asked about before.
 9. Create `/admin/items` (owner) and `/admin/stock` (staff) as empty pages with their title and `requireRole`, so that signing in leads somewhere and P2C-02 has something to test. P2C-03 and P2C-06 fill them.
-10. `admin/(panel)/error.tsx`: a page that breaks keeps the frame of the admin and gets a sentence of its own. The one of the shop says "Your cart is safe."
+10. `admin/(panel)/error.tsx`: a page that breaks keeps the frame of the admin and gets a sentence of its own. The one of the shop says "Your cart is safe." Beside it `not-found.tsx` and `[...rest]/page.tsx` (`requireRole('staff')`, then `notFound()`): until now an unknown address of the admin shows the page of the shop.
 
 **Tests** (integration, next to the existing ones): switched-off account cannot enter and an open session ends · password email only to the team · a link works once and ends after 24 hours · eleven wrong tries are slowed down.
 **Commit:** `P2C-01 team sign-in and roles (FR-ADM-01, NFR-SEC-01)`
@@ -275,7 +275,7 @@ type ItemInput = {
 
 ### P2-01 · Loops 1 to 3
 
-[UX-LOOPS](../design/UX-LOOPS.md) for home, item page, editor, stock. Two walks count most here: *"find a gift for tomorrow with one thumb"* and *"I am the owner, on my phone, and want to change one of five photos"*.
+[UX-LOOPS](../design/UX-LOOPS.md) for home, item page, editor, stock, and once more for the frame of the admin with its sign-in, which has 29 of 40 so far. Two walks count most here: *"find a gift for tomorrow with one thumb"* and *"I am the owner, on my phone, and want to change one of five photos"*.
 
 ### P2-02 · Phase review, gate 2, hand over
 

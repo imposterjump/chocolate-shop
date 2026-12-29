@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P1-12.*
+*Last update: 2026-12-29, after P1-14.*
 
 ---
 
@@ -14,7 +14,9 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-14 one box of 15, pickup and 24 hours in the data · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
 
-**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark · P1-07 from page to page: focus, the travelling piece, not found, error, offline · P1-08 the home page: four boxes that take turns · P1-09 the page of one chocolate: photos, price, the 24 hours · P1-10 the tools that measure layout, contrast and accessibility (`npm run test:layout`, `test:glass`, `shots`) · P1-11 the frame of the admin, to be seen on `/style/admin`; signing in comes with P2C-01 · P1-12 icon, home screen, pictures for shared links.
+**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark · P1-07 from page to page: focus, the travelling piece, not found, error, offline · P1-08 the home page: four boxes that take turns · P1-09 the page of one chocolate: photos, price, the 24 hours · P1-10 the tools that measure layout, contrast and accessibility (`npm run test:layout`, `test:glass`, `shots`) · P1-11 the frame of the admin, to be seen on `/style/admin`; signing in comes with P2C-01 · P1-12 icon, home screen, pictures for shared links · P1-14 three loops over shop and admin, judged by somebody who did not build them ([UX-LOOPS](design/UX-LOOPS.md)): the shop has 35 of 40 points. **The frame of the admin has 29, below our 34.** What is missing comes with its pages, so it is scored again in P2-01 and P4-01.
+
+**P1-13 is open: nothing was checked on a real phone.** It needs one iPhone and one Android phone of the client, the list of questions stands [in the task](phases/1-the-look.md#p1-13--real-phones).
 
 **To look at:** `npm run dev`, then `localhost:3000/en/style` or `/ar/style`: every finished part of the design in every state, it grows with each task. `localhost:3000` shows the stage with the four boxes; the plain list below it is replaced by P2B-02.
 
@@ -40,7 +42,7 @@ They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files an
 
 ## Next step
 
-**[P1-14](phases/1-the-look.md#p1-14--loops-1-to-3-and-score)**, then the rest of [Phase 1](phases/1-the-look.md) in order.
+**[P1-15](phases/1-the-look.md#p1-15--phase-review-gate-1-hand-over)**, the end of [Phase 1](phases/1-the-look.md).
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -115,6 +117,20 @@ None of them stops Phase 0, 1 or 2. The first two were asked on 2026-12-28. **As
 | 9 | May the test browser WebKit be downloaded (about 100 MB, free, only for tests)? It uses the engine of Safari on the iPhone. Asked on 2026-12-28 | Yes. Until then the tests run in Edge only | Phase 6 |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
+
+### About the look, when the client has seen Phase 1
+
+Is this what you approved, and what can we still take away? Nothing waits for these answers. Before Phase 3 they save work, because its pages use the same parts.
+
+| # | On the page now | The question | Our suggestion |
+|--:|---|---|---|
+| 1 | The first screen shows a box, its name and its price. That we deliver, and where, comes further down with Phase 2 | Is one short line missing there? | Leave it calm. The page of every chocolate already says that we deliver and how long it takes |
+| 2 | Very bright or very dark liquid makes the slab of glass nearly disappear for a moment | Fine, or a little more edge? | Fine. The words on it stay readable at every moment, that is measured |
+| 3 | The names of the four boxes stand above their lines only on wide screens. A phone shows only the lines | Fine? | Yes. The name of the box that stands there is written large |
+| 4 | An open phone menu lies over the box, which shines through the glass | Should the box step back too? | Leave it |
+| 5 | "Not found" is a plain page | Or a stage with a chocolate? | Plain. Hardly anybody sees it |
+| 6 | A shared link shows a chocolate on a calm ground in its colours, not the name of the shop | Fine? | Yes. WhatsApp writes the name beside it |
+| 7 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
 
 ---
 

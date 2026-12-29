@@ -156,6 +156,21 @@ test('the phone menu takes the place of the slab and gives it back', async ({ pa
   await expect(menu).toBeHidden();
 });
 
+test('the switches in the phone menu stand on one line, also before the last font has arrived', async ({ page }) => {
+  test.skip(!isPhone(page), 'Wide screens have no menu');
+  await page.setViewportSize({ width: 360, height: 600 });
+  for (const lang of ['en', 'ar']) {
+    await page.goto(`/${lang}/style/stage`);
+    await page.route(/\.woff2/, () => {}); // what is not there yet never comes
+    await page.locator('.menu-button').click();
+    const words = page.locator('.menu .words > *');
+    await expect(words).toHaveCount(3);
+    const lines = await words.evaluateAll((all) => all.map((word) => word.getBoundingClientRect().top));
+    expect(new Set(lines).size).toBe(1);
+    await page.unroute(/\.woff2/);
+  }
+});
+
 test('in Safari a press gives no focus: no frame stays behind, and the header still leaves', async ({ page }) => {
   test.skip(!isPhone(page), 'Wide screens have no menu');
   await page.goto('/en/style/stage');
