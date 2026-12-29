@@ -18,5 +18,9 @@ export function readMoney(text: string): number | null {
   return Number(dirhams.replaceAll(',', '') + rest.padEnd(2, '0'));
 }
 
+/** One line of a cart: the box and what goes along with it, as often as it was chosen. */
+export const lineFils = (priceFils: number, extras: { priceFils: number }[], quantity: number) =>
+  quantity * extras.reduce((sum, extra) => sum + extra.priceFils, priceFils);
+
 /** Prices are multiples of 25 fils, the smallest coin (BR-01). */
 export const isCoin = (fils: number) => fils % 25 === 0;

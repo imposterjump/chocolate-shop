@@ -148,16 +148,16 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 ### P2B-03 · One chocolate, complete
 
-**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque}.tsx` (`choose.tsx` exists and grows), `queries/times.ts`, `queries/extras.ts`, `app/[locale]/(shop)/shop/[slug]/not-found.tsx`
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque,ready}.tsx`, `queries/times.ts`, `queries/extras.ts`, `lib/plaque.ts`, `app/[locale]/(shop)/shop/[slug]/not-found.tsx`
 
 1. **`getTimes(now): Promise<{ delivery: Times; pickup: Times | null }>`**: settings, times of the day, and one `groupBy` of booked deliveries by `windowId` and `dueFrom` for the next 31 days (not cancelled, no pickups). The times of the day are the table `TimeWindow`, the closed days a list of dates in the settings (`dayFromDb` makes the text). The key of `booked` is `${dubaiDay(dueFrom)} ${windowId}`. Then `listTimes` once for each way. `pickup` is `null` when the shop does not offer it, and has neither bookings nor limits.
-2. **How long it takes:** `common.when.ahead` stands there since P1-09, behind it now `item.early` with `whenText`. No delivery possible: the earliest pickup with `common.when.aheadPickup`. Neither: `item.noDelivery` with the phone number, the button stays away.
-3. **Make it a gift** (`Fold`): name on the plaque (only `hasPlaque`), then each available extra. Ticked extra with a question: text field directly below.
-4. **Name on the plaque:** at most 20 characters (`PLAQUE_MAX`) counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. The plaque below shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
-5. **State of the form** in one reducer-free component: quantity, name, extras with texts. The price on the button = (price + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
+2. **How long it takes:** `common.when.ahead` stands there since P1-09, behind it now `item.early` with `whenText`. No delivery possible: `item.onlyPickup` and the earliest pickup with `common.when.aheadPickup`. Neither: `item.noDelivery` with the phone number, the button stays away.
+3. **Make it a gift** (`Fold`): name on the plaque (only `hasPlaque`), then each available extra. The small line that says what is inside is made of their names (`joinWords`), so it can never name something the owner has switched off. Ticked extra with a question: text field directly below.
+4. **Name on the plaque:** at most 20 characters (`PLAQUE_MAX`) counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. At most three marks on one letter. The plaque beside the field, on narrow phones below it, shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
+5. **State of the form** in one reducer-free component (`Choose`): quantity, name, extras with texts. It is remembered per box until the tab is closed, because the other language is another document. The price on the button = (price + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
 6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`. The place for it exists since P1-09 (`why` in `item.css`).
 7. **Contents:** `item.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
-8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
+8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid (`Ready`).
 9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid. A `not-found.tsx` beside the page, built like the one of the shop: the page calls `notFound()` already, in `generateMetadata` too, because only then the title is right.
 
 **Edge cases:** the box sells out while the page is open (the refresh says "Sold out" and shows what is ready) · the 24 hours move on while the page is open (the refresh says the new earliest time) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · the language is changed (quantity, name and extras stay as they are) · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
@@ -323,7 +323,7 @@ Besides those of each task:
 |---|---|---|
 | The owner hides an item while somebody looks at it | Next refresh: `item.gone`, no crash | Browser test |
 | Price changed while the page is open | New price within 30 s, also on the button | Browser test |
-| All times of the next 30 days are full or closed | `item.noDelivery`, no button. With pickup: its earliest time and the button | Unit and browser |
+| All times of the next 30 days are full or closed | `item.noDelivery`, no button. With pickup: its earliest time and the button | Unit, by hand |
 | Opened at 23:59:50, chosen at 00:00:10 Dubai time | Times are calculated again by the server | Unit, P3A-02 |
 | Shop without any item, first day | Home shows `home.empty`, admin shows `admin.items.empty` | By hand with an empty database |
 | Owner and staff signed in on the same browser | The newer sign-in counts | By hand |
@@ -341,7 +341,7 @@ Besides those of each task:
 
 ## Ready for many
 
-Home: settings, items, most ordered (remembered). Item page: settings, items, extras, times, one count of bookings. **At most six queries per page, whatever the size of the database.** Turn on the query log once (`log: ['query']`) and count. The count of bookings uses the index `(windowId, dueFrom)`.
+Home: settings, items, most ordered (remembered). Item page: settings, items, extras, times, one count of bookings. **At most six queries per page, whatever the size of the database**, two more for a chocolate that is sold out, because its page names three others. Turn on the query log once (`log: ['query']`) and count. The count of bookings uses the index `(windowId, dueFrom)`.
 
 ## Gate 2
 

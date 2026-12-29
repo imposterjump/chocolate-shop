@@ -28,6 +28,38 @@ const withoutBox = (page: Page, slug: string) =>
     await route.fulfill({ response, body });
   });
 
+test('fewer boxes, no ribbon, nothing for a gift, sold out: what one has chosen follows', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/en/shop/the-evening-box');
+  await page.waitForLoadState('networkidle');
+  const button = page.getByRole('button', { name: /^Add to cart/ });
+  await page.locator('summary').click();
+  await page.getByRole('checkbox', { name: /^Gift ribbon/ }).check();
+  for (let i = 1; i < 8; i++) await page.getByRole('button', { name: 'One more' }).click();
+  await expect(button).toHaveAccessibleName('Add to cart AED 1,400'); // 8 times 165 + 10
+
+  /** The next answer of the server differs in this */
+  const changes = async (from: RegExp, to: string) => {
+    await page.route(/_rsc/, async (route) => {
+      const response = await route.fetch();
+      const text = await response.text();
+      expect(text).toMatch(from);
+      await route.fulfill({ response, body: text.replace(from, to) });
+    });
+    await page.clock.fastForward(LATER);
+  };
+  await changes(/"max":\d+/, '"max":3');
+  await expect(button).toHaveAccessibleName('Add to cart AED 525');
+  await expect(page.locator('.bar')).toContainText('Only 3 boxes left');
+  await changes(/"extras":\[[^\]]*\]/, '"extras":[]');
+  await expect(button).toHaveAccessibleName('Add to cart AED 1,320'); // there are enough again
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await changes(/"hasPlaque":true,"extras":\[[^\]]*\]/, '"hasPlaque":false,"extras":[]');
+  await expect(page.getByText('Make it a gift')).toHaveCount(0);
+  await changes(/"max":\d+/, '"max":0');
+  await expect(button).toHaveCount(0);
+});
+
 test('an open page asks for new prices every 30 seconds, but only while somebody looks at it', async ({ page }) => {
   await page.clock.install();
   const asked = askedBy(page);

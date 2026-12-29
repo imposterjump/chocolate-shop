@@ -125,7 +125,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ITM-02 | M | What is in it and what it costs | "A box of 15 pieces" and the price in one row, on offer with the old price struck through behind it, "Only 2 boxes left" when few are left. On a phone name, sentence, price and button are visible before anything is scrolled |
 | FR-ITM-03 | M | How long it takes | Directly under the price: "Delivery takes at least 24 hours. The earliest is tomorrow between 4 pm and 7 pm." Hours from the settings, the time from the same function as the checkout |
 | FR-ITM-04 | M | "Make it a gift" | Closed until it is opened. Holds the name in chocolate (`BR-12`), ribbon and greeting card. Never preselected. Ticking one changes the price on the button at once. The card opens a field for its text |
-| FR-ITM-05 | M | The name appears on a small chocolate plaque while typing | Directly under the field, because the keyboard of a phone hides the rest. Limit and characters from `BR-12` |
+| FR-ITM-05 | M | The name appears on a small chocolate plaque while typing | Beside or directly under the field, because the keyboard of a phone hides the rest. Limit and characters from `BR-12` |
 | FR-ITM-06 | M | Quantity | Limits from `BR-13`. The reason is said when the limit is reached |
 | FR-ITM-07 | M | The button shows the exact price of what is selected | (price + extras) × quantity, always |
 | FR-ITM-08 | M | Contents and shelf life in one line | "Contains milk, soy and nuts. Best within 3 weeks, between 16 and 18 °C." |

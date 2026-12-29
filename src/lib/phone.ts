@@ -19,4 +19,4 @@ export function readPhone(text: string): string | null {
 /** The driver needs one of these (BR-14). */
 export const isUaeMobile = (phone: string) => /^\+9715\d{8}$/.test(phone);
 
-export const showPhone = (phone: string) => phone.replace(/^\+971(5\d)(\d{3})(\d{4})$/, '+971 $1 $2 $3');
+export const showPhone = (phone: string) => phone.replace(/^\+971(5\d|\d)(\d{3})(\d{4})$/, '+971 $1 $2 $3');

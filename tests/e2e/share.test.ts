@@ -32,7 +32,7 @@ for (const [address, title] of [
   ['/en', 'LAYL: Handmade chocolate, delivered'],
   ['/en/shop/the-rose-box', 'The Rose Box · LAYL'],
   ['/ar/shop/raspberry-and-rose', 'توت وورد · ليل'],
-  ['/en/shop/nothing', 'This page does not exist · LAYL'],
+  ['/en/nothing', 'This page does not exist · LAYL'],
 ] as const) {
   test(`a link to ${address} is shared with a picture and its title`, async ({ page, request }) => {
     await page.goto(address);

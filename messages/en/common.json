@@ -66,8 +66,8 @@
   "loading": "Loading",
   "offline": "You are offline. Everything you typed is safe.",
   "when": {
-    "ahead": "Delivery takes at least {hours, plural, one {# hour} other {# hours}}.",
-    "aheadPickup": "We need at least {hours, plural, one {# hour} other {# hours}} to prepare your order.",
+    "ahead": "{hours, plural, =0 {} one {Delivery takes at least # hour.} other {Delivery takes at least # hours.}}",
+    "aheadPickup": "{hours, plural, =0 {} one {We need at least # hour to prepare your order.} other {We need at least # hours to prepare your order.}}",
     "today": "today",
     "tomorrow": "tomorrow",
     "onDay": "on {date}",

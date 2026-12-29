@@ -129,7 +129,7 @@ Stage with the piece and small pictures of all its photos (only when there is mo
 1. Name, one sentence.
 2. **One row:** "A box of 15 pieces" and at the end the price, on offer with the old price struck through behind it. There is nothing to choose.
 3. **How long it takes:** "Delivery takes at least 24 hours. The earliest is tomorrow between 4 pm and 7 pm." (`common.when.ahead`, `item.early`)
-4. **Make it a gift**, closed, with one small line that says what is inside. Opened: where the item allows it the name on a chocolate plaque with the plaque directly under the field, "Gift ribbon" 10, "Greeting card" 8 which opens "What should the card say?".
+4. **Make it a gift**, closed, with one small line that says what is inside. Opened: where the item allows it the name on a chocolate plaque with the plaque beside the field (on narrow phones directly under it), "Gift ribbon" 10, "Greeting card" 8 which opens "What should the card say?".
 5. One line: contents and shelf life.
 6. Always visible at the lower edge: quantity and **Add to cart 175**.
 
@@ -143,7 +143,8 @@ Nothing below the stage except the footer. The browser's title and the picture f
 | Only n boxes left | "Only 2 boxes left" under the row with the price, at or below the warning level |
 | Sold out | "Sold out" instead of the price, `item.soldOut` instead of button and quantity, with up to three available items as small tiles |
 | Quantity at the limit | "Only 2 boxes left" or `item.limit` above the bar as soon as it is reached. The plus stays where it is and turns pale |
-| No time for a delivery possible at all | `item.noDelivery` with the phone number. If pickup is possible: its earliest time instead, and the button stays |
+| No time for a delivery possible at all | `item.noDelivery` with the phone number. If pickup is possible: `item.onlyPickup` with its earliest time instead, and the button stays |
+| Orders are paused (`BR-27`) | `home.paused` instead of the time, no button. Sold out as well: no other items either |
 | Hidden or removed item | `item.gone.*` with the grid of the others. Answer code 404 |
 
 ### 3.4 Cart · `/cart`

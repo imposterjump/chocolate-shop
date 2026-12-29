@@ -54,7 +54,8 @@ test('only +9715 and eight digits is a UAE mobile (BR-14)', () => {
   ]);
 });
 
-test('UAE mobiles are shown in groups, others as they are', () => {
+test('numbers of the UAE are shown in groups, others as they are', () => {
   expect(showPhone('+971501234567')).toBe('+971 50 123 4567');
+  expect(showPhone('+97141234567')).toBe('+971 4 123 4567');
   expect(showPhone('+447911123456')).toBe('+447911123456');
 });

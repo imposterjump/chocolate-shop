@@ -8,9 +8,10 @@ export function inspect(inset) {
   const all = [...root.querySelectorAll('*:not(script, style, svg, svg *, nextjs-portal)')];
   const style = (el) => getComputedStyle(el);
   const name = (el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class')} in .${el.parentElement?.className}`;
+  // Words for screen readers are 1 px large, and what is inside a closed <details> has a size too
   const visible = (el) => {
     const box = el.getBoundingClientRect();
-    return box.width > 1 && box.height > 1 && style(el).visibility !== 'hidden'; // words for screen readers are 1 px large
+    return box.width > 1 && box.height > 1 && el.checkVisibility({ visibilityProperty: true });
   };
   const hasText = (el) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
   const texts = all.filter((el) => hasText(el) && visible(el) && !el.closest('.sr-only, option'));

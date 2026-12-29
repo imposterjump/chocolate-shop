@@ -144,7 +144,7 @@ src/
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, words, slug, csv, photo, env, result, types, limits, movement, session, idle, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, words, plaque, slug, csv, photo, env, result, types, limits, movement, session, idle, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -828,6 +828,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", and the token of the order placed from it ([7.4](#74-placing-an-order)) |
 | `theme`, `movement` | `localStorage` | until changed | Light or dark, movement stopped |
 | `turns` | `sessionStorage` | until the tab is closed | The boxes on the landing page were paused |
+| `choice <address>` | `sessionStorage` | until the tab is closed | Quantity, the name in chocolate, extras and the text of the card for one chocolate, so that they survive a change of the language |
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
 | `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was typed so far, and the key of a press that got no answer ([7.4](#74-placing-an-order)) |
 

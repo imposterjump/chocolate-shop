@@ -5,7 +5,9 @@ import { drag, swipe } from './swipe';
 // Box, 165, there are 60
 const ROSE = '/en/shop/the-rose-box';
 const RARE = '/en/shop/raspberry-and-rose';
+const EVENING = '/en/shop/the-evening-box';
 const add = (page: Page) => page.getByRole('button', { name: /^Add to cart/ });
+const priceRow = (page: Page) => page.locator('.option').first();
 const more = (page: Page) => page.getByRole('button', { name: 'One more' });
 const photo = (page: Page, number: number) => page.getByRole('radio', { name: `Photo ${number} of 3` });
 const onStage = (page: Page) => page.locator('[data-turn]:not([hidden])');
@@ -14,7 +16,7 @@ test('a box has one price, and the button says what everything costs', async ({ 
   await page.goto(ROSE);
   await expect(page).toHaveTitle('The Rose Box · LAYL');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Raspberry, rose/);
-  await expect(page.locator('.option')).toMatchAriaSnapshot('- text: A box of 15 pieces AED 155');
+  await expect(priceRow(page)).toMatchAriaSnapshot('- text: A box of 15 pieces AED 155');
   await expect(add(page)).toHaveAccessibleName('Add to cart AED 155');
   await more(page).click();
   await expect(add(page)).toHaveAccessibleName('Add to cart AED 310');
@@ -22,13 +24,13 @@ test('a box has one price, and the button says what everything costs', async ({ 
 
 test('an offer shows the old price too', async ({ page }) => {
   await page.goto('/en/shop/pistachio-and-orange-blossom');
-  await expect(page.locator('.option')).toMatchAriaSnapshot('- text: A box of 15 pieces AED 135 was AED 150');
+  await expect(priceRow(page)).toMatchAriaSnapshot('- text: A box of 15 pieces AED 135 was AED 150');
 });
 
 test('nobody can choose more than there are, and hears why', async ({ page }) => {
   await page.goto(RARE);
   const said = page.locator('.bar').getByRole('status').first();
-  await expect(page.locator('.option')).toContainText('Only 3 boxes left');
+  await expect(priceRow(page)).toContainText('Only 3 boxes left');
   await more(page).click();
   await expect(said).toBeEmpty();
   await more(page).click();
@@ -101,6 +103,102 @@ test('name, price, the 24 hours and the button are seen before anything is scrol
   }
 });
 
+test('as a gift: a name, a ribbon and a card, and the button knows the price', async ({ page }) => {
+  await page.goto(EVENING);
+  const gift = page.locator('details');
+  await expect(gift).toContainText('A name in chocolate, Gift ribbon and Greeting card');
+  await gift.locator('summary').click();
+  const name = page.getByLabel('A name on a chocolate plaque');
+  await name.pressSequentially('Sara  &\u{1F319} Omar #1');
+  await expect(name).toHaveValue('Sara & Omar 1');
+  await expect(page.locator('.plaque')).toHaveText('Sara & Omar 1');
+  await page.getByRole('checkbox', { name: /^Gift ribbon/ }).check();
+  await expect(add(page)).toHaveAccessibleName('Add to cart AED 175');
+  const words = page.getByRole('textbox', { name: 'What should the card say?' });
+  await expect(words).toBeHidden();
+  await page.getByRole('checkbox', { name: /^Greeting card/ }).check();
+  await words.fill('Happy birthday!');
+  await more(page).click();
+  await expect(add(page)).toHaveAccessibleName('Add to cart AED 366'); // twice 165 + 10 + 8
+  await page.getByRole('checkbox', { name: /^Greeting card/ }).uncheck();
+  await expect(words).toBeHidden();
+  await expect(add(page)).toHaveAccessibleName('Add to cart AED 350');
+});
+
+test('at most twenty letters fit on the plaque, Arabic ones with their vowel marks', async ({ page }) => {
+  await page.goto('/ar/shop/the-evening-box');
+  await page.locator('summary').click();
+  const name = page.getByLabel('اسم على لوح صغير من الشوكولاتة');
+  await name.fill('مُحَمَّدٌ'.repeat(6)); // 24 letters
+  await expect(name).toHaveValue('مُحَمَّدٌ'.repeat(5));
+  await name.fill('سارة\n\tوعمر');
+  await expect(page.locator('.plaque')).toHaveText('سارة وعمر');
+});
+
+test('a keyboard that puts a word together first is not disturbed', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only here a test can type like that');
+  await page.goto(EVENING);
+  await page.waitForLoadState('networkidle');
+  await page.locator('summary').click();
+  const name = page.getByLabel('A name on a chocolate plaque');
+  await name.click();
+  const keyboard = await page.context().newCDPSession(page);
+  await keyboard.send('Input.imeSetComposition', { text: 'Sa#', selectionStart: 3, selectionEnd: 3 });
+  await expect(page.locator('.plaque')).toHaveText('Sa');
+  await expect(name).toHaveValue('Sa#'); // the word is not finished
+  await keyboard.send('Input.insertText', { text: 'Sara#' });
+  await name.press('!');
+  await expect(name).toHaveValue('Sara!');
+});
+
+test('while one types on a phone, field and plaque are both above the keyboard', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Only with a keyboard on the screen');
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 664 });
+    await page.goto(EVENING);
+    await page.locator('summary').click();
+    const name = page.getByLabel('A name on a chocolate plaque');
+    await name.click();
+    await page.setViewportSize({ width, height: 664 - 290 }); // what is left above the keyboard
+    await name.evaluate((field) => field.scrollIntoView({ block: 'center' })); // as phones do it
+    await expect(name).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.plaque')).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test('"Done" on the keyboard closes it and puts nothing into the cart', async ({ page }) => {
+  await page.goto(EVENING);
+  await page.locator('summary').click();
+  const name = page.getByLabel('A name on a chocolate plaque');
+  await name.fill('Sara ');
+  await page.evaluate(() => addEventListener('submit', () => document.body.setAttribute('data-sent', '')));
+  await name.press('Enter');
+  await expect(name).not.toBeFocused();
+  await expect(name).toHaveValue('Sara');
+  await expect(page.locator('body')).not.toHaveAttribute('data-sent');
+});
+
+test('what was chosen is still there in the other language', async ({ page }) => {
+  await page.goto(EVENING);
+  await page.locator('summary').click();
+  await page.getByLabel('A name on a chocolate plaque').fill('سارة');
+  await page.getByRole('checkbox', { name: /^Gift ribbon/ }).check();
+  await more(page).click();
+  await page.goto('/ar/shop/the-evening-box');
+  await expect(page.locator('.plaque')).toHaveText('سارة');
+  await expect(page.locator('.plaque')).toBeVisible(); // open, because something is chosen
+  await expect(page.getByRole('checkbox', { name: /^شريط هدية/ })).toBeChecked();
+  await expect(page.getByRole('button', { name: /^أضف إلى السلة/ })).toHaveAccessibleName('أضف إلى السلة 350 درهم');
+  await page.goto(ROSE);
+  await expect(add(page)).toHaveAccessibleName('Add to cart AED 155'); // every box has its own
+});
+
+test('it says what is in it and how long it keeps', async ({ page }) => {
+  await page.goto(EVENING);
+  await expect(page.locator('.panel')).toContainText('Contains milk, soy and nuts. Best within 3 weeks');
+  await expect(page.locator('.panel')).toContainText(/The earliest is (tomorrow|on \d+ \w+) between/);
+});
+
 test('the photos change with the small pictures and the arrow keys, and the last choice counts', async ({ page }) => {
   await page.goto(ROSE);
   const third = await page.locator('[data-turn]').nth(2).getAttribute('data-turn');
@@ -146,7 +244,9 @@ test('after Back from another page the marked picture is the one on the stage', 
 
 test('an address that does not exist is answered with 404, a broken one with 400', async ({ page }) => {
   expect((await page.goto('/en/shop/nothing'))?.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This chocolate is no longer in the shop');
+  await expect(page).toHaveTitle('This chocolate is no longer in the shop · LAYL');
+  await expect(page.locator('.tile')).toHaveCount(6); // the others
   for (const broken of ['/en/shop/%00', '/en/shop/%00.x', '/en/shop/%ff', '/ar/50%']) {
     expect((await page.request.get(broken)).status()).toBe(400);
   }
@@ -216,6 +316,6 @@ test.describe('without JavaScript', () => {
     await page.goto(ROSE);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Rose Box');
     await expect(onStage(page).getByRole('img')).toBeVisible();
-    await expect(page.locator('.option')).toContainText('AED 155');
+    await expect(priceRow(page)).toContainText('AED 155');
   });
 });

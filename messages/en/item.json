@@ -1,13 +1,11 @@
 {
   "box": "A box of {count} pieces",
   "early": "The earliest is {when}.",
+  "onlyPickup": "We cannot deliver at the moment, but you can pick it up at our branch.",
   "noDelivery": "We cannot offer a delivery time at the moment. Please call us.",
-  "gift": {
-    "title": "Make it a gift",
-    "hintPlaque": "A name in chocolate, a ribbon, a card",
-    "hint": "A ribbon, a card"
-  },
+  "gift": "Make it a gift",
   "plaque": {
+    "short": "A name in chocolate",
     "label": "A name on a chocolate plaque",
     "hint": "Free. Up to 20 characters.",
     "example": "Sara"

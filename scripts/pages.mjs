@@ -21,6 +21,8 @@ export const PAGES = [
   { name: 'home', path: '', first: BOXES },
   { name: 'item', path: '/shop/the-rose-box', first: ITEM },
   { name: 'item-rare', path: '/shop/raspberry-and-rose', first: ITEM },
+  { name: 'item-gift', path: '/shop/the-evening-box', press: 'summary', shows: '.plaque' },
+  { name: 'item-gone', path: '/shop/nothing', status: 404 },
   { name: 'menu', path: '', ...MENU },
   { name: 'menu-on-paper', path: '/nothing', status: 404, ...MENU },
   { name: 'not-found', path: '/nothing', status: 404, first: ['main .btn'] },

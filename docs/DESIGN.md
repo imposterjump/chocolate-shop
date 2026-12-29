@@ -319,7 +319,7 @@ A new ground needs all of these values, and `npm run test:glass` must stay green
 | danger on paper | 7.3 | 9.0 |
 | field border on paper | 4.2 | 4.9 |
 | chart on paper | 7.5 | 6.8 |
-| **text on the moving stage, glass and tiles, worst moment** | 4.54 | 4.65 |
+| **text on the moving stage, glass and tiles, worst moment** | 4.54 | 4.54 |
 
 The last row was measured in rendered pixels, over many moments of the movement, in both languages, four widths and with the longest name a chocolate can have. It has **little room**: whoever changes a ground, the glass or the place of a text runs `npm run test:glass`.
 
@@ -434,7 +434,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 **On phones**
 - **Bars at the lower edge:** `position: sticky; bottom: 0` as the last child of `main`, not `position: fixed`. After the keyboard closes, Safari on iOS 26 can leave fixed bars in the wrong place ([reports](https://developer.apple.com/forums/thread/800125)). The preview still uses `fixed` at checkout.
 - **Safe area:** `viewport-fit=cover`, and `padding-bottom: calc(14px + var(--safe))` on everything that touches the lower edge. Otherwise the iPhone's home line lies on the button. The header adds `--roof` to its height. The side margin `--gut` already contains the side insets; what runs closer to the edge than that (cart, menu, bar) gets the same distance inside.
-- **The keyboard** covers about half of the screen. Do not set `interactive-widget`. Whatever must be seen while typing stands directly under the field, like the small plaque with the name.
+- **The keyboard** covers about half of the screen. Do not set `interactive-widget`. Whatever must be seen while typing stands beside the field or directly under it, like the small plaque with the name.
 - **Safari on iOS 26 ignores `theme-color`** and takes the colour of its own bars from the background of `body` and from fixed elements at the edge ([details](https://benfrain.com/ios26-safari-theme-color-tab-tinting-with-fixed-position-elements/)). Give `html` the `air` colour of the ground on pages with a stage, paper elsewhere, and set `theme-color` for Chrome and older iPhones anyway (`#fffaf3`, dark `#050202`).
 - **The dark behind a dialog** is `absolute` and as large as the page on iPhones (`dialog-dim`). Since iOS 26 the page shows behind Safari's bars, and something `fixed` ends above them.
 - `justify-content: flex-end` in something that scrolls makes the first entries unreachable on a low screen. Use `margin-top: auto` on the first child.
@@ -506,7 +506,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 
 ### Folded parts
 - "Make it a gift", "I have a discount code", "Add a note for the driver": closed until asked for, a real `<details>`. The label says what is inside. Opened by itself only when something in it is already filled in.
-- The words in chocolate appear on a small plaque directly under the field while typing, in the display font. Before typing, an example shows at half strength.
+- The words in chocolate appear on a small plaque beside the field while typing, on narrow phones directly under it, in the display font. Before typing, an example shows at half strength.
 
 ### Fields
 - Label above, always visible. "(optional)" as a word, no stars. Hint below.

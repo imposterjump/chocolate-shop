@@ -147,6 +147,7 @@
     justify-content: space-between;
     gap: 16px;
     min-height: 64px;
+    padding-block: 9px;
     font-weight: 500;
   }
 

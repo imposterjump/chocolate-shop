@@ -31,8 +31,8 @@ const VIEWS = [
   })),
 ];
 const INSIDE = '.stage, .slab, .header, .menu, .tile[data-live]';
-// What nobody reads, or cannot be used
-const NOT = '.sr-only, option, :disabled, [aria-disabled="true"], :has(> :disabled)';
+// What nobody reads, or cannot be used. The letters on the plaque are chocolate on chocolate, the field beside it says the same
+const NOT = '.sr-only, .plaque, option, :disabled, [aria-disabled="true"], :has(> :disabled)';
 
 /** Runs inside the page: every text in these parts that can be seen right now, its place and its colour. */
 function textsIn({ inside, not }) {

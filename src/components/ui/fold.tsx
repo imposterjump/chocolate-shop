@@ -1,15 +1,25 @@
 import type { ReactNode } from 'react';
 
-type Props = { title: string; hint?: string; children: ReactNode };
+type Props = {
+  title: string;
+  hint?: string;
+  /** Something in it is used already. Whoever opens or closes it by hand is not overruled */
+  isOpen?: boolean;
+  children: ReactNode;
+};
 
 /** Closed until somebody asks for it. The small line says what is inside. */
-export function Fold({ title, hint, children }: Props) {
+export function Fold({ title, hint, isOpen, children }: Props) {
   return (
-    <details className="fold group">
+    <details open={isOpen} className="fold group">
       <summary>
         <span>
           {title}
-          {hint && <small className="text-muted block text-[.9375rem] font-normal group-open:hidden">{hint}</small>}
+          {hint && (
+            <small className="text-muted block text-balance text-[.9375rem] font-normal leading-snug group-open:hidden">
+              {hint}
+            </small>
+          )}
         </span>
         <i aria-hidden="true" />
       </summary>
