@@ -154,7 +154,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
-| [ ] | P2A-01 | Rule: totals | BR-02 to 07 | M | 2× |
+| [x] | P2A-01 | Rule: totals · 2026-12-29 | BR-02 to 07 | M | 2× |
 | [ ] | P2A-02 | Rule: times, never earlier than 24 hours | BR-11 | M | 2× |
 | [ ] | P2A-03 | Rules: codes and statuses | BR-15, FR-DSC-03 | S | 1× |
 | [ ] | P2B-01 | Query of the shop: order, notes, offers | BR-18 to 22, BR-28 | M | 1× |
