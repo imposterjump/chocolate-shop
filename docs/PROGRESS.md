@@ -15,8 +15,8 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent builds it since then |
 | 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
 | 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
-| 2 The range | **Finished on 2026-12-29**, tag `phase-2`. The rules (2A), the shop up to the cart (2B), the admin for chocolates, photos and stock (2C), four loops, the review of the whole phase | **Waits for the client's yes** |
-| 3 Ordering | Not started | |
+| 2 The range | **Finished on 2026-12-29**, tag `phase-2`. The rules (2A), the shop up to the cart (2B), the admin for chocolates, photos and stock (2C), four loops, the review of the whole phase | **Approved by the client on 2026-12-29.** Tested automatically and reviewed in two rounds, **not tested by hand** |
+| 3 Ordering | **Started on 2026-12-29** | |
 | 4 People and messages | Not started | |
 | 5 Figures and team | Not started | |
 | 6 Hardening | Not started | |
@@ -252,6 +252,8 @@ Written down so that nobody believes it was.
 | Several buyers at the same moment: the method is standard, our code for it does not exist yet | P3A-03 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping, the dark behind a dialog up to the edges of the screen, a short message above the keyboard, a photo of the editor that is held for a second and then moved. So far only phone sizes in Edge | P1-13 |
 | Safari and Firefox. The client was asked on 2026-12-28 whether WebKit may be downloaded for the tests, there is no answer yet | With their yes, at the latest P6-05 |
+| **Phase 2 by hand.** All automated tests are green, the reviewer did two rounds, and the client approved it without trying it: the walk of [gate 2](phases/2-the-range.md#gate-2) | By the client, any time, at the latest at gate 3 |
+| The last correction of the editor (`services/once.ts`, `editor.tsx`): it came after the second round, its tests are green | The first review of Phase 3 |
 | Which apps the shop recognises as "inside Instagram and similar" | P4A-03, P6-05 |
 | The statements for payments and statuses in ARCHITECTURE 7.5 and 7.8: thought through and read by a second pair of eyes, not run | P3A-04, P3A-05 |
 | Screen readers | P6-04 |
@@ -289,7 +291,7 @@ The session before had ended in the middle of the work. Much of the code was wri
 - P2B-03 to P2C-06, P2-01 and P2-02, one commit each. They lie on this PC only, nothing was pushed since Phase 1.
 - A stand-in database of our own, because the one of the package mixed up answers.
 
-**Not done, next:** gate 2. The client looks at it and says yes, then P3A-01. See [HANDOFF](HANDOFF.md).
+**Gate 2:** the client approved the phase on the same day, without a test by hand. Next is P3A-01, see [HANDOFF](HANDOFF.md).
 
 **The last correction of the editor** (a key for every save) came after the second round of the phase review, and more than two rounds are not done. Its tests turn red without it, but no second pair of eyes has read it. Whoever reviews Phase 3 should begin there: `services/once.ts`, `editor.tsx`.
 

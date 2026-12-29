@@ -350,6 +350,8 @@ Home: settings, items, most ordered (remembered). Item page: settings, items, ex
 
 On the client's phone: look around, find a gift for tomorrow, type a name. Then as the owner, also on the phone: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
 
+**Approved by the client on 2026-12-29, not tested by hand.** Every automated test is green and the reviewer did both rounds. The walk above is still to be done by the client.
+
 ## Traps
 
 - `auth.api.*` on the server skips the limits of Better Auth. Sign-in and password forms use the browser client.

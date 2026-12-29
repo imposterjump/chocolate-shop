@@ -169,7 +169,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P2C-05 | Editor: photos · 2026-12-29 | FR-AMN-04, 05, 09 | L | 2× |
 | [x] | P2C-06 | Stock on one page · 2026-12-29 | FR-AST-01 to 04 | M | 2× |
 | [x] | P2-01 | Loops 1 to 3 · 2026-12-29 | NFR-UX-03, 04 | M | 1× |
-| [x] | P2-02 | Phase review, gate 2, hand over · 2026-12-29 | | S | phase |
+| [x] | P2-02 | Phase review, gate 2, hand over · 2026-12-29, approved, not tested by hand | | S | phase |
 
 ### Phase 3: Ordering
 
