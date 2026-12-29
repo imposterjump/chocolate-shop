@@ -11,7 +11,7 @@ import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
 import type { Cart as Stored } from '@/lib/cart';
 import { readDraft } from '@/lib/checkout';
-import { forget } from '@/lib/session';
+import { forget, recall } from '@/lib/session';
 import type { Quote } from '@/lib/types';
 import { Line, LineShape, RemovedLine } from './line';
 import { Total } from './total';
@@ -32,8 +32,9 @@ const focusOn = (id: string, inside?: 'button') =>
 export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   const t = useTranslations();
   const router = useRouter();
-  const [{ isPickup, code }] = useState(readDraft); // chosen at the checkout, before coming back
+  const [{ isPickup = false, code }] = useState(readDraft); // chosen at the checkout, before coming back
   const { isRead, last, isEmpty, rows, quote, state, set, leaveOut, remove, bringBack } = useLines({ isPickup, code });
+  const [leftOut] = useState(() => recall('left out')); // from "Order it again"
   const [isTold, setIsTold] = useState(false);
   const blocked = rows.find((row) => row.isBlocked);
   if (isTold && !blocked) setIsTold(false);
@@ -41,6 +42,7 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
 
   // Whoever comes back from changing a line without saving has given that up
   useEffect(() => {
+    forget('left out');
     for (const { id } of readCart().lines) forget(`choice ${id}`);
   }, []);
   // Never back to the checkout: its "Back to cart" would lead here again
@@ -71,6 +73,11 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
             <TextLink onClick={close}>{t('common.nav.close')}</TextLink>
             {!isEmpty && !isPickup && <Way quote={quote} />}
           </header>
+          {isRead && leftOut && (
+            <p role="status" className="mb-4 font-medium">
+              {t('cart.leftOut', { names: leftOut })}
+            </p>
+          )}
 
           {isRead && rows.length === 0 ? (
             <div className="none">

@@ -833,7 +833,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | Better Auth session | cookie, `HttpOnly` | 30 days, then one signs in again. It is hardly ever renewed before: a page cannot set a cookie, only an action can | Being signed in |
 | `entry` | cookie | 180 days | The first-visit choice was made |
 | `NEXT_LOCALE` | cookie | 1 year | Language |
-| `last_order` | cookie, `HttpOnly`, holds the order token | 90 days | A guest sees the running order and "Order it again" on the home stage |
+| `last_order` | cookie, `HttpOnly`, holds the order token | 90 days | A guest sees the running order and "Order it again" on the home stage. Not set for whoever is signed in: their orders are in the account, and nothing is left when they sign out |
 | `greeted` | cookie | until the browser is closed | "Welcome back" is shown once per visit |
 | `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", the chocolate that was added last with its photo, and the token of the order placed from it with the lines it has taken ([7.4](#74-placing-an-order)) |
 | `theme`, `movement` | `localStorage` | until changed | Light or dark, movement stopped |
@@ -842,6 +842,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `unsaved <id>` | `sessionStorage` | until it is saved, discarded or left on purpose | What the owner has typed in the editor of one chocolate, so that "Back" loses nothing |
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
 | `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was chosen and typed so far |
+| `left out` | `sessionStorage` | until the cart has opened | What "Order it again" could not put into the cart |
 | `order key` | `sessionStorage` | until the shop has answered, or the tab is closed | The key of a press that got no answer, and what was sent with it ([7.4](#74-placing-an-order)) |
 
 All limits stand in one place, `lib/limits.ts`. With `APP_ENV=local` the numbers **per 10 minutes** (P3A-06) are a hundred times higher, the business rules such as 3 open cash orders or 50 of one item are not, otherwise browser tests and a demonstration would lock themselves out; the test of the limiter passes its own number.

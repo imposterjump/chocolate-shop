@@ -66,7 +66,8 @@
   },
   "save": {
     "title": "Save this order to your account",
-    "text": "Sign in with the same email and it moves there."
+    "text": "Sign in with the same email and it moves there.",
+    "cancelled": "You are not signed in. You can try again, the order stays here in any case."
   },
   "unknownTitle": "We cannot find this order",
   "unknownText": "Check the link, or look for the order with its number.",

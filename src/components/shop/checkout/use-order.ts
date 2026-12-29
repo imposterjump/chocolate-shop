@@ -1,6 +1,7 @@
 import { useLocale } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { SENT } from '@/lib/checkout';
 import { newKey } from '@/lib/key';
 import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
@@ -8,8 +9,6 @@ import type { CartLine } from '@/lib/types';
 import { sendOrder } from '@/server/actions/checkout';
 import { changeCart } from '../cart/use-cart';
 import type { useQuote } from '../cart/use-quote';
-
-const KEY = 'order key';
 
 type Order = Omit<Parameters<typeof sendOrder>[0], 'key' | 'locale' | 'lines'> & { lines: CartLine[] };
 /** What was sent and got no answer. Its order is empty once another one went with the same key */
@@ -32,7 +31,7 @@ const refusalOf = (answer: Awaited<ReturnType<typeof sendOrder>>): Refused =>
 export function useOrder({ state, again }: ReturnType<typeof useQuote>, onRead: () => void) {
   const router = useRouter();
   const locale = useLocale();
-  const [before] = useState((): Sent | null => JSON.parse(recall(KEY) ?? 'null'));
+  const [before] = useState((): Sent | null => JSON.parse(recall(SENT) ?? 'null'));
   const open = useRef(before);
   const [isSending, setIsSending] = useState(false);
   const [isReading, startReading] = useTransition();
@@ -52,14 +51,14 @@ export function useOrder({ state, again }: ReturnType<typeof useQuote>, onRead: 
     const { key, order: first } = open.current ?? { key: newKey(), order: content };
     const isSame = first === content;
     open.current = { key, order: isSame ? content : '' };
-    remember(KEY, JSON.stringify(open.current));
+    remember(SENT, JSON.stringify(open.current));
     setIsSending(true);
     setRefused(undefined);
     const answer = await answerOf(sendOrder({ ...order, key, locale }));
     const isKnown = answer.ok || !['UNKNOWN', 'RATE_LIMITED'].includes(answer.error.code);
     if (isKnown) {
       open.current = null;
-      forget(KEY);
+      forget(SENT);
     }
     const isOther = answer.ok && answer.data.isOld && !isSame;
     if (answer.ok && !isOther) {

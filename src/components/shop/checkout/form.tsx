@@ -7,11 +7,12 @@ import { Price } from '@/components/ui/price';
 import { Thumb } from '@/components/ui/thumb';
 import type { Emirate } from '@/generated/prisma/enums';
 import { Link, useRouter } from '@/i18n/navigation';
-import { type Draft, keepDraft, readDraft, shownOf } from '@/lib/checkout';
+import { type Draft, EMPTY, keepDraft, readDraft, shownOf } from '@/lib/checkout';
 import { goOn } from '@/lib/keyboard';
 import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { timeOf } from '@/lib/times';
 import type { Quote, Times } from '@/lib/types';
+import type { AccountCode } from '@/server/queries/account';
 import { Total } from '../cart/total';
 import { readCart } from '../cart/use-cart';
 import { useLines } from '../cart/use-lines';
@@ -38,6 +39,10 @@ export type Shop = {
   emirates: Emirate[];
   branches: Branch[];
   hasCard: boolean;
+  /** What the shop knows about whoever is signed in, from their account and their last orders */
+  known: Partial<Draft>;
+  /** The codes of their account */
+  codes: AccountCode[];
 };
 
 type Props = Shop & {
@@ -46,19 +51,16 @@ type Props = Shop & {
 };
 
 /** The questions, the order beside them, and what the shop answers to "Place order" (FR-CHK-01 to 16). */
-export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard, onReopen }: Props) {
+export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard, known, codes, onReopen }: Props) {
   const t = useTranslations();
   const router = useRouter();
-  // The emirate that stands there from the beginning is an answer too, when the shop stops delivering there
-  const [answers, setAnswers] = useState(() => {
-    const kept = readDraft();
-    return { ...kept, emirate: kept.emirate ?? emirates[0] ?? null };
-  });
+  const [start] = useState<Draft>({ ...EMPTY, emirate: emirates[0] ?? null, ...known });
+  const [answers, setAnswers] = useState<Draft>(() => ({ ...start, ...readDraft() }));
   const [told, setTold] = useState<(keyof Draft)[]>([]);
 
   const draft = shownOf(answers, { emirates, branches, hasCard });
   const { isPickup } = draft;
-  useEffect(() => keepDraft({ ...answers, isPickup }), [answers, isPickup]); // the cart asks the same way
+  useEffect(() => keepDraft({ ...answers, isPickup }, start), [answers, isPickup, start]);
   const times = (isPickup && pickup) || delivery;
   const time = timeOf(times, draft.when);
   const cart = useLines({ isPickup, code: draft.code });
@@ -220,6 +222,7 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
             quote={quote}
             isPickup={isPickup}
             code={draft.code}
+            codes={codes}
             isAsking={state === 'ASKING'}
             bad={badCode}
             now={now}

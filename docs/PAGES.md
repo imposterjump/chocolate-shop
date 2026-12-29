@@ -267,7 +267,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 1. **Your orders.** The running order large, with its chocolate, status and "See order". Several running orders stand below each other.
 2. **Earlier orders** as rows: date, items, total, "Order it again". 10 at a time, "Show older orders".
 3. **Your codes**, only if there are any that still work: code, what it does, until when, "Use it".
-4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last delivery." "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
+4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last delivery." (the last one to themselves, never that of a gift) "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
 
 | State | Shows |
 |---|---|

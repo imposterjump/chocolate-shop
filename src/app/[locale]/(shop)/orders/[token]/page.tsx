@@ -7,6 +7,7 @@ import { EmptyCart } from '@/components/shop/order/empty-cart';
 import { Goal, payWord } from '@/components/shop/order/goal';
 import { Help } from '@/components/shop/order/help';
 import { Receipt } from '@/components/shop/order/receipt';
+import { Save } from '@/components/shop/order/save';
 import { State } from '@/components/shop/order/state';
 import { PackedLine } from '@/components/shop/packed-line';
 import { Refresh } from '@/components/shop/refresh';
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** How an order stands, what is in it and where it goes. Whoever has the link sees it (FR-ORD-01). */
 export default async function OrderPage({ params, searchParams }: Props) {
-  const [{ token }, { print }] = await Promise.all([params, searchParams]);
+  const [{ token }, { print, error }] = await Promise.all([params, searchParams]);
   const order = await read(token);
   if (!order) notFound();
   const hasReceipt = stepOf(order.status) >= 0; // never for what was cancelled, or is not paid for yet
@@ -78,6 +79,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </section>
           )}
           <Help order={order} />
+          {hasReceipt && <Save token={token} isBack={error !== undefined} />}
         </div>
       </div>
     </>

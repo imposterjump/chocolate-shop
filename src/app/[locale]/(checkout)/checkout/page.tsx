@@ -7,10 +7,11 @@ import { Header } from '@/components/shop/header';
 import { clientTexts } from '@/i18n/client-texts';
 import { Link } from '@/i18n/navigation';
 import { takesCards } from '@/server/payments/provider';
+import { getCodesOf, getKnown } from '@/server/queries/account';
 import { signInWays } from '@/server/queries/providers';
 import { getBranches, getSettings, getShopName } from '@/server/queries/settings';
 import { getTimes } from '@/server/queries/times';
-import { currentUser } from '@/server/session';
+import { currentUser, isCustomer } from '@/server/session';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, shop] = await Promise.all([getTranslations('checkout'), getShopName()]);
@@ -28,6 +29,9 @@ export default async function CheckoutPage() {
     currentUser(),
   ]);
   const canSignIn = !user && signInWays().length > 0;
+  const [known, codes] = isCustomer(user)
+    ? await Promise.all([getKnown(user.id, { emirates: settings.emirates, branches }), getCodesOf(user.id, now)])
+    : [{}, []];
   const inPageLanguage = (branch: (typeof branches)[number]) =>
     locale === 'ar'
       ? { id: branch.id, name: branch.nameAr, address: branch.addressAr }
@@ -52,7 +56,9 @@ export default async function CheckoutPage() {
           )}
         </div>
         {settings.acceptingOrders ? (
-          <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'item', 'cart', 'checkout')}>
+          <NextIntlClientProvider
+            messages={await clientTexts('common', 'errors', 'item', 'cart', 'checkout', 'account')}
+          >
             <Checkout
               now={now}
               {...times}
@@ -60,6 +66,8 @@ export default async function CheckoutPage() {
               emirates={settings.emirates}
               branches={branches.map(inPageLanguage)}
               hasCard={takesCards}
+              known={known}
+              codes={codes}
             />
           </NextIntlClientProvider>
         ) : (

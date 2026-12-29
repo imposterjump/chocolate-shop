@@ -1,14 +1,19 @@
 'use server';
 
+import { cookies } from 'next/headers';
+import { getLocale } from 'next-intl/server';
+import { z } from 'zod';
+import { ID } from '@/lib/key';
 import { Finding, Token } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
 import { addressOfVisitor } from '../address';
 import { db } from '../db';
 import { getOrderByToken } from '../queries/orders';
+import { orderAgain } from '../services/again';
 import { mayTry } from '../services/limits';
 import { closePayments } from '../services/payments';
 import { cancelByCustomer } from '../services/status';
-import { shopAction } from './wire';
+import { customerAction, shopAction } from './wire';
 
 /** "Cancel order". No payment page stays open for an order that is gone. NOT_FOUND: it was cancelled already. */
 export const cancelOrder = shopAction('cancelOrder', Token, async ({ token }, { now }) => {
@@ -26,4 +31,21 @@ export const findOrder = shopAction('findOrder', Finding, async ({ number, email
   }
   const order = await db.order.findFirst({ where: { number, contactEmail: email }, select: { token: true } });
   return order ? ok(order.token) : fail({ code: 'NOT_FOUND' });
+});
+
+/** "Order it again", for an order of the account. */
+export const repeatOrder = customerAction(
+  'repeatOrder',
+  z.object({ id: z.string().regex(ID) }),
+  async ({ id }, { user, now }) => {
+    const again = await orderAgain(db, { id, customer: { userId: user.id } }, await getLocale(), now);
+    return again ? ok(again) : fail({ code: 'NOT_FOUND' });
+  },
+);
+
+/** The same for the last order of this browser, which knows its secret. */
+export const repeatLast = shopAction('repeatLast', z.object({}), async (_, { now }) => {
+  const read = Token.safeParse({ token: (await cookies()).get('last_order')?.value });
+  const again = read.success && (await orderAgain(db, read.data, await getLocale(), now));
+  return again ? ok(again) : fail({ code: 'NOT_FOUND' });
 });

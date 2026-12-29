@@ -118,7 +118,7 @@ test('a chocolate that was removed since is still there, with its photo', async 
 
 test('the running order: from the day before until it has arrived', async () => {
   const { id, token } = await givenOrder([line(box)]); // for the 29th from 4 to 7 pm, placed on the 28th
-  const at = (time: string) => getRunningOrder(token, new Date(`2026-12-${time}+04:00`));
+  const at = (time: string) => getRunningOrder({ token }, new Date(`2026-12-${time}+04:00`));
   expect(await at('27T23:59')).toBeNull();
   expect(await at('28T00:01')).toMatchObject({ id });
   expect(await at('29T18:00')).toMatchObject({ id });
@@ -127,13 +127,13 @@ test('the running order: from the day before until it has arrived', async () => 
   expect(await at('29T18:00')).toBeNull();
   await db.order.update({ where: { id }, data: { status: 'CANCELLED' } });
   expect(await at('29T18:00')).toBeNull();
-  expect(await getRunningOrder('nobody', NOW)).toBeNull();
+  expect(await getRunningOrder({ token: 'nobody' }, NOW)).toBeNull();
 });
 
 test('one that waited too long for its payment does not run any more', async () => {
   const { token } = await waiting(new Date(NOW.getTime() + 60_000));
-  expect(await getRunningOrder(token, NOW)).toMatchObject({ status: 'AWAITING_PAYMENT' });
-  expect(await getRunningOrder(token, new Date(NOW.getTime() + 61_000))).toBeNull();
+  expect(await getRunningOrder({ token }, NOW)).toMatchObject({ status: 'AWAITING_PAYMENT' });
+  expect(await getRunningOrder({ token }, new Date(NOW.getTime() + 61_000))).toBeNull();
 });
 
 test('found with number and email, and a wrong one of the two gets the same answer', async () => {

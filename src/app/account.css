@@ -22,8 +22,8 @@
 }
 
 @utility current {
-  display: grid;
-  grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap; /* only very large text needs the whole width */
   gap: 22px;
   align-items: center;
 
@@ -32,7 +32,12 @@
   }
 
   > .thumb {
-    width: 100%;
+    flex: 0 0 120px;
+  }
+
+  > div {
+    flex: 1 1 8rem;
+    min-width: 0;
   }
 
   h2 {
@@ -45,8 +50,11 @@
   }
 
   @media (width >= 901px) {
-    grid-template-columns: 240px minmax(0, 1fr);
     gap: 56px;
+
+    > .thumb {
+      flex-basis: 240px;
+    }
 
     h2 {
       --fs: 2rem;
@@ -61,13 +69,23 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px 24px;
     align-items: center;
-    padding-block: 14px;
+    padding-block: 8px 14px;
     border-top: 1px solid var(--line);
 
     > :nth-child(2) {
       grid-column: 1 / -1;
       order: -1;
       font-weight: 500;
+    }
+
+    > a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+
+    > .again {
+      grid-column: 1 / -1;
     }
   }
 
@@ -84,6 +102,15 @@
         grid-column: auto;
         order: 0;
         font-weight: inherit;
+      }
+
+      &:has(> .again) {
+        grid-template-columns: 170px minmax(0, 1fr) auto auto;
+      }
+
+      > .again {
+        grid-column: auto;
+        max-width: 18rem;
       }
     }
   }

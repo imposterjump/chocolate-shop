@@ -1,13 +1,13 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import type { Emirate } from '@/generated/prisma/enums';
 import type { Draft } from '@/lib/checkout';
-import { readDraft, shownOf } from '@/lib/checkout';
+import { EMPTY, keepDraft, readDraft, shownOf } from '@/lib/checkout';
 import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { nextDays, timeOf, timeOn, whyNot } from '@/lib/times';
 import type { Times } from '@/lib/types';
 
 const SARA: Draft = {
-  ...readDraft(), // without a browser it is empty
+  ...EMPTY,
   emirate: 'DUBAI',
   area: 'Al Safa',
   line: 'Street 12, Villa 3',
@@ -28,7 +28,7 @@ test('everything is there: a delivery, a gift, a pickup', () => {
 test('what stands on the page: what was chosen, as far as it is offered', () => {
   const all = { emirates: ['DUBAI', 'SHARJAH'] as Emirate[], branches: [{ id: 'one' }, { id: 'two' }], hasCard: true };
   const shown = (draft: Partial<Draft>, offer: Partial<typeof all> = {}) =>
-    shownOf({ ...readDraft(), ...draft }, { ...all, ...offer });
+    shownOf({ ...EMPTY, ...draft }, { ...all, ...offer });
   // The only one needs no choice, and nothing takes the place of what was chosen
   const one = { emirates: ['DUBAI'] as Emirate[], branches: [{ id: 'one' }] };
   expect(shown({ isPickup: true })).toMatchObject({ emirate: null, branchId: null });
@@ -45,8 +45,36 @@ test('what stands on the page: what was chosen, as far as it is offered', () => 
   expect(shown({ payment: 'CARD' }, { hasCard: false }).payment).toBe('CASH');
 });
 
+test('what the shop knows stands there, and what was typed before wins', () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal('sessionStorage', {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => void kept.set(key, value),
+  });
+  const guest: Draft = { ...EMPTY, emirate: 'DUBAI' };
+  const omar: Draft = { ...guest, name: 'Omar', phone: '0501234567', emirate: 'SHARJAH', area: 'Al Majaz', line: '1' };
+  const open = (start: Draft, more: Partial<Draft> = {}): Draft => {
+    const draft = { ...start, ...readDraft(), ...more };
+    keepDraft(draft, start);
+    return draft;
+  };
+  open(guest);
+  expect(open(omar)).toEqual(omar); // nothing was answered before signing in
+  expect(readDraft()).toEqual({});
+  open(guest, { name: 'Lina' });
+  expect(open(omar)).toEqual({ ...omar, name: 'Lina' });
+  open(omar, { area: 'Al Khan' }); // never a new area with nothing, or with the emirate of another address
+  expect(open(omar)).toEqual({ ...omar, name: 'Lina', area: 'Al Khan' });
+  kept.clear();
+  open(guest, { line: 'Street 12' });
+  expect(open(omar)).toEqual({ ...omar, emirate: 'DUBAI', area: '', line: 'Street 12' });
+  open(omar, { phone: '' }); // emptied by hand stays empty
+  expect(open(omar).phone).toBe('');
+  vi.unstubAllGlobals();
+});
+
 test('an empty form says what to do at each field that is shown, and at no other', () => {
-  const empty: Draft = { ...readDraft(), emirate: 'DUBAI' };
+  const empty: Draft = { ...EMPTY, emirate: 'DUBAI' };
   const buyer = { name: 'name', email: 'email' };
   expect(missingIn(empty)).toEqual({ ...buyer, area: 'area', line: 'line', phone: 'mobile' });
   expect(missingIn({ ...empty, isPickup: true })).toEqual({ ...buyer, branchId: 'branch', phone: 'phone' });

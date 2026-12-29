@@ -1,0 +1,213 @@
+import { expect, type Page, test } from '@playwright/test';
+import { arrived, forgetCustomers, signedIn } from './customer';
+import { db } from './database';
+import { kept } from './kept-cart';
+
+// Somebody who comes back: their account, and everything the shop knows already. Each has an account of their own
+
+test.afterAll(async () => {
+  await forgetCustomers();
+  await db.$disconnect();
+});
+const main = (page: Page) => page.getByRole('main');
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const box = async (more = {}) => {
+  const { id } = await db.product.findUniqueOrThrow({ where: { slug: 'the-rose-box' } });
+  const names = { nameEn: 'The Rose Box', nameAr: 'علبة الورد' };
+  return { productId: id, ...names, quantity: 2, unitPriceFils: 15_500, lineTotalFils: 31_000, ...more };
+};
+const GONE = { nameEn: 'The Old Box', nameAr: 'العلبة القديمة', quantity: 1, unitPriceFils: 1, lineTotalFils: 1 };
+const lines = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('cart') ?? '{}').lines ?? []);
+
+test('an earlier order again: what is there is in the cart, what is not is named once', async ({ page }) => {
+  const lina = await signedIn(page);
+  await arrived(lina, { items: { create: [await box({ inscription: 'Sara' }), GONE] } });
+  await page.goto('/en/account');
+  await expect(main(page).getByRole('listitem').first()).toContainText('2 × The Rose Box and The Old Box');
+  await button(page, 'Order it again').click();
+  await expect(page).toHaveURL('/en/cart');
+  await expect(main(page)).toContainText('We could not add: The Old Box.');
+  await expect(main(page).locator('.line')).toHaveCount(1);
+  expect(await lines(page)).toMatchObject([{ quantity: 2, inscription: 'Sara' }]);
+  await page.reload();
+  await expect(page.locator('.total')).toContainText('AED');
+  await expect(main(page)).not.toContainText('We could not add');
+});
+
+test('nothing of it is left: it says so and stays here', async ({ page }) => {
+  await arrived(await signedIn(page), { items: { create: [GONE] } });
+  await page.goto('/en/account');
+  await button(page, 'Order it again').click();
+  await expect(main(page)).toContainText('We could not add: The Old Box.');
+  await expect(main(page).getByRole('link', { name: 'See all chocolates' })).toBeVisible();
+  await expect(page).toHaveURL('/en/account');
+  expect(await lines(page)).toEqual([]);
+});
+
+test('welcome back: once per visit, and the last order is one tap away', async ({ page }) => {
+  await arrived(await signedIn(page), { items: { create: [await box()] } });
+  await page.goto('/en');
+  const slab = page.locator('.slab');
+  await expect(slab.getByRole('heading')).toHaveText('Welcome back, Lina');
+  await expect(slab).toContainText('Last time you ordered 2 × The Rose Box.');
+  await slab.getByRole('button', { name: 'Order it again' }).click();
+  await expect(page).toHaveURL('/en/cart');
+  expect(await lines(page)).toMatchObject([{ quantity: 2 }]);
+  await page.goto('/en');
+  await expect(page.locator('.shelf .btn')).toBeVisible();
+  await expect(page.getByText('Welcome back')).toHaveCount(0);
+});
+
+test('a guest on the same phone is known too', async ({ page, baseURL }) => {
+  const { token } = await arrived(await signedIn(page), { items: { create: [await box()] } });
+  await page.context().clearCookies({ name: 'better-auth.session_token' });
+  await page.context().addCookies([{ name: 'last_order', value: token, url: baseURL }]);
+  await page.goto('/en');
+  await expect(page.locator('.slab').getByRole('heading')).toHaveText('Welcome back, Lina');
+  await button(page, 'Order it again').click();
+  await expect(page).toHaveURL('/en/cart');
+  await expect(main(page).locator('.line')).toHaveCount(1);
+});
+
+test('the checkout is filled in, and what is typed wins', async ({ page }) => {
+  const lina = await signedIn(page);
+  await arrived(lina, { emirate: 'SHARJAH', area: 'Al Majaz', addressLine: 'Tower 3, 1204', driverNote: 'Ring twice' });
+  await kept(page, [{ slug: 'the-rose-box' }]);
+  await page.goto('/en/checkout');
+  const field = (name: string) => page.getByLabel(name, { exact: true });
+  await expect(field('Name')).toHaveValue('Lina Haddad');
+  await expect(field('Mobile')).toHaveValue('+971 50 123 4567');
+  await expect(field('Email')).toHaveValue(lina.email);
+  await expect(field('Area')).toHaveValue('Al Majaz');
+  await expect(field('Street, building and flat')).toHaveValue('Tower 3, 1204');
+  await expect(page.locator('form')).not.toContainText('Ring twice');
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
+  await field('Name').fill('Lina H.');
+  await page.reload();
+  await expect(field('Name')).toHaveValue('Lina H.');
+  await expect(field('Area')).toHaveValue('Al Majaz');
+});
+
+test('a code of the account counts with one tap', async ({ page }) => {
+  const lina = await signedIn(page);
+  const names = [`E2E${lina.id.slice(-8)}`, `E2EBIG${lina.id.slice(-8)}`].map((name) => name.toUpperCase());
+  const [code, big] = await Promise.all(
+    [0, 90_000].map((minSubtotalFils, n) =>
+      db.discountCode.create({
+        data: { code: names[n] ?? '', type: 'PERCENT', value: 10, assignedOnly: true, minSubtotalFils },
+      }),
+    ),
+  );
+  for (const { id } of [code, big] as { id: string }[]) {
+    await db.customerCode.create({ data: { customerId: lina.id, discountCodeId: id } });
+  }
+  try {
+    await page.goto('/en/account');
+    await expect(main(page)).toContainText('10% off');
+    await kept(page, [{ slug: 'the-rose-box' }]);
+    await page.goto('/en/checkout');
+    const rows = page.locator('.sums .option');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.filter({ hasText: names[1] })).toContainText('AED 900'); // from how much, and what is missing
+    await expect(rows.filter({ hasText: names[1] }).getByRole('button')).toHaveCount(0);
+    await rows.filter({ hasText: names[0] }).getByRole('button', { name: 'Use it' }).click();
+    await expect(page.locator('.sums')).toContainText('Discount');
+    await expect(rows).toHaveCount(0);
+    await button(page, 'Remove').click();
+    await expect(rows).toHaveCount(2);
+  } finally {
+    await db.discountCode.deleteMany({ where: { code: { in: names } } });
+  }
+});
+
+test('the details: one line each, and changed they stand everywhere', async ({ page, isMobile }) => {
+  const lina = await signedIn(page);
+  await page.goto('/en/account');
+  await button(page, 'Change your details').click();
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused();
+  await page.getByLabel('Name', { exact: true }).fill('Layla Haddad');
+  await page.getByLabel('Mobile', { exact: true }).fill('12');
+  await button(page, 'Save').click();
+  await expect(page.getByLabel('Mobile', { exact: true })).toBeFocused();
+  await expect(page.getByLabel('Mobile', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await page.getByLabel('Mobile', { exact: true }).fill('055 765 4321');
+  await button(page, 'Save').click();
+  await expect(button(page, 'Change your details')).toBeFocused();
+  await expect(main(page)).toContainText('+971 55 765 4321');
+  if (isMobile) await page.locator('.menu-button').click();
+  await expect(page.locator(isMobile ? '.menu' : 'header').getByRole('link', { name: 'Layla' })).toBeVisible();
+  expect(await db.customer.findUnique({ where: { id: lina.id } })).toMatchObject({ phone: '+971557654321' });
+});
+
+test('signed out meanwhile: it never says "deleted" when nothing was deleted', async ({ page }) => {
+  const { userId } = await signedIn(page);
+  await page.goto('/en/account');
+  await button(page, 'Delete my account').click();
+  await page.context().clearCookies({ name: 'better-auth.session_token' }); // in another tab
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Delete/ })
+    .click();
+  await expect(main(page).getByRole('alert')).toContainText('You are signed out');
+  await expect(page.getByText('Your account is deleted')).toHaveCount(0);
+  expect(await db.user.count({ where: { id: userId ?? '' } })).toBe(1);
+});
+
+test('signed out: nothing of the account is left on this browser', async ({ page, baseURL }) => {
+  const { token } = await arrived(await signedIn(page), { items: { create: [await box()] } });
+  await kept(page, [{ slug: 'the-rose-box' }]);
+  await page.context().addCookies([{ name: 'last_order', value: token, url: baseURL }]); // it began as a guest's
+  await page.evaluate(() => sessionStorage.setItem('order key', '{"key":"x","order":"Lina"}'));
+  await page.goto('/en/checkout');
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Lina Haddad');
+  await page.goto('/en/account');
+  await button(page, 'Sign out').click();
+  await expect(page).toHaveURL('/en');
+  await expect(page.locator('body')).not.toContainText('Lina');
+  expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }))).not.toContain('Lina');
+  await page.reload();
+  await expect(page.locator('body')).not.toContainText('Lina'); // the welcome for whoever ordered before
+  await page.goto('/en/checkout');
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('');
+  await page.goto('/en/account');
+  await expect(page).toHaveURL('/en/sign-in?next=/account');
+});
+
+test('deleted only after a question, and the order stays for the books', async ({ page, baseURL, browserName }) => {
+  const lina = await signedIn(page);
+  const order = await arrived(lina, { items: { create: [await box()] } });
+  await page.context().addCookies([{ name: 'last_order', value: order.token, url: baseURL ?? '' }]); // placed as a guest
+  await page.goto('/en/account');
+  await button(page, 'Delete my account').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Keep my account' }).click();
+  await expect(dialog).toHaveCount(0);
+  // In Safari a tap gives no focus, so there is none to give back
+  if (browserName !== 'webkit') await expect(button(page, 'Delete my account')).toBeFocused();
+  await button(page, 'Delete my account').click();
+  await dialog.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(dialog).toContainText('Your account is deleted');
+  await dialog.getByRole('button', { name: 'See all chocolates' }).click();
+  await expect(page).toHaveURL('/en');
+  await expect(page.locator('.shelf .btn')).toBeVisible(); // and no "Welcome back"
+  expect(await db.user.count({ where: { email: lina.email } })).toBe(0);
+  expect(await db.customer.findUnique({ where: { id: lina.id } })).toMatchObject({ userId: null, phone: null });
+  expect(await db.order.count({ where: { id: order.id } })).toBe(1);
+  await page.goto('/en/account');
+  await expect(page).toHaveURL('/en/sign-in?next=/account');
+});
+
+test('a guest can keep the order, and comes back to it', async ({ page }) => {
+  const lina = await signedIn(page);
+  const { token } = await arrived(lina, { items: { create: [await box()] } });
+  const save = page.getByRole('heading', { name: 'Save this order to your account' });
+  await page.goto(`/en/orders/${token}`);
+  await expect(page.getByRole('heading', { name: 'Your order' })).toBeVisible();
+  await expect(save).toHaveCount(0); // it is there already
+  await page.context().clearCookies({ name: 'better-auth.session_token' });
+  await page.goto(`/en/orders/${token}`, { waitUntil: 'networkidle' });
+  await expect(save).toBeVisible();
+  await button(page, 'Continue as Omar (sample)').click();
+  await expect(page).toHaveURL(`/en/orders/${token}`);
+  await expect(save).toHaveCount(0);
+});

@@ -22,7 +22,7 @@
     "price": "The price is now <now></now>, it was <was></was>.",
     "first": "Please decide about the marked items first."
   },
-  "leftOut": "Sold out and left out: {names}.",
+  "leftOut": "We could not add: {names}.",
   "offline": "We will calculate this when you are back online.",
   "paused": "We are not taking new orders right now. Your cart is safe."
 }

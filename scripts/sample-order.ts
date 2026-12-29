@@ -14,6 +14,7 @@ const now = Date.now();
 const hours = (n: number) => new Date(now + n * 60 * 60_000);
 const soon = { dueFrom: hours(26), dueUntil: hours(29), timeChangedAt: null };
 const branch = await db.branch.findFirstOrThrow({ orderBy: { position: 'asc' } });
+const omar = await db.customer.findUnique({ where: { email: 'omar@example.com' }, select: { id: true } });
 const none = {
   recipientName: null,
   recipientPhone: null,
@@ -31,6 +32,7 @@ const STATES = {
   moved: { ...soon, status: 'PREPARING', timeChangedAt: hours(-1) },
   ready: { ...soon, ...card, ...none, status: 'OUT_FOR_DELIVERY', branchId: branch.id, dueFrom: hours(-1) },
   delivered: { status: 'DELIVERED', deliveredAt: hours(-3), dueFrom: hours(-5), dueUntil: hours(-2) },
+  omars: { ...soon, status: 'PREPARING', ...(omar && { customerId: omar.id }) }, // on his account page
   cancelled: { ...soon, ...card, status: 'CANCELLED', cancelledAt: hours(-1) },
 } satisfies Record<string, Prisma.OrderUncheckedUpdateInput>;
 

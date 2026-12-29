@@ -3,7 +3,7 @@ import * as actions from '@/server/actions/account';
 import { db } from '@/server/db';
 import { getAccount } from '@/server/queries/account';
 import { linkCustomer } from '@/server/services/customers';
-import { invite, password, removePeople, signIn } from './people';
+import { call, invite, password, removePeople, signIn } from './people';
 import { closeShop, givenCode, givenItem, givenOrder, givenShop, line, NOW, readOrder } from './shop';
 
 // What belongs to an account, and that it belongs to nobody else
@@ -133,6 +133,22 @@ test('name, mobile and language can be changed, and nothing else', async () => {
   await actions.saveDetails({ ...mine, phone: ' ' });
   expect((await account(sara)).customer?.phone).toBeNull();
   expect(await readOrder(sara.order.id)).toMatchObject({ contactName: 'sara', contactPhone: '+971501234567' });
+});
+
+test('signed in, but the customer could not be linked then: saving the details does it now', async () => {
+  const { user } = await invite(contact('sara').email, 'customer', password);
+  await db.customer.deleteMany({ where: { userId: user.id } }); // the sign-in below must not find one
+  browser.cookie = (await signIn(contact('sara').email)).cookie;
+  await db.customer.deleteMany({ where: { userId: user.id } });
+  expect(await actions.saveDetails({ name: 'Sara', phone: '', locale: 'ar' })).toEqual({ ok: true, data: undefined });
+  expect(await db.customer.findUnique({ where: { userId: user.id } })).toMatchObject({ name: 'Sara', locale: 'ar' });
+});
+
+test('signing out: the last order is forgotten in this browser too', async () => {
+  const { cookie } = await customer('sara');
+  const answer = await call('/sign-out', {}, `${cookie}; last_order=abc`);
+  expect(answer.status).toBe(200);
+  expect(answer.headers.getSetCookie().find((one) => one.startsWith('last_order='))).toMatch(/Max-Age=0/i);
 });
 
 test('deleted: the sign-in, the codes and the devices are gone, and the order stays for the books', async () => {

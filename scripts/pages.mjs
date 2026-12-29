@@ -6,6 +6,7 @@
 //   wanted  the errors that belong to the page. Every other one in the console is a finding
 //   isTeam  only the team sees it: the owner from .env signs in
 //   isFull  opened by somebody who has put every chocolate into the cart
+//   isOmar  the same, and signed in as the sample customer
 //   path    [name] is the secret of an order, see sample-order.ts
 //   order   opened by the browser that has placed this one
 //   isNew   opened by somebody who was never here before
@@ -14,7 +15,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; order?: string; isNew?: boolean; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; isOmar?: boolean; order?: string; isNew?: boolean; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
@@ -80,6 +81,29 @@ export const PAGES = [
   { name: 'receipt', path: '/orders/[placed]?print=1' },
   { name: 'order-gone', path: '/orders/nothing', status: 404, first: ['main .btn'] },
   { name: 'home-running', path: '', order: 'ready', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
+  { name: 'home-back', path: '', order: 'delivered', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
+  { name: 'account', path: '/account', isOmar: true, first: ['h1', '.current h2', '.current .btn'] },
+  {
+    name: 'account-change',
+    path: '/account',
+    isOmar: true,
+    press: 'section:last-child p:last-child .text-link',
+    shows: '.account form',
+  },
+  {
+    name: 'account-delete',
+    path: '/account',
+    isOmar: true,
+    press: 'section:last-child p:last-child .text-link >> nth=2',
+    shows: '.dialog',
+  },
+  {
+    name: 'checkout-known',
+    path: '/checkout',
+    isOmar: true,
+    shows: '.total small',
+    first: ['.order .btn', 'h1', '.option-cells', '.total'],
+  },
   { name: 'find', path: '/track', first: ['main .btn', 'h1', 'main .input'] },
   { name: 'find-none', path: '/track', press: 'main .btn', shows: '[role=alert]:not(:empty)' },
   { name: 'about', path: '/about' },
@@ -134,14 +158,16 @@ function secrets() {
 /**
  * Opens one of them, with the liquid frozen at second 20, and waits until it stands still.
  * @param {import('@playwright/test').Page} tab
- * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'order' | 'isNew'>} page
+ * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'order' | 'isNew' | 'isOmar'>} page
  * @param {{ lang?: string; theme: 'light' | 'dark' }} how
  */
-export async function open(tab, { path, status = 200, press, shows, order, isNew }, { lang, theme }) {
+export async function open(tab, { path, status = 200, press, shows, order, isNew, isOmar }, { lang, theme }) {
   await tab.emulateMedia({ colorScheme: theme });
   const cookie = { name: 'last_order', url: BASE };
   if (order) await tab.context().addCookies([{ ...cookie, value: (await secrets())[order] ?? 'missing' }]);
   else await tab.context().clearCookies({ name: cookie.name });
+  if (isOmar) await secrets(); // one of them is his
+  await tab.context().clearCookies({ name: 'greeted' });
   if (isNew) await tab.context().clearCookies({ name: 'entry' });
   else await tab.context().addCookies([{ name: 'entry', value: '1', url: BASE }]);
   const secret = /\[(.+)\]/.exec(path)?.[1];
@@ -184,8 +210,9 @@ async function signIn(browser) {
 }
 
 /** Puts one box of every chocolate into the cart, and keeps what the browser has then. */
-export async function fillCart(browser) {
+export async function fillCart(browser, isOmar = false) {
   const context = await browser.newContext({ reducedMotion: 'reduce' }); // the way to the cart takes no second
+  if (isOmar) await context.request.post(`${BASE}/api/auth/sign-in/demo`, { data: {}, headers: { origin: BASE } });
   const tab = await context.newPage();
   await tab.goto(`${BASE}/en`);
   const links = await tab.locator('#all a[href*="/shop/"]').evaluateAll((all) => all.map(({ href }) => href));
@@ -216,15 +243,17 @@ export async function onEveryPage(work, { pages = PAGES, screens, options }) {
   const browser = await chromium.launch({ channel: 'msedge' });
   const team = jobs.some(({ page }) => page.isTeam) ? await signIn(browser) : undefined;
   const full = jobs.some(({ page }) => page.isFull) ? await fillCart(browser) : undefined;
+  const omar = jobs.some(({ page }) => page.isOmar) ? await fillCart(browser, true) : undefined;
   const waiting = [...jobs];
   await Promise.all(
     Array.from({ length: 6 }, async () => {
       const customer = await browser.newPage(options);
       const owner = await browser.newPage({ ...options, storageState: team });
       const buyer = await browser.newPage({ ...options, storageState: full });
+      const known = await browser.newPage({ ...options, storageState: omar });
       for (let job = waiting.shift(); job; job = waiting.shift()) {
         const { page, width, height, lang, theme } = job;
-        const tab = page.isTeam ? owner : page.isFull ? buyer : customer;
+        const tab = page.isTeam ? owner : page.isOmar ? known : page.isFull ? buyer : customer;
         try {
           await tab.setViewportSize({ width, height });
           await work(tab, job);

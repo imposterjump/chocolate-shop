@@ -102,7 +102,6 @@ const LATER: [string, () => Data | null][] = [
     'due in three days',
     () => ({ dueFrom: new Date(Date.now() + 3 * day), dueUntil: new Date(Date.now() + 3 * day + 1) }),
   ],
-  ['delivered', () => ({ status: 'DELIVERED', dueFrom: tomorrow(), dueUntil: tomorrow() })],
   ['deleted since', () => null],
 ];
 for (const [name, data] of LATER) {

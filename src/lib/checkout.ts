@@ -1,4 +1,5 @@
 import type { Emirate, PaymentMethod } from '@/generated/prisma/enums';
+import { changed } from './changed';
 import { forget, recall, remember } from './session';
 import type { When } from './types';
 
@@ -25,7 +26,7 @@ export type Draft = {
   code: string;
 };
 
-const EMPTY: Draft = {
+export const EMPTY: Draft = {
   isPickup: false,
   when: null,
   emirate: null,
@@ -63,6 +64,25 @@ export function shownOf(draft: Draft, { emirates, branches, hasCard }: Offer): D
 }
 
 // Only as long as the tab is open, and never in the address: it is somebody's name, phone and home
-export const readDraft = (): Draft => ({ ...EMPTY, ...JSON.parse(recall(KEY) ?? '{}') });
-export const keepDraft = (draft: Draft) => remember(KEY, JSON.stringify(draft));
-export const dropDraft = () => forget(KEY);
+export const readDraft = (): Partial<Draft> => JSON.parse(recall(KEY) ?? '{}');
+/** An order that was sent and got no answer (use-order.ts) */
+export const SENT = 'order key';
+/** What was typed, and what was sent: nothing of it is left for whoever uses this tab next. */
+export function dropDraft() {
+  forget(KEY);
+  forget(SENT);
+}
+export const keepCode = (code: string) => remember(KEY, JSON.stringify({ ...readDraft(), code }));
+
+/**
+ * Keeps only what differs from what stood there at the beginning. So whoever signs in half way finds everything that they
+ * have not answered yet, and a new name in the account counts here too. An address is one answer: never the street of one
+ * and the emirate of another.
+ */
+export function keepDraft(draft: Draft, start: Draft) {
+  const answers = changed(draft, start);
+  const { emirate, area, line, isPickup } = draft;
+  const isAddress = 'emirate' in answers || 'area' in answers || 'line' in answers;
+  const address = isAddress && { emirate, area, line };
+  remember(KEY, JSON.stringify({ ...answers, ...address, ...(isPickup && { isPickup }) })); // the cart asks for a pickup too
+}
