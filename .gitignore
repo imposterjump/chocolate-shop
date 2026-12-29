@@ -3,11 +3,11 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 src/generated/
-uploads/
-backups/
+/uploads/
+/backups/
 test-results/
 playwright-report/
-shots/
+/shots/
 .env
 .env.*
 !.env.example

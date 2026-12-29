@@ -20,7 +20,7 @@ const ROSE = {
   hasPlaque: true,
   isVisible: true,
   stagePosition: 2,
-  images: [{ id: 'photo', altEn: 'The open box', altAr: null }],
+  images: [{ id: 'photo', altEn: 'The open box', altAr: null, key: 'products/photo', isCutout: true }],
 } as unknown as ItemToEdit;
 const rose = fieldsOf(ROSE);
 /** What is wrong when somebody types this into the editor of the Rose Box. */
@@ -55,6 +55,16 @@ test('a new chocolate is hidden and has no price, and can be saved like that', (
   expect(wrong).toEqual({});
   expect(missing).toHaveLength(5);
   expect(input).toMatchObject({ isVisible: false, priceFils: 0, compareAtFils: null, wanted: 0, lowStockAt: 5 });
+});
+
+test('photos that are still on their way wait, those that are there are sent in their order', () => {
+  const [photo] = rose.photos;
+  if (!photo) throw new Error('no photo');
+  const file = {} as File;
+  const second = { ...photo, key: 'new-1', id: 'second' };
+  expect(read({ ...rose, photos: [second, photo] }).input.photos.map(({ id }) => id)).toEqual(['second', 'photo']);
+  const lost = { ...second, id: '', upload: { file, percent: 0, lost: 'UNKNOWN' as const } };
+  expect(read({ ...rose, photos: [photo, lost] }).wrong).toEqual({ photos: true });
 });
 
 test('a change that is taken back is none', () => {

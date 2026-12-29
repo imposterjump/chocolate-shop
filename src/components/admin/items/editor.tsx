@@ -3,16 +3,18 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useState, useTransition } from 'react';
 import { Field } from '@/components/ui/field';
+import { TextLink } from '@/components/ui/link-button';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
-import { TEXT } from '@/lib/limits';
+import { PHOTOS_MAX, TEXT } from '@/lib/limits';
 import { answerOf, type Failure } from '@/lib/result';
 import { slugify } from '@/lib/slug';
 import { saveItem } from '@/server/actions/admin/items';
 import type { ItemToEdit } from '@/server/queries/items';
 import { SaveBar } from '../save-bar';
-import { type Change, changed, type Fields, fieldsOf, read } from './fields';
+import { type Change, changed, type Fields, fieldsOf, type PhotoField, read } from './fields';
 import { GroundChoice } from './ground-choice';
+import { Photos } from './photos';
 import { Remove } from './remove';
 import { Selling } from './selling';
 import { ShopBlock } from './shop-block';
@@ -34,7 +36,9 @@ export function Editor({ item, places }: Props) {
   const [edits, setEdits] = useState<Partial<Fields>>({});
   const [wasChecked, setWasChecked] = useState(false); // nobody is told off before pressing "Save"
   const [refusal, setRefusal] = useState<Failure>();
-  const [isBusy, start] = useTransition();
+  const [gone, setGone] = useState<{ photo: PhotoField; at: number }>();
+  const [round, setRound] = useState(0); // "Discard" also ends the uploads
+  const [isSaving, start] = useTransition();
 
   const saved = fieldsOf(item);
   if (!item && edits.nameEn) saved.slug = slugify(edits.nameEn); // follows the name until somebody writes it
@@ -42,18 +46,37 @@ export function Editor({ item, places }: Props) {
   const count = Object.keys(changed(edits, saved)).length;
   const { input, wrong, missing } = read(fields);
   const marked = wasChecked ? wrong : {};
+  const isBusy = isSaving || fields.photos.some(({ upload }) => upload && !upload.lost);
 
   // A change that is taken back is forgotten. Otherwise it would count again as soon as somebody else has saved. While
   // it is being saved nothing is forgotten, because then the old value is the change
   const edit = (before: Partial<Fields>, news: Partial<Fields>) => {
     const others = Object.fromEntries(Object.entries(before).filter(([field]) => !(field in news)));
-    return { ...others, ...(isBusy ? news : changed(news, saved)) };
+    return { ...others, ...(isSaving ? news : changed(news, saved)) };
   };
   const change: Change = (news) => setEdits((before) => edit(before, news));
   const keep = (some: (now: Partial<Fields>) => Partial<Fields>) => {
     setEdits(some);
     setRefusal(undefined);
+    setGone(undefined);
     setWasChecked(false);
+  };
+  const discard = () => {
+    if (isSaving) return; // too late
+    keep(() => ({}));
+    setRound(round + 1);
+  };
+
+  const changePhotos = (news: (photos: PhotoField[]) => PhotoField[]) =>
+    setEdits((before) => edit(before, { photos: news(before.photos ?? saved.photos) }));
+  const remove = (photo: PhotoField) => {
+    const at = fields.photos.indexOf(photo);
+    changePhotos((all) => all.filter(({ key }) => key !== photo.key));
+    setGone(photo.id ? { photo: { ...photo, upload: undefined }, at } : undefined);
+  };
+  const undo = () => {
+    if (gone) changePhotos((all) => all.toSpliced(gone.at, 0, gone.photo));
+    setGone(undefined);
   };
 
   const save = (event: FormEvent<HTMLFormElement>) => {
@@ -99,10 +122,11 @@ export function Editor({ item, places }: Props) {
   return (
     <form onSubmit={save} noValidate>
       {/* A new chocolate gets a page of its own: what one types until that is there would be lost */}
-      <div className="sheet" inert={!item && isBusy}>
+      <div className="sheet" inert={!item && isSaving}>
         <div className="sheet-head">
           <h1>{(locale === 'ar' ? item?.nameAr : item?.nameEn) || t('admin.edit.new')}</h1>
         </div>
+        <Photos key={round} photos={fields.photos} onChange={changePhotos} onRemove={remove} />
         <GroundChoice value={fields.ground} onChange={(ground) => change({ ground })} />
         <section>
           <h2>{t('admin.edit.texts')}</h2>
@@ -120,12 +144,18 @@ export function Editor({ item, places }: Props) {
           onChange={change}
           missing={missing}
           places={places}
-          coverIsCutout={item?.images[0]?.isCutout ?? false}
+          coverIsCutout={fields.photos[0]?.info?.isCutout ?? false}
           hasNewAddress={item !== null && item.publishedAt !== null && fields.slug !== item.slug}
         />
         {item && <Remove item={item} />}
       </div>
-      <SaveBar count={count} onDiscard={() => !isBusy && keep(() => ({}))} isBusy={isBusy} refusal={refusal} />
+      <SaveBar count={count} onDiscard={discard} isBusy={isBusy} refusal={refusal}>
+        {gone && fields.photos.length < PHOTOS_MAX && (
+          <span role="status">
+            {t('admin.edit.photoGone')} <TextLink onClick={undo}>{t('common.do.undo')}</TextLink>
+          </span>
+        )}
+      </SaveBar>
     </form>
   );
 }

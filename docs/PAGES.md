@@ -350,13 +350,14 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 | In the shop | Visible · turn on the landing page (Not there, 1, 2, 3, 4) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
 | Figures | "84 sold in 61 orders" |
 
-At the end of the page: "Remove this chocolate". One bar at the lower edge, only when something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first.
+At the end of the page: "Remove this chocolate". One bar at the lower edge, only when something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
 
 | State | Shows |
 |---|---|
 | Something is missing for the shop | `admin.edit.missing`. It can be saved hidden |
 | Cover has its own background | `admin.edit.landingNeedsCut` at the place, not an error |
-| A photo fails | `admin.edit.photoBad` or `photoBig`. The others continue |
+| A file cannot be used | `admin.edit.photoBad` or `photoBig` below the photos. The others continue |
+| A photo is lost on its way | "Not uploaded" below it, `admin.edit.photosLost` with "Try again" and "Remove". Save waits for the decision |
 | Old price not above the price | `admin.edit.oldLower` |
 | Stock changed meanwhile | Corrected by the difference, as on the stock page |
 | Saved elsewhere meanwhile | `errors.CHANGED_MEANWHILE` with "Look at it" (opens the saved version in a new tab) and "Save anyway". Fields one has not touched show the newer version, beside the stock stands what the shop has now |

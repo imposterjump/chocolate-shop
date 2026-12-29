@@ -147,7 +147,9 @@ export async function inspectPhone(inset) {
   const found = [];
   const box = (el) => el.getBoundingClientRect();
   const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  for (const el of document.querySelectorAll('input:not([type=radio], [type=checkbox]), textarea, select')) {
+  for (const el of document.querySelectorAll(
+    'input:not([type=radio], [type=checkbox], [type=file]), textarea, select',
+  )) {
     if (box(el).width > 0 && Number.parseFloat(getComputedStyle(el).fontSize) < 16) {
       found.push('field under 16 px: iPhones zoom into it');
     }

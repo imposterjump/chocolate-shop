@@ -277,12 +277,12 @@ type ItemInput = {
 
 ### P2C-05 · Editor: photos
 
-**Read:** [PAGES 4.6, Photos](../PAGES.md#46-chocolates--adminitems--owner). **Files:** `components/admin/items/photos.tsx`, `app/api/uploads/route.ts`
+**Read:** [PAGES 4.6, Photos](../PAGES.md#46-chocolates--adminitems--owner). **Files:** `components/admin/items/{photos,file-pick}.tsx`, `use-uploads.ts`, `use-drag.ts`, `app/api/uploads/route.ts`
 
-1. **`POST /api/uploads`**: one file per request as the raw body. Order of checks: `Origin` equals `APP_URL` · owner · `Content-Length` at most 12 MB (`UPLOAD_MAX_BYTES`), and the reading stops at the limit even if the header lied · `savePhoto`. Answers 201 with the row, 400 with `VALIDATION`, 403, 413.
-2. **In the browser:** `<input type="file" multiple accept="image/jpeg,image/png,image/webp">` and dropping files. At most 2 uploads at a time, progress with `XMLHttpRequest`, each photo on its own. A failed one shows why and "Try again", the others go on.
-3. **Selected photo:** Replace (uploads a new one and takes its place), Make it the cover, Move earlier, Move later, Remove with "Undo", description in both languages.
-4. **Order by dragging** with pointer events and the buttons as the alternative. If dragging does not become good within reason, leave it out: the buttons are enough (`FR-AMN-05` asks for both, so tell the client).
+1. **`POST /api/uploads`**: one file per request as the raw body. Order of checks: `Origin` equals `APP_URL` · owner · `Content-Length` at most 12 MB, and the reading stops at the limit even if the header lied · `savePhoto`. The answer is a `Result` like that of an action: 201 with the row, 400 or 413 with `VALIDATION`, 403 with `NOT_ALLOWED`.
+2. **In the browser:** `<input type="file" multiple accept="image/jpeg,image/png,image/webp">` and dropping files. At most 2 uploads at a time (`lib/in-turns.ts`), progress with `XMLHttpRequest`, each photo on its own. A file that cannot be used is taken out and the reason stands below. One that got lost on the way stays with "Not uploaded", "Try again" and "Remove", and nothing is saved before that is decided. The others go on. At most 30 photos for one chocolate.
+3. **Selected photo:** Replace (uploads a new one, which takes the place and the description), Make it the cover, Move earlier, Move later, Remove with "Undo", description in both languages.
+4. **Order by dragging** with pointer events (`use-drag.ts`), and the buttons as the alternative. A mouse takes a photo along at once, a finger after resting on it for a moment, otherwise it scrolls the page.
 5. All changes wait for Save. Photos that were uploaded but never saved are removed by the clean-up of P3A-05 after 24 hours.
 6. Phone: the camera and the photo library open by themselves.
 

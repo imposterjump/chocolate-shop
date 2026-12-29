@@ -234,7 +234,7 @@ The reviewer asks these questions about every task:
 | A text key or an error code that does not exist | TypeScript |
 | A page or an action of the admin without a role check | `tests/integration/access.test.ts` |
 
-A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
+A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `api/uploads` takes the database itself, because it is wired like an action · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
 
 ### Contracts
 
@@ -612,7 +612,7 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 ### 10.1 Upload and serving
 
 1. The admin sends one file per request to `POST /api/uploads` (a Route Handler, because Server Actions accept only 1 MB by default).
-2. The server checks the role, the size (12 MB at most) and the real type by decoding it with sharp. JPEG, PNG and WebP only. iPhones convert HEIC to JPEG by themselves when the input lists these types.
+2. The server checks where the request comes from, the role, the size (12 MB at most, it stops reading there) and the real type by decoding it with sharp. JPEG, PNG and WebP only. iPhones convert HEIC to JPEG by themselves when the input lists these types.
 3. sharp rotates by EXIF and removes all metadata. Then the two kinds of photo take different ways:
 
 | | Cut-out (transparent background) | Photo with its own background |
