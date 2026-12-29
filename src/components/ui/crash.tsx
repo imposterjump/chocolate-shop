@@ -6,10 +6,10 @@ import { Button } from './button';
 import { Empty } from './empty';
 import { focusOn } from './focus-on-change';
 
-type Props = { error: unknown; retry: () => void };
+type Props = { error: unknown; retry: () => void; text?: string };
 
 /** The page could not be shown. The reference stands in the log beside what really happened. */
-export function Crash({ error, retry }: Props) {
+export function Crash({ error, retry, text }: Props) {
   const t = useTranslations('common');
   const [isTrying, startTrying] = useTransition();
   const code = digestOf(error);
@@ -26,9 +26,9 @@ export function Crash({ error, retry }: Props) {
   };
 
   return (
-    <div className="page">
+    <div className="page w-full">
       <title>{t('crash.title')}</title>
-      <Empty isPage title={t('crash.title')} text={t('crash.text')}>
+      <Empty isPage title={t('crash.title')} text={text ?? t('crash.text')}>
         <Button busy={isTrying} onClick={tryAgain}>
           {t('do.tryAgain')}
         </Button>

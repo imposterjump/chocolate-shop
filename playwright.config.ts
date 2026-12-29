@@ -16,9 +16,14 @@ export default defineConfig({
   // Edge is already on this PC, so nothing has to be downloaded. Phase 6 adds Firefox and WebKit.
   use: { baseURL: address, channel: 'msedge', timezoneId: 'Asia/Dubai', trace: 'retain-on-failure' },
   projects: [
-    { name: 'phone-en', use: { ...phone, locale: 'en-AE' } },
-    { name: 'phone-ar', use: { ...phone, locale: 'ar-AE' } },
-    { name: 'desktop-en', use: { ...devices['Desktop Edge'], channel: 'msedge', locale: 'en-AE' } },
+    { name: 'team', testMatch: 'team.setup.ts' },
+    { name: 'phone-en', dependencies: ['team'], use: { ...phone, locale: 'en-AE' } },
+    { name: 'phone-ar', dependencies: ['team'], use: { ...phone, locale: 'ar-AE' } },
+    {
+      name: 'desktop-en',
+      dependencies: ['team'],
+      use: { ...devices['Desktop Edge'], channel: 'msedge', locale: 'en-AE' },
+    },
   ],
   webServer: {
     command: 'npm run build && npm start',

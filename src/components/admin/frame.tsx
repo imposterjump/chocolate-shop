@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/shop/wordmark';
+import { Toasts } from '@/components/ui/toast';
 import { clientTexts } from '@/i18n/client-texts';
 import { Sidebar, type Who } from './sidebar';
 
@@ -19,6 +20,7 @@ export async function AdminFrame({ children, ...who }: Who & { children: ReactNo
         </Sidebar>
         <main id="content">{children}</main>
       </div>
+      <Toasts />
     </NextIntlClientProvider>
   );
 }

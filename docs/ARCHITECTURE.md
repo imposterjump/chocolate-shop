@@ -123,7 +123,7 @@ src/
     [locale]/(shop)/          page, shop/[slug], cart, orders/[token], track, sign-in, account, about,
                               refunds, privacy, terms
     [locale]/(checkout)/      checkout, checkout/pay/[token]: with only the way back and the name of the shop
-    [locale]/admin/login  forgot  reset
+    [locale]/admin/(sign-in)/ login, forgot, reset
     [locale]/admin/(panel)/   page (dashboard), orders, clients, stock, items, codes, settings
     [locale]/style/           all parts of the design, not in production
     api/auth/[...all]/        Better Auth
@@ -135,7 +135,7 @@ src/
   components/shop/            header, footer, and everything of one page in its own folder
   components/admin/           frame, sidebar, table, save bar, the question before leaving
   server/
-    db.ts  auth.ts  session.ts  storage.ts  share-picture.ts
+    db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
     start.ts                  checks the environment, starts the minute timer
     rules/                    pure functions: totals, times, codes, status, shop. No database, no clock
     queries/                  read-only database functions, one file per area
@@ -175,11 +175,11 @@ flowchart LR
 
 ```ts
 // server/actions/wire.ts   (no 'use server' here: it is a helper)
-teamAction(role: 'staff' | 'owner', schema, (input, { user, now }) => Promise<Result<T>>)   // wrong role: NOT_ALLOWED, before anything is read
+teamAction(name, role: 'staff' | 'owner', schema, (input, { user, now }) => Promise<Result<T>>)   // wrong role: NOT_ALLOWED, before anything is read. The name is for the log
 shopAction(schema, (input, { customer, ip, now }) => Promise<Result<T>>)                    // open to everybody
 // server/actions/admin/stock.ts
 'use server';
-export const saveStock = teamAction('staff', stockSchema, ({ rows }) => adjustStock(db, rows));
+export const saveStock = teamAction('saveStock', 'staff', stockSchema, ({ rows }) => adjustStock(db, rows));
 ```
 
 3. **Rules are pure functions** in `server/rules`: data in, data out. They never read the clock or the database; `now` is passed in. That is why they can be tested completely.
@@ -820,7 +820,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 
 | Name | Where | How long | For |
 |---|---|---|---|
-| Better Auth session | cookie, `HttpOnly` | 30 days, renewed while used | Being signed in |
+| Better Auth session | cookie, `HttpOnly` | 30 days, then one signs in again. It is hardly ever renewed before: a page cannot set a cookie, only an action can | Being signed in |
 | `entry` | cookie | 180 days | The first-visit choice was made |
 | `NEXT_LOCALE` | cookie | 1 year | Language |
 | `last_order` | cookie, `HttpOnly`, holds the order token | 90 days | A guest sees the running order and "Order it again" on the home stage |

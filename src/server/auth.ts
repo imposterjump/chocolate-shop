@@ -7,6 +7,7 @@ import { createAccessControl } from 'better-auth/plugins/access';
 import { defaultStatements } from 'better-auth/plugins/admin/access';
 import { env } from '@/lib/env';
 import { db } from './db';
+import { log, traceOf } from './log';
 
 const access = createAccessControl(defaultStatements);
 const owner = access.newRole({
@@ -22,6 +23,11 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   database: prismaAdapter(db, { provider: 'postgresql' }),
   telemetry: { enabled: false },
+  // What it writes into the log by itself. An error of Prisma repeats what was typed, so both parts are cleaned
+  logger: {
+    log: (level, message, error) =>
+      log[level](error instanceof Error ? traceOf(error) : {}, traceOf(new Error(message)).reason),
+  },
   session: { expiresIn: 30 * DAY, updateAge: DAY },
   // Counts are kept in the database: in memory they would not work with two copies of the app.
   // The library allows 3 sign-ins in 10 seconds per address. That is right for passwords, but phones in one
@@ -34,11 +40,12 @@ export const auth = betterAuth({
     minPasswordLength: 12,
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: DAY,
-    sendResetPassword: async ({ user }) => {
-      // `user` here has no role in its type, so ask the database.
-      const found = await db.user.findUnique({ where: { id: user.id }, select: { role: true } });
-      if (!found || found.role === 'customer') return;
-      // Phase 2 sends the email.
+    // Nobody waits for it: the time it takes would tell a stranger which emails belong to the team.
+    // It is loaded only now: `owner:ensure` uses this file without Next.js, and there next-intl cannot start
+    sendResetPassword: async ({ user, token }) => {
+      import('./notifications/password')
+        .then(({ sendPasswordLink }) => sendPasswordLink(user.id, token))
+        .catch((error) => log.error(traceOf(error), 'password email failed'));
     },
   },
   plugins: [

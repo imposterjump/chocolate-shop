@@ -1,37 +1,25 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { env } from '@/lib/env';
-import { auth } from '@/server/auth';
 import { db } from '@/server/db';
+import { log } from '@/server/log';
+import { sendMail } from '@/server/notifications/mail';
+import { call, invite, password, removePeople, signIn } from './people';
+import { haveSettings } from './settings';
+
+vi.mock('@/server/notifications/mail', () => ({ sendMail: vi.fn(async () => {}) }));
 
 const people = { owner: 'owner@test.example', staff: 'staff@test.example', stranger: 'stranger@test.example' };
-const password = 'a-long-test-password';
 
-const cleanUp = async () => {
-  await db.user.deleteMany({ where: { email: { endsWith: '@test.example' } } });
-};
-beforeAll(cleanUp);
+beforeAll(async () => {
+  await removePeople();
+  await haveSettings();
+});
 beforeEach(() => db.rateLimit.deleteMany());
 afterAll(async () => {
-  await cleanUp();
+  await removePeople();
   await db.$disconnect();
 });
 
-/** Calls the sign-in address the way a browser does. */
-const call = (path: string, body?: object, cookie = '') =>
-  auth.handler(
-    new Request(`${env.APP_URL}/api/auth${path}`, {
-      method: body ? 'POST' : 'GET',
-      headers: { 'content-type': 'application/json', origin: env.APP_URL, cookie },
-      body: body && JSON.stringify(body),
-    }),
-  );
-const signIn = async (email: string) => {
-  const response = await call('/sign-in/email', { email, password });
-  const cookie = response.headers.getSetCookie().map((c) => c.split(';')[0]);
-  return { status: response.status, cookie: cookie.join('; ') };
-};
-const invite = (email: string, role: 'owner' | 'staff', withPassword?: string) =>
-  auth.api.createUser({ body: { email, name: email, role, password: withPassword, data: { emailVerified: true } } });
 const roleOf = async (email: string) => (await db.user.findUnique({ where: { email } }))?.role;
 
 test('nobody can sign up with a password, not even by asking to be the owner', async () => {
@@ -40,15 +28,85 @@ test('nobody can sign up with a password, not even by asking to be the owner', a
   expect(await roleOf(people.stranger)).toBeUndefined();
 });
 
-test('an invited person sets the first password through the link', async () => {
+/** Asks for the link and reads it from the email. */
+async function askForLink(email: string) {
+  vi.mocked(sendMail).mockClear();
+  const answer = await call('/request-password-reset', { email });
+  await vi.waitFor(() => expect(sendMail).toHaveBeenCalledOnce(), 10_000); // the first one is slow on a busy PC
+  const [to, mail] = vi.mocked(sendMail).mock.lastCall ?? [];
+  expect(to).toBe(email);
+  const token = mail?.text.split(`${env.APP_URL}/en/admin/reset?token=`)[1] ?? '';
+  return { token, answer: await answer.text() };
+}
+
+test('an invited person sets the first password through the link, and the link works only once', async () => {
   const { user } = await invite(people.staff, 'staff');
   expect(await db.account.count({ where: { userId: user.id } })).toBe(0);
 
-  await call('/request-password-reset', { email: people.staff, redirectTo: '/en/admin/login' });
-  const link = await db.verification.findFirstOrThrow({ where: { value: user.id }, orderBy: { createdAt: 'desc' } });
-  const token = link.identifier.replace('reset-password:', '');
+  const { token } = await askForLink(people.staff);
   expect((await call('/reset-password', { newPassword: password, token })).status).toBe(200);
   expect((await signIn(people.staff)).status).toBe(200);
+  expect((await call('/reset-password', { newPassword: 'somebody-elses-password', token })).status).toBe(400);
+
+  // Whoever is signed in somewhere else is out with the next password
+  const next = await askForLink(people.staff);
+  expect((await call('/reset-password', { newPassword: password, token: next.token })).status).toBe(200);
+  expect(await db.session.count({ where: { userId: user.id } })).toBe(0);
+});
+
+test('the link ends after 24 hours', async () => {
+  const { token } = await askForLink(people.staff);
+  const link = { where: { identifier: `reset-password:${token}` } };
+  const { expiresAt } = await db.verification.findFirstOrThrow(link);
+  expect(Math.round((expiresAt.getTime() - Date.now()) / 60_000)).toBe(24 * 60);
+  await db.verification.updateMany({ ...link, data: { expiresAt: new Date(Date.now() - 1000) } });
+  expect((await call('/reset-password', { newPassword: 'somebody-elses-password', token })).status).toBe(400);
+  expect((await signIn(people.staff)).status).toBe(200);
+});
+
+test('nobody learns whether an email belongs to the team, and customers get no password', async () => {
+  await invite(people.stranger, 'customer');
+  const { answer } = await askForLink(people.staff);
+  vi.mocked(sendMail).mockClear();
+  for (const email of [people.stranger, 'nobody@test.example']) {
+    expect(await (await call('/request-password-reset', { email })).text()).toBe(answer);
+  }
+  await new Promise((done) => setTimeout(done, 200));
+  expect(sendMail).not.toHaveBeenCalled();
+
+  // Signing in: the same words, and about the same time, because a password is worked out for nobody too
+  const tries = [];
+  for (const email of [people.staff, 'nobody@test.example']) {
+    const began = performance.now();
+    const response = await call('/sign-in/email', { email, password: 'not-the-right-one' });
+    tries.push({ status: response.status, text: await response.text(), time: performance.now() - began });
+  }
+  const [known, unknown] = tries;
+  expect(unknown).toMatchObject({ status: known?.status, text: known?.text });
+  expect(unknown?.time).toBeGreaterThan((known?.time ?? 0) / 4);
+});
+
+test('the answer does not wait for the mail server, and is the same when that is off', async () => {
+  const error = vi.spyOn(log, 'error').mockImplementation(() => {});
+  const { answer } = await askForLink(people.staff);
+  const ask = async () => (await call('/request-password-reset', { email: people.staff })).text();
+  vi.mocked(sendMail).mockImplementationOnce(() => new Promise(() => {}));
+  expect(await ask()).toBe(answer);
+  vi.mocked(sendMail).mockRejectedValueOnce(new Error(`550 <${people.staff}>: User unknown`));
+  expect(await ask()).toBe(answer);
+  await vi.waitFor(() => expect(error).toHaveBeenCalledOnce(), 10_000);
+  expect(JSON.stringify(error.mock.lastCall)).toContain('User unknown');
+  expect(JSON.stringify(error.mock.lastCall)).not.toContain(people.staff);
+  error.mockRestore();
+});
+
+test('what breaks while somebody signs in or changes the own name does not bring it into the log', async () => {
+  const error = vi.spyOn(log, 'error').mockImplementation(() => {});
+  const { cookie } = await signIn(people.staff);
+  expect((await call('/update-user', { name: { first: 'Sara Khan' } }, cookie)).status).toBe(500);
+  expect(JSON.stringify(error.mock.calls)).toContain('PrismaClientValidationError');
+  expect(JSON.stringify(error.mock.calls)).not.toContain('Sara Khan');
+  error.mockRestore();
 });
 
 test('staff can neither manage people nor become the owner', async () => {

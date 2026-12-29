@@ -1,19 +1,15 @@
 import { expect, type Page, test } from '@playwright/test';
+import { account, anotherAddress, stateOf, visitor } from './team';
 
 // The sample page: a table of four clients, two notes, and a button that counts as a change
 const SAMPLE = '/en/style/admin';
+/** Where its links lead somebody who is not signed in */
+const AWAY = '/en/admin/login';
 const pages = (page: Page) => page.getByRole('navigation', { name: 'Pages of the admin' }).getByRole('link');
 const bar = (page: Page) => page.locator('.bar');
 const note = (page: Page) => page.getByLabel('For the kitchen');
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const question = (page: Page) => page.getByRole('dialog', { name: 'Leave without saving?' });
-
-test('until somebody can sign in, the admin does not exist', async ({ page }) => {
-  for (const address of ['', '/orders', '/clients', '/stock', '/items', '/codes', '/settings']) {
-    expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(404);
-    await expect(page.locator('.sidebar')).toHaveCount(0);
-  }
-});
 
 test('the owner sees seven pages, staff two, and the number of new orders is plain text', async ({ page }) => {
   await page.goto(`${SAMPLE}?orders=100`);
@@ -110,7 +106,7 @@ test('whoever leaves with changes is asked first', async ({ page }) => {
 
   await pages(page).last().click();
   await question(page).getByRole('button', { name: 'Leave' }).click();
-  await expect(page).toHaveURL('/en/admin/settings');
+  await expect(page).toHaveURL(AWAY);
 });
 
 test('one question is enough, also when the whole document changes', async ({ page }) => {
@@ -158,10 +154,11 @@ test('nobody is asked without changes, for a new tab or after "Discard"', async 
 
   await bar(page).getByRole('button', { name: 'Discard' }).click();
   await pages(page).last().click();
-  await expect(page).toHaveURL('/en/admin/settings');
+  await expect(page).toHaveURL(AWAY);
 });
 
 test('signing in says when it did not work, and never puts the password in the address', async ({ page }) => {
+  await page.setExtraHTTPHeaders(anotherAddress());
   const answer = await page.goto('/en/admin/login');
   expect(await answer?.text()).not.toContain('Discount codes'); // what the admin contains is not told to strangers
   await page.getByLabel('Email').fill('mona@example.test');
@@ -172,6 +169,89 @@ test('signing in says when it did not work, and never puts the password in the a
   await page.keyboard.type('the next try');
   await expect(page.getByLabel('Password')).toHaveValue('the next try');
   await expect(page).toHaveURL('/en/admin/login');
+
+  // After three wrong tries within ten seconds the right password would not help either
+  await expect(async () => {
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel('Password')).toHaveAccessibleDescription(/^Too many tries/, { timeout: 500 });
+  }).toPass();
+});
+
+test('when the connection is lost, signing in and asking for a link say so, and keep what was typed', async ({
+  page,
+}) => {
+  await page.route('**/api/auth/**', (route) => route.abort());
+  for (const [address, last] of [
+    ['/en/admin/login', 'Password'],
+    ['/en/admin/forgot', 'Email'],
+  ] as const) {
+    await page.goto(address);
+    await page.getByLabel('Email').fill('mona@example.test');
+    if (last === 'Password') await page.getByLabel(last).fill('a long password');
+    await page.keyboard.press('Enter');
+    await expect(page.getByLabel(last)).toHaveAccessibleDescription(/^Something went wrong/);
+    await expect(page.getByLabel('Email')).toHaveValue('mona@example.test');
+  }
+});
+
+test('whoever signs in sees their own pages, and after signing out nothing any more', async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const owner = await visitor(playwright.request, baseURL, stateOf('owner'));
+  const person = await account(owner, `signs-out-${test.info().project.name}`, 'staff');
+  await page.setExtraHTTPHeaders(anotherAddress());
+
+  await page.goto('/en/admin/items'); // not signed in: the sign-in comes first
+  await expect(page).toHaveURL('/en/admin/login');
+  await page.getByLabel('Email').fill(person.email);
+  await page.getByLabel('Password').fill(person.password);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/en/admin/stock');
+  await expect(title(page)).toBeFocused();
+  await expect(pages(page)).toHaveText(['Stock']);
+  await page.goto('/en/admin/login'); // already inside
+  await expect(page).toHaveURL('/en/admin/stock');
+
+  // Without an answer nobody is signed out, and it does not look like it
+  await page.route('**/api/auth/sign-out', (route) => route.abort());
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.locator('.toast')).toContainText('Something went wrong');
+  await expect(page).toHaveURL('/en/admin/stock');
+  await page.unroute('**/api/auth/sign-out');
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL('/en/admin/login');
+  await page.goBack();
+  await expect(page).toHaveURL('/en/admin/login');
+});
+
+test('a forgotten password: the same answer for everybody, and a link that no longer works says so', async ({
+  page,
+}) => {
+  await page.setExtraHTTPHeaders(anotherAddress());
+  await page.goto('/en/admin/login');
+  await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await expect(page).toHaveURL('/en/admin/forgot'); // both pages have a field for the email
+  await page.getByLabel('Email').fill('nobody@example.test');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('main').getByRole('status')).toHaveText(
+    'If this email belongs to the team, the link is on its way.',
+  );
+
+  await page.goto('/en/admin/reset?token=used-already');
+  await expect(page).toHaveURL('/en/admin/reset'); // the secret does not stay in the history
+  await page.getByLabel('Password').fill('a-long-password');
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Password')).toHaveAccessibleDescription(/This link no longer works/);
+  await page.getByRole('link', { name: 'Forgot password?' }).click();
+  await expect(page).toHaveURL('/en/admin/forgot');
+  await page.goBack(); // the page follows the address
+  await expect(page).toHaveURL('/en/admin/reset');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choose a password');
+  await page.goto('/en/admin/reset');
+  await expect(page).toHaveURL('/en/admin/forgot');
 });
 
 test.describe('without JavaScript', () => {

@@ -4,7 +4,7 @@
 :root:has(.admin) {
   --btn-h: 44px;
 
-  .dialog .display {
+  .display {
     font: 600 1.25rem / 1.4 var(--font-body);
     letter-spacing: 0;
   }
@@ -30,6 +30,10 @@
     width: 100%;
     max-width: 360px;
     margin-top: 26px;
+  }
+
+  > .text-link {
+    margin-top: 18px;
   }
 }
 

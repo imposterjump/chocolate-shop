@@ -35,6 +35,8 @@ export const PAGES = [
   { name: 'stage', path: '/style/stage', first: WELCOME },
   { name: 'stage-menu', path: '/style/stage', ...MENU },
   { name: 'admin-login', path: '/admin/login', first: ['.btn', '.input'] },
+  { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },
+  { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
   { name: 'admin', path: '/style/admin' },
   {
     name: 'admin-unsaved',

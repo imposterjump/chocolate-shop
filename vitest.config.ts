@@ -23,7 +23,10 @@ export default defineConfig({
           include: ['tests/integration/**/*.test.ts'],
           env: { DATABASE_URL: testDatabaseUrl(), UPLOADS_DIR: join(tmpdir(), `shop-test-${process.pid}`) },
           globalSetup: './tests/integration/migrate.ts',
+          // Its navigation asks for 'next/navigation' in a way that only a bundler understands
+          server: { deps: { inline: ['next-intl'] } },
           fileParallelism: false,
+          testTimeout: 15_000, // pictures are drawn and passwords worked out, which takes its time on a busy PC
         },
       },
     ],

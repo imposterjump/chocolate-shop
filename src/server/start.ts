@@ -1,7 +1,5 @@
 import 'server-only';
-import pino from 'pino';
-
-const log = pino();
+import { log } from './log';
 
 try {
   const { env } = await import('@/lib/env');

@@ -34,7 +34,7 @@
   },
   "reset": {
     "title": "Choose a password",
-    "hint": "At least 12 characters.",
+    "hint": "12 to 128 characters.",
     "button": "Save the password",
     "old": "This link no longer works. Ask for a new one."
   },
@@ -339,5 +339,6 @@
     "off": "Switch off",
     "on": "Switch on",
     "isOff": "switched off"
-  }
+  },
+  "crash": "Nothing you saved is lost."
 }
