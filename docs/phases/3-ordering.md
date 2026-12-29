@@ -103,7 +103,7 @@ Run the file 20 times in a row. If one run fails, there is a mistake, not bad lu
 
 ### P3A-06 · Limits against misuse
 
-**File:** `services/limits.ts`: `takeOne(db, key, max, seconds, now)` with one statement: `INSERT … ON CONFLICT (key) DO UPDATE SET count = CASE WHEN "RateLimitBucket"."resetAt" < $now THEN 1 ELSE "RateLimitBucket".count + 1 END, … RETURNING count` (the table name is needed, `count` alone is ambiguous). Constants in `lib/limits.ts`. Only this table is a hundred times higher when `APP_ENV` is `local`:
+**File:** `services/limits.ts`: `takeOne(db, key, max, seconds, now)` with one statement: `INSERT … ON CONFLICT (key) DO UPDATE SET count = CASE WHEN "RateLimitBucket"."resetAt" < $now THEN 1 ELSE "RateLimitBucket".count + 1 END, … RETURNING count` (the table name is needed, `count` alone is ambiguous). Constants in `lib/limits.ts`. Only this table is a hundred times higher when `APP_ENV` is `local`. The actions call `mayTry(db, what, who, now)`, and `addressOfVisitor()` in `server/address.ts` for the address:
 
 | What | Key | In 10 minutes |
 |---|---|--:|
@@ -120,7 +120,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 ### P3A-07 · Sample orders and first load test
 
 1. The seed adds about 40 orders of the last 30 days **through `placeOrder` and `changeStatus`** with a changed `now`, from a fixed seed: one due today, one late, one with a changed time, one cancelled, one paid and cancelled (to give back), two pickups, one of them ready. The 24 hours count here too: an order that is due today is placed with the `now` of yesterday. Stock is set back to the values of the sample data afterwards.
-2. `scripts/load.mjs` with autocannon (`npm run test:load`): 200 connections for 60 s on home and item page of the finished build, then the same again while a second script calls `placeOrder` 200 times within 60 s on the same database. Server Actions have no address that a load tool could call, and it is the database that has to cope. Report 50%, 95%, 99% and errors.
+2. `scripts/load.mjs` (`npm run test:load`, the finished build has to run): 200 people who each ask for a page every 2 to 6 seconds, at a moment of their own, for 60 s on home and item page. Then the same again while `scripts/load-orders.ts` calls `placeOrder` 200 times within 60 s on the same database. Server Actions have no address that a load tool could call, and it is the database that has to cope. Report 50%, 95%, 99% and errors. A round before them sends 200 without any pause, only to know how much is possible. *Planned was autocannon. It sends 50 pages a second as one heap in the same moment, which nobody does, and measured how long a heap takes.*
 3. **Target:** 95% under 500 ms, no error except `OUT_OF_STOCK`. The PC is server and visitor at the same time, so write down its load too. Not reached: look at the query log before changing anything.
 
 **Commit:** `P3A-07 sample orders, first load test (NFR-PRF-02)`

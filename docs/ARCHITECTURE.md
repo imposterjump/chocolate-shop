@@ -77,7 +77,7 @@ Install exactly these versions (`npm i -E`). Do not use `@latest`: two of these 
 | recharts | 3.11.3 | The admin sales chart | Load it only on the dashboard |
 | server-only | 0.0.1 | Stops server code from reaching the browser | Also stops scripts and tests unless they are told, see [section 5](#5-code-rules) |
 
-Development only: `@biomejs/biome` 2.6.12 (format and lint), `vitest` 5.1.2, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `autocannon` 9.0.0 (load test), `tsx` 4.23.16, `@types/node` 26.6.12, `@types/react` 19.3.4, `@types/react-dom` 19.3.0, `@types/nodemailer` 8.0.2.
+Development only: `@biomejs/biome` 2.6.12 (format and lint), `vitest` 5.1.2, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `tsx` 4.23.16, `@types/node` 26.6.12, `@types/react` 19.3.4, `@types/react-dom` 19.3.0, `@types/nodemailer` 8.0.2.
 
 **Security notices.** `npm audit` finds nothing (**checked**), because `package.json` replaces two inner packages of the Prisma command line tool with patched versions (`overrides`: `effect` 3.22.6, `mysql2` 3.27.0). **Never run `npm audit fix --force`:** it installs Prisma 8 and breaks the set. npm also says that install scripts of some packages were not run. That is fine, everything was tested without them.
 
@@ -936,7 +936,7 @@ Traps:
 
 `shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.
 
-**Still to be written:** `test:load` in Phase 3 · `backup`, `restore` in Phase 6. Everything else exists.
+**Still to be written:** `backup`, `restore` in Phase 6. Everything else exists.
 
 ---
 
@@ -957,7 +957,7 @@ Traps:
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
 | End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data. What changes the shop for everybody is in `changes.test.ts` and runs alone, after all others |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |
-| Load | autocannon and a script | 200 shoppers at once; many orders for little stock |
+| Load | Two scripts of our own | 200 shoppers at once; many orders for little stock |
 
 Tests that must exist before launch, because these mistakes cost money. The numbers are used in the [phase files](PHASES.md):
 

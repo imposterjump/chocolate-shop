@@ -4,6 +4,7 @@ import { db } from '@/server/db';
 import { savePhoto } from '@/server/services/photos';
 import { storage } from '@/server/storage';
 import { ALLERGENS, BRANCHES, CLIENTS, CODES, ITEMS, PHOTOS, SHELF_LIFE_WEEKS } from './sample-data';
+import { addOrders } from './sample-orders';
 
 // Fills the shop with samples to try things out. Safe to run again: it only adds what is missing.
 
@@ -13,7 +14,7 @@ if (env.APP_ENV === 'production') {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
-const added = { items: 0, photos: 0, codes: 0, clients: 0, branches: 0 };
+const added = { items: 0, photos: 0, codes: 0, clients: 0, branches: 0, orders: 0 };
 
 for (const { photos, daysOnline, ...item } of ITEMS) {
   const online = new Date(Date.now() - daysOnline * DAY);
@@ -72,6 +73,9 @@ if ((await db.branch.count()) === 0) {
   const { count } = await db.branch.createMany({ data: BRANCHES.map((branch, position) => ({ ...branch, position })) });
   added.branches = count;
 }
+
+// Last, they need all of the others. If this breaks halfway, the rest is never added: only db:reset begins anew
+if ((await db.order.count()) === 0) added.orders = await addOrders(new Date());
 
 const report = Object.entries(added).flatMap(([what, count]) => (count > 0 ? `${count} ${what}` : []));
 console.log(report.length > 0 ? `Added ${report.join(', ')}.` : 'Nothing to add, everything is there.');
