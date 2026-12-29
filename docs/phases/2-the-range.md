@@ -214,9 +214,9 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 **File:** `tests/integration/access.test.ts`, `tests/e2e/access.test.ts`. **Written before the admin pages, so that it grows with them.**
 
-1. **Actions:** import every file in `server/actions/admin/` (`import.meta.glob`), call every export without input as nobody, customer, staff, owner. Expected: `NOT_ALLOWED` for the first two and for staff on owner actions, `VALIDATION` for those who may. Which actions staff may call is a **list in the test**, so that opening one up is a conscious step. Sessions are real: sign in with `auth.api`, pass the cookie through a mocked `next/headers`.
+1. **Actions:** import every file in `server/actions/admin/` (`import.meta.glob`), call every export without input as nobody, customer, staff, owner. Expected: `NOT_ALLOWED` for the first two and for staff on owner actions, `VALIDATION` for those who may. Which actions staff may call is a **list in the test**, so that opening one up is a conscious step. Sessions are real: somebody signs in, the cookie goes through a mocked `next/headers`.
 2. **Every export is built with `teamAction`:** a plain text search over the files, it fails for any `export async function`.
-3. **Every page** below `admin/(panel)` contains `requireRole(`: text search.
+3. **Every page** below `admin` asks `requireRole(` in the first line of its default export. Which pages are open to everybody and to staff are two exact lists.
 4. **In the browser:** all addresses of the map in PAGES 2 as nobody (login), customer (no access), staff (404 on owner pages). Later the handlers `api/uploads` and `api/export/*`.
 
 **To prove that it works:** for a moment add an action without `teamAction` and remove `requireRole` from a page, see both turn red, undo it. There is no real action yet; from P2C-03 on the test also fails when it finds none.

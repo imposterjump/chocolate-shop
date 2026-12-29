@@ -28,6 +28,11 @@ const RULES = [
     pattern: /NEXT_PUBLIC_/,
     files: /./,
   },
+  {
+    why: 'What a browser can call lives in server/actions. The access test looks at the admin ones there',
+    pattern: /^\s*['"]use server['"]/,
+    files: /^src\/(?!server\/actions\/)/,
+  },
 ];
 
 test.each(RULES)('$why', ({ pattern, files }) => {

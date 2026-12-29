@@ -7,7 +7,24 @@ import { log, traceOf } from '@/server/log';
 import { currentUser, requireRole } from '@/server/session';
 import { invite, password, removePeople, signIn } from './people';
 
-// Who may do what, with real sessions
+// Who may do what, with real sessions. New pages and actions are found by themselves
+const PAGES = import.meta.glob<string>('../../src/app/*/admin/**/page.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const TEXTS = import.meta.glob<string>('../../src/server/actions/admin/**/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const ACTIONS = import.meta.glob<Record<string, (input?: never) => Promise<unknown>>>(
+  '../../src/server/actions/admin/**/*.ts',
+);
+/** What is open to whom. Everything else belongs to the owner: to open something up is a decision that is made here. */
+const PAGES_FOR_EVERYBODY = ['/forgot', '/login', '/reset'];
+const PAGES_FOR_STAFF = ['', '/[...rest]', '/stock'];
+const ACTIONS_FOR_STAFF: string[] = [];
 
 let cookie = '';
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ cookie }) }));
@@ -93,4 +110,45 @@ test('what breaks is answered in plain words, and nothing that was typed gets in
 
   const refused = new Error('All recipients were rejected: 550 5.1.1 <sara@test.example>: User unknown');
   expect(traceOf(refused).reason).toBe('All recipients were rejected: 550 5.1.1 … User unknown');
+});
+
+test('every page of the admin begins with the question who somebody is', () => {
+  const ASKS =
+    /^export default async function \w+\([\s\S]*?\) \{\n {2}(?:const .+ = )?await requireRole\('(staff|owner)'\);/m;
+  const open: Record<string, string[]> = { everybody: [], staff: [], owner: [] };
+  for (const [file, text] of Object.entries(PAGES)) {
+    const address = file.replace(/^.*\/admin(?=\/)|\/\([\w-]+\)|\/page\.tsx$/g, '');
+    open[ASKS.exec(text)?.[1] ?? 'everybody']?.push(address);
+  }
+  expect(open.everybody?.sort()).toEqual(PAGES_FOR_EVERYBODY);
+  expect(open.staff?.sort()).toEqual(PAGES_FOR_STAFF);
+  expect(open.owner).toContain('/items');
+});
+
+test('every action of the admin is built with teamAction, under its own name', () => {
+  for (const [file, text] of Object.entries(TEXTS)) {
+    const built = text.match(/^export const (\w+) = teamAction\(\s*'\1',/gm) ?? [];
+    expect(built.length, file).toBeGreaterThan(0);
+    expect(text.match(/^export /gm), file).toHaveLength(built.length);
+  }
+});
+
+test('no action answers somebody who may not', async () => {
+  for (const [file, open] of Object.entries(ACTIONS)) {
+    for (const [name, action] of Object.entries(await open())) {
+      const answers: Record<string, unknown> = {};
+      for (const role of ['nobody', 'customer', 'staff', 'owner'] as const) {
+        cookie = cookies[role];
+        answers[role] = await action();
+      }
+      const refused = { ok: false, error: { code: 'NOT_ALLOWED' } };
+      const read = { ok: false, error: { code: 'VALIDATION' } };
+      expect(answers, `${file} ${name}`).toMatchObject({
+        nobody: refused,
+        customer: refused,
+        staff: ACTIONS_FOR_STAFF.includes(name) ? read : refused,
+        owner: read,
+      });
+    }
+  }
 });
