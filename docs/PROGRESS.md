@@ -12,10 +12,10 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 
 | Phase | State | Gate |
 |---|---|---|
-| Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
+| Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent builds it since then |
 | 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
 | 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
-| 2 The range | **Begun on 2026-12-29** | |
+| 2 The range | **Begun on 2026-12-29.** Done: 2A, the rules for totals, times, codes and statuses, and P2B-01. Open: the rest of the shop (2B), the admin (2C), the loops, the review | Open. It is the next gate that waits for the client |
 | 3 Ordering | Not started | |
 | 4 People and messages | Not started | |
 | 5 Figures and team | Not started | |
@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-29 | **The plan of Phase 2 compared with the code** that exists by now, [phases/2-the-range.md](phases/2-the-range.md) | Only documents changed. New: a table of the finished parts and which task connects them. Found and written into the tasks: no page shows the notes yet · the password email must not delay the answer · without Docker nobody can see that email · two texts of the admin are missing · which links P2B-04 opens. Run again on the code of P2B-01: format, types, 300 unit and 50 database tests green, with the stand-in. The browser tests were not run again. No reviewer, no code changed |
 | 2026-12-29 | **P2B-01** `queries/shop.ts`, `rules/shop.ts`, `components/shop/refresh.tsx` | One note at most for every item (`noteFor`), "Most ordered" of the last 30 days, asked once in 10 minutes however many people look, and `Refresh`: an open page is never older than 30 seconds, but only while somebody looks at it. Without a connection or an answer it stays as it is, and "Back" still leads to the place one came from. 300 unit, 50 database and 419 browser tests green on the finished build, 19 skipped (they are for another size of screen). Nine rules broken on purpose, all noticed. Reviewer: 2 rounds, 2 must (without a connection a refresh threw the open page away, after a refresh "Back" lost its place), 4 should, 4 notes, all solved. The last two findings came in round 2 and were solved after it, checked with all browser tests |
 | 2026-12-29 | **P2A-03** `server/rules/{codes,status}.ts` | `checkCode` with its seven reasons in a fixed order, `cleanCode`, `nextStatus`, and `effectsOf`: what a change of status does to stock, payment and time. 50 tests: every reason alone and all of them at once, and all 36 pairs of statuses for five payments, late and not late. Reviewer: 2 rounds, 0 must, 1 should (a card order that expired and is brought back had no test), 2 notes, all solved. The status table typed again by hand and compared, 20,000 codes at random against a second version, 33 wrong versions of the table: all turn a test red |
 | 2026-12-29 | **P2A-02** `server/rules/times.ts` | **Never earlier than 24 hours after ordering:** `listTimes` for a delivery and for a pickup, `checkTime`, which `placeOrder` will ask, and `teamMayChoose`. 22 tests on a fixed clock, all rows of the plan, T15 (23 hours and 59 minutes refused, exactly 24 hours accepted), one second too late, the end of the year, a day that is tomorrow already in Dubai. The reviewer compared it with a second version of the rule in 2.87 million questions and tried 238 invented requests: nothing gets around the 24 hours, as long as the setting itself is right. The form of the settings must refuse a negative number (0 to 168, as planned). Reviewer: 2 rounds, 0 must, 2 should (no test for the two moments of a time, none for a closed day that is booked out), 4 notes, all solved. 32 wrong versions: all six that weaken the 24 hours turn a test red |
@@ -104,6 +105,7 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 | 2026-12-29 | The picture of a shared link is a chocolate, also for the shop itself, not the wordmark | The name stands beside it anyway. Letters in a picture need two font files, and the renderer of Next.js cannot write Arabic from right to left | One function for all pictures. The client sees it at gate 1 |
 | 2026-12-29 | Unsaved changes in the admin: links, "Sign out", closing and reloading are asked about, the Back button is not | Browsers do not let a page stop the Back button reliably, and keeping half a form somewhere else would need rules for old data | `LeaveGuard`. If it hurts in daily use: keep the fields in `sessionStorage` |
 | 2026-12-29 | `font-synthesis: none` for the whole app | IBM Plex Sans Arabic exists in 400 and 500. For 600 the browser smeared the letters to look bolder | Arabic headings of the admin are 500, no further font file |
+| 2026-12-29 | **The password email is sent without waiting for it** | Better Auth waits for `sendResetPassword`. A known address would answer later than an unknown one and give away who is in the team | P2C-01, ARCHITECTURE 8 |
 | 2026-12-29 | **After Phase 1: a public repository, and Phase 2 without waiting** | The client's wish. The skills of other people stay out of it, because most of them do not say that they may be published | P1-15, HANDOFF. All later gates still wait |
 | 2026-12-29 | Pages of the shop have no `loading.tsx`. The old page stays and a thin line runs through what was pressed | With it unknown addresses answered 200 instead of 404, the pressed box did not travel, and the sizes of an item came later than its name | `i18n/progress.tsx`, ARCHITECTURE 13, PAGES 1 |
 | 2026-12-29 | Our `Link` does not load pages in advance | Every page is built for its request. Asking early brought no page, but 8 requests on the home page, each with a question to the database. The change of the page took the same time without it | `i18n/navigation.tsx` |
@@ -220,6 +222,8 @@ Written down so that nobody believes it was.
 | `Dockerfile` and `compose.yaml`: written, never run | P0-11 |
 | Everything on a real PostgreSQL 18 server. So far a small stand-in with one connection was used, also for the photo service, the sample data and the pages of Phase 1 | P0-05 |
 | Files left open by the photo address, on Linux. Measured on Windows: none | P0-11 |
+| The password email in a real inbox (from P2C-01 on): the mail catcher runs in Docker. Until then the tests read the link | P0-05 |
+| Two people saving the same item or the stock at the same moment (from P2C-04 on). With the stand-in such a test is green without proving anything | P0-05 |
 | Several buyers at the same moment: the method is standard, our code for it does not exist yet | P3A-03 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping, the dark behind a dialog up to the edges of the screen, a short message above the keyboard. So far only phone sizes in Edge | P1-13 |
 | Safari and Firefox. The client was asked on 2026-12-28 whether WebKit may be downloaded for the tests, there is no answer yet | With their yes, at the latest P6-05 |
@@ -252,6 +256,16 @@ Written down so that nobody believes it was.
 
 ## Work log
 
+### Session: 2026-12-29 · Phase 2 begun
+
+**Done:**
+- P2A-01, P2A-02, P2A-03 and P2B-01, one commit each, two rounds of the reviewer each. They lie on this PC only, nothing was pushed since Phase 1.
+- The plan of the open tasks compared with the code.
+
+**Not done, next:** P2B-02. See [HANDOFF](HANDOFF.md).
+
+**Not checked:** real phones, Safari, a real PostgreSQL, Docker. See [Not checked yet](#not-checked-yet).
+
 ### Session: 2026-12-28 to 2026-12-29 · Phase 0 without Docker, Phase 1
 
 **Done:**
@@ -262,7 +276,6 @@ Written down so that nobody believes it was.
 **Not done, next:** P2A-01. As soon as Docker is there, first the open rest of Phase 0. See [HANDOFF](HANDOFF.md).
 
 **Not checked:** real phones, Safari, a real PostgreSQL, Docker. See [Not checked yet](#not-checked-yet).
-
 
 ### Session: 2026-12-28 · Phase 0 begun, up to where Docker is needed
 

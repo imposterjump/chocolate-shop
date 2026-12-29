@@ -5,7 +5,28 @@
 **Read first:** [REQUIREMENTS 2](../REQUIREMENTS.md#2-business-rules) with the worked examples, [ARCHITECTURE](../ARCHITECTURE.md) 5, 7.1, 7.3, 7.5, 7.6, 7.7, 8, 10, [PAGES 3.1 to 3.3, 3.11](../PAGES.md#3-shop), [4.1, 4.4, 4.6](../PAGES.md#4-admin).
 **Order:** 2A, 2B, 2C, then the loops. 2A has no screens and is needed by everything later.
 
-**Contents:** [2A Rules](#2a-pure-rules) · [2B Shop](#2b-shop) · [2C Admin](#2c-admin) · [End of the phase](#end-of-the-phase) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 2](#gate-2) · [Traps](#traps)
+**Contents:** [Already there](#already-there) · [2A Rules](#2a-pure-rules) · [2B Shop](#2b-shop) · [2C Admin](#2c-admin) · [End of the phase](#end-of-the-phase) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 2](#gate-2) · [Traps](#traps)
+
+---
+
+## Already there
+
+Parts of earlier tasks that the tasks below connect. Use them, do not build them again. Which task is done stands in [PHASES](../PHASES.md#phase-2-the-range) only.
+
+| For | There is | Connected by |
+|---|---|---|
+| Notes and offers | `noteFor`, `isRare`, `oldPriceOf` in `rules/shop.ts` · `getMostOrderedId()` in `queries/shop.ts` · `components/ui/note.tsx`. **No page calls `noteFor` or `getMostOrderedId` yet** | P2B-02 |
+| Liquid in a tile | `Ground` with `always={false}` · `setLive(canvas, live)` of the engine, reached with `withEngine` from `lib/ground/load.ts`. Nobody calls `setLive` yet | P2B-02 |
+| An open page stays true | `components/shop/refresh.tsx`, stands on home and item page | |
+| Times | `listTimes`, `checkTime`, `teamMayChoose` in `rules/times.ts` · `whenText` in `lib/when.ts` · `dubaiDay`, `atDubai`, `dayFromDb` in `lib/dates.ts` | P2B-03 |
+| The form of an item | `item/choose.tsx` (quantity, button, its limit) · `Fold`, `Field`, `OptionRow`, `Quantity` in `components/ui` · `PLAQUE_MAX`, `CARD_TEXT_MAX`, `MAX_QUANTITY` in `lib/limits.ts` | P2B-03 |
+| Links to pages that do not exist yet | Behind `all` in `header.tsx`, `phone-menu.tsx`, `footer.tsx`, seen on `/style` | P2B-04 |
+| Admin | `AdminFrame`, `Sidebar`, `Table`, `SaveBar` (brings `LeaveGuard` along), `sign-in.tsx` in `components/admin`, seen on `/style/admin` | 2C |
+| Prices and addresses that are typed | `readMoney`, `isCoin` in `lib/money.ts` · `slugify` in `lib/slug.ts` · the longest texts as `TEXT` in `lib/limits.ts` | P2C-04 |
+| Transactions that are refused | `throw new Refusal(…)` inside, `settle(…)` around it, both in `lib/result.ts` | P2C-04, P2C-06 |
+| Photos | `savePhoto` in `services/photos.ts`, `UPLOAD_MAX_BYTES` | P2C-05 |
+
+**Whoever builds a page adds it to `scripts/pages.mjs`**, otherwise the layout, contrast and accessibility checks never see it.
 
 ---
 
@@ -113,30 +134,31 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 ### P2B-02 · Grid and "From our kitchen to your door"
 
-**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,live-tiles,who-we-are}.tsx`
+**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,live-tiles,who-we-are}.tsx`, `app/tile.css` (imported in `globals.css`), `app/[locale]/(shop)/page.tsx`
 
-1. It replaces the plain list that P1-08 put there. Section `id="all"` with `scroll-margin-top` for the header. Three columns, phones two.
-2. **Tile** (server): ground `<canvas>`, piece, `h3` with a link over the whole tile, price, note.
-3. **`LiveTiles`** (client, one for the whole grid): mouse and focus by `:hover` and `:focus-within`; on touch one `IntersectionObserver` with `rootMargin: '-45% 0px'` marks the row in the middle. Only marked tiles are painted.
-4. **Who we are:** places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything. `home.who.pickup` when the shop offers it.
-5. The states of the table in PAGES 3.1.
+1. It replaces the plain list that P1-08 put there. Section `id="all"`, three columns, phones two, running to both edges. The list gets its distance to the header from the padding of `.page`; a grid without `.page` needs `scroll-margin-top: var(--head)` or the same padding. The state "Nothing for sale at all" with `Empty` and `WhatsApp` is there already, keep it.
+2. **The page asks for the notes:** `getMostOrderedId()` beside `getShop()` in the same `Promise.all`, one `now` for the whole page, then `noteFor(item, now, mostOrderedId)` for each item. This function alone decides what a tile says; the page's own question `stock === 0` stays for the price on the stage.
+3. **Tile** (server): `Ground` with `always={false}` and the `pitch` as in `Stage`, piece, `h3` with a link over the whole tile, price, note. Where the note stands: `NEW` and `MOST_ORDERED` at the top start, `LEFT` under the price, `SOLD_OUT` instead of the price.
+4. **`LiveTiles`** (client, one for the whole grid) calls `setLive`: with a mouse and the keyboard when a tile is reached or left, on touch one `IntersectionObserver` with `rootMargin: '-45% 0px'` marks the row in the middle. Only marked tiles are painted. A sold-out tile is never live.
+5. **Who we are,** a section of its own **outside `#all`**: two browser tests (`item`, `refresh`) take the last link in `#all` for the last chocolate. Places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything. `home.who.pickup` when the shop offers it. Its link "About us" comes with P2B-04.
+6. The states of the table in PAGES 3.1.
 
 **Edge cases:** five items (the empty place stays plain) · one item · all sold out · names of two lines (tiles of a row stay equally high) · an item without photo between others · seven emirates in one sentence.
 **Commit:** `P2B-02 grid with live tiles (FR-HOM-04 to 06)`
 
 ### P2B-03 · One chocolate, complete
 
-**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque}.tsx`, `queries/times.ts`, `queries/extras.ts`
+**Read:** [PAGES 3.3](../PAGES.md#33-one-chocolate--shopslug), `BR-12`, `BR-13`. In the preview: `item` with `&gift=1`, `plaque`. **Files:** `components/shop/item/{choose,gift,plaque}.tsx` (`choose.tsx` exists and grows), `queries/times.ts`, `queries/extras.ts`, `app/[locale]/(shop)/shop/[slug]/not-found.tsx`
 
-1. **`getTimes(now): Promise<{ delivery: Times; pickup: Times | null }>`**: settings, times of the day, and one `groupBy` of booked deliveries by `windowId` and `dueFrom` for the next 31 days (not cancelled, no pickups). Then `listTimes` once for each way. `pickup` is `null` when the shop does not offer it, and has neither bookings nor limits.
+1. **`getTimes(now): Promise<{ delivery: Times; pickup: Times | null }>`**: settings, times of the day, and one `groupBy` of booked deliveries by `windowId` and `dueFrom` for the next 31 days (not cancelled, no pickups). The times of the day are the table `TimeWindow`, the closed days a list of dates in the settings (`dayFromDb` makes the text). The key of `booked` is `${dubaiDay(dueFrom)} ${windowId}`. Then `listTimes` once for each way. `pickup` is `null` when the shop does not offer it, and has neither bookings nor limits.
 2. **How long it takes:** `common.when.ahead` stands there since P1-09, behind it now `item.early` with `whenText`. No delivery possible: the earliest pickup with `common.when.aheadPickup`. Neither: `item.noDelivery` with the phone number, the button stays away.
 3. **Make it a gift** (`Fold`): name on the plaque (only `hasPlaque`), then each available extra. Ticked extra with a question: text field directly below.
-4. **Name on the plaque:** at most 20 characters counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. The plaque below shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
+4. **Name on the plaque:** at most 20 characters (`PLAQUE_MAX`) counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. The plaque below shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
 5. **State of the form** in one reducer-free component: quantity, name, extras with texts. The price on the button = (price + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
 6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`. The place for it exists since P1-09 (`why` in `item.css`).
 7. **Contents:** `item.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
 8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid.
-9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid.
+9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid. A `not-found.tsx` beside the page, built like the one of the shop: the page calls `notFound()` already, in `generateMetadata` too, because only then the title is right.
 
 **Edge cases:** the box sells out while the page is open (the refresh says "Sold out" and shows what is ready) · the 24 hours move on while the page is open (the refresh says the new earliest time) · stock falls below the chosen quantity · name with 20 Arabic letters and vowel marks · text pasted with line breaks · the language is changed (quantity, name and extras stay as they are) · extra switched off meanwhile · item without extras and without plaque: no "Make it a gift".
 **Tests:** counting and cleaning of the name · price on the button for all combinations (unit) · browser: open the gift, type a name on a phone, the plaque is visible above the keyboard (`window.visualViewport`), the price changes.
@@ -144,17 +166,17 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 ### P2B-04 · About us and legal pages
 
-**Read:** [PAGES 3.11](../PAGES.md#311-about-us-and-legal-pages). One small component `TextPage` (title, blocks). About us: text from the settings, line breaks become paragraphs, never HTML. Facts about delivery, the hours ahead (`info.about.ahead`) and, if it is offered, pickup with the address of the branch and "Open the map", all from the settings. The map link is `mapLink(address)` in `lib/map.ts`, which the checkout, the order page and the admin use later. Legal texts from `messages/*/info.json`, with `info.draft` as a visible line when `APP_ENV` is not `production`. Put the links into header, phone menu and footer (P1-06).
+**Read:** [PAGES 3.11](../PAGES.md#311-about-us-and-legal-pages). One small component `TextPage` (title, blocks). About us: text from the settings, line breaks become paragraphs, never HTML. Facts about delivery, the hours ahead (`info.about.ahead`) and, if it is offered, pickup with the address of the branch and "Open the map", all from the settings. The map link is `mapLink(address)` in `lib/map.ts`, which the checkout, the order page and the admin use later. Legal texts from `messages/*/info.json`, with `info.draft` as a visible line when `APP_ENV` is not `production`. **Links:** take away the `all &&` before `/about` in `header.tsx`, `phone-menu.tsx` and `footer.tsx`, and before `/refunds`, `/privacy` and `/terms` in `footer.tsx`. `/track`, `/sign-in` and `/cart` keep it, their pages come later. "About us" also below "From our kitchen to your door" on the home page.
 **Commit:** `P2B-04 about us and legal pages (FR-HOM-07)`
 
 ### P2B-05 · Titles, sitemap, data for search engines
 
-1. `generateMetadata` on every page: title, description, `alternates.languages` with `en`, `ar`, `x-default`, canonical without query.
+1. `generateMetadata` on every page (home and item have title and description, `metadataBase` stands in the layout of the shop): title, description, `alternates.languages` with `en`, `ar`, `x-default`, canonical without query.
 2. `sitemap.ts` (home, items, about, legal, both languages, `lastModified` of items) and `robots.ts` (no admin, account, cart, checkout, orders, api). Outside production `robots.ts` forbids everything. **`export const dynamic = 'force-dynamic'` in both:** they lie outside `[locale]`, so Next.js would build them once, without settings, and the shop would stay forbidden for search engines for ever.
 3. Item page: JSON-LD `Product` with one offer (price as `165.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`, with the nonce. This is the only allowed `dangerouslySetInnerHTML`; give it a `rule-ok` with the reason.
 4. Pages with a secret link: `robots: { index: false }` and `referrer: 'no-referrer'`.
 
-**Tests:** an item name with `</script>` does not break the page · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt` and answers `/style` with 404, with `local` it does neither.
+**Tests:** an item name with `</script>` does not break the page (the three pages below `/style` answer 404 in production already, only the proof is missing) · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt` and answers `/style` with 404, with `local` it does neither.
 **Commit:** `P2B-05 titles, sitemap, product data (NFR-SEO-01)`
 
 ---
@@ -165,7 +187,7 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 **Read:** [ARCHITECTURE 8](../ARCHITECTURE.md#8-sign-in-and-roles), [PAGES 4.1](../PAGES.md#41-sign-in--adminlogin). **Files:** `server/session.ts`, `server/actions/wire.ts`, `server/notifications/mail.ts`, `lib/auth-client.ts`, `app/[locale]/admin/{login,forgot,reset}/page.tsx`, panel layout
 
-1. **`server/session.ts`**
+1. **`server/session.ts`** (not `lib/session.ts`: that one remembers things in the browser)
    ```ts
    export const currentUser = cache(async (): Promise<{ id; name; email; role } | null>)   // from the session in the database. banned → null
    export async function requireRole(role: 'staff' | 'owner'): Promise<User>
@@ -176,14 +198,16 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
    **One zod helper for every text**, here in `lib/text.ts`: trimmed, longest length, without the character `\u0000` (PostgreSQL refuses it with an error). Every schema with a text uses it.
 3. **Sign in, forgot, reset go through the browser client** (`better-auth/react`, `lib/auth-client.ts`), not through `auth.api` in an action: **the limits of Better Auth only count requests to `/api/auth`.** Calls on the server would allow unlimited guessing.
 4. **`mail.ts`**: `sendMail({ to, subject, html, text })` with nodemailer. In this phase only the password email uses it, as plain sentences from `email.password.*`. Phase 4 gives it a layout.
-5. `sendResetPassword` in `auth.ts`: only for roles `staff` and `owner`, link `${APP_URL}/${teamLocale}/admin/reset?token=${token}`. The reset page removes the token from the address bar after reading it.
+   **Without Docker there is no mail catcher**, so nothing takes the email. Build it all the same: the tests replace `sendMail` (`vi.mock`) and read the link from the call. Seeing a real email in Mailpit is then open, it stands in [PROGRESS, Not checked yet](../PROGRESS.md#not-checked-yet).
+5. `sendResetPassword` in `auth.ts`: only for roles `staff` and `owner`, link `${APP_URL}/${teamLocale}/admin/reset?token=${token}`. The reset page removes the token from the address bar after reading it. The function is there and only the sending is missing.
+   **Do not wait for the mail server:** Better Auth waits for `sendResetPassword` before it answers (**checked** in 1.7.32). With `await` a known address would answer later than an unknown one, and anybody could find out who is in the team. So start the sending, catch its error and log it without the address.
 6. **Messages:** one neutral text for wrong email, wrong password and switched-off account (`admin.login.wrong`). `admin.login.tooMany` after answer 429. A signed-in customer sees `admin.login.noAccess`.
 7. After signing in: owner → `/admin` (until Phase 5 it redirects to `/admin/items`), staff → `/admin/orders` (until Phase 4 `/admin/stock`). The panel layout calls `requireRole('staff')` and puts `AdminFrame` around the page: role, name, number of new orders (0 until Phase 4). The first test in `tests/e2e/admin.test.ts` then expects the sign-in instead of 404. **Every page calls `requireRole` itself**: layouts are not run again on every navigation, and a page is run and sent even when the layout above it refuses (**checked**).
 8. Connect what P1-11 only shows: `components/admin/sign-in.tsx` asks Better Auth, below its button stands "Forgot password?", and "Sign out" in the sidebar ends the session. It keeps `data-leaves`, so unsaved changes are asked about before.
 9. Create `/admin/items` (owner) and `/admin/stock` (staff) as empty pages with their title and `requireRole`, so that signing in leads somewhere and P2C-02 has something to test. P2C-03 and P2C-06 fill them.
 10. `admin/(panel)/error.tsx`: a page that breaks keeps the frame of the admin and gets a sentence of its own. The one of the shop says "Your cart is safe." Beside it `not-found.tsx` and `[...rest]/page.tsx` (`requireRole('staff')`, then `notFound()`): until now an unknown address of the admin shows the page of the shop.
 
-**Tests** (integration, next to the existing ones): switched-off account cannot enter and an open session ends · password email only to the team · a link works once and ends after 24 hours · eleven wrong tries are slowed down.
+**Tests** (integration, next to the existing ones): switched-off account cannot enter and an open session ends · password email only to the team · a link works once and ends after 24 hours · eleven wrong tries are slowed down · the answer comes before the email is sent, and is the same when the mail server is off. They go into `tests/integration/sign-in.test.ts`, which has the helpers for people and cookies.
 **Commit:** `P2C-01 team sign-in and roles (FR-ADM-01, NFR-SEC-01)`
 
 ### P2C-02 · The access test
@@ -202,7 +226,15 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 **Read:** [PAGES 4.6](../PAGES.md#46-chocolates--adminitems--owner). In the preview: `items`. **Files:** `app/[locale]/admin/(panel)/items/page.tsx`, `server/queries/items.ts`, `server/actions/admin/items.ts`
 
-Rows: photo, name, price, stock, `admin.items.place`. An item without a price (0) shows none, because `Price` writes "Free" for 0. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`.
+Rows: photo, name, price, stock, `admin.items.place`. An item without a price (0) shows none, because `Price` writes "Free" for 0. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`. The list is the `Table` of `components/admin`.
+
+**Two texts are missing** in both languages, one for the message after removing (with "Undo") and one for the warning of `BR-28`, which P2C-04 shows:
+
+```
+admin.items.gone      {name} was removed.                                 تمت إزالة {name}.
+admin.edit.noPhoto    No photo yet. The shop shows only its background.   لا توجد صورة بعد. تظهر في المتجر خلفيتها فقط.
+```
+
 **Commit:** `P2C-03 list, remove, restore (FR-AMN-01, 06)`
 
 ### P2C-04 · Editor: texts, price, stock, places
@@ -221,7 +253,7 @@ type ItemInput = {
 };
 ```
 
-1. **One form, one Save.** State in one object; "2 unsaved changes" is the number of changed blocks and fields compared with the loaded state.
+1. **One form, one Save.** `ItemInput` stands in `lib/types.ts`. State in one object; "2 unsaved changes" is the number of changed blocks and fields compared with the loaded state.
 2. **`saveItem`** in one transaction: lock the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (**not** `FOR UPDATE`: that and an order at the same moment would wait for each other, [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), last paragraph), compare `updatedAt` (`CHANGED_MEANWHILE`), check the rules below, stock by difference, never by number, photos (attach, detach, `position`, texts), `publishedAt` when it becomes visible for the first time, `updatedAt` always, and **last** `slug` and the places (empty both, then set).
 3. **Rules on the server**, the browser only shows them earlier:
 
@@ -235,9 +267,9 @@ type ItemInput = {
 
 4. **Moving background:** the only place in the admin where the ground moves, four small canvases, `role="radiogroup"`.
 5. **Landing page:** Not there, 1 to 4, each with the name of who has it now. `admin.edit.landingNeedsCut` when the cover has a background.
-6. **Leaving:** `LeaveGuard`. **Removing:** dialog, then back to the list with "Undo".
+6. **Leaving:** `SaveBar` brings `LeaveGuard` along. **Removing:** dialog, then back to the list with "Undo".
 
-**Edge cases:** two owners edit the same item · an order arrives between opening and saving (stock by difference) · price typed with Arabic digits or a comma · the price of a visible box is emptied (refused with the reason) · saved without a photo and visible (allowed, with a warning) · Save pressed twice · session ended meanwhile (`NOT_ALLOWED`, nothing typed is lost).
+**Edge cases:** two owners edit the same item · an order arrives between opening and saving (stock by difference) · price typed with Arabic digits or a comma · the price of a visible box is emptied (refused with the reason) · saved without a photo and visible (allowed, with the warning from P2C-03) · Save pressed twice · session ended meanwhile (`NOT_ALLOWED`, nothing typed is lost).
 **Tests** (integration): each rule · swapping places, also with a third item · parallel saves · stock stays right when sold meanwhile · past orders do not change (later, in Phase 3: price change after an order).
 **Commit:** `P2C-04 item editor (FR-AMN-02, 03, 08, 10, 11)`
 
@@ -245,7 +277,7 @@ type ItemInput = {
 
 **Read:** [PAGES 4.6, Photos](../PAGES.md#46-chocolates--adminitems--owner). **Files:** `components/admin/items/photos.tsx`, `app/api/uploads/route.ts`
 
-1. **`POST /api/uploads`**: one file per request as the raw body. Order of checks: `Origin` equals `APP_URL` · owner · `Content-Length` at most 12 MB, and the reading stops at the limit even if the header lied · `savePhoto`. Answers 201 with the row, 400 with `VALIDATION`, 403, 413.
+1. **`POST /api/uploads`**: one file per request as the raw body. Order of checks: `Origin` equals `APP_URL` · owner · `Content-Length` at most 12 MB (`UPLOAD_MAX_BYTES`), and the reading stops at the limit even if the header lied · `savePhoto`. Answers 201 with the row, 400 with `VALIDATION`, 403, 413.
 2. **In the browser:** `<input type="file" multiple accept="image/jpeg,image/png,image/webp">` and dropping files. At most 2 uploads at a time, progress with `XMLHttpRequest`, each photo on its own. A failed one shows why and "Try again", the others go on.
 3. **Selected photo:** Replace (uploads a new one and takes its place), Make it the cover, Move earlier, Move later, Remove with "Undo", description in both languages.
 4. **Order by dragging** with pointer events and the buttons as the alternative. If dragging does not become good within reason, leave it out: the buttons are enough (`FR-AMN-05` asks for both, so tell the client).
