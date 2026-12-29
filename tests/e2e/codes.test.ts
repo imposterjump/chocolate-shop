@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
 import { db } from './database';
+import { goSilent, waitInVain } from './silence';
 import { stateOf } from './team';
 
 test.use({ storageState: stateOf('owner') });
@@ -172,4 +173,49 @@ test('no answer for a new code, then Discard: the list says whether it is there'
   await expect(page.getByRole('row').filter({ hasText: code })).toContainText('10% off');
   await page.goto('/en/admin/codes/new', { waitUntil: 'networkidle' });
   await expect(field(page, 'Code')).toHaveValue('');
+});
+
+test('the save hangs: the page says so, and Discard does not wait for it', async ({ page }) => {
+  const code = newName();
+  const { id } = await db.discountCode.create({ data: { code, type: 'PERCENT', value: 10 } });
+  await goSilent(page);
+  await page.goto(`/en/admin/codes/${id}`, { waitUntil: 'networkidle' });
+  await field(page, 'Percent off').fill('50');
+  await save(page);
+  await waitInVain(page, () => db.discountCode.findFirst({ where: { code, value: 50 } }));
+  await discard(page);
+  await expect(page.locator('.bar')).toHaveCount(0);
+  await expect(field(page, 'Percent off')).toHaveValue('50');
+  await field(page, 'Percent off').fill('20');
+  await save(page);
+  await says(page, 'Saved');
+});
+
+test('Discard on a slow connection, and then Back: nobody is brought back to the form', async ({ page }) => {
+  const code = newName();
+  const { id } = await db.discountCode.create({ data: { code, type: 'PERCENT', value: 10 } });
+  await page.goto('/en/admin/codes', { waitUntil: 'networkidle' });
+  await page.getByRole('row').filter({ hasText: code }).getByRole('link').click();
+  await field(page, 'Percent off').fill('50');
+  await loseAnswer(page, () => db.discountCode.findFirst({ where: { code, value: 50 } }));
+  let letGo = () => {};
+  const isSlow = new Promise<void>((done) => {
+    letGo = done;
+  });
+  await page.route('/api/health', async (route) => {
+    await isSlow;
+    await route.continue();
+  });
+  await discard(page);
+  await page.goBack();
+  const row = page.getByRole('row').filter({ hasText: code });
+  await expect(row).toBeVisible(); // at once, it does not wait for the connection
+  const isAsked = page.waitForResponse('/api/health');
+  letGo();
+  await isAsked;
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL('/en/admin/codes');
+  await expect(row).toBeVisible();
+  await page.goto(`/en/admin/codes/${id}`, { waitUntil: 'networkidle' });
+  await expect(page.locator('.bar')).toHaveCount(0); // and it was thrown away all the same
 });

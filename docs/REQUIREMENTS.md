@@ -60,7 +60,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-20 | "New" for 14 days after an item was first published | A |
 | BR-21 | "Most ordered" stands on one item only: the one sold most often in the last 30 days, orders that were cancelled or never paid left out. No sales, no note | B |
 | BR-22 | An item is on offer when an old price is set that is higher than the price. Old and new price are shown | B |
-| BR-23 | Order numbers start at 1001 | A |
+| BR-23 | Order numbers have six digits and are drawn at random. Nobody can count through them, name the next one at a branch, or read from two of them how much the shop sells | A |
 | BR-24 | All dates and times are Dubai time | A |
 | BR-25 | At most 3 unfinished cash orders per phone number or email. An order with nothing to pay is always possible | A |
 | BR-26 | Delivery only to emirates that are switched on, for one fee. Pickup has no such limit | C |

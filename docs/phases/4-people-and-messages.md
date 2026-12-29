@@ -88,10 +88,10 @@
 1. **Tab "All"** is one list, 50 per page: first the unfinished orders by `dueFrom`, then the finished ones by `placedAt`, newest first. Two queries: with `n` unfinished orders, page `p` takes the unfinished ones from `50 × (p − 1)` on and fills up with finished ones from `max(0, 50 × (p − 1) − n)` on. Other tabs: one status, 50 per page. Numbers next to the tabs from one `groupBy`, only for unfinished statuses.
 2. **Row:** due time with `whenText`, "late" once `dueUntil` is over (the **end** of the chosen time, not its start), what to make ("2 × The Evening Box"), number and name, "Pickup" with the name of the branch or the emirate, total, status with the words of `wordFor` (P3B-05). Below 700 px a block.
 3. **Search** by `?q=`: only digits up to 6 → number; phone → `readPhone`, `contains` on the digits; otherwise name and email with `contains`, not case-sensitive. At most 50, newest first.
-4. **New orders:** the `Refresh` part of Phase 2 with 15 seconds. No extra address, no socket. The scroll position stays by itself. New since the last look: a line at the start side that disappears after 10 s, `aria-live` "Order 1043".
+4. **New orders:** the `Refresh` part of Phase 2 with 15 seconds. No extra address, no socket. The scroll position stays by itself. New since the last look: a line at the start side that disappears after 10 s, `aria-live` "Order 481043".
 5. **Sound:** switch, remembered per device. One short tone made with Web Audio when an order has the status `NEW` that did not have it at the last look: compare the ids. A card order therefore rings when it is paid. Browsers want one tap first: the switch is that tap and plays the tone once.
 
-**Edge cases:** 300 new orders · midnight ("today" changes) · the tab was asleep for an hour (one tone, not twenty) · search for "0501234567", "٠٥٠", "omar", "1042", "عمر".
+**Edge cases:** 300 new orders · midnight ("today" changes) · the tab was asleep for an hour (one tone, not twenty) · search for "0501234567", "٠٥٠", "omar", "481042", "عمر".
 **Commit:** `P4B-01 order desk (FR-AOR-01, 05)`
 
 ### P4B-02 · Order desk: one order

@@ -53,7 +53,7 @@ The client wants several branches (2026-12-29), planned was one. **Read:** `BR-3
 6. **A pickup** (`to: { branchId }`): `branchId`, no address, no recipient, no fee. An unknown or closed branch is `PICKUP_CLOSED`. The time is not locked and not counted, because pickups have no limit. Everything else is the same code.
 7. `locale` is the language of the page. The first `OrderEvent`: type `STATUS`, by `CUSTOMER`, from nothing to the first status.
 
-**Tests:** cash order from beginning to end with all columns compared, once as a delivery and once as a pickup · the first order number is 1001 or higher (`BR-23`) · card order: `AWAITING_PAYMENT`, expires in 30 minutes, stock taken · **T3** total changed in the browser · **T10** second item sold out: nothing changed at all, also no customer · **T14** same item twice · **T15** a time in 23 hours and 59 minutes, for a delivery and for a pickup, and with other hours in the settings · **T16** pickup with one item and with ten, at a branch that was closed meanwhile, and at one that does not exist · paused, closed emirate, closed day, time full, time of yesterday · foreign mobile with and without recipient, and for a pickup · the fourth open cash order · a guest whose email has a login: the login's name stays · code used up, not mine, minimum not reached · an old order keeps its price after the item was changed (`BR-16`) · order numbers go up · **two orders with the same new email at once: two orders, one customer**.
+**Tests:** cash order from beginning to end with all columns compared, once as a delivery and once as a pickup · order numbers do not count up, and one that is taken is drawn again (`BR-23`) · card order: `AWAITING_PAYMENT`, expires in 30 minutes, stock taken · **T3** total changed in the browser · **T10** second item sold out: nothing changed at all, also no customer · **T14** same item twice · **T15** a time in 23 hours and 59 minutes, for a delivery and for a pickup, and with other hours in the settings · **T16** pickup with one item and with ten, at a branch that was closed meanwhile, and at one that does not exist · paused, closed emirate, closed day, time full, time of yesterday · foreign mobile with and without recipient, and for a pickup · the fourth open cash order · a guest whose email has a login: the login's name stays · code used up, not mine, minimum not reached · an old order keeps its price after the item was changed (`BR-16`) · **two orders with the same new email at once: two orders, one customer**.
 **Commit:** `P3A-02 place an order (BR-08, 11, 14, 16, 23, 25 to 27, 31)`
 
 ### P3A-03 · Many at the same moment
@@ -70,7 +70,7 @@ The client wants several branches (2026-12-29), planned was one. **Read:** `BR-3
 | Crossed | 40 orders of the same two items for the same time, half of them in the opposite order, **half of them pickups** | no deadlock (`40P01`), stock fits. This is the test for "every lock is `FOR NO KEY UPDATE`" in [7.4](../ARCHITECTURE.md#74-placing-an-order): change one to `FOR UPDATE` once and see it turn red |
 | Mixed | 100 orders, cancellations, stock edits **and `saveItem` on the same items** at random, fixed seed | at the end: stock = start + edits + given back − ordered, for every item |
 
-Run the file 20 times in a row. If one run fails, there is a mistake, not bad luck. Prisma turns a refused unique index into `P2002` and a deadlock into `P2034`: only the first is expected here, and only for the key.
+Run the file 20 times in a row. If one run fails, there is a mistake, not bad luck. Prisma turns a refused unique index into `P2002` and a deadlock into `P2034`: only the first is expected here, for the key and, very rarely, for a number that was drawn twice.
 **Commit:** `P3A-03 fifty buyers, ten boxes (NFR-SCL-02, NFR-REL-01)`
 
 ### P3A-04 · Change a status, cancel
@@ -313,7 +313,7 @@ Besides those of each task and the state tables in PAGES:
 | Changed price, total, stock or discount | Only ids and numbers come from the browser | T3 |
 | A time under 24 hours, or no fee for a delivery | Both are decided on the server: `checkTime`, and the fee follows from whether there is an address | T15, T16 |
 | Reading or cancelling foreign orders | Token of 128 bits, actions take only the token | Test with number and id |
-| Guessing order numbers | Number and email, limits, one neutral answer | P3B-06 |
+| Guessing order numbers | They are drawn, not counted (`BR-23`). Number and email, limits, one neutral answer | P3A-02, P3B-06 |
 | Marking an order as paid | `finishDemoPayment` refuses in production and with a real provider. Otherwise only the signed webhook | Test |
 | Card data on the server | Never sent | Browser test |
 | Blocking all boxes with fake orders | Limits, three open cash orders, unpaid card orders end after 30 minutes | P3A-02, 06 |

@@ -56,6 +56,11 @@ test('the worked examples of REQUIREMENTS 2, out of the database', async () => {
   expect(amounts(await quote([line(pistachio)], { code: 'MUCH', isPickup: true }))).toBe('1 135 135 0 0 0');
 });
 
+test('how many boxes there really are is told to nobody', async () => {
+  const [much, little] = [await givenItem(165, { stock: 500 }), await givenItem(165, { stock: 7 })];
+  expect((await quote([line(much), line(little)])).lines.map(({ left }) => left)).toEqual([50, 7]);
+});
+
 test('a pickup has no fee, and says what a delivery would cost', async () => {
   const box = await givenItem(165);
   expect(await quote([line(box)], { isPickup: true })).toMatchObject({ deliveryFeeFils: 0, feeIfDeliveredFils: 3000 });

@@ -1,12 +1,11 @@
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useEffect, useRef, useState, useTransition } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from '@/components/ui/toast';
-import { useRouter } from '@/i18n/navigation';
 import { changed } from '@/lib/changed';
-import { hasConnection } from '@/lib/connection';
 import { newKey } from '@/lib/key';
 import { answerOf, type Failure, type Result } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
+import { useEnding } from './use-ending';
 
 type Props<Fields> = {
   /** What the shop has now */
@@ -26,13 +25,10 @@ type Props<Fields> = {
  */
 export function useForm<Fields extends object>({ saved, place, name, list }: Props<Fields>) {
   const t = useTranslations('admin.save');
-  const router = useRouter();
   const [edits, setEdits] = useState<Partial<Fields>>({});
   const [wasChecked, setWasChecked] = useState(false); // nobody is told off before pressing "Save"
   const [refusal, setRefusal] = useState<Failure>();
   const [isSaving, setIsSaving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
-  const [isAsking, start] = useTransition();
-  const isBusy = isSaving || isAsking;
 
   // Sent, and no answer yet. Nobody knows whether the shop has it, so until then nothing can be changed: the same is sent
   // again, and what is new keeps its id
@@ -70,6 +66,8 @@ export function useForm<Fields extends object>({ saved, place, name, list }: Pro
     setRefusal(undefined);
     setWasChecked(false);
   };
+  const { isEnding, tell, askAgain } = useEnding(place, reset);
+  const isBusy = isSaving || isEnding;
   // Everything was taken back by hand, or the shop has it all
   if (count === 0 && !isBusy && (refusal || wasChecked || isSent)) reset();
 
@@ -81,15 +79,7 @@ export function useForm<Fields extends object>({ saved, place, name, list }: Pro
       return () => setEdits((now) => ({ ...touched, ...now }));
     }
     // First what the shop has. And no way back: it may be saved already
-    start(async () => {
-      if (!(await hasConnection())) return;
-      forget(place); // a page that is left cannot do that itself
-      start(() => {
-        if (list) router.replace(list);
-        else router.refresh();
-        reset();
-      });
-    });
+    void askAgain(reset, list);
   };
 
   /** Leads to the first wrong field, or sends. True: it is saved. */
@@ -117,9 +107,8 @@ export function useForm<Fields extends object>({ saved, place, name, list }: Pro
       if (location.pathname !== here) toast(t('open', { name })); // after "Back" nobody reads it here
       return false;
     }
-    forget(place);
     toast(t('saved'));
-    start(reset); // together with what the server has now
+    tell();
     return location.pathname === here;
   };
 

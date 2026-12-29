@@ -1,7 +1,6 @@
 // Database schema for the chocolate shop.
 //
 // What Prisma cannot express stands at the end of the migrations. Never lose it:
-//   Order.number begins at 1001
 //   Product_stock_not_negative      the stock never falls below 0
 //   Product_visible_with_price      an item is only visible with a price above 0
 //   Order_delivery_has_address      only an order with a branch may be without emirate, area and address
@@ -249,7 +248,7 @@ model Branch {
 
 model Order {
   id               String             @id @default(cuid())
-  number           Int                @unique @default(autoincrement())
+  number           Int                @unique @default(dbgenerated("random(100000, 999999)")) // drawn, not counted (BR-23)
   token            String             @unique // long random text, used in the order link
   idempotencyKey   String             @unique // stops a double click from creating two orders
   customerId       String

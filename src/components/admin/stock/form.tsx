@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, useEffect, useState, useTransition } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Step } from '@/components/ui/quantity';
 import { Thumb } from '@/components/ui/thumb';
 import { toast } from '@/components/ui/toast';
@@ -17,6 +17,7 @@ import { forget, recall, remember } from '@/lib/session';
 import { listWords } from '@/lib/words';
 import { saveStock } from '@/server/actions/admin/stock';
 import { SaveBar } from '../save-bar';
+import { useEnding } from '../use-ending';
 
 export type StockNote = 'low' | 'soldOut' | 'items.hidden';
 type Row = { id: string; name: string; photo?: PhotoInfo; stock: number; note?: StockNote };
@@ -38,7 +39,7 @@ export function StockForm({ rows }: { rows: Row[] }) {
   const [wasChecked, setWasChecked] = useState(false); // nobody is told off before pressing "Save"
   const [refusal, setRefusal] = useState<Failure>();
   const [sent, setSent] = useState<Sent>();
-  const [isBusy, start] = useTransition();
+  const [isSaving, setIsSaving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   // Until the answer is there, exactly the same is sent again with the same key, so nobody can change it
   const isFixed = sent !== undefined;
 
@@ -71,6 +72,11 @@ export function StockForm({ rows }: { rows: Row[] }) {
     setRefusal(undefined);
     setWasChecked(false);
   };
+  const { isEnding, tell, askAgain } = useEnding<News[]>(PLACE, (news) => {
+    reset();
+    setNews(news);
+  });
+  const isBusy = isSaving || isEnding;
   // Every chocolate that was sent was removed meanwhile. That a number is right by now says nothing: one box sold in
   // between is enough for that, only the key knows whether the save has arrived
   if (sent && !isBusy && changed.length === 0) reset();
@@ -82,16 +88,10 @@ export function StockForm({ rows }: { rows: Row[] }) {
       return () => setEdits((now) => ({ ...edits, ...now }));
     }
     // The numbers under what was typed may be old, and typing over old ones could count twice. So first the new ones
-    start(async () => {
-      if (!(await hasConnection())) return;
-      start(() => {
-        router.refresh();
-        reset();
-      });
-    });
+    void askAgain(reset);
   };
 
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isBusy || changed.length === 0) return;
     setWasChecked(true);
@@ -102,31 +102,26 @@ export function StockForm({ rows }: { rows: Row[] }) {
     const here = location.pathname;
     const now = sent ?? { key: newKey(), at: Date.now(), edits };
     setSent(now);
-    start(async () => {
-      const answer = await answerOf(saveStock({ key: now.key, rows: typed }));
-      if (!answer.ok) {
-        // After "Back" nobody reads the answer. So it counts as lost, and what was sent waits there
-        const isAway = location.pathname !== here;
-        if (isAway) toast(t('save.open', { name: t('nav.stock') }));
-        const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
-        return start(() => {
-          setRefusal(error);
-          // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
-          if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
-        });
-      }
-      const { data } = answer;
-      forget(PLACE); // after "Back" the page cannot do that itself
-      const other = data.filter(({ id, stock }) => typed.some((row) => row.id === id && row.wanted !== stock));
-      const isGone = ({ id }: Row) => typed.some((row) => row.id === id) && !data.some((row) => row.id === id);
-      const gone = rows.filter(isGone).map(({ name }) => name);
-      if (gone.length > 0) toast(t('stock.removed', { names: listWords(gone, locale) }));
-      else toast(other.length > 0 ? t('stock.look') : t('save.saved'));
-      start(() => {
-        reset();
-        setNews(other);
-      });
-    });
+    setIsSaving(true);
+    const answer = await answerOf(saveStock({ key: now.key, rows: typed }));
+    setIsSaving(false);
+    if (!answer.ok) {
+      // After "Back" nobody reads the answer. So it counts as lost, and what was sent waits there
+      const isAway = location.pathname !== here;
+      if (isAway) toast(t('save.open', { name: t('nav.stock') }));
+      const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
+      setRefusal(error);
+      // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
+      if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
+      return;
+    }
+    const { data } = answer;
+    const other = data.filter(({ id, stock }) => typed.some((row) => row.id === id && row.wanted !== stock));
+    const isGone = ({ id }: Row) => typed.some((row) => row.id === id) && !data.some((row) => row.id === id);
+    const gone = rows.filter(isGone).map(({ name }) => name);
+    if (gone.length > 0) toast(t('stock.removed', { names: listWords(gone, locale) }));
+    else toast(other.length > 0 ? t('stock.look') : t('save.saved'));
+    tell(other);
   };
 
   return (

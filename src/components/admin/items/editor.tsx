@@ -1,12 +1,11 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, useEffect, useRef, useState, useTransition } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { TextLink } from '@/components/ui/link-button';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
 import { changed } from '@/lib/changed';
-import { hasConnection } from '@/lib/connection';
 import { nameIn } from '@/lib/item';
 import { newKey } from '@/lib/key';
 import { goOn } from '@/lib/keyboard';
@@ -17,6 +16,7 @@ import { slugify } from '@/lib/slug';
 import { saveItem } from '@/server/actions/admin/items';
 import type { ItemToEdit } from '@/server/queries/items';
 import { SaveBar } from '../save-bar';
+import { useEnding } from '../use-ending';
 import { atRest, type Change, type Fields, fieldsOf, type PhotoField, read } from './fields';
 import { GroundChoice } from './ground-choice';
 import { Photos } from './photos';
@@ -44,7 +44,7 @@ export function Editor({ item, places }: Props) {
   const [refusal, setRefusal] = useState<Failure>();
   const [gone, setGone] = useState<{ photo: PhotoField; at: number }>();
   const [round, setRound] = useState(0); // "Discard" also ends the uploads
-  const [isSaving, start] = useTransition();
+  const [isSaving, setIsSaving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
 
   // A save without an answer yet. Nobody knows whether it is in the shop, so exactly the same is sent again, with the same
   // key and for the same version, and until then nothing can be changed
@@ -65,7 +65,6 @@ export function Editor({ item, places }: Props) {
   const count = Object.keys(changed(edits, saved)).length;
   const { input, wrong, missing } = read(fields);
   const marked = wasChecked ? wrong : {};
-  const isBusy = isSaving || fields.photos.some(({ upload }) => upload && !upload.lost);
 
   // On a phone "Back" is the usual way out, and no page can ask before it. So what is not saved waits in this tab, until
   // it is saved, discarded or left on purpose. Is there a newer version, only what was sent stays: the shop decides
@@ -96,8 +95,14 @@ export function Editor({ item, places }: Props) {
     setGone(undefined);
     setWasChecked(false);
   };
+  const { isEnding, tell, askAgain } = useEnding<string>(place, (id) => {
+    reset();
+    if (!item) router.replace(`/admin/items/${id}`);
+  });
+  const isWaiting = isSaving || isEnding;
+  const isBusy = isWaiting || fields.photos.some(({ upload }) => upload && !upload.lost);
   // Nothing differs from the shop any more, so what one was told or was waiting for is over
-  if (count === 0 && !isSaving && (refusal || isFixed)) reset();
+  if (count === 0 && !isWaiting && (refusal || isFixed)) reset();
 
   // A change that is taken back is forgotten. Otherwise it would count again as soon as somebody else has saved
   const edit = (before: Partial<Fields>, news: Partial<Fields>) => {
@@ -109,20 +114,13 @@ export function Editor({ item, places }: Props) {
     setEdits((before) => edit(before, news));
   };
   const discard = () => {
-    if (isSaving) return; // too late
+    if (isWaiting) return; // too late
     const empty = () => {
       reset();
       setRound(round + 1);
     };
     if (isFixed) {
-      // First what the shop has. And no way back: under a new key it could count twice
-      start(async () => {
-        if (!(await hasConnection())) return;
-        start(() => {
-          router.refresh();
-          empty();
-        });
-      });
+      void askAgain(empty); // and no way back: under a new key it could count twice
       return;
     }
     empty();
@@ -142,7 +140,7 @@ export function Editor({ item, places }: Props) {
     setGone(undefined);
   };
 
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isBusy || count === 0) return;
     setWasChecked(true);
@@ -152,35 +150,28 @@ export function Editor({ item, places }: Props) {
     const here = location.pathname;
     const now = sent ?? { key: newKey(), version };
     setSent(now);
-    start(async () => {
-      const opened = item && { id: item.id, updatedAt: new Date(now.version) };
-      const answer = await answerOf(saveItem({ ...input, key: now.key, saved: opened, seen: Number(saved.stock) }));
-      if (!answer.ok) {
-        // After "Back" nobody reads the answer. So it counts as lost, and what was sent waits there
-        const isAway = location.pathname !== here;
-        if (isAway) toast(t('admin.save.open', { name: title }));
-        const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
-        return start(() => {
-          // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
-          if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
-          if (error.code !== 'PHOTOS_GONE') return setRefusal(error);
-          // Not in the bar: without these photos nothing may be left to save, and then there is none
-          setRefusal(undefined);
-          toast(t('errors.PHOTOS_GONE', { count: Number(error.details?.count) }));
-          changePhotos((all) => all.filter(({ id }) => !error.field?.split(' ').includes(id)));
-        });
-      }
-      const { id, sold, stock } = answer.data;
-      forget(place); // the page of a new one is gone before it could do that itself
-      const isOther = edits.stock !== undefined && stock !== input.wanted;
-      if (sold > 0) toast(t('admin.stock.corrected', { sold, now: stock }));
-      else toast(isOther ? t('admin.stock.changed', { now: stock }) : t('admin.save.saved'));
-      start(() => {
-        reset();
-        // After "Back" one is somewhere else already
-        if (!item && location.pathname.endsWith('/items/new')) router.replace(`/admin/items/${id}`);
-      });
-    });
+    setIsSaving(true);
+    const opened = item && { id: item.id, updatedAt: new Date(now.version) };
+    const answer = await answerOf(saveItem({ ...input, key: now.key, saved: opened, seen: Number(saved.stock) }));
+    setIsSaving(false);
+    if (!answer.ok) {
+      // After "Back" nobody reads the answer. So it counts as lost, and what was sent waits there
+      const isAway = location.pathname !== here;
+      if (isAway) toast(t('admin.save.open', { name: title }));
+      const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
+      // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
+      if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
+      if (error.code !== 'PHOTOS_GONE') return setRefusal(error);
+      // Not in the bar: without these photos nothing may be left to save, and then there is none
+      setRefusal(undefined);
+      toast(t('errors.PHOTOS_GONE', { count: Number(error.details?.count) }));
+      return changePhotos((all) => all.filter(({ id }) => !error.field?.split(' ').includes(id)));
+    }
+    const { id, sold, stock } = answer.data;
+    const isOther = edits.stock !== undefined && stock !== input.wanted;
+    if (sold > 0) toast(t('admin.stock.corrected', { sold, now: stock }));
+    else toast(isOther ? t('admin.stock.changed', { now: stock }) : t('admin.save.saved'));
+    tell(id);
   };
 
   const title = nameIn(locale, item, t('admin.edit.new'));

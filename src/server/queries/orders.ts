@@ -47,10 +47,3 @@ export async function getPhotosOf({ items }: FullOrder): Promise<Record<string, 
   const photos = await db.productImage.findMany({ where: { key: { in: keys } }, select });
   return Object.fromEntries(photos.map((photo) => [photo.key, photo]));
 }
-
-/** Where a payment stands. OVER: the time ran out without any money. DONE: the page of the order knows the rest. */
-export function paymentStep({ status, events, payments }: FullOrder): 'WAITING' | 'DECLINED' | 'OVER' | 'DONE' {
-  if (status === 'AWAITING_PAYMENT') return payments.at(-1)?.status === 'FAILED' ? 'DECLINED' : 'WAITING';
-  if (status !== 'CANCELLED' || payments.some(({ status }) => status === 'PAID')) return 'DONE';
-  return events.findLast(({ type }) => type === 'STATUS')?.by === 'SYSTEM' ? 'OVER' : 'DONE';
-}

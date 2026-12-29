@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { Allergen, Ground } from '@/generated/prisma/enums';
 import { missingIn } from '@/lib/item';
+import { ID } from '@/lib/key';
 import { PHOTOS_MAX, PRICE_MAX, STAGE_PLACES, STOCK_MAX, TEXT } from '@/lib/limits';
 import { isCoin } from '@/lib/money';
 import { ok, Refusal, settle } from '@/lib/result';
@@ -12,7 +13,7 @@ import type { Database, Db } from '../db';
 import { correct } from '../rules/stock';
 import { isFirst } from './once';
 
-export const itemId = z.string().regex(/^[\w-]{1,50}$/);
+export const itemId = z.string().regex(ID);
 export const stagePlace = z.int().min(1).max(STAGE_PLACES).nullable();
 export const price = z.int().min(0).max(PRICE_MAX).refine(isCoin);
 export const count = z.int().min(0).max(STOCK_MAX);

@@ -214,7 +214,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 **For:** paying without fear. **Main action:** Pay. **IDs:** `FR-PAY-02` to `06`.
 
 1. "Demonstration. No real payment is made."
-2. "Pay by card". "Order 1042. Your chocolates are held for you until 2:32 pm."
+2. "Pay by card". "Order 481042. Your chocolates are held for you until 2:32 pm."
 3. Card number, expiry, security code, name on the card. **All four are already filled in** (4242 4242 4242 4242, 12 / 30, 123, the name from the order).
 4. "Pay in cash instead".
 5. Total and **Pay**, on phones in the bar.
@@ -233,7 +233,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 ### 3.7 Order · `/orders/[token]`
 **For:** relief, then knowing what happens. **Main action:** "Tell me when it leaves". **IDs:** `FR-ORD-01` to `08`, `FR-NTF-02`, `05`.
 
-Stage with the first chocolate of the order. On the slab: "Order 1042" · "Thank you, Sara" (the first time) or the current state in words · the expected time · the four steps as thin lines (Received, Being prepared, On the way, Delivered) · **Tell me when it leaves**. For a pickup: "You can pick it up tomorrow between 4 pm and 7 pm" · Received, Being prepared, Ready for you, Picked up · **Tell me when it is ready**.
+Stage with the first chocolate of the order. On the slab: "Order 481042" · "Thank you, Sara" (the first time) or the current state in words · the expected time · the four steps as thin lines (Received, Being prepared, On the way, Delivered) · **Tell me when it leaves**. For a pickup: "You can pick it up tomorrow between 4 pm and 7 pm" · Received, Being prepared, Ready for you, Picked up · **Tell me when it is ready**.
 
 On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with name and address of the chosen branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
 
@@ -397,15 +397,15 @@ When they are sent: [ARCHITECTURE 12](ARCHITECTURE.md#12-notifications). Texts: 
 
 | Message | Subject, English | Subject, Arabic | Button |
 |---|---|---|---|
-| Received | We have your order 1042 | استلمنا طلبك رقم 1042 | See your order |
-| On the way | Your order 1042 is on its way | طلبك رقم 1042 في الطريق إليك | See your order |
-| Ready, for a pickup | Your order 1042 is ready | طلبك رقم 1042 جاهز للاستلام | See your order |
-| Delivered | Your order 1042 was delivered | تم توصيل طلبك رقم 1042 | Order it again |
-| Picked up | Your order 1042 was picked up | تم استلام طلبك رقم 1042 | Order it again |
-| Cancelled | Your order 1042 was cancelled | أُلغي طلبك رقم 1042 | See your order |
-| Time changed | Your order 1042 has a new time | موعد جديد لطلبك رقم 1042 | See your order |
-| Team: new order | New order 1042, tomorrow between 4 pm and 7 pm, 353 AED | طلب جديد رقم 1042، غدًا بين 4 م و7 م، 353 درهم | Open the order |
-| Team: new pickup | New order 1042 for pickup, tomorrow between 4 pm and 7 pm, 323 AED | طلب استلام جديد رقم 1042، غدًا بين 4 م و7 م، 323 درهم | Open the order |
+| Received | We have your order 481042 | استلمنا طلبك رقم 481042 | See your order |
+| On the way | Your order 481042 is on its way | طلبك رقم 481042 في الطريق إليك | See your order |
+| Ready, for a pickup | Your order 481042 is ready | طلبك رقم 481042 جاهز للاستلام | See your order |
+| Delivered | Your order 481042 was delivered | تم توصيل طلبك رقم 481042 | Order it again |
+| Picked up | Your order 481042 was picked up | تم استلام طلبك رقم 481042 | Order it again |
+| Cancelled | Your order 481042 was cancelled | أُلغي طلبك رقم 481042 | See your order |
+| Time changed | Your order 481042 has a new time | موعد جديد لطلبك رقم 481042 | See your order |
+| Team: new order | New order 481042, tomorrow between 4 pm and 7 pm, 353 AED | طلب جديد رقم 481042، غدًا بين 4 م و7 م، 353 درهم | Open the order |
+| Team: new pickup | New order 481042 for pickup, tomorrow between 4 pm and 7 pm, 323 AED | طلب استلام جديد رقم 481042، غدًا بين 4 م و7 م، 323 درهم | Open the order |
 | Team: invitation | You are now part of the LAYL team | أهلًا بك في فريق ليل | Choose a password |
 | Team: password | Choose a new password | اختر كلمة مرور جديدة | Choose a password |
 
@@ -439,7 +439,7 @@ One thing has one name, everywhere.
 | Discount code | رمز الخصم | Coupon, Promo, Voucher |
 | Cash on delivery, Cash at the branch, Card | نقدًا عند الاستلام، نقدًا في الفرع، بطاقة | COD |
 | Mobile | رقم الهاتف المتحرك | Phone number |
-| Order 1042 | طلب رقم 1042 | #1042 |
+| Order 481042 | طلب رقم 481042 | #481042 |
 | Received, Being prepared, On the way, Delivered, Cancelled | استلمنا الطلب، قيد التحضير، في الطريق إليك، تم التوصيل، ملغى | Processing, Shipped |
 | Ready for you, Picked up | جاهز للاستلام، تم الاستلام | Collected |
 | Waiting for payment | بانتظار الدفع | Pending |

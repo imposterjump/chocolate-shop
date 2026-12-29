@@ -1,4 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
+import { nameIn } from '@/lib/item';
 import { mapLink } from '@/lib/map';
 import { showPhone } from '@/lib/phone';
 import type { FullOrder } from '@/server/queries/orders';
@@ -14,10 +15,7 @@ export function Goal({ order, hasMap }: { order: FullOrder; hasMap?: boolean }) 
     </bdi>
   );
   const place = branch
-    ? {
-        name: locale === 'ar' ? branch.nameAr : branch.nameEn,
-        line: locale === 'ar' ? branch.addressAr : branch.addressEn,
-      }
+    ? { name: nameIn(locale, branch, ''), line: locale === 'ar' ? branch.addressAr : branch.addressEn }
     : null;
   return (
     <>

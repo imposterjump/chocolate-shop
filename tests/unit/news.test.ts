@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { OrderStatus } from '@/generated/prisma/enums';
 import { wordFor } from '@/lib/status';
-import { newsOf } from '@/server/rules/news';
+import { newsOf, paymentStep } from '@/server/rules/news';
 
 const NOW = new Date('2026-12-28T10:00:00Z');
 const minutes = (n: number) => new Date(+NOW + n * 60_000);
@@ -69,4 +69,12 @@ test('a pickup has other words for two steps', () => {
   expect(wordFor('DELIVERED', true)).toBe('PICKED_UP');
   expect(wordFor('PREPARING', true)).toBe('PREPARING');
   expect(wordFor('OUT_FOR_DELIVERY', false)).toBe('OUT_FOR_DELIVERY');
+});
+
+test('money that came too late and was given back is no payment that never came', () => {
+  const over = { events: [by('CUSTOMER', 60), by('SYSTEM', 1)] };
+  expect(paymentStep(order('CANCELLED', over))).toBe('OVER');
+  for (const status of ['PAID', 'REFUNDED'] as const) {
+    expect(paymentStep(order('CANCELLED', { ...over, payments: [{ status }] }))).toBe('DONE');
+  }
 });

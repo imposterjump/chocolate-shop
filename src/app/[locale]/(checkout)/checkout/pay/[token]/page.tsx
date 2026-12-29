@@ -9,8 +9,9 @@ import { clientTexts } from '@/i18n/client-texts';
 import { redirect } from '@/i18n/navigation';
 import { dubaiMinute, showClock } from '@/lib/dates';
 import { isDemo } from '@/server/payments/provider';
-import { getOrderByToken, paymentStep } from '@/server/queries/orders';
+import { getOrderByToken } from '@/server/queries/orders';
 import { getShopName } from '@/server/queries/settings';
+import { paymentStep } from '@/server/rules/news';
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, shop] = await Promise.all([getTranslations('checkout.pay'), getShopName()]);

@@ -139,12 +139,12 @@ src/
     start.ts                  checks the environment, starts the minute timer
     rules/                    pure functions: totals, times, codes, status, news, stock, shop. No database, no clock
     queries/                  read-only database functions, one file per area
-    services/                 change things: quote, orders, payments, stock, items, once (a save that comes twice), photos, codes, customers, settings, team, limits
+    services/                 change things: quote, orders, places, status, payments, stock, items, once (a save that comes twice), photos, codes, customers, settings, team, limits, cleanup
     actions/                  Server Actions of the shop: cart, checkout, payment, order, account
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, words, status, contents, text, plaque, item, slug, csv, map, photo, env, key, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, times, when, words, status, contents, text, plaque, item, slug, csv, map, photo, env, key, keyboard, changed, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, checkout, order-schema, code, settings, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -176,7 +176,7 @@ flowchart LR
 ```ts
 // server/actions/wire.ts   (no 'use server' here: it is a helper)
 teamAction(name, role: 'staff' | 'owner', schema, (input, { user, now }) => Promise<Result<T>>)   // wrong role: NOT_ALLOWED, before anything is read. The name is for the log
-shopAction(name, schema, (input, { now }) => Promise<Result<T>>)                             // open to everybody. P3A-06 adds the address of the caller, P4A-01 the customer
+shopAction(name, schema, (input, { now }) => Promise<Result<T>>)                             // open to everybody. Who calls is asked by the actions that count it: `addressOfVisitor()`
 // server/actions/admin/stock.ts
 'use server';
 export const saveStock = teamAction('saveStock', 'staff', StockInput, (input, { now }) => adjustStock(db, input, now));
@@ -287,7 +287,7 @@ type Totals = { itemCount: number; subtotalFils: number; discountFils: number; d
 type QuoteLine = CartLine & {
   slug: string; name: Text; photo: PhotoInfo | null; ground: Ground;
   extraNames: { extraId: string; name: Text; priceFils: number }[];
-  unitFils: number; lineFils: number; left: number;                        // unitFils: price plus extras. left: what is there for this line, see 7.2
+  unitFils: number; lineFils: number; left: number;                        // unitFils: price plus extras. left: what is there for this line, see 7.2, at most 50
 };
 type Problem = { lineId: string } & (
   | { code: 'OUT_OF_STOCK'; left: number }                                 // these two block the order
@@ -457,8 +457,8 @@ sequenceDiagram
   A-)B: email and push, after the response
 ```
 
-1. **Same key, same answer.** If an order with this `idempotencyKey` exists, that is the answer (`findByKey`). The action asks this directly after validating, **before the limits**, so that a retry is never refused as "too many". A double click, a retry or a lost connection can never create two orders. If two requests race, the unique index stops the second (Prisma error `P2002`); catch that error outside the transaction and return the first order.
-   - **The browser** makes the key at the first press and keeps it as `order key`, together with what was sent ([section 15](#15-security)). **It keeps the key** after `UNKNOWN` and `RATE_LIMITED`: the order may exist. `UNKNOWN` is also what `answerOf` in `lib/result.ts` says when the connection is lost or silent for 15 seconds. The pages of the shop speak at that moment. The editor and the stock page wait inside a transition, so their message only appears once the browser has given up the request. It sends the same key again, also after a reload. **It throws the key away** after success and after every other refusal. `crypto.randomUUID` is missing on plain `http` addresses other than localhost: use `crypto.getRandomValues`.
+1. **Same key, same answer.** If an order with this `idempotencyKey` exists, that is the answer (`findByKey`). The action asks this directly after validating, **before the limits**, so that a retry is never refused as "too many". A double click, a retry or a lost connection can never create two orders. If two requests race, the unique index stops the second (Prisma error `P2002`); catch that error outside the transaction and return the first order. No order with this key, then the number that was drawn belongs to another one (`BR-23`): nothing of that try is left, and it begins again, five times at most.
+   - **The browser** makes the key at the first press and keeps it as `order key`, together with what was sent ([section 15](#15-security)). **It keeps the key** after `UNKNOWN` and `RATE_LIMITED`: the order may exist. `UNKNOWN` is also what `answerOf` in `lib/result.ts` says when the connection is lost or silent for 15 seconds. Every page speaks at that moment, so no message about it stands in a transition: React would hold it back until the browser gives up the request. **Next.js sends one action after the other, and a refresh waits in the same row.** While one hangs, everything after it waits too, only going to a page does not: "Discard" in the admin goes to its own page once more (`use-ending.ts`). It sends the same key again, also after a reload. **It throws the key away** after success and after every other refusal. `crypto.randomUUID` is missing on plain `http` addresses other than localhost: use `crypto.getRandomValues`.
    - **Something else goes with the same key**, because the customer has changed it after a lost answer: the first order may be there or not, and nobody but the shop knows. So the key stays the same, which makes one order at most, and the answer says `isOld` when the order was there before. Then the browser does not follow it: it says that an earlier order has arrived, with a link, drops the key, and leaves the cart alone. Ordering this one too is the next press, and their decision.
    - **Before `placeOrder` returns any refusal, it looks for the key.** The first of two equal requests may have taken the last box, and the second must not tell the same person that it is sold out. The checkout keeps to it as well: after a reload without an answer their own box may look sold out, so a blocked line does not stop the press, and the shop says what is there.
 2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`) or the chosen branch is (`PICKUP_CLOSED`), the time can be chosen (`checkTime`) and still has the hours that the customer has read (`timeSeen`, otherwise `SLOT_UNAVAILABLE`), for a delivery the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash with something to collect).
@@ -517,7 +517,8 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 **Stock.** An order may arrive while someone is typing. The page sends, for each changed row, the number it showed (`seen`) and the number typed (`wanted`), and the server applies the difference, in one transaction: lock the rows (`SELECT id, stock FROM "Product" WHERE id IN (...) ORDER BY id FOR NO KEY UPDATE`), calculate `max(0, stock + wanted - seen)`, never above 9,999, write. If 10 was shown, 30 was typed and 2 were sold meanwhile, the result is 28, not 30. The answer carries the new number and `sold = max(0, seen - stock before)`, and the row says what happened.
 
 - **No answer came:** nobody knows whether it was saved. What was typed stays, and the next try carries the same key as the first. The key is written in the same transaction as the numbers (a row of `RateLimitBucket`, `stock <key>` or `item <key>`, kept for 30 days, `services/once.ts`). If it is there already, nothing changes and the answer has the current numbers. So no difference counts twice and none is lost, whatever was sold in between. What was sent stays in `sessionStorage` from pressing "Save" until its answer, so a reload and "Back" cannot forget it either: the page then opens with it, fixed, under its old key. After a day it is dropped, the key lives longer. After "Discard" and "Back" the page reads the numbers again, because the browser would show the old ones from memory. Nothing is repeated by itself.
-- **The answer comes after "Back":** React holds the next page until then, but nobody reads the bar any more. "Saved" is said on the next page, everything else as `admin.save.open`. The page itself treats it as an answer that was lost.
+- **The answer comes after "Back":** one is on the next page already, and nobody reads the bar any more. "Saved" is said there, everything else as `admin.save.open`. The page itself treats it as an answer that was lost. After "Forward" the page is a new one that never heard the answer: so "Saved" is also sent as an event, and whichever form is on the screen empties itself (`use-ending.ts`, the same for all forms).
+- **"Discard" while the save still hangs** does not wait for it, but asks the shop first. A save that arrived only after that, with the same number typed once more in between, would count twice. A transaction ends after 15 seconds at most, so somebody would have to do all of that within these seconds. Left as it is.
 
 **The item editor** saves the stock the same way, and when no answer came it does the same: the same key and the same version, and nothing can be changed until the answer is there. The version matters: if a colleague saves in between, the second try must be refused like the first, although the page knows the newer version by now. A new item keeps the key as its id, so that the second try can open it. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; the page then holds the newer version below what was typed, and "Save anyway" sends its time. So only the fields one has touched replace what the other person saved. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
 
@@ -802,9 +803,9 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 |---|---|
 | Changed prices, totals or times in the browser | The server calculates everything again, the 24 hours with its own clock (7.4) |
 | Someone opens admin pages or calls admin actions | `requireRole` in every page and action, tested for every role |
-| Guessing order links | 128-bit random token. Tracking by number needs the matching email too |
+| Guessing order links | 128-bit random token. Tracking by number needs the matching email too, and the numbers are drawn, not counted (`BR-23`) |
 | Password guessing | Rate limits in the database, at least 12 characters, sessions end when the password changes |
-| Code guessing, order spam | Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
+| Code guessing, order spam | Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. Per email 10 searches, per order 20 tries to pay in the demonstration. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
 | Harmful uploads | Decoded and re-encoded, own file names, served with the right type and `nosniff` |
 | Injected scripts | React escapes output. Content-Security-Policy with a nonce. No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
 | Formula injection in exports | Cells starting with `= + - @` get a leading apostrophe |

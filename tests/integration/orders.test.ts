@@ -125,11 +125,27 @@ test('T16: a pickup has a branch instead of an address, and no fee, with one ite
   expect(await refusal([line(box)], { to: PICKUP })).toEqual({ code: 'PICKUP_CLOSED' });
 });
 
-test('order numbers begin at 1001 and go up', async () => {
+test('order numbers have six digits, and none gives away the next', async () => {
   const box = await givenItem(100);
-  const [first, second] = [await placed([line(box)]), await placed([line(box)])];
-  expect(first.number).toBeGreaterThan(1000);
-  expect(second.number).toBeGreaterThan(first.number);
+  const numbers: number[] = [];
+  for (let n = 0; n < 3; n++) numbers.push((await placed([line(box)])).number);
+  for (const number of numbers) expect(String(number)).toMatch(/^[1-9]\d{5}$/);
+  const steps = numbers.slice(1).map((number, n) => Math.abs(number - (numbers[n] ?? 0)));
+  expect(Math.max(...steps)).toBeGreaterThan(100);
+});
+
+test('a number that is taken already is drawn again, and nothing is sold twice', async () => {
+  const box = await givenItem(100, { stock: 10 });
+  const { number } = await placed([line(box)]);
+  await db.$executeRawUnsafe(`CREATE SEQUENCE test_numbers START ${number}`);
+  await db.$executeRaw`ALTER TABLE "Order" ALTER COLUMN number SET DEFAULT nextval('test_numbers')`;
+  try {
+    expect(await placed([line(box)])).toMatchObject({ number: number + 1 });
+    expect(await stockOf(box)).toBe(8);
+  } finally {
+    await db.$executeRaw`ALTER TABLE "Order" ALTER COLUMN number SET DEFAULT random(100000, 999999)`;
+    await db.$executeRaw`DROP SEQUENCE test_numbers`;
+  }
 });
 
 test('an order by card waits 30 minutes for its payment, and holds its boxes', async () => {

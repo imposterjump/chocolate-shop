@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomBytes } from 'node:crypto';
+import { Prisma } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/routing';
 import { MAX_OPEN_CASH_ORDERS, PAYMENT_MINUTES } from '@/lib/limits';
 import { isUaeMobile } from '@/lib/phone';
@@ -28,14 +29,18 @@ export async function findByKey(db: Db, key: string): Promise<Placed | null> {
  * ARCHITECTURE 7.4. Email, push and the payment page follow afterwards, in the action.
  */
 export async function placeOrder(db: Database, input: PlaceOrderInput, context: Context): Promise<Result<Placed>> {
-  try {
-    return ok(await place(db, input, context));
-  } catch (error) {
-    // The same request came before, or twice at once. Then the first one took the last box, or its key stopped this one
-    const first = await findByKey(db, input.key);
-    if (first) return ok(first);
-    if (error instanceof Refusal) return fail(error.failure);
-    throw error;
+  for (let tries = 1; ; tries++) {
+    try {
+      return ok(await place(db, input, context));
+    } catch (error) {
+      // The same request came before, or twice at once. Then the first one took the last box, or its key stopped this one
+      const first = await findByKey(db, input.key);
+      if (first) return ok(first);
+      if (error instanceof Refusal) return fail(error.failure);
+      // The number it drew belongs to another order (BR-23). Nothing of this try is left, so it begins again
+      const isTaken = error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+      if (!isTaken || tries === 5) throw error;
+    }
   }
 }
 

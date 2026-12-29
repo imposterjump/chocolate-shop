@@ -5,7 +5,8 @@ import { Token } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
 import { db } from '../db';
 import { isDemo } from '../payments/provider';
-import { getOrderByToken, paymentStep } from '../queries/orders';
+import { getOrderByToken } from '../queries/orders';
+import { paymentStep } from '../rules/news';
 import { openPayment, recordPayment, switchToCash } from '../services/payments';
 import { shopAction } from './wire';
 

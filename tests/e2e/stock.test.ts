@@ -1,5 +1,6 @@
 import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
+import { goSilent, waitInVain } from './silence';
 import { stateOf } from './team';
 
 test.use({ storageState: stateOf('staff') }); // the stock belongs to the whole team
@@ -337,4 +338,20 @@ test('a chocolate that was removed meanwhile is named, the others are saved', as
   await says(page, `Removed meanwhile: ${rose.name}`);
   await expect(rose.field).toHaveCount(0);
   expect([await rose.now(), await evening.now()]).toEqual([10, 6]);
+});
+
+test('the save hangs: the page says so, and "Discard" does not wait for it', async ({ page }) => {
+  await goSilent(page);
+  const [rose] = (await open(page, 14)) as [Row];
+  await rose.field.fill('30');
+  await save(page);
+  await waitInVain(page, async () => (await rose.now()) === 30);
+  await rose.set({ stock: 28 }); // two are sold meanwhile
+  await bar(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(bar(page)).toHaveCount(0);
+  await expect(rose.field).toHaveValue('28');
+  await rose.more.click();
+  await save(page);
+  await says(page, 'Saved');
+  expect(await rose.now()).toBe(29);
 });

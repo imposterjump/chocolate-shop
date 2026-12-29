@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
+import { goSilent, waitInVain } from './silence';
 import { stateOf } from './team';
 
 test.use({ storageState: stateOf('owner') });
@@ -165,6 +166,21 @@ test('no answer, but it was saved: "Save" says so, and "Discard" shows what the 
   expect(await now()).toMatchObject({ priceFils: 17300 });
 });
 
+test('the save hangs: the page says so, and "Discard" does not wait for it', async ({ page }) => {
+  await goSilent(page);
+  const { now } = await open(page);
+  await field(page, 'Price').fill('171');
+  await save(page);
+  await waitInVain(page, async () => (await now()).priceFils === 17_100);
+  await bar(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(bar(page)).toHaveCount(0);
+  await expect(field(page, 'Price')).toHaveValue('171');
+  await field(page, 'Price').fill('172');
+  await save(page);
+  await says(page, 'Saved');
+  expect((await now()).priceFils).toBe(17_200);
+});
+
 test('no answer, it was saved, and two were sold before the next try: they stay sold', async ({ page }) => {
   const { id, now } = await open(page);
   await field(page, 'In stock').fill('30');
@@ -201,9 +217,8 @@ test('"Back" and "Forward" while it is being saved: it counts once', async ({ pa
   await expect(page).toHaveURL('/en/admin/items');
   await page.goForward();
   await expect(field(page, 'In stock')).toHaveValue('30');
+  await expect(bar(page)).toContainText('No clear answer came'); // this page is a new one and knows nothing yet
   answer?.();
-  await page.waitForTimeout(700); // the page is read again
-  if (await bar(page).count()) await save(page);
   await expect(bar(page)).toHaveCount(0);
   await expect(field(page, 'In stock')).toHaveValue('30');
   expect(await now()).toMatchObject({ stock: 30 });

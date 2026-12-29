@@ -48,7 +48,7 @@ const {
     items: { some: { extras: { some: { text: { not: null } } } } },
   },
   include: { items: { include: { extras: true } } },
-  orderBy: { number: 'asc' },
+  orderBy: { placedAt: 'asc' },
 });
 const copies = items.map(({ id: _, orderId: __, extras, ...item }) => ({
   ...item,

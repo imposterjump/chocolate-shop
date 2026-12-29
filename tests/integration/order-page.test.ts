@@ -172,6 +172,15 @@ test('nobody tries number after number for one email, or email after email from 
   expect(await ask()).toEqual({ ok: true, data: token });
 });
 
+test('the number and the id of an order open nothing, only its secret does', async () => {
+  const { id, number, token } = await givenOrder([line(box)]);
+  for (const guess of [id, String(number)]) {
+    expect(await getOrderByToken(guess, NOW)).toBeNull();
+    expect(await cancelOrder({ token: guess })).toEqual({ ok: false, error: { code: 'NOT_FOUND' } });
+  }
+  expect(await getOrderByToken(token, NOW)).toMatchObject({ id, status: 'NEW' });
+});
+
 test('an address that nobody was given finds nothing', async () => {
   for (const token of ['nobody', '', 'x\u0000', `${'a'.repeat(101)}`]) {
     expect(await getOrderByToken(token, new Date())).toBeNull();

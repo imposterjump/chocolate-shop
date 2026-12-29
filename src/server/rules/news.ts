@@ -27,3 +27,12 @@ export function newsOf(order: Facts, now: Date) {
   const isJustPlaced = status === 'NEW' && last && last.by !== 'TEAM' && +now - +last.createdAt < THANKS_FOR;
   return isJustPlaced ? 'thanks' : 'arrives';
 }
+
+/** Where a payment stands. OVER: the time ran out without any money. DONE: the page of the order knows the rest. */
+export function paymentStep(order: Facts): 'WAITING' | 'DECLINED' | 'OVER' | 'DONE' {
+  const { status, events, payments } = order;
+  if (status === 'AWAITING_PAYMENT') return payments.at(-1)?.status === 'FAILED' ? 'DECLINED' : 'WAITING';
+  if (status !== 'CANCELLED' || payments.some(({ status }) => status === 'PAID' || status === 'REFUNDED'))
+    return 'DONE';
+  return events.findLast(({ type }) => type === 'STATUS')?.by === 'SYSTEM' ? 'OVER' : 'DONE';
+}

@@ -126,7 +126,7 @@ function quoteLine(line: CartLine, item: Item, allExtras: Extra[], there: number
     })),
     unitFils,
     lineFils: left > 0 ? line.quantity * unitFils : 0,
-    left,
+    left: Math.min(left, MAX_QUANTITY), // how many there really are is nobody's business
   };
   return { line: answer, problems };
 }

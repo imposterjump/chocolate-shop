@@ -43,7 +43,7 @@ const main = (page: Page) => page.getByRole('main');
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
-const orders = () => db.order.findMany({ where: { contactEmail: email }, orderBy: { number: 'asc' } });
+const orders = () => db.order.findMany({ where: { contactEmail: email }, orderBy: { placedAt: 'asc' } });
 const stock = () =>
   Promise.all(boxes.map(async ({ id }) => (await db.product.findUniqueOrThrow({ where: { id } })).stock));
 

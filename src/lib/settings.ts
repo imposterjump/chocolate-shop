@@ -4,6 +4,7 @@ import { Emirate, Locale } from '@/generated/prisma/enums';
 import { dayFromDb, dubaiDay, readClock, typeClock } from './dates';
 import { latinDigits } from './digits';
 import { readCount, readPrice } from './item';
+import { ID } from './key';
 import * as limits from './limits';
 import { TEXT } from './limits';
 import { showMoney } from './money';
@@ -48,7 +49,7 @@ const typed = <T>(read: (text: string) => T | null, error: Advice) =>
 const orNone = <T>(read: (text: string) => T | null, error: Advice) =>
   typed((text) => (text.trim() ? read(text) : ''), error).transform((value) => (value === '' ? null : value));
 
-const id = z.string().regex(/^[\w-]{1,50}$/); // of a new row too: whoever sends it twice, because no answer came, has it once
+const id = z.string().regex(ID); // of a new row too: whoever sends it twice, because no answer came, has it once
 const needed = (max: number) => text(max).refine((typed) => typed !== '', say('needed'));
 const ahead = typed((text) => readCount(text, 0, limits.HOURS_AHEAD_MAX), 'ahead');
 const clock = typed(readClock, 'clock');

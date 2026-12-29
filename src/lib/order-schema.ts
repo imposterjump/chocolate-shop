@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Emirate } from '@/generated/prisma/enums';
 import type { Draft } from './checkout';
 import { latinDigits } from './digits';
+import { ID } from './key';
 import { TEXT } from './limits';
 import { isUaeMobile, readPhone } from './phone';
 import { text } from './text';
@@ -42,7 +43,7 @@ const Address = z.strictObject({
 
 // Strict, all three: an order with a recipient whose mobile is wrong must not become one without a recipient
 const Pickup = z.object({
-  to: z.strictObject({ branchId: z.string(say('branch')).regex(/^[\w-]{1,50}$/, say('branch')) }),
+  to: z.strictObject({ branchId: z.string(say('branch')).regex(ID, say('branch')) }),
   contact: Buyer,
 });
 const Delivery = z.object({ to: Address, contact: Buyer.extend({ phone: mobile }) });
@@ -57,7 +58,7 @@ const Gift = z.object({
 /** The secret in the link of an order. Whoever has it has ordered. */
 export const Token = z.object({ token: z.string().regex(/^[\w-]{1,100}$/) });
 
-/** What belongs to an order and only its customer knows: "Order 1042", «١٠٤٢», and the email. */
+/** What belongs to an order and only its customer knows: "Order 481042", «٤٨١٠٤٢», and the email. */
 export const Finding = z.object({
   number: text(40)
     .transform((typed) => Number(latinDigits(typed).replace(/\D/g, '')))

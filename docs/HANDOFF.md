@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, at the end of Phase 2.*
+*Last update: 2026-12-30, at the end of Phase 3.*
 
 ---
 
@@ -12,7 +12,8 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29. Not tested by hand:** all automated tests are green and the reviewer did both rounds, but the client has not tried it yet. All rules without a screen (2A) · all pages of the shop up to the cart (2B). The welcome slab and the cart come with Phase 3 · the admin for chocolates, photos and stock (2C) |
+| **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29. Not tested by hand:** all automated tests are green and the reviewer did both rounds, but the client has not tried it yet. All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
+| **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. **Not tested by hand.** Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). **The team cannot see orders yet**, the order desk comes with P4B-01. Open: P3A-03, the proof with many buyers at once, needs Docker |
 
 **To look at:** `npm run dev`, then
 
@@ -26,7 +27,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 | `/en/style` | Every finished part of the design in every state. Development only |
 | `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 3 shop and admin have 35 of 40, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)). Both are scored again with their next pages |
 
-**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Chocolates: the list and the page of each one with its photos. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. The other pages of the admin come with Phases 3 to 5 and are missing in the sidebar until then.
+**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Chocolates: the list and the page of each one with its photos. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. The other pages of the admin come with Phases 4 and 5 and are missing in the sidebar until then.
 
 | | |
 |---|---|
@@ -43,12 +44,14 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 3, next is [P3-03](phases/3-ordering.md), the end of the phase.** Everything is built and looked at. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. **The client said on 2026-12-29 how it goes on: two rounds of review over Phase 3, commit, then Phase 4 without waiting at gate 3.** The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 4, next is [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in).** The client said on 2026-12-29 that it begins without waiting at gate 3. The code of 4A is prepared outside the project and comes in task by task, each with its tests, its review and its commit. **Gate 4 waits for the client again.** Of Phase 3 one thing is open: P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
-**Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
+**Phases 2 and 3 are still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 
 1. As a customer: look around, find a gift for tomorrow, type a name.
 2. As the owner: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
+3. As a customer: the walk of [gate 3](phases/3-ordering.md#gate-3), and one order against the clock, 90 seconds are the goal.
+4. As the owner: pause the shop, make a code, change a branch.
 
 How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--real-phones).
 
@@ -129,7 +132,8 @@ Those for Phase 3 were answered on 2026-12-29, see "Decided" above. None of the 
 | 1 | Names and addresses of the real branches, in both languages | Three invented ones until then | Phase 7 |
 | 2 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
 | 3 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
-| 4 | Where will the shop run? For the form of the payment gateway we suggested a server at Microsoft Azure in Dubai, nobody has confirmed it | That one | Phase 7, better now: the gateway wants its address |
+| 4 | What must somebody say who picks up an order? Now the number is enough | Number **and** name. The number cannot be guessed any more, but it can be overheard | P4B-02 |
+| 5 | Where will the shop run? For the form of the payment gateway we suggested a server at Microsoft Azure in Dubai, nobody has confirmed it | That one | Phase 7, better now: the gateway wants its address |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 
