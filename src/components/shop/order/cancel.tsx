@@ -5,18 +5,12 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { focusOn } from '@/components/ui/focus-on-change';
 import { TextLink } from '@/components/ui/link-button';
+import { type LoadedDialog, loadDialog } from '@/components/ui/load-dialog';
 import { PhoneLink } from '@/components/ui/phone-link';
 import { useRouter } from '@/i18n/navigation';
 import { hasConnection } from '@/lib/connection';
 import { answerOf, type ErrorCode } from '@/lib/result';
 import { cancelOrder } from '@/server/actions/order';
-
-/** Only for whoever wants to cancel. Without a connection there is no dialog, and the line at the top says why. */
-const load = () =>
-  import('@/components/ui/dialog').then(
-    ({ Dialog }) => Dialog,
-    () => undefined,
-  );
 
 type Props = {
   token: string;
@@ -30,12 +24,12 @@ type Props = {
 export function Cancel({ token, isPossible, isPaid, phone }: Props) {
   const t = useTranslations();
   const { refresh } = useRouter();
-  const [Dialog, setDialog] = useState<Awaited<ReturnType<typeof load>>>();
+  const [Dialog, setDialog] = useState<LoadedDialog>();
   const [isBusy, setIsBusy] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   const [error, setError] = useState<ErrorCode>();
   const open = async () => {
     setError(undefined);
-    const loaded = await load();
+    const loaded = await loadDialog();
     setDialog(() => loaded);
   };
   const cancel = async () => {

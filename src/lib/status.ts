@@ -4,8 +4,12 @@ import type { OrderStatus } from '@/generated/prisma/enums';
 export const STEPS = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const satisfies OrderStatus[];
 /** -1: it waits for its payment, or was cancelled. */
 export const stepOf = (status: OrderStatus) => (STEPS as readonly OrderStatus[]).indexOf(status);
+const OPEN: OrderStatus[] = ['AWAITING_PAYMENT', 'NEW', 'PREPARING', 'OUT_FOR_DELIVERY'];
+const OVER: OrderStatus[] = ['DELIVERED', 'CANCELLED'];
 /** Nothing more happens to it by itself. */
-export const isOver = (status: OrderStatus) => status === 'DELIVERED' || status === 'CANCELLED';
+export const isOver = (status: OrderStatus) => OVER.includes(status);
+/** The same for a question to the database. By name, never "not over": only then it finds the few open ones by its index. */
+export const whereOver = (isOver: boolean) => ({ in: isOver ? OVER : OPEN });
 
 const PICKUP = { OUT_FOR_DELIVERY: 'READY', DELIVERED: 'PICKED_UP' } as const;
 

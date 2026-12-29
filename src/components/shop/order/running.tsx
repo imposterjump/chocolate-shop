@@ -2,17 +2,11 @@ import { getTranslations } from 'next-intl/server';
 import { LinkButton } from '@/components/ui/link-button';
 import { wordFor } from '@/lib/status';
 import type { FullOrder } from '@/server/queries/orders';
-import { newsOf } from '@/server/rules/news';
-import { newsWords } from './news-words';
+import { shortNews } from './news-words';
 
 /** On the landing page: how the order stands that comes next, in front of the boxes that take turns (FR-HOM-01). */
 export async function Running({ order }: { order: FullOrder }) {
-  const now = new Date();
-  const news = newsOf(order, now);
-  const [t, words] = await Promise.all([
-    getTranslations(),
-    newsWords(order, news === 'thanks' ? 'arrives' : news, now), // they were thanked on the page of the order
-  ]);
+  const [t, words] = await Promise.all([getTranslations(), shortNews(order, new Date())]);
   return (
     <div className="slab slab-side">
       <p>{t('order.number', { number: order.number })}</p>

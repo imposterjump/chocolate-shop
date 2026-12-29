@@ -21,6 +21,15 @@ export type User = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
 export const may = (user: User | null, role: Team): user is User =>
   user?.role === 'owner' || (role === 'staff' && user?.role === 'staff');
 
+export const isCustomer = (user: User | null): user is User => user?.role === 'customer';
+
+/** The first line of the account page. The team has none, its place is the admin. */
+export async function requireCustomer() {
+  const user = await currentUser();
+  if (isCustomer(user)) return user;
+  return redirect({ href: user ? '/admin' : '/sign-in?next=/account', locale: await getLocale() });
+}
+
 /**
  * The first line of every page of the admin. The layout around a page is not enough: it does not run again when somebody
  * goes from page to page, and a page is sent even when its layout refuses.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Emirate } from '@/generated/prisma/enums';
+import { Emirate, Locale } from '@/generated/prisma/enums';
 import type { Draft } from './checkout';
 import { latinDigits } from './digits';
 import { ID } from './key';
@@ -53,6 +53,18 @@ const Gift = z.object({
   contact: Buyer.extend({
     recipient: z.strictObject({ name: filled(TEXT.name, 'otherName'), phone: mobile }),
   }),
+});
+
+/** What somebody can change in their account. Without a number they type it at the next order. */
+export const Me = z.strictObject({
+  name: filled(TEXT.name, 'name'),
+  phone: text(40).pipe(
+    z
+      .literal('')
+      .transform(() => null)
+      .or(phone),
+  ),
+  locale: z.enum(Locale),
 });
 
 /** The secret in the link of an order. Whoever has it has ordered. */

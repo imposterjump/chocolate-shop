@@ -7,7 +7,7 @@ import { isOver } from '@/lib/status';
 import { db } from '../db';
 import { expireUnpaidOrders } from '../services/payments';
 
-const everything = {
+export const everything = {
   // As they stood in the cart: their ids are made one after the other
   items: {
     orderBy: { id: 'asc' },
@@ -41,7 +41,7 @@ export async function getRunningOrder(token: string, now: Date): Promise<FullOrd
 }
 
 /** The photos as they were when it was ordered. As long as an order shows them, nobody removes them (services/cleanup.ts). */
-export async function getPhotosOf({ items }: FullOrder): Promise<Record<string, PhotoInfo>> {
+export async function getPhotosOf({ items }: Pick<FullOrder, 'items'>): Promise<Record<string, PhotoInfo>> {
   const keys = items.flatMap(({ imageKey }) => imageKey ?? []);
   const select = { key: true, width: true, height: true, blurDataUrl: true, isCutout: true };
   const photos = await db.productImage.findMany({ where: { key: { in: keys } }, select });

@@ -18,13 +18,21 @@
     "title": "Your details",
     "change": "Change your details",
     "language": "Language of our emails",
-    "hint": "Your address is taken from your last delivery."
+    "hint": "Your address is taken from your last delivery.",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    }
   },
   "signOut": "Sign out",
   "delete": {
     "link": "Delete my account",
     "title": "Delete your account?",
     "text": "Your sign-in, your codes and your devices are removed. We must keep past orders for our books, without a link to you signing in. This cannot be undone.",
-    "keep": "Keep my account"
-  }
+    "keep": "Keep my account",
+    "running": "What is on its way still comes to you, and you find it with its number and your email.",
+    "done": "Your account is deleted",
+    "doneText": "You can order as a guest whenever you like."
+  },
+  "cancelled": "Cancelled"
 }
