@@ -938,6 +938,7 @@ Traps:
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
 | `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
+| `npm run mails` | All emails in both languages as files in `shots/mails/`, to look at |
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, in four widths from 360 to 1440 px |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 

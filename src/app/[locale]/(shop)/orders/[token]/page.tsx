@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import { Amounts } from '@/components/shop/order/amounts';
 import { EmptyCart } from '@/components/shop/order/empty-cart';
-import { Goal, payWord } from '@/components/shop/order/goal';
+import { Goal } from '@/components/shop/order/goal';
 import { Help } from '@/components/shop/order/help';
 import { Receipt } from '@/components/shop/order/receipt';
 import { Save } from '@/components/shop/order/save';
@@ -18,6 +18,7 @@ import { Thumb } from '@/components/ui/thumb';
 import { contentsOf } from '@/lib/contents';
 import { isOver, stepOf } from '@/lib/status';
 import { getOrderByToken, getPhotosOf } from '@/server/queries/orders';
+import { payWord } from '@/server/rules/news';
 
 const read = cache((token: string) => getOrderByToken(token, new Date()));
 

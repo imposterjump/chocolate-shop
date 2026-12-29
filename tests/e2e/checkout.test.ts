@@ -186,7 +186,7 @@ test('the last look shows every word that was typed', async ({ page, isMobile })
     await page.locator('.look summary').click();
   }
   const lines = page.locator('.packed li').filter({ visible: true });
-  await expect(lines).toHaveText([/1 × The Evening Box.*On the plaque: سارة/, /2 × Raspberry and rose/]);
+  await expect(lines).toHaveText([/1 × The Evening Box.*On the plaque: .سارة/, /2 × Raspberry and rose/]);
   await page.getByRole('link', { name: 'Change' }).filter({ visible: true }).click();
   await expect(page).toHaveURL('/en/cart');
 });

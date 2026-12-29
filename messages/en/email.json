@@ -1,6 +1,6 @@
 {
   "greeting": "Hello {name},",
-  "contact": "Questions? Call or write to us: <ltr>{phone}</ltr>",
+  "contact": "Questions? Call or write to us:",
   "received": {
     "subject": "We have your order {number}",
     "text": "Thank you. Your order arrives {when}.",
@@ -11,11 +11,12 @@
     "subject": "Your order {number} is on its way",
     "text": "Your chocolates have just left our kitchen.",
     "cash": "Please have {total} ready in cash.",
+    "cashGift": "Our driver collects {total} in cash from {name}.",
     "button": "See your order"
   },
   "ready": {
     "subject": "Your order {number} is ready",
-    "text": "Your chocolates are waiting for you at our branch.",
+    "text": "Your chocolates are waiting for you at our {branch} branch.",
     "cash": "Please pay {total} there in cash.",
     "button": "See your order"
   },

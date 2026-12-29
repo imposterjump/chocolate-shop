@@ -2,7 +2,7 @@ import 'server-only';
 import nodemailer from 'nodemailer';
 import { env } from '@/lib/env';
 
-export type Mail = { subject: string; text: string };
+export type Mail = { subject: string; html: string; text: string };
 
 let post: ReturnType<typeof nodemailer.createTransport> | undefined;
 

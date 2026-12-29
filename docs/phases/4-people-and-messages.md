@@ -137,11 +137,11 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 
 **Read:** [PAGES 5](../PAGES.md#5-emails-and-notifications), [DESIGN, Emails](../DESIGN.md#emails). **Files:** `server/notifications/{layout,messages}.ts`
 
-1. Each message is a function `(data, locale) => { subject, html, text }`. Texts by `createTranslator` of next-intl, which works without a page.
-2. One layout: a table of 560 px, `dir` and `lang` set, styles inline, system fonts, one button that is a link with padding. `escapeHtml` on **every** value. "AED" instead of the symbol, numbers in Arabic wrapped in `<bdi>`.
+1. `orderMail(message, order, { shop, locale, now })` and `passwordMail` give `{ subject, html, text }`. Texts by `createTranslator` of next-intl, which works without a page.
+2. One layout: a table of 560 px, `dir` and `lang` set, styles inline, system fonts, one button that is a link with padding. The tag `html` escapes **every** value. "AED" instead of the symbol, numbers in Arabic wrapped in `<bdi>`.
 3. The order inside: lines, extras, texts, amounts, address, time. No picture is needed to understand it, none is loaded from outside.
-4. `npm run mails` writes all messages in both languages to `shots/mails/`. Look at them narrow and wide.
-5. Ten messages: received, on the way, **ready for pickup**, delivered, **picked up**, cancelled, time changed · new order for the team, invitation, password. "Received" and "time changed" have their own sentence for a pickup (`textPickup`) and show name and address of the chosen branch with the map link. `email.ready.text` still says "at our branch" and gets its name.
+4. `npm run mails` writes all messages in both languages to `shots/mails/`. It is the test `tests/unit/mails.test.ts`, so every check looks at the same letters. Look at them narrow and wide.
+5. Ten messages: received, on the way, **ready for pickup**, delivered, **picked up**, cancelled, time changed · new order for the team, invitation, password. "Received" and "time changed" have their own sentence for a pickup (`textPickup`) and show name and address of the chosen branch with the map link. `email.ready.text` names the branch.
 
 **Tests:** each message in both languages contains number, time and link · a name with `<b>` is shown as text · no amount in the subject except for the team.
 **Commit:** `P4C-01 emails in both languages (FR-NTF-01)`

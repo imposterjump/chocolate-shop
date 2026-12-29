@@ -4,8 +4,8 @@
   "signIn": "<link>Sign in</link> and we fill in your last address and show your codes.",
   "show": "Show",
   "hide": "Hide",
-  "onPlaque": "On the plaque: {text}",
-  "onCard": "On the card: {text}",
+  "onPlaque": "On the plaque: \u2068{text}\u2069",
+  "onCard": "On the card: \u2068{text}\u2069",
   "way": {
     "title": "Delivery or pickup?",
     "delivery": "Delivery",

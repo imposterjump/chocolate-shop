@@ -5,9 +5,10 @@ import { dubaiDay, showDay } from '@/lib/dates';
 import { showPhone } from '@/lib/phone';
 import type { FullOrder } from '@/server/queries/orders';
 import { getSettings, getShopName } from '@/server/queries/settings';
+import { payWord } from '@/server/rules/news';
 import { PackedLine } from '../packed-line';
 import { Amounts } from './amounts';
-import { Goal, payWord } from './goal';
+import { Goal } from './goal';
 import { Print } from './print';
 
 /**

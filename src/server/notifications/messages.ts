@@ -1,17 +1,168 @@
 import 'server-only';
 import { createTranslator } from 'next-intl';
-import type { Locale } from '@/generated/prisma/enums';
-import ar from '../../../messages/ar/email.json';
-import en from '../../../messages/en/email.json';
+import type { StoreSettings } from '@/generated/prisma/client';
+import type { Locale } from '@/i18n/routing';
+import { loadTexts } from '@/i18n/texts';
+import { contentsOf } from '@/lib/contents';
+import { dubaiDay, dubaiMinute, showClock, showDay } from '@/lib/dates';
+import { env } from '@/lib/env';
+import { nameIn } from '@/lib/item';
+import { mapLink } from '@/lib/map';
+import { showMoney } from '@/lib/money';
+import { showPhone } from '@/lib/phone';
+import type { Translator } from '@/lib/types';
+import { whenText } from '@/lib/when';
+import { firstName } from '@/lib/words';
+import type { FullOrder } from '../queries/orders';
+import { payWord } from '../rules/news';
+import { html, type Line, write } from './layout';
 import type { Mail } from './mail';
 
-const texts = (locale: Locale) => createTranslator({ locale, messages: { en, ar }[locale] });
+/** About which orders are written: to the customer, and "team" to the shop. */
+export type Message = 'received' | 'way' | 'ready' | 'delivered' | 'pickedUp' | 'cancelled' | 'time' | 'team';
+type Shop = Pick<StoreSettings, 'nameEn' | 'nameAr' | 'phone'>;
+type Told = { shop: Shop; locale: Locale; now: Date };
 
-/** For the team: the link to choose a password. */
-export function passwordMail(locale: Locale, name: string, link: string): Mail {
-  const t = texts(locale);
-  return {
-    subject: t('password.subject'),
-    text: [t('greeting', { name }), t('password.text'), `${t('password.button')}: ${link}`].join('\n\n'),
-  };
+const textsIn = async (locale: Locale): Promise<Translator> =>
+  createTranslator({ locale, messages: await loadTexts(locale) });
+
+const phone = (number: string) => html`<bdi dir="ltr">${showPhone(number)}</bdi>`;
+const typed = (text: string) => html`<bdi>${text}</bdi>`;
+
+/** The words of a message, the whole order, and one button. */
+export async function orderMail(message: Message, order: FullOrder, { shop, locale, now }: Told): Promise<Mail> {
+  const t = await textsIn(locale);
+  const { number, token, branch } = order;
+  const isForTeam = message === 'team';
+  const total = moneyIn(t)(order.totalFils);
+  const when = whenText(t, locale, { from: order.dueFrom, until: order.dueUntil }, now);
+  const path = isForTeam ? `admin/orders/${number}` : `orders/${token}`;
+  return write({
+    locale,
+    shop: nameIn(locale, shop, ''),
+    subject: isForTeam
+      ? t(branch ? 'email.team.subjectPickup' : 'email.team.subject', { number, when, total })
+      : t(`email.${message}.subject`, { number }),
+    words: isForTeam
+      ? [t('email.team.text')]
+      : [
+          t('email.greeting', { name: firstName(order.contactName) }),
+          ...sentences(t, message, order, { locale, when, total }),
+        ],
+    rows: rowsOf(t, locale, order),
+    facts: factsOf(t, locale, order, now),
+    button: { text: t(`email.${message}.button`), href: `${env.APP_URL}/${locale}/${path}` },
+    end: isForTeam ? undefined : html`${t('email.contact')} ${phone(shop.phone)}`,
+  });
+}
+
+function sentences(
+  t: Translator,
+  message: Exclude<Message, 'team'>,
+  order: FullOrder,
+  { locale, when, total }: { locale: Locale; when: string; total: string },
+): string[] {
+  const { branch, recipientName } = order;
+  const isOwed = order.paymentMethod === 'CASH' && order.paymentStatus !== 'PAID' && order.totalFils > 0;
+  switch (message) {
+    case 'received':
+    case 'time':
+      return [t(branch ? `email.${message}.textPickup` : `email.${message}.text`, { when })];
+    case 'way':
+      if (!isOwed) return [t('email.way.text')];
+      return [
+        t('email.way.text'),
+        recipientName ? t('email.way.cashGift', { name: recipientName, total }) : t('email.way.cash', { total }),
+      ];
+    case 'ready':
+      return [
+        t('email.ready.text', { branch: nameIn(locale, branch, '') }),
+        ...(isOwed ? [t('email.ready.cash', { total })] : []),
+      ];
+    case 'cancelled': {
+      const hasPaid = order.payments.some(({ status }) => status === 'PAID');
+      return [...(hasPaid ? [t('email.cancelled.paid')] : []), t('email.cancelled.text')];
+    }
+    default:
+      return [t(`email.${message}.text`)];
+  }
+}
+
+/** Mail apps cannot show the new sign. The mark before a minus keeps it at the front in Arabic too. */
+const moneyIn = (t: Translator) => (fils: number) =>
+  fils === 0 ? t('common.price.free') : t('email.aed', { amount: showMoney(fils).replace('−', '\u200e−') });
+
+function rowsOf(t: Translator, locale: Locale, order: FullOrder) {
+  const money = moneyIn(t);
+  const { discountFils, discountCode, totalFils } = order;
+  const pays = order.status === 'CANCELLED' ? null : payWord(order); // as on its page
+  const items = order.items.map((item) => {
+    const { quantity, name, inscription, extras } = contentsOf(item, locale);
+    const details: Line[] = [
+      ...extras.map((extra) => extra.name),
+      ...(inscription ? [t('checkout.onPlaque', { text: inscription })] : []),
+      ...extras.flatMap(({ text }) => (text ? [t('checkout.onCard', { text })] : [])),
+    ];
+    return { name: `${quantity} × ${name}`, amount: money(item.lineTotalFils), details };
+  });
+  return [
+    ...items,
+    ...(discountFils > 0
+      ? [{ name: html`${t('checkout.sum.discount')} ${typed(discountCode ?? '')}`, amount: money(-discountFils) }]
+      : []),
+    {
+      name: t(order.branch ? 'checkout.way.pickup' : 'checkout.sum.delivery'),
+      amount: money(order.deliveryFeeFils),
+    },
+    {
+      name: t('checkout.sum.total'),
+      amount: money(totalFils),
+      details: pays ? [t(`order.pay.${pays}`)] : [],
+      isTotal: true,
+    },
+  ];
+}
+
+/** Number and time, the day by its date: "tomorrow" is wrong as soon as somebody reads it the day after. */
+function factsOf(t: Translator, locale: Locale, order: FullOrder, now: Date) {
+  const { branch, emirate, recipientName, contactName, dueFrom, dueUntil } = order;
+  const time = t('common.when.between', {
+    day: showDay(dubaiDay(dueFrom), locale, now),
+    from: showClock(dubaiMinute(dueFrom), locale),
+    to: showClock(dubaiMinute(dueUntil), locale),
+  });
+  const address = branch && (locale === 'ar' ? branch.addressAr : branch.addressEn);
+  const place: Line[] = address
+    ? [
+        nameIn(locale, branch, ''),
+        address,
+        html`<a href="${mapLink(address)}" style="color:inherit">${t('common.do.map')}</a>`,
+      ]
+    : [
+        typed(recipientName ?? contactName),
+        typed([order.addressLine, order.area].filter(Boolean).join(', ')),
+        emirate ? t(`common.emirate.${emirate}`) : '',
+        phone(order.recipientPhone ?? order.contactPhone),
+      ];
+  return [
+    { title: t('order.number', { number: order.number }), lines: [time] },
+    { title: t(branch ? 'order.toPickup' : 'order.to'), lines: place },
+  ];
+}
+
+/** For the team: the link to choose a password, the first one or a new one. */
+export async function passwordMail(
+  message: 'invite' | 'password',
+  { name, link }: { name: string; link: string },
+  { shop, locale }: Omit<Told, 'now'>,
+): Promise<Mail> {
+  const t = await textsIn(locale);
+  const wordmark = nameIn(locale, shop, '');
+  return write({
+    locale,
+    shop: wordmark,
+    subject: t(`email.${message}.subject`, { shop: wordmark }),
+    words: [t('email.greeting', { name }), t(`email.${message}.text`)],
+    button: { text: t(`email.${message}.button`), href: link },
+  });
 }

@@ -64,10 +64,3 @@ export function Goal({ order, hasMap }: { order: FullOrder; hasMap?: boolean }) 
     </>
   );
 }
-
-/** How it is paid. Null: there is nothing to pay. */
-export function payWord({ totalFils, paymentMethod, paymentStatus, branchId }: FullOrder) {
-  if (totalFils === 0) return null;
-  if (paymentMethod === 'CARD') return paymentStatus === 'PAID' ? 'card' : 'open';
-  return branchId ? 'cashPickup' : 'cash';
-}

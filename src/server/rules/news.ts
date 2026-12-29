@@ -36,3 +36,11 @@ export function paymentStep(order: Facts): 'WAITING' | 'DECLINED' | 'OVER' | 'DO
     return 'DONE';
   return events.findLast(({ type }) => type === 'STATUS')?.by === 'SYSTEM' ? 'OVER' : 'DONE';
 }
+
+type Paid = Pick<Order, 'totalFils' | 'paymentMethod' | 'paymentStatus' | 'branchId'>;
+/** How it is paid, for the page of the order, the receipt and the emails. Null: there is nothing to pay. */
+export function payWord({ totalFils, paymentMethod, paymentStatus, branchId }: Paid) {
+  if (totalFils === 0) return null;
+  if (paymentMethod === 'CARD') return paymentStatus === 'PAID' ? 'card' : 'open';
+  return branchId ? 'cashPickup' : 'cash';
+}
