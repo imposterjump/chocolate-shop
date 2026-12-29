@@ -10,7 +10,7 @@ import type { Refused } from './use-order';
 export function Said({ code, details = {}, now }: Refused & { now: Date }) {
   const t = useTranslations();
   const locale = useLocale();
-  if (code === 'NO_ANSWER') return t('checkout.noAnswer');
+  if (code === 'UNKNOWN') return t('checkout.noAnswer');
   if (code === 'ARRIVED') {
     const link = (words: ReactNode) => <TextLink href={`/orders/${details.token}`}>{words}</TextLink>;
     return t.rich('checkout.arrived', { link });

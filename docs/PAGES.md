@@ -222,6 +222,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 
 | State | Shows |
 |---|---|
+| Any other number | `checkout.pay.onlyTest` at the field. Nothing is sent |
 | Declined (4000 0000 0000 0002) | `checkout.pay.declined`, **Try another card**, "Pay in cash instead" |
 | Cash instead | The same order becomes a cash order and the order page opens. Three open cash orders already: `errors.TOO_MANY_OPEN_ORDERS` |
 | Time is over | `checkout.pay.over`, **Back to cart**, which is still filled |

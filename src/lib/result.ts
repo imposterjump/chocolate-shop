@@ -8,8 +8,18 @@ export type Result<T = void> = { ok: true; data: T } | { ok: false; error: Failu
 export const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 export const fail = (error: Failure): Result<never> => ({ ok: false, error });
 
-/** What an action answers. Without a connection there is no answer, and in the browser that is a Result too. */
-export const answerOf = <T>(action: Promise<Result<T>>) => action.catch(() => fail({ code: 'UNKNOWN' }));
+/** No answer takes longer. A browser waits for minutes when a phone has lost its network without noticing it. */
+export const PATIENCE_MS = 15_000;
+
+/**
+ * What an action answers. A lost connection and a silent one give no answer, and in the browser that is a Result too.
+ * What was sent may still have arrived: whoever asks again has to be recognised.
+ */
+export function answerOf<T>(action: Promise<Result<T>>): Promise<Result<T>> {
+  const none = fail({ code: 'UNKNOWN' });
+  const silence = new Promise<Result<never>>((end) => setTimeout(end, PATIENCE_MS, none));
+  return Promise.race([action.catch(() => none), silence]);
+}
 
 /** Thrown inside a database transaction, so that everything already written there is undone. */
 export class Refusal extends Error {

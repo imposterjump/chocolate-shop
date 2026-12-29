@@ -6,7 +6,10 @@
 //   wanted  the errors that belong to the page. Every other one in the console is a finding
 //   isTeam  only the team sees it: the owner from .env signs in
 //   isFull  opened by somebody who has put every chocolate into the cart
+//   path    [name] is the secret of an order, see sample-order.ts
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 
 /** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; first?: string[] }} Page */
@@ -52,6 +55,11 @@ export const PAGES = [
   },
   { name: 'checkout-code', ...CHECKOUT, press: '.sums .text-link', shows: '.sums .input' },
   { name: 'calendar', ...CHECKOUT, press: ['.option:has([name=when]) >> nth=1', 'button.cell'], shows: '.calendar' },
+  {
+    name: 'pay',
+    path: '/checkout/pay/[waiting]',
+    first: ['.bar .btn', 'h1', '.demo', '.card > :first-child', '.bar .total'],
+  },
   { name: 'about', path: '/about' },
   { name: 'refunds', path: '/refunds' },
   { name: 'privacy', path: '/privacy' },
@@ -79,6 +87,17 @@ export const PAGES = [
   },
 ];
 
+const TSX = ['--env-file-if-exists=.env', '--conditions=react-server', '--import', 'tsx'];
+/** @type {Promise<Record<string, string>> | undefined} */
+let orders;
+/** The secrets of the sample orders, asked once. */
+function secrets() {
+  orders ??= promisify(execFile)(process.execPath, [...TSX, 'scripts/sample-order.ts']).then(({ stdout }) =>
+    JSON.parse(stdout),
+  );
+  return orders;
+}
+
 /**
  * Opens one of them, with the liquid frozen at second 20, and waits until it stands still.
  * @param {import('@playwright/test').Page} tab
@@ -87,7 +106,9 @@ export const PAGES = [
  */
 export async function open(tab, { path, status = 200, press, shows }, { lang, theme }) {
   await tab.emulateMedia({ colorScheme: theme });
-  const address = `${BASE}/${lang}${path}${path.includes('?') ? '&' : '?'}at=20`;
+  const secret = /\[(.+)\]/.exec(path)?.[1];
+  const place = secret ? path.replace(`[${secret}]`, (await secrets())[secret] ?? 'missing') : path;
+  const address = `${BASE}/${lang}${place}${place.includes('?') ? '&' : '?'}at=20`;
   const answer = await tab.goto(address, { waitUntil: press ? 'networkidle' : 'load' }); // a press needs a page that already listens
   // Otherwise "not found" or the sign-in would be measured instead, and nobody would notice
   if (answer?.status() !== status || answer.request().redirectedFrom()) {

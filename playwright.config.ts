@@ -31,7 +31,7 @@ export default defineConfig({
     {
       // The way to an order, in the engine that every browser on an iPhone uses
       name: 'iphone',
-      testMatch: /(item|cart|checkout)\.test\.ts/,
+      testMatch: /(item|cart|checkout|paying)\.test\.ts/,
       use: { ...iphone, locale: 'en-AE' },
     },
     {

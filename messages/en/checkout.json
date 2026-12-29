@@ -89,6 +89,7 @@
     "expiry": "Expiry",
     "cvc": "Security code",
     "owner": "Name on the card",
+    "onlyTest": "Only two test cards work here: <ltr>4242 4242 4242 4242</ltr>, and <ltr>4000 0000 0000 0002</ltr>, which is declined.",
     "pay": "Pay",
     "cash": "Pay in cash instead",
     "change": "Change order",

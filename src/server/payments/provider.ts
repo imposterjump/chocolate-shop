@@ -16,5 +16,8 @@ export interface PaymentProvider {
 
 export const provider: PaymentProvider = { demo }[env.PAYMENT_PROVIDER];
 
+/** Its card page works everywhere but in the real shop: there an order would be paid without any money. */
+export const isDemo = env.PAYMENT_PROVIDER === 'demo' && env.APP_ENV !== 'production';
+
 /** Nobody can pay with a real card on the demonstration page, so the real shop does not offer it. */
-export const takesCards = env.APP_ENV !== 'production' || env.PAYMENT_PROVIDER !== 'demo';
+export const takesCards = isDemo || env.PAYMENT_PROVIDER !== 'demo';

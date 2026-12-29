@@ -2,7 +2,7 @@ import { useLocale } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { newKey } from '@/lib/key';
-import type { Failure } from '@/lib/result';
+import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
 import { sendOrder } from '@/server/actions/checkout';
 import { changeCart } from '../cart/use-cart';
@@ -14,15 +14,13 @@ type Order = Omit<Parameters<typeof sendOrder>[0], 'key' | 'locale'>;
 /** What was sent and got no answer. Its order is empty once another one went with the same key */
 type Sent = { key: string; order: string };
 /**
- * Why it was not placed. NO_ANSWER: nobody knows whether it was. ARRIVED: this one was not, but one that was sent before
- * and got no answer
+ * Why it was not placed. UNKNOWN: nobody knows whether it was. ARRIVED: this one was not, but one that was sent before and
+ * got no answer
  */
-export type Refused = Omit<Failure, 'code'> & { code: Failure['code'] | 'NO_ANSWER' | 'ARRIVED' };
+export type Refused = Omit<Failure, 'code'> & { code: Failure['code'] | 'ARRIVED' };
 
-const refusalOf = (answer: Awaited<ReturnType<typeof sendOrder>> | null): Refused => {
-  if (!answer) return { code: 'NO_ANSWER' };
-  return answer.ok ? { code: 'ARRIVED', details: { token: answer.data.token } } : answer.error;
-};
+const refusalOf = (answer: Awaited<ReturnType<typeof sendOrder>>): Refused =>
+  answer.ok ? { code: 'ARRIVED', details: { token: answer.data.token } } : answer.error;
 
 /**
  * Sends the order. Its key belongs to one try: as long as nobody knows how that ended, the same key goes again, also after
@@ -38,7 +36,7 @@ export function useOrder({ state, again }: ReturnType<typeof useQuote>, onRead: 
   const [isSending, setIsSending] = useState(false);
   const [isReading, startReading] = useTransition();
   const [isLeading, setIsLeading] = useState(false);
-  const [refused, setRefused] = useState<Refused | undefined>(before ? { code: 'NO_ANSWER' } : undefined);
+  const [refused, setRefused] = useState<Refused | undefined>(before ? { code: 'UNKNOWN' } : undefined);
 
   const read = useEffectEvent(onRead);
   useEffect(() => {
@@ -56,14 +54,14 @@ export function useOrder({ state, again }: ReturnType<typeof useQuote>, onRead: 
     remember(KEY, JSON.stringify(open.current));
     setIsSending(true);
     setRefused(undefined);
-    const answer = await sendOrder({ ...order, key, locale }).catch(() => null);
-    const isKnown = answer && (answer.ok || !['UNKNOWN', 'RATE_LIMITED'].includes(answer.error.code));
+    const answer = await answerOf(sendOrder({ ...order, key, locale }));
+    const isKnown = answer.ok || !['UNKNOWN', 'RATE_LIMITED'].includes(answer.error.code);
     if (isKnown) {
       open.current = null;
       forget(KEY);
     }
-    const isOther = answer?.ok && answer.data.isOld && !isSame;
-    if (answer?.ok && !isOther) {
+    const isOther = answer.ok && answer.data.isOld && !isSame;
+    if (answer.ok && !isOther) {
       changeCart({ ordered: answer.data.token });
       location.assign(answer.data.next); // the page of a gateway is on another site
       return;

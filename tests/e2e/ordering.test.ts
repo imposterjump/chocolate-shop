@@ -114,6 +114,24 @@ test('the answer is lost on its way: whoever presses again gets the order that i
   expect(await stock()).toBe(13);
 });
 
+test('the network is silent: after 15 seconds the page speaks, and nothing is ordered twice', async ({ page }) => {
+  await page.clock.install();
+  await page.reload();
+  await expect(total(page)).toContainText('AED 185');
+  const swallow = async (route: Route) => {
+    if (!route.request().postData()?.includes('totalSeenFils')) return route.continue();
+    await route.fetch(); // it arrives, and nobody hears of it
+  };
+  await page.route('**/en/checkout', swallow);
+  await press(page);
+  await expect.poll(async () => (await orders()).length).toBe(1);
+  await expect(refusal(page)).toHaveCount(0);
+  await page.clock.fastForward(16_000);
+  await expect(refusal(page)).toContainText('Your order was not sent twice. Try again.');
+  await page.unroute('**/en/checkout', swallow);
+  await page.reload();
+  await placed(page);
+});
 test('the answer is lost, then something else is ordered: they hear of the first one and decide', async ({ page }) => {
   const lose = async (route: Route) => {
     if (!route.request().postData()?.includes('totalSeenFils')) return route.continue();
