@@ -326,12 +326,14 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 **Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup at the branch" in large letters instead of an address.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
-**For:** all numbers on one page. Six rows: picture, name, "Low" or "Sold out", minus, number, plus. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export". `FR-AST-01` to `04`.
+**For:** all numbers on one page. Six rows: picture, name, "Low" or "Sold out", minus, number, plus. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export" (P5A-04). `FR-AST-01` to `04`.
 
 | State | Shows |
 |---|---|
 | Orders came in while typing | The number is corrected by the difference, not overwritten: `admin.stock.corrected` in the row |
-| No answer after saving | `admin.stock.unknown`, the current numbers from the server. Nothing is sent twice by itself |
+| No answer after saving | The reason in the bar. Everything typed is still there, but fixed until "Save" got an answer: the same is sent again and never counts twice. "Discard" shows what the shop has |
+| Removed by the owner meanwhile | `admin.stock.removed` names it, the other numbers are saved |
+| Not a number | `admin.edit.countBad` in the row, nothing is saved |
 
 ### 4.5 Clients · `/admin/clients` · owner
 "214 clients, 18 of them new in the last 30 days." Table: name, contact, orders, spent, last order. Search, 50 per page, "Export". A person who ordered as a guest and later signed in with the same email is one client. **One client:** contact, "Guest" or "Has an account", orders, codes with "Give a code". `FR-ACL-01` to `03`.

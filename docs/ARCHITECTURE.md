@@ -179,7 +179,7 @@ teamAction(name, role: 'staff' | 'owner', schema, (input, { user, now }) => Prom
 shopAction(schema, (input, { customer, ip, now }) => Promise<Result<T>>)                    // open to everybody
 // server/actions/admin/stock.ts
 'use server';
-export const saveStock = teamAction('saveStock', 'staff', stockSchema, ({ rows }) => adjustStock(db, rows));
+export const saveStock = teamAction('saveStock', 'staff', StockInput, (input, { now }) => adjustStock(db, input, now));
 ```
 
 3. **Rules are pure functions** in `server/rules`: data in, data out. They never read the clock or the database; `now` is passed in. That is why they can be tested completely.
@@ -261,7 +261,7 @@ changeOrder(db, token: string, now: Date): Promise<'FREE' | 'ORDERED'>          
 startPayment(db, token: string, now: Date): Promise<Result<{ redirectUrl: string }>>    // after the commit, and again for "Finish paying"
 recordPayment(db, input: { provider: string; ref: string; amountFils: number; result: 'PAID' | 'FAILED'; now: Date }): Promise<{ orderId: string; outcome: 'DONE' | 'KNOWN' | 'REFUND_NEEDED' } | null>   // null: nobody knows this payment
 switchToCash(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
-adjustStock(db, rows: { productId: string; seen: number; wanted: number }[]): Promise<Result<{ productId: string; stock: number; sold: number }[]>>
+adjustStock(db, input: { key: string; rows: { id: string; seen: number; wanted: number }[] }, now: Date): Promise<Result<{ id: string; stock: number; sold: number }[]>>
 saveItem(db, input: ItemInput, now: Date): Promise<Result<{ id: string; stock: number; sold: number }>>
 savePhoto(db, file: Buffer): Promise<Result<PhotoRow>>
 takeOne(db, key: string, max: number, seconds: number, now: Date): Promise<boolean>     // services/limits.ts
@@ -511,7 +511,7 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 
 **Stock.** An order may arrive while someone is typing. The page sends, for each changed row, the number it showed (`seen`) and the number typed (`wanted`), and the server applies the difference, in one transaction: lock the rows (`SELECT id, stock FROM "Product" WHERE id IN (...) ORDER BY id FOR NO KEY UPDATE`), calculate `max(0, stock + wanted - seen)`, write. If 10 was shown, 30 was typed and 2 were sold meanwhile, the result is 28, not 30. The answer carries the new number and `sold = max(0, seen - stock before)`, and the row says what happened.
 
-- **No answer came:** never send a difference twice by itself. Read the numbers again and show what is true.
+- **No answer came:** nobody knows whether it was saved. What was typed stays, and the next try carries the same key as the first. The key is written in the same transaction as the numbers (a row of `RateLimitBucket`, `stock <key>`, kept for 30 days). If it is there already, nothing changes and the answer has the current numbers. So no difference counts twice and none is lost, whatever was sold in between. After "Discard" and "Back" the page reads the numbers again, because the browser would show the old ones from memory. Nothing is repeated by itself.
 
 **The item editor** saves the stock the same way. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; the page then holds the newer version below what was typed, and "Save anyway" sends its time. So only the fields one has touched replace what the other person saved. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
 

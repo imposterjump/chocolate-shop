@@ -167,7 +167,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P2C-03 | List of chocolates, remove and restore · 2026-12-29 | FR-AMN-01, 06 | S | 1× |
 | [x] | P2C-04 | Editor: texts, price, stock, places · 2026-12-29 | FR-AMN-02, 03, 08, 10, 11 | L | 2× |
 | [x] | P2C-05 | Editor: photos · 2026-12-29 | FR-AMN-04, 05, 09 | L | 2× |
-| [ ] | P2C-06 | Stock on one page | FR-AST-01 to 04 | M | 2× |
+| [x] | P2C-06 | Stock on one page · 2026-12-29 | FR-AST-01 to 04 | M | 2× |
 | [ ] | P2-01 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
 | [ ] | P2-02 | Phase review, gate 2, hand over | | S | phase |
 

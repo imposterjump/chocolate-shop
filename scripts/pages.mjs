@@ -40,6 +40,7 @@ export const PAGES = [
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
   { name: 'items', path: '/admin/items', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'editor', path: '/admin/items', isTeam: true, press: 'tbody a', shows: '.fields' },
+  { name: 'stock', path: '/admin/stock', isTeam: true, first: ['.stock > :first-child .input'] },
   { name: 'admin', path: '/style/admin' },
   {
     name: 'admin-unsaved',

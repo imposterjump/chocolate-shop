@@ -1,0 +1,162 @@
+import { expect, type Page, test } from '@playwright/test';
+import { chocolate, db } from './database';
+import { stateOf } from './team';
+
+test.use({ storageState: stateOf('staff') }); // the stock belongs to the whole team
+
+const bar = (page: Page) => page.locator('.bar');
+const save = (page: Page) => bar(page).getByRole('button', { name: 'Save' }).click();
+const says = (page: Page, text: string) => expect(page.locator('.toast')).toContainText(text);
+
+const made: string[] = [];
+/** The stock page, with chocolates that nobody else has. */
+async function open(page: Page, ...stock: number[]) {
+  const items = await Promise.all(stock.map((count) => chocolate({ stock: count })));
+  made.push(...items.map(({ id }) => id));
+  await page.goto('/en/admin/stock');
+  return items.map(({ id, nameEn }) => {
+    const row = page.getByRole('group', { name: nameEn });
+    return {
+      name: nameEn,
+      field: row.getByRole('textbox'),
+      less: row.getByRole('button', { name: 'One less' }),
+      more: row.getByRole('button', { name: 'One more' }),
+      now: async () => (await db.product.findUniqueOrThrow({ where: { id } })).stock,
+      set: (data: { stock?: number; archivedAt?: Date }) => db.product.update({ where: { id }, data }),
+    };
+  });
+}
+type Row = Awaited<ReturnType<typeof open>>[number];
+test.afterEach(async () => {
+  await db.product.deleteMany({ where: { id: { in: made.splice(0) } } });
+});
+test.afterAll(() => db.$disconnect());
+
+test('several numbers are changed, and one "Save" is enough', async ({ page }) => {
+  const [rose, evening, garden] = (await open(page, 14, 1, 7)) as [Row, Row, Row];
+  await rose.more.click();
+  await rose.more.click();
+  await evening.less.click();
+  await expect(evening.less).toHaveAttribute('aria-disabled', 'true'); // there is nothing below 0
+  await garden.field.fill('٢٥'); // with Arabic digits
+  await expect(bar(page)).toContainText('3 unsaved changes');
+  await garden.field.fill('7');
+  await expect(bar(page)).toContainText('2 unsaved changes');
+  await save(page);
+  await says(page, 'Saved');
+  await expect(bar(page)).toHaveCount(0);
+  expect([await rose.now(), await evening.now(), await garden.now()]).toEqual([16, 0, 7]);
+  await expect(page.getByRole('listitem').filter({ hasText: evening.name })).toContainText('Sold out');
+});
+
+test('what was sold while somebody typed is told beside the number', async ({ page }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  await rose.field.fill('30');
+  await rose.set({ stock: 8 });
+  await save(page);
+  await says(page, 'Some numbers changed meanwhile');
+  await expect(rose.field).toHaveValue('28');
+  await expect(rose.field).toHaveAccessibleDescription('2 were sold meanwhile. Now 28.');
+  expect(await rose.now()).toBe(28);
+});
+
+test('what is no number is refused beside its field', async ({ page }) => {
+  const [rose, evening] = (await open(page, 10, 5)) as [Row, Row];
+  await evening.field.fill('6');
+  await rose.field.fill('many');
+  await save(page);
+  await expect(rose.field).toBeFocused();
+  await expect(rose.field).toHaveAccessibleDescription('A whole number from 0 to 9,999.');
+  expect(await evening.now()).toBe(5); // all of them or none
+  await bar(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(rose.field).toHaveValue('10');
+  await expect(bar(page)).toHaveCount(0);
+});
+
+test('the answer is lost on its way: pressed again, nothing is counted twice', async ({ page, context }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  let isLost = true;
+  await page.route('**/admin/stock', async (route) => {
+    if (route.request().method() !== 'POST' || !isLost) return route.continue();
+    await route.fetch(); // it arrives there
+    await route.abort();
+  });
+  await rose.field.fill('30');
+  await save(page);
+  await expect(bar(page)).toContainText('Please try again');
+  await expect(rose.field).toHaveValue('30');
+  await expect(rose.field).toHaveAttribute('readonly'); // the same is sent again, nothing else
+  expect(await rose.now()).toBe(30);
+  isLost = false;
+  await rose.set({ stock: 10 }); // twenty were sold: as many as the page had shown
+
+  const cookies = await context.cookies();
+  await context.clearCookies(); // signed out in between: still the same save
+  await save(page);
+  await expect(bar(page)).toContainText('You are signed out');
+  await expect(rose.field).toHaveAttribute('readonly');
+  await context.addCookies(cookies);
+  await save(page);
+  await says(page, 'Some numbers changed meanwhile');
+  await expect(rose.field).toHaveValue('10');
+  expect(await rose.now()).toBe(10);
+  await rose.more.click(); // and on it goes
+  await save(page);
+  await expect(bar(page)).toHaveCount(0);
+  expect(await rose.now()).toBe(11);
+});
+
+test('no answer, and then away and back: the page shows what the shop has', async ({ page }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  await page.route('**/admin/stock', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await route.fetch();
+    await route.abort();
+  });
+  await rose.field.fill('30');
+  await save(page);
+  await expect(bar(page)).toContainText('Please try again');
+  await page.getByRole('link', { name: 'Open the shop' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
+  await expect(page).toHaveURL('/en');
+  await page.goBack();
+  await expect(rose.field).toHaveValue('30');
+  await expect(bar(page)).toHaveCount(0);
+});
+
+test('no answer, and then "Discard": the page shows what the shop has', async ({ page }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  await page.route('**/admin/stock', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    await route.fetch();
+    await route.abort();
+  });
+  await rose.field.fill('30');
+  await save(page);
+  await expect(bar(page)).toContainText('Please try again');
+  await rose.set({ stock: 28 }); // it had arrived, and two were sold
+
+  const discard = bar(page).getByRole('button', { name: 'Discard' });
+  await page.route('/api/health', (route) => route.abort());
+  await discard.click();
+  await page.waitForTimeout(300);
+  await expect(rose.field).toHaveValue('30'); // still no connection: nothing is lost, and the old number does not appear
+  await expect(rose.field).toHaveAttribute('readonly');
+
+  await page.unroute('/api/health');
+  await discard.click();
+  await expect(bar(page)).toHaveCount(0);
+  await expect(rose.field).toHaveValue('28');
+  await expect(rose.field).not.toHaveAttribute('readonly');
+});
+
+test('a chocolate that was removed meanwhile is named, the others are saved', async ({ page }) => {
+  const [rose, evening] = (await open(page, 10, 5)) as [Row, Row];
+  await rose.field.fill('11');
+  await evening.field.fill('6');
+  await rose.set({ archivedAt: new Date() });
+  await save(page);
+  await says(page, `Removed meanwhile: ${rose.name}`);
+  await expect(rose.field).toHaveCount(0);
+  expect([await rose.now(), await evening.now()]).toEqual([10, 6]);
+});

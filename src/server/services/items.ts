@@ -14,7 +14,7 @@ import { correct } from '../rules/stock';
 export const itemId = z.string().max(40);
 export const stagePlace = z.int().min(1).max(STAGE_PLACES).nullable();
 const price = z.int().min(0).max(PRICE_MAX).refine(isCoin);
-const count = z.int().min(0).max(STOCK_MAX);
+export const count = z.int().min(0).max(STOCK_MAX);
 
 /** What the editor sends. The browser says earlier what is wrong, but only this decides. */
 export const ItemInput = z

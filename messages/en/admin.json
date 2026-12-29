@@ -185,7 +185,9 @@
   "stock": {
     "text": "Everything in one list. Change a number and press Save.",
     "corrected": "{sold, plural, one {# was} other {# were}} sold meanwhile. Now {now}.",
-    "unknown": "We could not save. These are the current numbers."
+    "changed": "Changed meanwhile. Now {now}.",
+    "look": "Saved. Some numbers changed meanwhile, see the list.",
+    "removed": "Removed meanwhile: {names}"
   },
   "items": {
     "text": "The boxes take turns on the landing page in this order.",

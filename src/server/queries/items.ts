@@ -6,6 +6,14 @@ import { cover, inOrder } from './shop';
 /** Every chocolate there is. */
 export const listItems = () => db.product.findMany({ orderBy: inOrder, include: { images: cover } });
 
+/** For the stock page: also what is hidden, but nothing that was removed. */
+export const listStock = () =>
+  db.product.findMany({
+    where: { archivedAt: null },
+    orderBy: inOrder,
+    select: { id: true, nameEn: true, nameAr: true, stock: true, lowStockAt: true, images: cover },
+  });
+
 /** One chocolate with all its photos. Null if there is none, or if it was removed: then it is restored first. */
 export const getItemToEdit = cache((id: string) =>
   db.product.findUnique({

@@ -295,8 +295,8 @@ type ItemInput = {
 **Read:** [PAGES 4.4](../PAGES.md#44-stock--adminstock--owner-and-staff), [ARCHITECTURE 7.6](../ARCHITECTURE.md#76-editing-stock-and-items). In the preview: `stock`. **Files:** `stock/page.tsx`, `components/admin/stock/form.tsx`, `services/stock.ts`, `server/actions/admin/stock.ts`
 
 1. `listStock()`: all items that are not removed, also hidden ones.
-2. `adjustStock(db, rows)`: only changed rows, one transaction, items sorted by id, difference, `RETURNING`. Raw SQL, so that `updatedAt` stays as it is: it belongs to the editor. The answer says for each item the new number and how many were sold meanwhile.
-3. The row says `admin.stock.corrected` when something was sold. After an unknown result: read again, `admin.stock.unknown`.
+2. `adjustStock(db, { key, rows }, now)`: only changed rows, one transaction, items locked by id, then the difference (`rules/stock.ts`, the editor uses it too). Raw SQL, so that `updatedAt` stays as it is: it belongs to the editor. The answer says for each item the new number and how many were sold meanwhile. A removed one has no row in it.
+3. The row says `admin.stock.corrected` when something was sold, `admin.stock.changed` when somebody else changed it. **No answer came:** nobody knows whether it was saved. Everything typed stays and cannot be changed for the moment, and the next "Save" sends the same with the same key (`lib/key.ts`). The server writes that key together with the numbers, so a save that is in already changes nothing. "Discard" reads the numbers again, and without a connection everything stays as it is. The page also reads them again when it opens, because "Back" shows it from memory.
 4. Minus and plus are 44 px, the number is a field with `inputmode="numeric"`. Holding a button does not repeat: simple.
 
 **Tests:** shown 10, typed 30, sold 2 meanwhile → 28 · shown 5, typed 0, sold 3 meanwhile → 0, not negative · two people save at the same time · an item that was removed meanwhile is skipped and named · the editor can still save after the stock was changed here.

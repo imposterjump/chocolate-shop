@@ -64,6 +64,17 @@ test('hidden while somebody looks at it: they are told, and see the others', asy
   await expect(page.locator('.tile')).toHaveCount(6);
 });
 
+test('set to 0 on the stock page: whoever looks at it is told, and sees what is ready', async ({ page, browser }) => {
+  const { nameEn } = await customer(page);
+  const staff = await (await browser.newContext({ storageState: stateOf('staff') })).newPage();
+  await staff.goto('/en/admin/stock');
+  await staff.getByRole('group', { name: nameEn }).getByRole('textbox').fill('0');
+  await staff.locator('.bar').getByRole('button', { name: 'Save' }).click();
+  await expect(staff.locator('.toast')).toContainText('Saved');
+  await page.clock.fastForward(SOON);
+  await expect(page.locator('main')).toContainText('Sold out today. These are ready:');
+});
+
 test.describe('what the owner sets for the whole shop', () => {
   const set = (data: Prisma.StoreSettingsUpdateInput) => db.storeSettings.update({ where: { id: 1 }, data });
   let undo: () => Promise<unknown>;

@@ -5,7 +5,7 @@ type Props = {
   text?: string;
   /** It is all there is on the page, so its line is the title of the page */
   isPage?: boolean;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 /** Nothing here yet: one line, one sentence, one action. */
