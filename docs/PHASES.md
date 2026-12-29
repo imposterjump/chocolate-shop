@@ -184,7 +184,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P3A-06 | Limits against misuse · 2026-12-29 | NFR-SEC-03 | S | 2× |
 | [x] | P3A-07 | Sample orders and first load test · 2026-12-29 | NFR-PRF-02, NFR-SCL-03 | M | 1× |
 | [x] | P3B-01 | Cart · 2026-12-29 | FR-CRT-01 to 09 | L | 1× |
-| [ ] | P3B-02 | Checkout: delivery or pickup, and the four questions | FR-CHK-01 to 06, 16, NFR-PRV-01 | L | 1× |
+| [x] | P3B-02 | Checkout: delivery or pickup, and the four questions · 2026-12-29 | FR-CHK-01 to 06, 16, NFR-PRV-01 | L | 1× |
 | [ ] | P3B-03 | Checkout: code, amounts, placing the order | FR-CHK-07, 08, 10 to 15, FR-DSC-01, 03, 04 | L | 2× |
 | [ ] | P3B-04 | Card page | FR-PAY-02, 03, 05, 06 | M | 2× |
 | [ ] | P3B-05 | Order page and receipt | FR-ORD-01 to 03, 05, 06, 08, BR-07 | L | 2× |

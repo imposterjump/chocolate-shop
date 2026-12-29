@@ -1,0 +1,220 @@
+/* Phones: one question after the other, the order at the end, total and button in the bar all the time.
+   Wide screens: the order stands beside the questions */
+@utility checkout {
+  display: flex;
+  flex-direction: column;
+
+  h2 {
+    --fs: 1.75rem;
+  }
+
+  .asks {
+    display: grid;
+    gap: 44px;
+  }
+
+  section > h2 {
+    margin-bottom: 18px;
+  }
+
+  legend > h2 {
+    margin-bottom: 10px;
+  }
+
+  @media (width >= 901px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: clamp(36px, 6vw, 96px);
+    align-items: start;
+
+    .asks {
+      gap: 56px;
+    }
+  }
+}
+
+/* Cells that share the width. --least: how narrow one may be. --most: its part of the row, so that never more stand in it */
+@utility choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--least), var(--most)), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Fields below each other, two in a row where there is room */
+@utility fields {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+
+  @media (width >= 901px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+
+    > .full {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+/* A line as it will be packed, with every word that was typed */
+@utility packed {
+  --edge: clip;
+
+  > .line {
+    align-items: start;
+    padding-block: 12px;
+  }
+}
+
+/* "2 items, Show": the last look on phones */
+@utility look {
+  --spot: var(--tile);
+  margin-bottom: 40px;
+  border-block: 1px solid var(--line);
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 76px;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  > ul {
+    border-top: 1px solid var(--line);
+  }
+
+  > .text-link {
+    margin-block: 8px 20px;
+  }
+
+  > summary .thumb {
+    width: 52px;
+  }
+
+  @media (width >= 901px) {
+    display: none;
+  }
+}
+
+@utility order {
+  --back: var(--tile);
+
+  @media (width < 901px) {
+    display: contents; /* so that the bar belongs to the whole form and stays in reach from the first question on */
+
+    > .sums,
+    > .note {
+      margin-inline: calc(-1 * var(--gut));
+      padding: 28px var(--gut) 20px;
+      background: var(--back);
+    }
+
+    > .sums {
+      margin-top: 44px;
+    }
+
+    > .note {
+      padding-top: 16px;
+    }
+
+    > .bar {
+      margin-inline: calc(-1 * var(--gut));
+    }
+  }
+
+  @media (width >= 901px) {
+    position: sticky;
+    top: calc(var(--head) + 20px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    --above: 242px; /* header and title: also before scrolling the button is in sight */
+    max-height: calc(100svh - var(--above) - 20px);
+    padding: 28px;
+    overflow: auto;
+    background: var(--back);
+    --spot: var(--paper);
+
+    /* Many lines scroll in their place, so that the total and the button stay in sight */
+    .packed {
+      flex: 0 1 auto;
+      min-height: 80px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      border-bottom: 1px solid var(--line);
+    }
+
+    > .bar {
+      position: static;
+      display: grid;
+      gap: 14px;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    .total {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      align-items: baseline;
+
+      > small {
+        font-weight: 500;
+        font-size: inherit;
+        opacity: 1;
+      }
+    }
+  }
+
+  /* A low window: it stands beside the title */
+  @media (width >= 901px) and (height < 760px) {
+    --above: 146px;
+    margin-top: -96px;
+  }
+
+  > .note {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+}
+
+/* One month: seven days in a row, each at least 44 px */
+@utility calendar {
+  --least: 308px;
+  width: max(100%, var(--least));
+  margin: 8px min(0px, (100% - var(--least)) / 2) 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  th {
+    height: 36px;
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 0.875rem;
+  }
+
+  button {
+    width: 100%;
+    height: 44px;
+
+    &[aria-disabled="true"] {
+      color: var(--muted);
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    &[aria-current="true"] {
+      background: var(--btn);
+      color: var(--on-btn);
+      opacity: 1;
+    }
+  }
+}

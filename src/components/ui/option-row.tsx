@@ -25,11 +25,20 @@ export function OptionRow({ type, label, hint, end, ...input }: RowProps) {
   );
 }
 
+type OptionsProps = {
+  question: ReactNode;
+  /** What to know before one chooses */
+  hint?: ReactNode;
+  cells?: boolean;
+  children: ReactNode;
+};
+
 /** Rows that answer one question. With cells they stand side by side on phones, so that all are seen at once. */
-export function Options({ question, cells, children }: { question: string; cells?: boolean; children: ReactNode }) {
+export function Options({ question, hint, cells, children }: OptionsProps) {
   return (
     <fieldset className="min-w-0">
       <legend className={cells ? 'mb-2 font-medium max-md:sr-only' : 'mb-2 font-medium'}>{question}</legend>
+      {hint && <div className="mb-3">{hint}</div>}
       <div className={cells ? 'option-cells' : 'border-hair border-b'}>{children}</div>
     </fieldset>
   );

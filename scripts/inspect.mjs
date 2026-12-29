@@ -183,7 +183,7 @@ export async function inspectPhone(inset) {
   scrollTo(0, 99999);
   await wait(100);
   const last = [...document.querySelectorAll('footer :is(a, button, span)')].at(-1);
-  if (last) {
+  if (last && !document.querySelector('.dialog')) {
     const { left, right, top, bottom } = box(last);
     const there = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
     if (!last.contains(there)) found.push('end of the page: something lies on the last line');

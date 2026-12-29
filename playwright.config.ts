@@ -28,7 +28,7 @@ export default defineConfig({
     {
       // The way to an order, in the engine that every browser on an iPhone uses
       name: 'iphone',
-      testMatch: /(item|cart)\.test\.ts/,
+      testMatch: /(item|cart|checkout)\.test\.ts/,
       use: { ...devices['iPhone 15'], viewport: { width: 390, height: 664 }, locale: 'en-AE' },
     },
     {

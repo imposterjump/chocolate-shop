@@ -7,13 +7,33 @@ import { getSettings } from '@/server/queries/settings';
 import { WhatsApp } from './whatsapp';
 import { Wordmark } from './wordmark';
 
-/** all: for /style, also the links to pages that are still to be built */
-export async function Footer({ all }: { all?: boolean }) {
+type Props = {
+  /** For /style: also the links to pages that are still to be built */
+  all?: boolean;
+  /** Checkout and card page: only what one may want to read before ordering */
+  isShort?: boolean;
+};
+
+export async function Footer({ all, isShort }: Props) {
   const [t, nav, { licence, trn }] = await Promise.all([
     getTranslations('common.footer'),
     getTranslations('common.nav'),
     getSettings(),
   ]);
+  const legal = (
+    <>
+      <Link href="/refunds">{t('refunds')}</Link>
+      <Link href="/privacy">{t('privacy')}</Link>
+      <Link href="/terms">{t('terms')}</Link>
+    </>
+  );
+  if (isShort) {
+    return (
+      <footer className="footer max-md:mt-0 max-md:border-0 max-md:bg-tile">
+        <nav className="words">{legal}</nav>
+      </footer>
+    );
+  }
   return (
     <footer className="footer">
       <Wordmark className="text-ink [--fs:23px] max-md:basis-full rtl:[--fs:28px]" />
@@ -21,9 +41,7 @@ export async function Footer({ all }: { all?: boolean }) {
         <Link href="/about">{nav('about')}</Link>
         {all && <Link href="/track">{nav('find')}</Link>}
         <WhatsApp />
-        <Link href="/refunds">{t('refunds')}</Link>
-        <Link href="/privacy">{t('privacy')}</Link>
-        <Link href="/terms">{t('terms')}</Link>
+        {legal}
       </nav>
       <div className="words basis-full">
         <LanguageLink />

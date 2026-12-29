@@ -150,7 +150,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 
 ### P3B-02 · Checkout: delivery or pickup, and the four questions
 
-**Read:** [PAGES 3.5](../PAGES.md#35-checkout--checkout), [DESIGN, Fields](../DESIGN.md#fields), [Choice cells](../DESIGN.md#choice-cells). In the preview: `checkout` with `&gift=1`. **Files:** `app/[locale]/(checkout)/checkout/page.tsx`, `components/shop/checkout/{form,way,when,where,who,how,last-look}.tsx`, `components/ui/calendar.tsx`
+**Read:** [PAGES 3.5](../PAGES.md#35-checkout--checkout), [DESIGN, Fields](../DESIGN.md#fields), [Choice cells](../DESIGN.md#choice-cells). In the preview: `checkout` with `&gift=1`. **Files:** `app/[locale]/(checkout)/checkout/page.tsx`, `components/shop/checkout/{form,way,when,where,who,how,look}.tsx`, `components/ui/calendar.tsx`
 
 **The frame:** checkout and card page show only the way back, the name of the shop and a short footer (Refunds, Privacy, Terms). So they stand in a group of their own without a layout, `(checkout)`, and each of the two pages brings its frame: `<Header back={{ href, text }} />` (exists since P1-06), `main`, and `<Footer isShort />` (built here).
 
@@ -158,11 +158,11 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 2. **Delivery or pickup** (`FR-CHK-16`): `Options` with `cells`, the price of each at its end (`feeIfDeliveredFils`, "Free"). Only when `getTimes` has a `pickup`. Delivery is preselected. The change asks for a new quote. **The cart asks as a pickup too** when somebody comes back to it from here, so that it shows no delivery fee (`FR-CRT-04`, `05`). All fields stay in the state, also those that are not shown now.
 3. **When:** first the sentence `common.when.ahead`, for a pickup `common.when.aheadPickup`. Then "The earliest time" with `whenText`, preselected. "Choose a day and time" opens the days: the first five of the list, "Another date" → calendar dialog: one month, week from Monday, 44 px cells, arrow keys, previous and next month, only days of the list can be chosen. **Days on which every time begins too soon are left out**, so the list starts with tomorrow. The state is `When | null`, `null` = the earliest time. What is sent is always the day and the time that stand on the page, never "the earliest": the customer gets what they read.
 4. **Where:** cells for active emirates (one emirate: just its name), area, line. "Add a note for the driver" opens a field. **For a pickup** no field: the active branches as options with name, address and "Open the map" in the language of the page, `checkout.where.bring`. None is preselected, because the wrong branch costs a trip: without a choice "Place order" leads there. Only one branch: it is shown and taken.
-5. **Who:** name, mobile, email. "Someone else will receive it" → recipient's name and UAE mobile, card is preselected. The buyer's mobile may be foreign then, and for a pickup, which has no recipient.
+5. **Who:** name, mobile, email. The phone fields begin empty, not with "+971" as in the preview: browsers only fill in empty fields. "Someone else will receive it" → recipient's name and UAE mobile, card is preselected. The buyer's mobile may be foreign then, and for a pickup, which has no recipient.
 6. **How:** cash (`checkout.how.cash`, for a pickup `cashPickup`), card. In production with the demonstration provider: only cash, and the block says it as a sentence.
-7. **Last look** on phones: `<details>` with small photos, "2 items", "Show".
-8. zod schema `orderSchema` in `lib/order-schema.ts`, used by the form **and** the action. A pickup needs neither address nor recipient. Messages from `checkout.missing.*`.
-9. Errors appear after pressing "Place order", and per field after leaving it once it was wrong. Never while typing the first time.
+7. **Last look** on phones: `<details>` with small photos, "2 items", "Show". On wide screens many lines scroll inside "Your order", the total and "Place order" stay in sight.
+8. zod schema `Details` in `lib/order-schema.ts`, used by the form **and** the action. A pickup needs neither address nor recipient. Messages from `checkout.missing.*`.
+9. Errors appear after pressing "Place order", and per field after leaving it once it was wrong. Never while typing the first time. Enter goes to the next field and never sends the form.
 
 **Edge cases:** all of PAGES 3.5 · delivery, pickup and back with everything typed · a chosen time that is not possible the other way (the earliest one is selected) · the page was open for hours and the chosen time is too soon by now · the browser fills in `+971 50 123 4567` or an address with a line break · somebody comes back from another address and the browser puts back fields we do not know of · Arabic name in the English page · going to the cart and back · reload in the middle.
 **Commit:** `P3B-02 checkout, delivery or pickup (FR-CHK-01 to 06, 16)`
@@ -172,7 +172,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 **Files:** `components/shop/checkout/{code,sums}.tsx`, `server/actions/checkout.ts`
 
 1. **Code:** link → field with `maxLength` 40, as the action takes no more → "Apply" → `getQuote` with the code. Failure: the text of the error code under the field, with `<min>` and `<missing>` as `Price`. Success: row "Discount" with "Remove". Kept in `sessionStorage`.
-2. **Amounts** from the quote, never calculated in the browser.
+2. **Amounts** from the quote, never calculated in the browser. With a total of 0 there is nothing to pay and no question about it.
 3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order), `timeSeen` with the two moments of the chosen time as they stand on the page. The action in this order: zod, `findByKey`, limits (an order with a code counts as a try of `codeAddress` too, given back unless the answer is `CODE_UNKNOWN`, otherwise codes could be tried here), `placeOrder`, for card `startPayment` (**the gateway does not answer: caught and logged, `next` is the order page with "Finish paying"**, because the order exists), `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
    **On opening** (and on `pageshow` with `persisted`): step 9 of 7.4.
    **What the schema has to stop, because the service trusts it** (review of P3A-02): `lines` is `CartLines`, nothing weaker, minus three boxes would count · `email` trimmed and in lower case, otherwise one person is two customers · both phones through `readPhone` · an empty `code` is none · every text through `text()` with its maximum, name, area and address with at least one character · `key` as `newKey` makes it, and never in a log, whoever has it gets the token of the order · `to` is one of the two shapes, never both, the emirate one of our seven · `timeSeen` two dates · `customerId` and `now` never come from the browser · no card in production while the provider is the demonstration.
@@ -301,7 +301,7 @@ Besides those of each task and the state tables in PAGES:
 | Payment arrives after the 30 minutes | Row of 7.8 | T12 |
 | Customer cancels while the kitchen starts | One of them wins, the other is told | P3A-04 |
 | Owner removes the item, the extra, the code, the time while somebody checks out | The right message at the right place, nothing typed is lost | P3A-02, P3B-03 |
-| Total of 0 (100% code, with free delivery or as a pickup) | Allowed, as a cash order with nothing to collect: the total shows `common.price.free`. Card is not offered for 0 | P3A-02, P3B-02 |
+| Total of 0 (100% code, with free delivery or as a pickup) | Allowed, as a cash order with nothing to collect: the total shows `common.price.free`. Card is not offered for 0 | P3A-02, P3B-03 |
 | Emoji, line breaks, 200 characters, right-to-left marks in texts | Cleaned or shown correctly, also on receipt | Unit, by hand |
 | Mail server or gateway down | The order exists | P3A-05, P4C-02 |
 | App restarted in the middle of an order | All or nothing | Transaction, by hand |

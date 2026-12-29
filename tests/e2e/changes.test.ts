@@ -1,7 +1,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import type { Prisma } from '../../src/generated/prisma/client';
 import { chocolate, db } from './database';
-import { kept } from './kept-cart';
+import { choose, kept } from './kept-cart';
 import { stateOf } from './team';
 
 // What the owner saves is what customers see. These tests change the shop for everybody, so they run alone, after all others
@@ -67,9 +67,11 @@ test('hidden while somebody looks at it: they are told, and see the others', asy
   await expect(page.locator('.tile')).toHaveCount(6);
 });
 
-test('the longest name with three extras: two lines of details in the cart', async ({ page }) => {
-  const nameEn = 'The Great Midnight Collection of Dates, Saffron and Rosewater';
-  const nameAr = 'مجموعة منتصف الليل الكبرى من التمر والزعفران وماء الورد الفاخر';
+test('the longest name with three extras: two lines of details in the cart, every word before ordering', async ({
+  page,
+}) => {
+  const nameEn = 'The Great Midnight Collection of Date, Saffron and Rosewater';
+  const nameAr = 'مجموعة منتصف الليل الكبرى من تمر وزعفران وماء الورد الفاخر';
   const item = await chocolate({ nameEn, nameAr, hasPlaque: true });
   const third = await db.extra.create({
     data: { nameEn: 'Handwritten envelope', nameAr: 'ظرف بخط اليد', priceFils: 900 },
@@ -93,6 +95,11 @@ test('the longest name with three extras: two lines of details in the cart', asy
       .evaluate((el) => el.clientHeight / Number.parseFloat(getComputedStyle(el).lineHeight));
     expect(Math.round(rows)).toBeLessThanOrEqual(2);
     await expect(page.locator('.cart .bar .btn')).toBeInViewport({ ratio: 1 });
+    await page.goto(`/${language}/checkout`);
+    await page.locator('.look summary').click();
+    const packed = page.locator('.look li').first();
+    for (const extra of extras) await expect(packed).toContainText(language === 'en' ? extra.nameEn : extra.nameAr);
+    await expect(packed).toContainText('Sara');
   }
 });
 
@@ -169,6 +176,73 @@ test.describe('what the owner sets for the whole shop', () => {
     await expect(page.locator('.cart .line')).toContainText('The Rose Box');
     await expect(page.locator('.total')).toContainText('AED 185');
     await expect(page.locator('.cart').getByRole('link', { name: 'Checkout' })).toHaveCount(0);
+  });
+
+  test('the checkout asks only what there is to choose, and says what is gone', async ({ page }) => {
+    const wrong = page.locator('[data-wrong]');
+    const branches = await db.branch.findMany({ orderBy: { position: 'asc' } });
+    const [first = '', second = ''] = branches.map(({ nameEn }) => nameEn);
+    await kept(page, [{ slug: 'the-rose-box' }]);
+    await page.goto('/en/checkout');
+    await choose(page.getByRole('radio', { name: 'Sharjah' }));
+    await set({ emirates: ['DUBAI', 'AJMAN'] });
+    await page.reload();
+    await expect(wrong).toHaveText('We do not deliver to Sharjah at the moment.');
+    await expect(page.getByRole('group', { name: 'Emirate' }).getByRole('radio', { checked: true })).toHaveCount(0);
+
+    await choose(page.getByRole('radio', { name: /^Pickup/ }));
+    await choose(page.getByRole('radio', { name: new RegExp(`^${first}`) }));
+    await db.branch.updateMany({ where: { nameEn: first }, data: { isActive: false } });
+    await page.reload();
+    await expect(wrong).toHaveCount(1);
+    await expect(page.locator('.asks').getByRole('link', { name: 'Open the map' })).toHaveCount(2);
+    await choose(page.getByRole('radio', { name: new RegExp(`^${second}`) }));
+    await expect(wrong).toHaveCount(0);
+    // The only one is left: it never takes the place of the chosen one by itself
+    await db.branch.updateMany({ where: { nameEn: { not: first } }, data: { isActive: false } });
+    await db.branch.updateMany({ where: { nameEn: first }, data: { isActive: true } });
+    await page.reload();
+    await expect(page.locator('.asks')).toContainText(first);
+    await expect(wrong).toHaveText('Pickup at this branch is not possible at the moment. Please choose again.');
+    await choose(page.getByRole('radio', { name: new RegExp(`^${first}`) }));
+    await expect(wrong).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('.asks')).toContainText(first);
+    await expect(page.getByRole('radio', { name: new RegExp(`^${first}`) })).toHaveCount(0); // nothing to choose
+
+    await db.branch.updateMany({ data: { isActive: false } });
+    await set({ emirates: ['DUBAI'] });
+    await page.reload();
+    await expect(page.getByRole('radio', { name: /^Pickup/ })).toHaveCount(0);
+    await expect(page.getByLabel('Area', { exact: true })).toBeVisible();
+    await expect(wrong).toHaveText([/^Pickup at this branch/, 'We do not deliver to Sharjah at the moment.']);
+    await choose(page.getByRole('radio', { name: 'Dubai' }));
+    await page.getByLabel('Area', { exact: true }).fill('Al Safa');
+    await page.getByRole('button', { name: 'Place order' }).click(); // what was read is no mistake any more
+    await expect(wrong).toHaveCount(0);
+    await expect(page.getByLabel('Street, building and flat')).toBeFocused();
+    await page.goto('/en/cart');
+    await expect(page.locator('.total')).toContainText('AED 185'); // the cart asks for a delivery again
+    await page.goto('/en/checkout');
+    await expect(page.getByRole('group', { name: 'Emirate' })).toHaveCount(0);
+
+    await choose(page.getByRole('radio', { name: 'Choose a day and time' }));
+    await choose(page.getByRole('group', { name: 'Day' }).getByRole('radio').nth(1));
+    await choose(page.getByRole('group', { name: 'Time' }).getByRole('radio').nth(1));
+    const [chosen] = await db.timeWindow.findMany({ orderBy: { startMinute: 'asc' }, skip: 1, take: 1 });
+    await db.timeWindow.update({ where: { id: chosen?.id }, data: { maxOrders: 0 } });
+    await page.reload();
+    await expect(wrong).toHaveText('This time is no longer available. Please choose another one.');
+    await choose(page.getByRole('group', { name: 'Day' }).getByRole('radio').nth(1));
+    await expect(wrong).toHaveCount(0);
+
+    await db.timeWindow.updateMany({ data: { maxOrders: 0 } });
+    await page.reload();
+    await expect(wrong.first()).toContainText('We cannot offer a delivery time at the moment.');
+    await set({ acceptingOrders: false });
+    await page.reload();
+    await expect(page.getByRole('main')).toContainText('We are not taking new orders right now.');
+    await expect(page.locator('form')).toHaveCount(0);
   });
 
   test('free delivery without waiting and without a branch: "About us" leaves out what there is not', async ({

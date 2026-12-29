@@ -200,7 +200,8 @@
     }
   }
 
-  &:has(:checked) {
+  &:has(:checked),
+  &[aria-current="true"] {
     --muted: currentColor;
     border-color: var(--btn);
     background: var(--btn);

@@ -1,6 +1,6 @@
 // Every page of the app, for shots, check-layout, check-glass and the accessibility test. Whoever builds a page adds it.
 //   status  what the server answers, if it is not 200
-//   press   what is pressed after the page has opened
+//   press   what is pressed after the page has opened, one after the other
 //   shows   what has to be there after it: some parts are loaded only when they are needed
 //   phone   exists only on phones
 //   wanted  the errors that belong to the page. Every other one in the console is a finding
@@ -9,7 +9,7 @@
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
@@ -17,6 +17,9 @@ const BOXES = ['.shelf .btn', '.word[data-on] h2', '.word[data-on] p', '.piece',
 const WELCOME = ['.slab .btn[data-kind=main]', '.piece', 'h1', 'h1 + p', '.slab .btn'];
 const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .option) + p'];
 const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button'] };
+
+const CHECKOUT = { path: '/checkout', isFull: true };
+const GIFT = '.option:has([type=checkbox])';
 
 /** @type {Page[]} */
 export const PAGES = [
@@ -33,6 +36,21 @@ export const PAGES = [
     shows: '.total small',
     first: ['.bar .btn', 'h1', '.way', '.line:nth-child(-n+4)', '.total'],
   },
+  {
+    name: 'checkout',
+    path: '/checkout',
+    isFull: true,
+    shows: '.total small',
+    first: ['.order .btn', 'h1', '.look summary', '.option-cells', '.total'],
+  },
+  { name: 'checkout-wrong', ...CHECKOUT, press: [GIFT, '[type=submit]'], shows: '[aria-invalid]' },
+  {
+    name: 'checkout-pickup',
+    ...CHECKOUT,
+    press: ['.option:has([name=way]) >> nth=1', '[type=submit]'],
+    shows: '[data-wrong]',
+  },
+  { name: 'calendar', ...CHECKOUT, press: ['.option:has([name=when]) >> nth=1', 'button.cell'], shows: '.calendar' },
   { name: 'about', path: '/about' },
   { name: 'refunds', path: '/refunds' },
   { name: 'privacy', path: '/privacy' },
@@ -81,7 +99,7 @@ export async function open(tab, { path, status = 200, press, shows }, { lang, th
   });
   // Nothing turns on a frozen page, so the button that stops the boxes is hidden there. It has to be measured too
   await tab.addStyleTag({ content: '.pause { display: grid !important }' });
-  if (press) await tab.locator(press).first().click();
+  for (const part of [press ?? []].flat()) await tab.locator(part).first().click();
   if (shows) await tab.locator(shows).first().waitFor();
   await tab.evaluate(settled);
 }

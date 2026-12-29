@@ -26,13 +26,25 @@ export function showClock(minute: number, locale: Locale): string {
   return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''} ${half[locale]}`;
 }
 
-/** "28 December", with the year only if it is not this year. */
-export function showDay(day: string, locale: Locale, now: Date): string {
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: day.slice(0, 4) === dubaiDay(now).slice(0, 4) ? undefined : 'numeric',
+const inWords = (day: string, locale: Locale, parts: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-GB', {
+    ...parts,
     timeZone: 'UTC',
     numberingSystem: 'latn',
   }).format(dayToDb(day));
-}
+
+/** "28 December", with the year only if it is not this year. */
+export const showDay = (day: string, locale: Locale, now: Date) =>
+  inWords(day, locale, {
+    day: 'numeric',
+    month: 'long',
+    year: day.slice(0, 4) === dubaiDay(now).slice(0, 4) ? undefined : 'numeric',
+  });
+
+/** "28 Dec" */
+export const showShortDay = (day: string, locale: Locale) => inWords(day, locale, { day: 'numeric', month: 'short' });
+/** "December 2026" */
+export const showMonth = (day: string, locale: Locale) => inWords(day, locale, { month: 'long', year: 'numeric' });
+/** "Monday", or as short as it fits above a column: "Mon", «ن» */
+export const showWeekday = (day: string, locale: Locale, isShort?: boolean) =>
+  inWords(day, locale, { weekday: !isShort ? 'long' : locale === 'ar' ? 'narrow' : 'short' });

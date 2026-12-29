@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { CartLine } from '../../src/lib/types';
 import { db } from './database';
 
@@ -14,4 +14,10 @@ export async function kept(page: Page, wanted: ({ slug: string } & Partial<CartL
     (lines) => localStorage.setItem('cart', JSON.stringify({ v: 1, at: Date.now(), lines })),
     cart as CartLine[],
   );
+}
+
+/** Presses the cell or row of an answer, like a finger does: the control itself may be hidden in it. */
+export async function choose(radio: Locator) {
+  await radio.locator('..').click();
+  await expect(radio).toBeChecked();
 }

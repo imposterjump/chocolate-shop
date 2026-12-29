@@ -10,6 +10,7 @@ import { canGoBack } from '@/components/ui/focus-on-change';
 import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
 import type { Cart as Stored } from '@/lib/cart';
+import { readDraft } from '@/lib/checkout';
 import { forget } from '@/lib/session';
 import type { Quote } from '@/lib/types';
 import { Line, LineShape, RemovedLine } from './line';
@@ -31,7 +32,8 @@ const focusOn = (id: string, inside?: 'button') =>
 export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   const t = useTranslations();
   const router = useRouter();
-  const { isRead, last, isEmpty, rows, quote, state, set, leaveOut, remove, bringBack } = useLines({ isPickup: false });
+  const [isPickup] = useState(() => readDraft().isPickup); // chosen at the checkout, before coming back
+  const { isRead, last, isEmpty, rows, quote, state, set, leaveOut, remove, bringBack } = useLines({ isPickup });
   const [isTold, setIsTold] = useState(false);
   const blocked = rows.find((row) => row.isBlocked);
   if (isTold && !blocked) setIsTold(false);
@@ -66,7 +68,7 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
           <header>
             <h1 className="display">{t(isRead && rows.length === 0 ? 'cart.emptyTitle' : 'cart.title')}</h1>
             <TextLink onClick={close}>{t('common.nav.close')}</TextLink>
-            {!isEmpty && <Way quote={quote} />}
+            {!isEmpty && !isPickup && <Way quote={quote} />}
           </header>
 
           {isRead && rows.length === 0 ? (

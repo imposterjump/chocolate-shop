@@ -3,10 +3,15 @@ import { Price } from '@/components/ui/price';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Quote } from '@/lib/types';
 
-type Props = { quote?: Quote; state: 'ASKING' | 'READY' | 'OFFLINE' };
+type Props = {
+  quote?: Quote;
+  state: 'ASKING' | 'READY' | 'OFFLINE';
+  /** Where the delivery stands beside it. Otherwise it is told whether it is in it */
+  label?: string;
+};
 
 /** What the server says it costs. While it is asked again, the last answer stays in its place, a little paler. */
-export function Total({ quote, state }: Props) {
+export function Total({ quote, state, label }: Props) {
   const t = useTranslations('cart');
   const say = () => {
     if (state === 'OFFLINE') return <span className="text-[.9375rem] font-normal">{t('offline')}</span>;
@@ -15,7 +20,7 @@ export function Total({ quote, state }: Props) {
     return (
       <>
         <Price fils={quote.totalFils} />
-        <small>{t(quote.deliveryFeeFils > 0 ? 'totalWithDelivery' : 'total')}</small>
+        <small>{label ?? t(quote.deliveryFeeFils > 0 ? 'totalWithDelivery' : 'total')}</small>
       </>
     );
   };
