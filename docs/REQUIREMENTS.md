@@ -62,7 +62,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-22 | An item is on offer when an old price is set that is higher than the price. Old and new price are shown | B |
 | BR-23 | Order numbers start at 1001 | A |
 | BR-24 | All dates and times are Dubai time | A |
-| BR-25 | At most 3 unfinished cash orders per phone number or email | A |
+| BR-25 | At most 3 unfinished cash orders per phone number or email. An order with nothing to pay is always possible | A |
 | BR-26 | Delivery only to emirates that are switched on, for one fee. Pickup has no such limit | C |
 | BR-27 | When the shop pauses orders, everything can be looked at but not ordered, and the shop says so | A |
 | BR-28 | An item can be shown in the shop when it has a name and a sentence in both languages and a price above 0. Without a photo it can be shown too, with a warning in the admin | A |

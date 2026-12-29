@@ -31,7 +31,8 @@ export function listTimes({ windows, closedDays, hoursAhead, booked, now }: Time
   return { days, first: first ? { day: first.day, windowId: first.id, from: first.from, until: first.until } : null };
 }
 
-const find = (times: Times, { day, windowId }: When) => {
+/** The time that somebody has chosen, with its two moments. */
+export const findTime = (times: Times, { day, windowId }: When) => {
   const date = times.days.find((one) => one.day === day);
   const window = date?.windows.find(({ id }) => id === windowId);
   return date && window && { closed: date.closed, ...window };
@@ -39,14 +40,14 @@ const find = (times: Times, { day, windowId }: When) => {
 
 /** Whether a customer may still have this time. Asked when the order is placed, with the clock of the server. */
 export function checkTime(times: Times, when: When): 'SLOT_UNAVAILABLE' | 'SLOT_FULL' | 'SLOT_TOO_SOON' | null {
-  const time = find(times, when);
+  const time = findTime(times, when);
   if (!time || time.closed) return 'SLOT_UNAVAILABLE';
   return time.reason ? `SLOT_${time.reason}` : null;
 }
 
 /** The team may choose every time that is not over yet. Too soon, full and closed are only a hint for it. */
 export const teamMayChoose = (times: Times, when: When, now: Date): boolean => {
-  const time = find(times, when);
+  const time = findTime(times, when);
   return time !== undefined && time.until > now;
 };
 

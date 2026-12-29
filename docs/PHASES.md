@@ -177,7 +177,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 |:-:|---|---|---|:-:|:-:|
 | [x] | P3A-00 | Several branches · 2026-12-29 | BR-31 | S | 1× |
 | [x] | P3A-01 | Quote | FR-CRT-05, 06, BR-13 | M | 2× |
-| [ ] | P3A-02 | Place an order, delivery or pickup | BR-08, 11, 14, 16, 23, 25 to 27, 31, FR-PAY-01 | L | 2× |
+| [x] | P3A-02 | Place an order, delivery or pickup · 2026-12-29 | BR-08, 11, 14, 16, 23, 25 to 27, 31, FR-PAY-01 | L | 2× |
 | [ ] | P3A-03 | Many at the same moment | NFR-SCL-02, NFR-REL-01, FR-DSC-05 | M | 2× |
 | [ ] | P3A-04 | Change a status, cancel | BR-09, 10, 15, 29 | M | 2× |
 | [ ] | P3A-05 | Payment and the minute timer | FR-PAY-03, 04, NFR-SEC-02 | L | 2× |

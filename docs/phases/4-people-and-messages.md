@@ -31,7 +31,7 @@
 
 1. Called after a user was created and after each sign-in (`databaseHooks.user.create.after`, `databaseHooks.session.create.after`). Only for role `customer` with `emailVerified`.
 2. Email in lower case. Customer with this `userId` exists: done. Customer with this email and without `userId`: set it. None: create one with name and language. Two at the same time: catch `P2002`, read again.
-3. Name and phone of the guest stay as they are.
+3. Name and phone of the guest stay as they are. **Decide here whether the phone should be emptied instead** (review of P3A-02): somebody else may have ordered with this email, and then their number would stay in the account.
 
 **Tests: T8** · unverified email: nothing moves · two sign-ins at once · a customer who already has an account and orders as a guest with the same email: the order is on the account at once, because `placeOrder` finds the same `Customer`.
 **To know:** whoever types a wrong but existing email as a guest shows that order to the owner of the email. The confirmation email goes there too. That is the same in every shop with guest orders.
