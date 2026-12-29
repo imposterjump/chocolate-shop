@@ -1,0 +1,134 @@
+import { afterAll, beforeEach, expect, test } from 'vitest';
+import { PAGE_SIZE } from '@/lib/limits';
+import { readWhere } from '@/lib/order-desk';
+import { db } from '@/server/db';
+import { getAccount } from '@/server/queries/account';
+import { countClients, getClient, listClients, listCodesToGive } from '@/server/queries/clients';
+import { getDaysToMake, getToMake } from '@/server/queries/order-desk';
+import { giveCode } from '@/server/services/codes';
+import { deleteAccount, linkCustomer } from '@/server/services/customers';
+import { invite, password, removePeople } from './people';
+import { closeShop, givenCode, givenItem, givenOrder, givenShop, line, NOW } from './shop';
+
+// Who has ordered, and what the kitchen has to make for them
+
+const DAY = 24 * 60 * 60_000;
+let box: { id: string };
+beforeEach(async () => {
+  await givenShop();
+  await removePeople();
+  box = await givenItem(100, { stock: 1000 });
+});
+afterAll(async () => {
+  await closeShop();
+  await removePeople();
+  await db.$disconnect();
+});
+const contact = (name: string, phone = '+971501234567') => ({ name, email: `${name}@test.example`, phone });
+const order = (name: string, phone?: string) => givenOrder([line(box)], { contact: contact(name, phone) });
+const list = async (where: Parameters<typeof readWhere>[0] = {}) => await listClients(readWhere(where));
+const names = async (where?: Parameters<typeof readWhere>[0]) => (await list(where)).map(({ name }) => name);
+
+test('a cancelled order and one that waits for its payment are no money that was spent', async () => {
+  const [open, cancelled, waiting] = [await order('sara'), await order('sara'), await order('sara')];
+  await db.order.update({ where: { id: cancelled.id }, data: { status: 'CANCELLED' } });
+  await db.order.update({
+    where: { id: waiting.id },
+    data: { status: 'AWAITING_PAYMENT', paymentMethod: 'CARD', paymentExpiresAt: new Date(+NOW + DAY) },
+  });
+  const [sara] = await list();
+  expect(sara).toMatchObject({ name: 'sara', orders: 1, spentFils: open.totalFils, lastOrder: open.placedAt });
+  expect((await getClient(open.customerId, 1))?.orders).toHaveLength(3); // but one sees all of them
+});
+
+test('whoever ordered last stands on top, and who has never ordered at the end', async () => {
+  const [first, second] = [await order('sara'), await order('omar')];
+  await db.order.update({ where: { id: first.id }, data: { placedAt: new Date(+NOW + DAY) } });
+  await db.order.update({ where: { id: second.id }, data: { placedAt: NOW } });
+  await db.customer.create({ data: { email: 'new@test.example', name: 'new' } });
+  expect(await names()).toEqual(['sara', 'omar', 'new']);
+  expect((await list()).at(-1)).toMatchObject({ orders: 0, spentFils: 0, lastOrder: null });
+});
+
+test('found by name, email and phone, however it is typed', async () => {
+  await order('sara', '+971501112233');
+  await order('omar_k', '+971509998877');
+  for (const q of ['SAR', 'sara@test', '050 111', '٠٥٠١١١', '00971501112', '2233', '0111'])
+    expect(await names({ q })).toEqual(['sara']);
+  expect(await names({ q: 'r_k' })).toEqual(['omar_k']);
+  for (const q of ['%', '_', "' OR 1=1 --", '\\']) expect(await names({ q })).toEqual(q === '_' ? ['omar_k'] : []);
+});
+
+test('a guest who signs in later is one client, and a deleted account is none', async () => {
+  const { customerId } = await order('sara');
+  const { user } = await invite(contact('sara').email, 'customer', password);
+  await linkCustomer(db, user.id, 'en');
+  await order('sara');
+  expect(await list()).toMatchObject([{ id: customerId, orders: 2 }]);
+  expect(await countClients(new Date())).toMatchObject({ all: 1, fresh: 1 });
+  await deleteAccount(db, user.id);
+  expect(await list()).toEqual([]);
+  expect(await countClients(new Date())).toMatchObject({ all: 0, fresh: 0 });
+  expect(await getClient(customerId, 1)).toBeNull();
+});
+
+test('page by page, and new are those of the last 30 days', async () => {
+  const now = new Date();
+  const createdAt = (n: number) => new Date(+now - (n < 3 ? 29 : 31) * DAY - n);
+  await db.customer.createMany({
+    data: Array.from({ length: PAGE_SIZE + 5 }, (_, n) => ({
+      ...contact(`client${n}`),
+      createdAt: createdAt(n),
+    })),
+  });
+  expect(await countClients(now)).toEqual({ all: PAGE_SIZE + 5, fresh: 3, pages: 2 });
+  const both = [...(await names()), ...(await names({ page: '2' }))];
+  expect(new Set(both).size).toBe(PAGE_SIZE + 5);
+  expect(await names({ page: '3' })).toEqual([]);
+});
+
+test('a code that is given stands in the account at once, and only once', async () => {
+  const { customerId: clientId } = await order('sara');
+  const { user } = await invite(contact('sara').email, 'customer', password);
+  await linkCustomer(db, user.id, 'en');
+  const code = await givenCode('FORSARA', { assignedOnly: true });
+  await givenCode('OFF', { isActive: false });
+  await givenCode('OVER', { endsAt: new Date(+NOW - DAY) });
+  expect((await listCodesToGive(clientId, NOW)).map(({ code }) => code)).toEqual(['FORSARA']);
+  const twice = await Promise.all([1, 2].map(() => giveCode(db, { clientId, codeId: code.id })));
+  expect(twice.map(({ ok }) => ok)).toEqual([true, true]);
+  expect(await listCodesToGive(clientId, NOW)).toEqual([]);
+  expect((await getAccount(user.id, 10, NOW)).codes.map(({ code }) => code)).toEqual(['FORSARA']);
+});
+
+test('nobody gets a code that is off, and a deleted account gets none', async () => {
+  const { customerId: clientId } = await order('sara');
+  const { id: codeId } = await givenCode('OFF', { isActive: false });
+  const refused = { ok: false, error: { code: 'NOT_FOUND' } };
+  expect(await giveCode(db, { clientId, codeId })).toEqual(refused);
+  const good = await givenCode('GOOD');
+  expect(await giveCode(db, { clientId: 'nobody', codeId: good.id })).toEqual(refused);
+  const { user } = await invite(contact('sara').email, 'customer', password);
+  await linkCustomer(db, user.id, 'en');
+  await deleteAccount(db, user.id);
+  expect(await giveCode(db, { clientId, codeId: good.id })).toEqual(refused);
+});
+
+test('what to make: the new ones and those in preparation of one day, from midnight to midnight in Dubai', async () => {
+  const day = '2027-02-10';
+  let one = 0; // nobody may have that many open orders
+  const at = (time: string) => new Date(`${time}:00+04:00`);
+  const due = async (status: 'NEW' | 'PREPARING' | 'OUT_FOR_DELIVERY' | 'CANCELLED', time: string) => {
+    const { id, number } = await order(`client${++one}`, `+97150123450${one}`);
+    await db.order.update({ where: { id }, data: { status, dueFrom: at(time), dueUntil: at(time) } });
+    return number;
+  };
+  await due('NEW', '2027-02-09T23:59');
+  const late = await due('PREPARING', '2027-02-10T23:59');
+  const early = await due('NEW', '2027-02-10T00:00');
+  await due('OUT_FOR_DELIVERY', '2027-02-10T10:00');
+  await due('CANCELLED', '2027-02-10T10:00');
+  await due('NEW', '2027-02-11T00:00');
+  expect((await getToMake(day)).map(({ number }) => number)).toEqual([early, late]);
+  expect(await getDaysToMake()).toEqual(['2027-02-09', day, '2027-02-11']);
+});

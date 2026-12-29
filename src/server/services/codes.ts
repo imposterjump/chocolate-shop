@@ -7,6 +7,7 @@ import { PRICE_MAX, USES_MAX } from '@/lib/limits';
 import { isCoin } from '@/lib/money';
 import { fail, ok } from '@/lib/result';
 import type { Db } from '../db';
+import { isThere } from './customers';
 import { itemId, price } from './items';
 
 const uses = z.int().min(1).max(USES_MAX);
@@ -38,6 +39,18 @@ export const CodeInput = z
     path: ['value'],
   })
   .refine(({ firstDay, lastDay }) => !firstDay || !lastDay || firstDay <= lastDay, { path: ['lastDay'] });
+
+/** Puts a code into somebody's account. Given twice, they have it once. */
+export async function giveCode(db: Db, { clientId, codeId }: { clientId: string; codeId: string }) {
+  const [client, code] = await Promise.all([
+    db.customer.count({ where: { id: clientId, ...isThere } }),
+    db.discountCode.count({ where: { id: codeId, isActive: true } }),
+  ]);
+  if (client === 0 || code === 0) return fail({ code: 'NOT_FOUND' });
+  const data = { customerId: clientId, discountCodeId: codeId };
+  await db.customerCode.createMany({ data, skipDuplicates: true });
+  return ok(undefined);
+}
 
 /**
  * New or changed. It says how everything shall be, so if two owners have the same code open, the last one wins. Orders

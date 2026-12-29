@@ -1,0 +1,87 @@
+import 'server-only';
+import { cache } from 'react';
+import { Prisma } from '@/generated/prisma/client';
+import { PAGE_SIZE } from '@/lib/limits';
+import type { Where } from '@/lib/order-desk';
+import { db } from '../db';
+import { readSearch } from '../rules/search';
+import { isThere, NOWHERE } from '../services/customers';
+import { pagesOf } from './order-desk';
+
+type Client = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  orders: number;
+  spentFils: number;
+  lastOrder: Date | null;
+};
+
+const MONTH = 30 * 24 * 60 * 60_000;
+/** How many there are, and how many of them came in the last 30 days (FR-ACL-01). */
+export async function countClients(now: Date) {
+  const [all, fresh] = await Promise.all([
+    db.customer.count({ where: isThere }),
+    db.customer.count({ where: { ...isThere, createdAt: { gte: new Date(now.getTime() - MONTH) } } }),
+  ]);
+  return { all, fresh, pages: pagesOf(all) };
+}
+
+/**
+ * One page of the clients, whoever ordered last on top. Only orders that count are counted: a cancelled one, or one that
+ * nobody has paid yet, is no money that was spent.
+ */
+export function listClients({ page, q }: Where) {
+  const read = readSearch(q);
+  const like = (text: string) => `%${text}%`;
+  const found =
+    'phone' in read
+      ? Prisma.sql`c.phone LIKE ${like(read.digits)} OR c.phone LIKE ${like(read.phone)}`
+      : Prisma.sql`c.name ILIKE ${like(read.words)} OR c.email ILIKE ${like(read.words)}`;
+  return db.$queryRaw<Client[]>`
+    SELECT c.id, c.name, c.email, c.phone, count(o.id)::int AS orders,
+      coalesce(sum(o."totalFils"), 0)::float8 AS "spentFils", max(o."placedAt") AS "lastOrder"
+    FROM "Customer" c
+    LEFT JOIN "Order" o ON o."customerId" = c.id AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT')
+    WHERE c.email NOT LIKE ${`%${NOWHERE}`} AND (${found})
+    GROUP BY c.id
+    ORDER BY max(o."placedAt") DESC NULLS LAST, c."createdAt" DESC, c.id
+    LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
+}
+
+/** One client with one page of their orders, all of them, and their codes. */
+export const getClient = cache((id: string, page: number) =>
+  db.customer.findFirst({
+    where: { id, ...isThere },
+    include: {
+      _count: { select: { orders: true } },
+      orders: {
+        orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        select: {
+          id: true,
+          number: true,
+          placedAt: true,
+          status: true,
+          totalFils: true,
+          branchId: true,
+          items: { orderBy: { id: 'asc' }, select: { quantity: true, nameEn: true, nameAr: true } },
+        },
+      },
+      codes: { orderBy: [{ addedAt: 'desc' }, { discountCodeId: 'asc' }], include: { discountCode: true } },
+    },
+  }),
+);
+
+/** The codes somebody can still be given: those that are active, and that they do not have yet (FR-ACL-03). */
+export const listCodesToGive = (customerId: string, now: Date) =>
+  db.discountCode.findMany({
+    where: {
+      isActive: true,
+      OR: [{ endsAt: null }, { endsAt: { gt: now } }],
+      customers: { none: { customerId } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });

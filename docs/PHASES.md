@@ -208,7 +208,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P4B-02 | Order desk: one order · 2026-12-30 | FR-AOR-02 to 04, 07, 08, 11 | L | 2× |
 | [x] | P4B-03 | Edit the details · 2026-12-30 | FR-AOR-09, FR-ORD-08 | M | 2× |
 | [x] | P4B-04 | Slip and preparation list · 2026-12-30 | FR-AOR-06, 10 | M | 1× |
-| [ ] | P4B-05 | Clients | FR-ACL-01 to 03 | M | 2× |
+| [x] | P4B-05 | Clients · 2026-12-30 | FR-ACL-01 to 03 | M | 2× |
 | [ ] | P4C-01 | The emails | FR-NTF-01 | L | 1× |
 | [ ] | P4C-02 | Sending, results, "Send again" | FR-NTF-04, NFR-REL-02 | M | 1× |
 | [ ] | P4C-03 | Browser notifications for customers and team | FR-NTF-02, 03, 05 | M | 2× |

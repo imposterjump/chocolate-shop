@@ -14,8 +14,18 @@ const FOR_THE_OWNER = [
   '/codes/1',
   '/settings',
 ];
-const FOR_THE_TEAM = ['/stock', '/orders', '/orders/1001', '/orders/prepare'];
-const BUILT = ['/items', '/items/new', '/stock', '/codes', '/codes/new', '/settings'];
+const FOR_THE_TEAM = ['/stock', '/orders', '/orders/1', '/orders/prepare'];
+const BUILT = [
+  '/items',
+  '/items/new',
+  '/clients',
+  '/stock',
+  '/orders',
+  '/orders/prepare',
+  '/codes',
+  '/codes/new',
+  '/settings',
+];
 
 test.beforeEach(({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 901, 'The same on every device');
@@ -47,7 +57,7 @@ test.describe('staff', () => {
       await expect(page.locator('.sidebar')).toBeVisible(); // the way on
     }
     await page.goto('/en/admin');
-    await expect(page).toHaveURL('/en/admin/stock');
+    await expect(page).toHaveURL('/en/admin/orders');
   });
 });
 
@@ -59,7 +69,7 @@ test.describe('owner', () => {
       expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(BUILT.includes(address) ? 200 : 404);
     }
     await page.goto('/en/admin');
-    await expect(page).toHaveURL('/en/admin/items');
+    await expect(page).toHaveURL('/en/admin/orders');
     await page.goto('/ar/admin/no-such-page');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('هذه الصفحة غير موجودة');
     await expect(page).toHaveTitle('هذه الصفحة غير موجودة');
