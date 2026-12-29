@@ -54,20 +54,20 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ### Without Docker
 
-The packages of `npm ci` contain a small PostgreSQL that runs in memory. Start two, in the background, from the project folder:
+The packages of `npm ci` contain a small PostgreSQL that runs in memory. Our own script starts two, one for the app and one for the tests. In the background, from the project folder:
 
 ```bash
-node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5432 --max-connections=100  # for the app
-node node_modules/@electric-sql/pglite-socket/dist/scripts/server.js --port=5433 --max-connections=100  # for the tests
-npm run db:deploy && npm run owner:ensure && npm run db:seed                                            # everything is gone after a restart
-DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm run check                 # never without this address
+node scripts/stand-in-db.mjs 5432 5433                                                    # the app, the tests
+npm run db:deploy && npm run owner:ensure && npm run db:seed                              # in this order. Everything is gone after a restart
+DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm run check   # never without this address
 ```
 
 - **It knows only one database and ignores names.** `npm run check` without the address above would empty the database of the app.
 - `DATABASE_URL` in `.env` ends with `?sslmode=disable`, because it knows no encryption. Docker accepts that too, so it can stay.
 - Never `npx prisma dev`: it downloads a package, even for `--help`.
-- **Pages answer 500 with "Connection terminated unexpectedly":** a program that is killed instead of closed keeps its connections counted for ever, until no place is left. Start the stand-in and the three commands again.
-- It works off one question after the other, so it proves nothing about several buyers at the same moment.
+- **Never the server of the package** (`pglite-socket`): with transactions it mixes up the answers of two clients, and tests fail for reasons that do not exist.
+- **Tests that fail in groups with time-outs** usually mean a busy PC. All browser tests at once need about 5 GB of free memory. Nothing else should run beside them.
+- It hears one client after the other, so it proves nothing about several buyers at the same moment.
 
 **Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
 
