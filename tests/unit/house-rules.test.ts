@@ -56,3 +56,11 @@ test('files made from settings are made anew for everybody who asks', () => {
   for (const file of files)
     expect(readFileSync(file, 'utf8'), file).toMatch(/^export const dynamic = 'force-dynamic';/m);
 });
+
+// Tailwind mixes two of the same name without a word, and each page changes the other
+test('every @utility has a name of its own', () => {
+  const names = globSync('src/**/*.css').flatMap((file) =>
+    [...readFileSync(file, 'utf8').matchAll(/^@utility ([\w-]+)/gm)].map(([, name]) => name),
+  );
+  expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
+});

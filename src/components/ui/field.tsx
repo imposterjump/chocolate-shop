@@ -24,7 +24,7 @@ export function Field({ label, lines, optional, hint, error, ...rest }: Props) {
     'aria-describedby': about || undefined,
   };
   return (
-    <div className="grid content-start gap-1.5 text-[.9375rem]">
+    <div className="grid grid-cols-1 content-start gap-1.5 text-[.9375rem]">
       <label htmlFor={id} className="font-medium">
         {label}
         {optional && <small className="text-muted text-sm font-normal">{` (${t('optional')})`}</small>}

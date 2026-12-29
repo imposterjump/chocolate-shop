@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Extra, Prisma } from '@/generated/prisma/client';
+import { cleanCode } from '@/lib/code';
 import { CARD_TEXT_MAX, MAX_LINES, MAX_QUANTITY } from '@/lib/limits';
 import { lineFils } from '@/lib/money';
 import { plaqueText } from '@/lib/plaque';
@@ -8,7 +9,7 @@ import { text } from '@/lib/text';
 import type { CartLine, Problem, Quote, QuoteLine } from '@/lib/types';
 import type { Db } from '../db';
 import { cover } from '../queries/shop';
-import { checkCode, cleanCode } from '../rules/codes';
+import { checkCode } from '../rules/codes';
 import { calculateTotals } from '../rules/totals';
 import { itemId } from './items';
 

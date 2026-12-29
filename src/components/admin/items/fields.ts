@@ -58,14 +58,6 @@ export const atRest = ({ photos, ...others }: Partial<Fields>): Partial<Fields> 
 
 export type Change = (news: Partial<Fields>) => void;
 
-/** Which of these fields differ from the others? */
-export const changed = (some: Partial<Fields>, others: Fields): Partial<Fields> =>
-  Object.fromEntries(
-    Object.entries(some).filter(
-      ([field, value]) => JSON.stringify(value) !== JSON.stringify(others[field as keyof Fields]),
-    ),
-  );
-
 /** The names of the texts in admin.edit that say what to do */
 type Advice = 'priceStep' | 'oldLower' | 'countBad' | 'weeksBad' | 'missing' | 'needed';
 export type Wrong = Partial<Record<Exclude<keyof Fields, 'photos'>, Advice>> & { photos?: true };

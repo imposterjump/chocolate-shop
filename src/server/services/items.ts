@@ -14,7 +14,7 @@ import { isFirst } from './once';
 
 export const itemId = z.string().regex(/^[\w-]{1,50}$/);
 export const stagePlace = z.int().min(1).max(STAGE_PLACES).nullable();
-const price = z.int().min(0).max(PRICE_MAX).refine(isCoin);
+export const price = z.int().min(0).max(PRICE_MAX).refine(isCoin);
 export const count = z.int().min(0).max(STOCK_MAX);
 
 /** What the editor sends. The browser says earlier what is wrong, but only this decides. */

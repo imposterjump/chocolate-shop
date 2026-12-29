@@ -42,7 +42,7 @@
 }
 
 /* Fields below each other, two in a row where there is room */
-@utility fields {
+@utility to-fill {
   display: grid;
   gap: 16px;
   margin-top: 18px;

@@ -240,7 +240,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 
 **Read:** [PAGES 4.7](../PAGES.md#47-discount-codes--admincodes--owner). In the preview: `codes`. List, new, edit, switch off. No deleting: used codes belong to old orders.
 Rules: code 3 to 20 characters `A-Z 0-9`, unique (`admin.codes.exists`) · percent 1 to 100 whole, amount and "at most" in steps of 25 fils · end not before start · uses at least 1 · `perCustomerLimit` at least 1. The sentence on top is built from `admin.codes.say*` by a pure function with tests, in both languages.
-"Used" and "Given away" come from one grouped query over the orders that are not cancelled.
+"Used" and "Given away" come from one grouped query over the orders that are not cancelled. The browser makes the id of a new code, so the same save sent twice makes one. Two owners at once: the last one wins with the whole form, so a page left open since the morning also switches a code on again that was switched off at noon.
 **Commit:** `P3C-01 discount codes (FR-ADC-01, 02)`
 
 ### P3C-02 · Settings

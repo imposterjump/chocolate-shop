@@ -11,7 +11,7 @@ export function Who({ draft, change, missing, leave }: Part) {
   return (
     <section>
       <h2 className="display">{t('title')}</h2>
-      <div className="fields">
+      <div className="to-fill">
         <div className="full">
           <Field
             label={t('name')}
@@ -57,7 +57,7 @@ export function Who({ draft, change, missing, leave }: Part) {
             />
           </div>
           {draft.isForOther && (
-            <div className="fields">
+            <div className="to-fill">
               <Field
                 label={t('otherName')}
                 value={draft.otherName}

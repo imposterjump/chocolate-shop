@@ -5,6 +5,7 @@ import { type FormEvent, useEffect, useRef, useState, useTransition } from 'reac
 import { TextLink } from '@/components/ui/link-button';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
+import { changed } from '@/lib/changed';
 import { hasConnection } from '@/lib/connection';
 import { nameIn } from '@/lib/item';
 import { newKey } from '@/lib/key';
@@ -15,7 +16,7 @@ import { slugify } from '@/lib/slug';
 import { saveItem } from '@/server/actions/admin/items';
 import type { ItemToEdit } from '@/server/queries/items';
 import { SaveBar } from '../save-bar';
-import { atRest, type Change, changed, type Fields, fieldsOf, type PhotoField, read } from './fields';
+import { atRest, type Change, type Fields, fieldsOf, type PhotoField, read } from './fields';
 import { GroundChoice } from './ground-choice';
 import { Photos } from './photos';
 import { Remove } from './remove';

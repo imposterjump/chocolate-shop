@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
+import { cleanCode } from '@/lib/code';
 import { atDubai } from '@/lib/dates';
-import { type CodeFacts, checkCode, cleanCode } from '@/server/rules/codes';
+import { type CodeFacts, checkCode } from '@/server/rules/codes';
 
 const NOW = atDubai('2026-12-28', 14 * 60);
 const FREE: CodeFacts = {

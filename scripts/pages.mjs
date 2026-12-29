@@ -94,6 +94,9 @@ export const PAGES = [
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
   { name: 'items', path: '/admin/items', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'editor', path: '/admin/items', isTeam: true, press: 'tbody a', shows: '.fields' },
+  { name: 'codes', path: '/admin/codes', isTeam: true, first: ['tbody tr:first-child a'] },
+  { name: 'code', path: '/admin/codes', isTeam: true, press: 'tbody a', shows: '.fields' },
+  { name: 'code-new', path: '/admin/codes/new', isTeam: true, first: ['[name=code]'] },
   { name: 'stock', path: '/admin/stock', isTeam: true, first: ['.stock > :first-child .input'] },
   { name: 'admin', path: '/style/admin' },
   {

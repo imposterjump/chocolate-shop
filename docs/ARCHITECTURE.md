@@ -857,7 +857,7 @@ Nobody knows how many people will come at once, for example on the evening befor
 | Nothing important lives in the memory of the app: sessions, limits, orders, bookings are in the database | A second copy can start at any time |
 | Two things may be remembered in memory, because it harms nobody if two copies differ: "Most ordered" (10 minutes) and the finished pictures for shared links (they never change, a new photo has a new key) | Everything else, also the settings, is read fresh |
 | Every page needs a fixed number of queries, however many orders or clients exist. No query inside a loop | The page of the busiest day is as fast as the first |
-| Every list in the admin is limited to 50 rows in the database, every search and sort has an index | Same reason |
+| Every list in the admin is limited to 50 rows in the database (not chocolates and discount codes, a shop has few of them), every search and sort has an index | Same reason |
 | Transactions are short, lock in one order (7.4) and never wait for the network | Buyers do not wait for each other |
 | Emails, push and payment pages come after the transaction | A slow mail server never blocks a sale |
 | Photos have an address that never changes its content | Browsers and a CDN keep them, the app sends each one once |

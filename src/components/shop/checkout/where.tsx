@@ -51,7 +51,7 @@ export function Address({
           ))}
         </fieldset>
       )}
-      <div className="fields">
+      <div className="to-fill">
         <Field
           label={t('checkout.where.area')}
           value={draft.area}

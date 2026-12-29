@@ -16,6 +16,7 @@ export const MOST_ORDERED_DAYS = 30; // BR-21
 
 export const PRICE_MAX = 1_000_000; // fils, 10,000 AED
 export const STOCK_MAX = 9999;
+export const USES_MAX = 99_999; // of a discount code
 export const PHOTOS_MAX = 30; // of one item
 
 export const UPLOAD_MAX_BYTES = 12 * 1024 * 1024;

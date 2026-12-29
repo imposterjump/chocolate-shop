@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { atRest, changed, type Fields, fieldsOf, read } from '@/components/admin/items/fields';
+import { atRest, type Fields, fieldsOf, read } from '@/components/admin/items/fields';
+import { changed } from '@/lib/changed';
 import { nameIn, readCount, readPrice } from '@/lib/item';
 import type { ItemToEdit } from '@/server/queries/items';
 

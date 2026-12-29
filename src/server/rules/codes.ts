@@ -1,7 +1,6 @@
 import 'server-only';
 import type { DiscountCode } from '@/generated/prisma/client';
 import { dubaiDay } from '@/lib/dates';
-import { latinDigits } from '@/lib/digits';
 import type { Failure } from '@/lib/result';
 
 export type CodeFacts = Pick<
@@ -33,9 +32,3 @@ export function checkCode(code: CodeFacts, order: OrderOfCode): Failure | null {
   }
   return null;
 }
-
-/** As it is stored. A code copied from a message in Arabic brings invisible direction marks along (\p{Cf}). */
-export const cleanCode = (text: string) =>
-  latinDigits(text)
-    .replace(/[\s\p{Cf}]/gu, '')
-    .toUpperCase();
