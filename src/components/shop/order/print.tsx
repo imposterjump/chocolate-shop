@@ -8,5 +8,9 @@ export function Print({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.fonts.ready.then(() => print());
   }, []);
-  return <Button onClick={() => print()}>{children}</Button>;
+  return <PrintButton>{children}</PrintButton>;
 }
+
+export const PrintButton = ({ children }: { children: ReactNode }) => (
+  <Button onClick={() => print()}>{children}</Button>
+);

@@ -1,5 +1,6 @@
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
+import { TextLink } from '@/components/ui/link-button';
 import { clientTexts } from '@/i18n/client-texts';
 import { sayWhere, type Where } from '@/lib/order-desk';
 import { getNewNumbers, type TeamOrder } from '@/server/queries/order-desk';
@@ -19,6 +20,7 @@ export async function Desk({ where, order, isOwner }: Props) {
       <div className="sheet" data-open={order && ''}>
         <div className="sheet-head">
           <Title className="sheet-title">{t('nav.orders')}</Title>
+          <TextLink href="/admin/orders/prepare">{t('orders.list')}</TextLink>
           <Sound />
           <Find path="/admin/orders" q={where.q} />
         </div>

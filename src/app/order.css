@@ -69,6 +69,7 @@
   --btn: #000;
   --btn-hover: #333;
   --on-btn: #fff;
+  width: 100%;
   max-width: 720px;
   min-height: 100svh;
   margin-inline: auto;
@@ -80,8 +81,12 @@
     background: #fff;
   }
 
-  body:has(&) :is(.header, .footer, .skip) {
+  body:has(&) :is(.header, .footer, .skip, .sidebar) {
     display: none;
+  }
+
+  .admin:has(&) {
+    display: block;
   }
 
   > table {

@@ -23,7 +23,7 @@ const ACTIONS = import.meta.glob<Record<string, (input?: never) => Promise<unkno
 );
 /** What is open to whom. Everything else belongs to the owner: to open something up is a decision that is made here. */
 const PAGES_FOR_EVERYBODY = ['/forgot', '/login', '/reset'];
-const PAGES_FOR_STAFF = ['', '/[...rest]', '/orders', '/orders/[number]', '/stock'];
+const PAGES_FOR_STAFF = ['', '/[...rest]', '/orders', '/orders/[number]', '/orders/prepare', '/stock'];
 const ACTIONS_FOR_STAFF = ['addNote', 'editOrder', 'moveOrder', 'saveStock'];
 
 let cookie = '';

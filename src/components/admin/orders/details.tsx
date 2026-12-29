@@ -1,10 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Amounts } from '@/components/shop/order/amounts';
-import { Row } from '@/components/shop/row';
 import { Fold } from '@/components/ui/fold';
-import { TextLink } from '@/components/ui/link-button';
-import { PhoneLink } from '@/components/ui/phone-link';
-import { Price } from '@/components/ui/price';
+import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { OrderStatus } from '@/generated/prisma/enums';
 import { EMPTY } from '@/lib/checkout';
 import { dubaiDay } from '@/lib/dates';
@@ -18,7 +15,9 @@ import { listRefunds } from '@/server/queries/payments';
 import { getBranches } from '@/server/queries/settings';
 import { getTimes } from '@/server/queries/times';
 import { effectsOf, nextStatus } from '@/server/rules/status';
+import { Reach } from '../reach';
 import { ChangeStatus, type Choice } from './change-status';
+import { Collect } from './collect';
 import { EditDetails } from './edit';
 import { GiveBack } from './give-back';
 import { History } from './history';
@@ -58,33 +57,23 @@ export async function Details({ order, isOwner, back }: Props) {
         <p>
           <bdi>{contactName}</bdi>
         </p>
-        <p className="flex flex-wrap gap-x-6">
-          <PhoneLink phone={contactPhone} />
-          <a
-            href={`https://wa.me/${contactPhone.replace('+', '')}`}
-            target="_blank"
-            rel="noreferrer"
-            className="text-link"
-          >
-            {t('common.footer.whatsapp')}
-          </a>
-        </p>
+        <Reach phone={contactPhone} />
         <p className="mt-2 font-medium first-letter:uppercase">
           {whenText(t, locale, { from: dueFrom, until: dueUntil }, now)}{' '}
           {isLate && !isOver(status) && <b className="text-danger">{t('admin.orders.late')}</b>}
         </p>
         <Status status={status} isPickup={isPickup} />
       </div>
-      {(next === 'PREPARING' || next === 'OUT_FOR_DELIVERY' || next === 'DELIVERED') && (
-        <NextStep key={status} order={shown} to={next} isPickup={isPickup} />
-      )}
       <ToMake order={order} />
       <Place order={order} />
-      <Money order={order} />
+      <Collect order={order} />
       {refunds.map(({ id, amountFils }) => (
         <GiveBack key={id} id={id} fils={amountFils} />
       ))}
       <div className="grid gap-2.5">
+        <LinkButton kind="quiet" href={`/admin/orders/${number}?print=1`}>
+          {t('admin.one.print')}
+        </LinkButton>
         <ChangeStatus
           key={`change ${status}`}
           order={shown}
@@ -128,21 +117,10 @@ export async function Details({ order, isOwner, back }: Props) {
         <h2>{t('admin.one.history')}</h2>
         <History order={order} />
       </div>
+      {(next === 'PREPARING' || next === 'OUT_FOR_DELIVERY' || next === 'DELIVERED') && (
+        <NextStep key={status} order={shown} to={next} isPickup={isPickup} />
+      )}
     </section>
-  );
-}
-
-/** What the driver or the branch has to collect. */
-async function Money({ order: { totalFils, status, paymentMethod, paymentStatus } }: { order: TeamOrder }) {
-  const t = await getTranslations('admin');
-  if (totalFils === 0 || status === 'CANCELLED' || status === 'AWAITING_PAYMENT') return null;
-  if (paymentStatus === 'PAID') return <p>{t(paymentMethod === 'CARD' ? 'one.paid' : 'log.paid')}</p>;
-  return (
-    <div className="font-medium text-xl">
-      <Row label={t('one.collect')}>
-        <Price fils={totalFils} />
-      </Row>
-    </div>
   );
 }
 

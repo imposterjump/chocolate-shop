@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { Desk } from '@/components/admin/orders/desk';
+import { Slip } from '@/components/admin/orders/slip';
 import { readWhere } from '@/lib/order-desk';
 import { getOrderForTeam } from '@/server/queries/order-desk';
 import { requireRole } from '@/server/session';
@@ -19,5 +20,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const { number } = await params;
   const order = /^\d{1,9}$/.test(number) ? await getOrderForTeam(Number(number)) : null;
   if (!order) notFound();
-  return <Desk where={readWhere(await searchParams)} order={order} isOwner={role === 'owner'} />;
+  const query = await searchParams;
+  if (query.print) return <Slip order={order} />;
+  return <Desk where={readWhere(query)} order={order} isOwner={role === 'owner'} />;
 }

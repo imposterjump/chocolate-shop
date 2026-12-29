@@ -69,12 +69,14 @@ for (const [name, state] of Object.entries(STATES)) {
   };
   const free = 'branchId' in state && { deliveryFeeFils: 0, totalFils: order.totalFils - order.deliveryFeeFils };
   const same = { ...order, ...state, ...free, windowId: null, discountCodeId: null, token, idempotencyKey: token };
-  await db.order.upsert({
+  const { number } = await db.order.upsert({
     where: { token },
     create: { ...same, items: { create: copies }, events, payments },
     update: { ...state, events: { deleteMany: {}, ...events } },
   });
   links[name] = token;
+  if (name === 'placed') links.desk = String(number); // the team opens it by its number
 }
+if (omar) links.client = omar.id;
 console.log(JSON.stringify(links));
 await db.$disconnect();

@@ -120,7 +120,9 @@
     "empty": "No orders here yet.",
     "back": "Back to orders",
     "late": "late",
-    "prepare": "To make on {day}"
+    "prepare": "To make on {day}",
+    "list": "What to make",
+    "nothing": "Nothing to make on this day."
   },
   "next": {
     "PREPARING": "Start preparing",
@@ -193,7 +195,11 @@
     "give": "Give a code",
     "codes": "Discount codes",
     "back": "Back to clients",
-    "empty": "Your first client appears with the first order."
+    "empty": "Your first client appears with the first order.",
+    "choose": "Choose a code",
+    "guestHint": "They see it as soon as they sign in with this email.",
+    "noOrders": "No orders yet.",
+    "boxes": "Boxes"
   },
   "stock": {
     "empty": "There are no chocolates yet.",

@@ -17,6 +17,7 @@ const HOUR = 3_600_000;
 const hours = (n: number) => new Date(Date.now() + n * HOUR);
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const read = ({ id }: Order) => db.order.findUniqueOrThrow({ where: { id }, include: { events: true } });
+const main = (page: Page) => page.locator('main');
 const history = (page: Page) => page.locator('.details ol').last();
 
 /** An order in cash for tomorrow with a name in chocolate and a card without words. */
@@ -82,7 +83,7 @@ test('two people at one order: the second one reads who was faster, and nothing 
   await button(page, 'Start preparing').click();
   await expect(button(page, 'Send out')).toBeVisible();
   await button(other, 'Start preparing').click();
-  await expect(other.getByRole('alert').filter({ hasText: 'changed this at' })).toBeVisible();
+  await expect(other.locator('.toast').getByText('changed this at')).toBeVisible();
   await expect(button(other, 'Send out')).toBeVisible();
   expect((await read(order)).events).toHaveLength(2);
 });
@@ -116,7 +117,8 @@ test('back from "On the way" asks for a time, and cancelling says what it brings
 test('a pickup shows its branch instead of an address, in its own words', async ({ page }) => {
   const branch = await db.branch.findFirstOrThrow({ orderBy: { position: 'asc' } });
   const nobody = { emirate: null, area: null, addressLine: null, driverNote: null };
-  await open(page, await given({ ...nobody, branchId: branch.id, status: 'PREPARING' }));
+  const isFree = { deliveryFeeFils: 0, totalFils: 31_800 };
+  await open(page, await given({ ...nobody, ...isFree, branchId: branch.id, status: 'PREPARING' }));
   await expect(page.locator('.details').getByText(branch.nameEn, { exact: true })).toBeVisible();
   await button(page, 'Mark as ready').click();
   await expect(button(page, 'Mark as picked up')).toBeVisible();
@@ -138,10 +140,17 @@ test('a note for the team stays with the team, and staff cannot give money back'
   await open(asOwner, order);
   const giveBack = asOwner.getByRole('button', { name: 'Mark as given back' });
   await expect(giveBack).toHaveCount(2);
+  const question = asOwner.getByRole('dialog'); // nothing in the shop can undo it
   await giveBack.first().click();
-  await expect(giveBack).toHaveCount(1);
-  await giveBack.click();
-  await expect(giveBack).toHaveCount(0);
+  await expect(question).toContainText('AED 318 must have gone back to the customer already');
+  await question.getByRole('button', { name: 'Not yet' }).click();
+  await expect(giveBack).toHaveCount(2);
+  for (const left of [1, 0]) {
+    await giveBack.first().click();
+    await question.getByRole('button', { name: 'Mark as given back' }).click();
+    await expect(question).toHaveCount(0);
+    await expect(giveBack).toHaveCount(left);
+  }
   expect((await read(order)).paymentStatus).toBe('REFUNDED');
   await asOwner.goto(`/en/orders/${order.token}`);
   await expect(asOwner.getByRole('heading', { level: 1 })).toBeVisible();
@@ -164,10 +173,52 @@ test('on a phone the order stands alone and begins at its top, beside the list n
   await expect(list).toBeVisible();
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await link.scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => scrollY);
-  await link.click();
-  await expect(page.locator('.details')).toBeInViewport();
-  await expect(list).toBeVisible();
-  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(2);
+  for (const address of ['/en/admin/orders', `/en/admin/orders?q=${order.number}`]) {
+    await page.goto(address, { waitUntil: 'networkidle' }); // many orders, and only this one
+    await link.scrollIntoViewIfNeeded();
+    const tops = () =>
+      page.evaluate(() =>
+        ['.sheet-head', '.orders'].map((one) => document.querySelector(one)?.getBoundingClientRect().top),
+      );
+    const before = await tops();
+    await link.click();
+    await expect(page.locator('.details')).toBeInViewport();
+    await expect(list).toBeVisible();
+    expect(await tops()).toEqual(before);
+  }
+});
+
+test('the slip never says what anything has cost, only what has to be collected', async ({ page }) => {
+  const order = await given();
+  await page.addInitScript(() =>
+    Object.assign(window, { print: () => document.body.setAttribute('data-printed', '') }),
+  );
+  await open(page, order);
+  await page.getByRole('link', { name: 'Print', exact: true }).click();
+  await expect(page).toHaveURL(`/en/admin/orders/${order.number}?print=1`);
+  await expect(page.locator('body')).toHaveAttribute('data-printed'); // it asks the printer by itself
+  const slip = page.locator('.slip');
+  await expect(slip).toContainText('Collect in cash');
+  await expect(slip.getByText('185', { exact: true })).toHaveCount(1); // the total
+  await expect(slip).not.toContainText(/155|318/); // and neither the price of a box nor their sum
+  await expect(page.locator('.sidebar')).toBeHidden();
+  await db.order.update({ where: { id: order.id }, data: { paymentMethod: 'CARD', paymentStatus: 'PAID' } });
+  await page.reload();
+  await expect(slip).toContainText('Nothing to collect');
+  await expect(slip).not.toContainText('185');
+});
+
+test('what to make: words stand with their order, and an order that has left is not on it', async ({ page }) => {
+  const time = { dueFrom: hours(24 * 9), dueUntil: hours(24 * 9 + 3) }; // a day of its own
+  const [stays, leaves] = [await given(time), await given(time)];
+  await db.order.update({ where: { id: leaves.id }, data: { status: 'OUT_FOR_DELIVERY' } });
+  const day = new Date(+time.dueFrom + 4 * HOUR).toISOString().slice(0, 10);
+  await page.goto(`/en/admin/orders/prepare?day=${day}`);
+  await expect(main(page)).toContainText(/2 ×\s*The Rose Box/);
+  await expect(main(page)).toContainText(`The Rose Box, ${stays.number}`);
+  await expect(main(page)).toContainText('مبروك سارة');
+  await expect(main(page)).not.toContainText(String(leaves.number));
+  await expect(main(page).locator('[aria-current=page]')).toHaveCount(1);
+  await page.goto('/en/admin/orders/prepare?day=2020-01-01');
+  await expect(main(page)).toContainText('Nothing to make on this day.');
 });

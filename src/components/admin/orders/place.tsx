@@ -13,7 +13,7 @@ export function Place({ order }: { order: TeamOrder }) {
     return (
       <div>
         <h2>{t('admin.one.pickup')}</h2>
-        <p className="display [--fs:1.6rem]">{nameIn(locale, branch, '')}</p>
+        <p className="large">{nameIn(locale, branch, '')}</p>
         <p>{locale === 'ar' ? branch.addressAr : branch.addressEn}</p>
       </div>
     );
@@ -40,7 +40,7 @@ export function Place({ order }: { order: TeamOrder }) {
         href={mapLink([addressLine, area, city].filter(Boolean).join(', '))}
         target="_blank"
         rel="noreferrer"
-        className="text-link mt-1"
+        className="text-link mt-1 print:hidden"
       >
         {t('common.do.map')}
       </a>
