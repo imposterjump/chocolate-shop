@@ -378,12 +378,12 @@ At the end of the page: "Remove this chocolate". One bar at the lower edge, only
 List: code, what it does, valid until, used, given away, on or off. "Add a code". **One code:** code, percent or amount, value, at most, orders from, start, end, total uses, uses per client, "Only for chosen clients", switched on. A sentence at the top always says what it does: "10% off, once per client, no end". `FR-ADC-01`, `02`.
 
 ### 4.8 Settings · `/admin/settings` · owner
-One page, one Save. `FR-ASE-01` to `07`.
+One page, one Save. `FR-ASE-01` to `07`. Branches, times and extras are one line each, which opens to be changed.
 
 1. **Pause new orders** with the consequence in words.
-2. **Delivery:** the seven emirates as switches, fee, "Free from this many items", hours ahead.
-3. **Pickup:** the branches, each with name and address in both languages and a switch. "Add a branch". Hours ahead. A branch cannot be saved without its four texts (`admin.set.branchHint`). Switched off, pickups that are already ordered stay as they are.
-4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days.
+2. **Delivery:** the seven emirates as switches, fee, "Free from (items)", hours ahead.
+3. **Pickup:** the branches, each with name and address in both languages and a switch. "Add a branch". Hours ahead. A branch cannot be saved without its four texts. Switched off, pickups that are already ordered stay as they are.
+4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days, each says how many orders it has.
 5. **Extras:** name, price, question for the customer, on or off.
 6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
 7. **Team:** name, email, role. "Invite someone", change the role, switch off, send a new link. These act at once and do not wait for Save. The last owner is protected.

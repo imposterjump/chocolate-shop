@@ -245,14 +245,14 @@ Rules: code 3 to 20 characters `A-Z 0-9`, unique (`admin.codes.exists`) · perce
 
 ### P3C-02 · Settings
 
-**Read:** [PAGES 4.8](../PAGES.md#48-settings--adminsettings--owner), blocks 1 to 6. In the preview: `settings`. **File:** `services/settings.ts`
+**Read:** [PAGES 4.8](../PAGES.md#48-settings--adminsettings--owner), blocks 1 to 6. In the preview: `settings`. **Files:** `lib/settings.ts` (fields and rules, for both sides), `services/settings.ts`, `components/admin/settings/`
 
 One form, one Save, one transaction. Rules:
 
 | Block | Rules |
 |---|---|
 | Delivery | At least one emirate. Fee 0 to 500 AED in steps of 25 fils. Free from 1 to 99 items. Hours ahead 0 to 168, whole numbers |
-| Pickup | Branches: name (`TEXT.name`) and address (`TEXT.line`) in both languages, at most 20. Closing one = `isActive: false`, it stays in the list and pickups that are already ordered stay as they are. Hours ahead 0 to 168. The five texts `admin.set.offerPickup` to `branchHint` still describe one switch and one address: replace them |
+| Pickup | Branches: name (`TEXT.name`) and address (`TEXT.line`) in both languages, at most 20. Closing one = `isActive: false`, it stays in the list and pickups that are already ordered stay as they are. Hours ahead 0 to 168. |
 | Times | Start before end, end at most midnight, no overlap, at most 8. A time that has orders can be removed: the orders keep their `dueFrom` and `dueUntil`, `windowId` becomes empty |
 | Closed days | Today or later. If there are orders on that day, say how many before saving |
 | Extras | Names in both languages, price 0 to 1,000 AED, question in both languages or in none. Removing = switching off |
@@ -297,7 +297,7 @@ Besides those of each task and the state tables in PAGES:
 | Somebody sends a time in two hours without our form | `SLOT_TOO_SOON` | T15 |
 | Midnight between choosing and ordering | The moment counts, not the word: "on 30 December" becomes "tomorrow" and stays possible | P3A-02, unit test of `whenText` |
 | A branch is closed while somebody checks out, or while pickups are open | `PICKUP_CLOSED`. Pickups that are ordered stay and show the address | P3B-03, P3B-05 |
-| Clock of the phone is wrong | Nothing depends on it, `now` is the server's | Reviewer |
+| Clock of the phone is wrong | Nothing a customer does depends on it, `now` is the server's. Only the owner's settings ask the device whether a closed day is still to come, before they send; the server decides | Reviewer |
 | Payment arrives after the 30 minutes | Row of 7.8 | T12 |
 | Customer cancels while the kitchen starts | One of them wins, the other is told | P3A-04 |
 | Owner removes the item, the extra, the code, the time while somebody checks out | The right message at the right place, nothing typed is lost | P3A-02, P3B-03 |

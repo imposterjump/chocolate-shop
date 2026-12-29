@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 type Props = {
   title: string;
-  hint?: string;
+  hint?: ReactNode;
   /** Something in it is used already. Whoever opens or closes it by hand is not overruled */
   isOpen?: boolean;
   children: ReactNode;

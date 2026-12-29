@@ -4,7 +4,7 @@
   "PRICE_CHANGED": "The total has changed. Please look at it once more.",
   "SLOT_FULL": "This time just filled up. Please choose another one.",
   "SLOT_UNAVAILABLE": "This time is no longer available. Please choose another one.",
-  "SLOT_TOO_SOON": "We need at least {hours, plural, one {# hour} other {# hours}}. Please choose a later time.",
+  "SLOT_TOO_SOON": "{hours, plural, =0 {This time has already begun.} one {We need at least # hour.} other {We need at least # hours.}} Please choose a later time.",
   "AREA_CLOSED": "We do not deliver to {place} at the moment.",
   "PICKUP_CLOSED": "Pickup at this branch is not possible at the moment. Please choose again.",
   "CODE_UNKNOWN": "We don’t know this code. Check the spelling.",

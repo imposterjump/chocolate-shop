@@ -99,6 +99,8 @@ export function useForm<Fields extends object>({ saved, place, name, list }: Pro
     setWasChecked(true);
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
     if (first && !isSent) {
+      const fold = first.closest('details');
+      if (fold) fold.open = true;
       (first as HTMLElement).focus();
       return false;
     }
@@ -123,6 +125,7 @@ export function useForm<Fields extends object>({ saved, place, name, list }: Pro
 
   return {
     fields: { ...saved, ...edits },
+    touched,
     newId,
     wasChecked,
     refusal,

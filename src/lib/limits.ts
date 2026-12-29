@@ -17,6 +17,13 @@ export const MOST_ORDERED_DAYS = 30; // BR-21
 export const PRICE_MAX = 1_000_000; // fils, 10,000 AED
 export const STOCK_MAX = 9999;
 export const USES_MAX = 99_999; // of a discount code
+export const FEE_MAX = 50_000; // fils, 500 AED for a delivery
+export const EXTRA_MAX = 100_000; // fils, 1,000 AED for one extra
+export const FREE_FROM_MAX = 99; // items
+export const HOURS_AHEAD_MAX = 168; // a week
+export const TIMES_MAX = 8; // of one day
+export const ROWS_MAX = 20; // branches, and extras
+export const CLOSED_DAYS_MAX = 100;
 export const PHOTOS_MAX = 30; // of one item
 
 export const UPLOAD_MAX_BYTES = 12 * 1024 * 1024;

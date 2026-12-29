@@ -7,7 +7,7 @@ try {
 }
 const address = process.env.APP_URL ?? 'http://localhost:3000';
 
-const ALONE = ['changes.test.ts', 'ordering.test.ts'];
+const ALONE = ['changes.test.ts', 'ordering.test.ts', 'settings.test.ts'];
 
 // What a phone really shows while the bars of its browser are visible
 const phone = { ...devices['Pixel 7'], channel: 'msedge', viewport: { width: 390, height: 664 } };

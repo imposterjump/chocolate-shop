@@ -14,9 +14,9 @@ export const nameIn = (locale: string, item: { nameEn: string; nameAr: string } 
   (locale === 'ar' ? item?.nameAr : item?.nameEn) || none;
 
 /** A price that somebody typed. Null if the shop cannot have it (BR-01). */
-export function readPrice(typed: string) {
+export function readPrice(typed: string, max = PRICE_MAX) {
   const fils = readMoney(typed);
-  return fils !== null && fils <= PRICE_MAX && isCoin(fils) ? fils : null;
+  return fils !== null && fils <= max && isCoin(fils) ? fils : null;
 }
 
 /** A whole number that somebody typed. Null if it is none, or outside of the limits. */

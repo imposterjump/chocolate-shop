@@ -11,7 +11,7 @@ import { authClient } from '@/lib/auth-client';
 const PAGES = ['dashboard', 'orders', 'clients', 'stock', 'items', 'codes', 'settings'] as const;
 const FOR_STAFF: readonly string[] = ['orders', 'stock'];
 /** Not built yet: only /style shows them. Whoever builds one takes it out of this list. */
-const COMING: readonly string[] = ['dashboard', 'orders', 'clients', 'settings'];
+const COMING: readonly string[] = ['dashboard', 'orders', 'clients'];
 
 export type Who = {
   role: 'owner' | 'staff';

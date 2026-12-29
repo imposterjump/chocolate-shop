@@ -97,6 +97,14 @@ export const PAGES = [
   { name: 'codes', path: '/admin/codes', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'code', path: '/admin/codes', isTeam: true, press: 'tbody a', shows: '.fields' },
   { name: 'code-new', path: '/admin/codes/new', isTeam: true, first: ['[name=code]'] },
+  { name: 'settings', path: '/admin/settings', isTeam: true, first: ['.sheet > div > .switch'] },
+  {
+    name: 'settings-open',
+    path: '/admin/settings',
+    isTeam: true,
+    press: ['summary >> nth=0', 'summary >> nth=3', 'summary >> nth=8'],
+    shows: '[name="extras.1.nameEn"]',
+  },
   { name: 'stock', path: '/admin/stock', isTeam: true, first: ['.stock > :first-child .input'] },
   { name: 'admin', path: '/style/admin' },
   {

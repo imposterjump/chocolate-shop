@@ -26,6 +26,16 @@ export function showClock(minute: number, locale: Locale): string {
   return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''} ${half[locale]}`;
 }
 
+/** 600 is "10:00" in a field for a time, midnight at the end of a day is "00:00". */
+export const typeClock = (minute: number) =>
+  [Math.floor(minute / 60) % 24, minute % 60].map((part) => String(part).padStart(2, '0')).join(':');
+
+/** What such a field holds, in minutes. Null while it is empty. */
+export function readClock(typed: string) {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(typed);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
 const inWords = (day: string, locale: Locale, parts: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-GB', {
     ...parts,
