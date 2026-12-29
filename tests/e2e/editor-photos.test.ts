@@ -133,6 +133,30 @@ test('a photo that came back after loading the page again is not mixed up with a
   expect((await photos()).map(({ isCutout }) => isCutout)).toEqual([true, false]);
 });
 
+test('a photo that waited too long for "Save" is gone: it is said, and everything else stays', async ({ page }) => {
+  const photos = await open(page, 'A');
+  const [first] = await photos();
+  await add(page).setInputFiles([cutout('rose'), await withBackground()]);
+  await expect(tiles(page)).toHaveText(['Cover, no background', 'No background', 'Has its own background'], {
+    timeout: 15_000,
+  });
+  await page.getByLabel('Name (English)').fill('Kept');
+  // The timer takes what belongs to no chocolate after a day
+  const address = await tiles(page).nth(1).locator('img').getAttribute('src');
+  const key = address?.match(/products\/[^/]+/)?.[0] ?? '';
+  await db.productImage.delete({ where: { key } });
+
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('.toast')).toContainText('1 photo is not here any more.');
+  await expect(tiles(page)).toHaveText(['Cover, no background', 'Has its own background']);
+  await expect(page.getByLabel('Name (English)')).toHaveValue('Kept');
+  await save(page);
+  expect((await photos()).map(({ id, isCutout }) => [id === first?.id, isCutout])).toEqual([
+    [true, true],
+    [false, false],
+  ]);
+});
+
 test('the page is read again while a photo is on its way: it still arrives', async ({ page }) => {
   await open(page, 'A');
   const { id, nameEn } = await chocolate();

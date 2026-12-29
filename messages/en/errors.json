@@ -22,6 +22,7 @@
   "NOT_AVAILABLE": "{name} is no longer available.",
   "NOT_ALLOWED": "You are signed out, or your account cannot do this.",
   "NOT_FOUND": "We cannot find this.",
+  "PHOTOS_GONE": "{count, plural, one {# photo is not here any more. Please add it again.} other {# photos are not here any more. Please add them again.}}",
   "TOO_LATE": "We have already started on your order. Please call us.",
   "LAST_OWNER": "The shop needs at least one owner.",
   "UNKNOWN": "Something went wrong on our side. Please try again."

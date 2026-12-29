@@ -361,6 +361,7 @@ At the end of the page: "Remove this chocolate". One bar at the lower edge, only
 | Something is missing for the shop | `admin.edit.missing` at the switch, `admin.edit.needed` at every empty field. It can be saved hidden |
 | Cover has its own background | `admin.edit.landingNeedsCut` at the place, not an error |
 | A file cannot be used | `admin.edit.photoBad` or `photoBig` below the photos. The others continue |
+| A photo waited for more than a day before "Save" | It is taken out, `errors.PHOTOS_GONE` says so. Everything else stays typed, and the next Save goes through |
 | A photo is lost on its way | "Not uploaded" below it, `admin.edit.photosLost` with "Try again" and "Remove". Save waits for the decision |
 | Old price not above the price | `admin.edit.oldLower` |
 | Stock changed meanwhile | Corrected by the difference, as on the stock page |

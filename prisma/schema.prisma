@@ -320,6 +320,7 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
+  @@index([imageKey]) // the timer asks every minute which photos an order still shows
 }
 
 model OrderItemExtra {

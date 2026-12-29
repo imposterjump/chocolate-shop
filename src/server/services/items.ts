@@ -103,13 +103,17 @@ export const saveItem = (db: Database, input: ItemInput, now: Date) =>
 async function placePhotos(tx: Db, productId: string, photos: ItemInput['photos']) {
   const kept = photos.map(({ id }) => id);
   await tx.productImage.updateMany({ where: { productId, id: { notIn: kept } }, data: { productId: null } });
+  const gone: string[] = [];
   for (const [position, { id, ...texts }] of photos.entries()) {
     const { count } = await tx.productImage.updateMany({
       where: { id, OR: [{ productId }, { productId: null }] }, // never one of another item
       data: { productId, position, ...texts },
     });
-    if (count === 0) throw new Refusal({ code: 'NOT_FOUND' });
+    if (count === 0) gone.push(id);
   }
+  // The page was open for more than a day before "Save", and the timer has tidied up
+  if (gone.length > 0)
+    throw new Refusal({ code: 'PHOTOS_GONE', field: gone.join(' '), details: { count: gone.length } });
 }
 
 /** "the-rose-box", and if another one has it already "the-rose-box-2". */

@@ -210,6 +210,13 @@ test('five photos, one is replaced: the other four keep their place and their wo
   ]);
   expect(await db.productImage.findUniqueOrThrow({ where: { key: 'c' } })).toMatchObject({ productId: null });
 
-  expect(await save({ photos: [photos[0]] })).toEqual({ code: 'NOT_FOUND' }); // it belongs to another chocolate
+  // One belongs to another chocolate, one was tidied up meanwhile. Nothing is saved, and both are named
+  const lost = [
+    photos[0],
+    { id: 'tidied', altEn: '', altAr: '' },
+    { id: (await photo('free')).id, altEn: '', altAr: '' },
+  ];
+  const gone = { code: 'PHOTOS_GONE', field: `${photos[0]?.id} tidied`, details: { count: 2 } };
+  expect(await save({ photos: lost })).toEqual(gone);
   expect(await db.product.count()).toBe(1);
 });

@@ -2,14 +2,13 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState, useTransition } from 'react';
-import { Field } from '@/components/ui/field';
 import { TextLink } from '@/components/ui/link-button';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
 import { hasConnection } from '@/lib/connection';
 import { nameIn } from '@/lib/item';
 import { newKey } from '@/lib/key';
-import { PHOTOS_MAX, TEXT } from '@/lib/limits';
+import { PHOTOS_MAX } from '@/lib/limits';
 import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
 import { slugify } from '@/lib/slug';
@@ -22,6 +21,7 @@ import { Photos } from './photos';
 import { Remove } from './remove';
 import { Selling } from './selling';
 import { ShopBlock } from './shop-block';
+import { Texts } from './texts';
 
 type Props = {
   /** Null: a new one */
@@ -159,9 +159,13 @@ export function Editor({ item, places }: Props) {
         if (isAway) toast(t('admin.save.open', { name: title }));
         const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
         return start(() => {
-          setRefusal(error);
           // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
           if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
+          if (error.code !== 'PHOTOS_GONE') return setRefusal(error);
+          // Not in the bar: without these photos nothing may be left to save, and then there is none
+          setRefusal(undefined);
+          toast(t('errors.PHOTOS_GONE', { count: Number(error.details?.count) }));
+          changePhotos((all) => all.filter(({ id }) => !error.field?.split(' ').includes(id)));
         });
       }
       const { id, sold, stock } = answer.data;
@@ -177,24 +181,6 @@ export function Editor({ item, places }: Props) {
     });
   };
 
-  const text = (name: 'nameEn' | 'nameAr' | 'descriptionEn' | 'descriptionAr', label: string) => {
-    const [lang, dir] = name.endsWith('En') ? ['en', 'ltr'] : ['ar', 'rtl'];
-    const isName = name.startsWith('name');
-    return (
-      <Field
-        name={name}
-        label={label}
-        lang={lang}
-        dir={dir}
-        lines={isName ? undefined : 2}
-        maxLength={isName ? TEXT.itemName : TEXT.sentence}
-        autoComplete="off"
-        value={fields[name]}
-        onChange={({ target }) => change({ [name]: target.value })}
-        error={marked[name] && t('admin.edit.needed')}
-      />
-    );
-  };
   const title = nameIn(locale, item, t('admin.edit.new'));
   const hasUpload = fields.photos.some(({ upload }) => upload);
   const backSays = [waiting !== '{}' && t('admin.save.kept', { name: title }), hasUpload && t('admin.save.photoLost')];
@@ -209,15 +195,7 @@ export function Editor({ item, places }: Props) {
         </div>
         <Photos key={round} photos={fields.photos} onChange={changePhotos} onRemove={remove} />
         <GroundChoice value={fields.ground} onChange={(ground) => change({ ground })} />
-        <section>
-          <h2>{t('admin.edit.texts')}</h2>
-          <div className="fields md:grid-cols-2">
-            {text('nameEn', t('admin.edit.nameEn'))}
-            {text('nameAr', t('admin.edit.nameAr'))}
-            {text('descriptionEn', t('admin.edit.textEn'))}
-            {text('descriptionAr', t('admin.edit.textAr'))}
-          </div>
-        </section>
+        <Texts fields={fields} wrong={marked} onChange={change} />
         <Selling fields={fields} wrong={marked} onChange={change} stockNow={stockNow} />
         <ShopBlock
           fields={fields}

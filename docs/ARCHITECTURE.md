@@ -234,7 +234,7 @@ The reviewer asks these questions about every task:
 | A text key or an error code that does not exist | TypeScript |
 | A page or an action of the admin without a role check | `tests/integration/access.test.ts` |
 
-A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `api/uploads` takes the database itself, because it is wired like an action · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
+A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `api/uploads` and `api/payments/webhook` take the database itself, because they are wired like an action · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
 
 ### Contracts
 
@@ -258,9 +258,9 @@ editDetails(db, input: { orderId: string; updatedAt: Date; to: Address | { branc
 expireUnpaidOrders(db, now: Date, orderId?: string): Promise<void>                      // all that are over, or only this one
 closePayments(db, orderId: string, now: Date): Promise<'CLOSED' | 'PAID'>               // before an unpaid order is let go, see 11
 changeOrder(db, token: string, now: Date): Promise<'FREE' | 'ORDERED'>                  // "Change order": FREE = go on in the checkout, ORDERED = show the order
-startPayment(db, token: string, now: Date): Promise<Result<{ redirectUrl: string }>>    // after the commit, and again for "Finish paying"
+startPayment(db, token: string, now: Date): Promise<Result<{ redirectUrl: string }>>    // after the commit, and again for "Finish paying". NOT_FOUND: no order waits for a payment here, show the order page
 recordPayment(db, input: { provider: string; ref: string; amountFils: number; result: 'PAID' | 'FAILED'; now: Date }): Promise<{ orderId: string; outcome: 'DONE' | 'KNOWN' | 'REFUND_NEEDED' } | null>   // null: nobody knows this payment
-switchToCash(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
+switchToCash(db, token: string, now: Date): Promise<Result<{ orderId: string }>>       // NOT_FOUND as above, also when it was paid in this moment
 adjustStock(db, input: { key: string; rows: { id: string; seen: number; wanted: number }[] }, now: Date): Promise<Result<{ id: string; stock: number; sold: number }[]>>
 saveItem(db, input: ItemInput, now: Date): Promise<Result<{ id: string; stock: number; sold: number }>>
 savePhoto(db, file: Buffer): Promise<Result<PhotoRow>>
@@ -629,7 +629,7 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 
 4. A tiny blurred preview goes into the database. Files go to `products/<image id>/<width>.avif` through the storage interface.
 5. `GET /media/...` serves them with `Cache-Control: public, max-age=31536000, immutable`. A replaced photo gets a new id, so nobody sees an old copy.
-6. **Removing a photo only clears its `productId`.** The clean-up of [section 14](#14-background-work) deletes the files later, but never those an old order (`OrderItem.imageKey`) still shows.
+6. **Removing a photo only clears its `productId`.** The clean-up of [section 14](#14-background-work) deletes the files later, but never those an old order (`OrderItem.imageKey`) still shows. An editor that was open for longer than a day may still send such a photo: `saveItem` answers `PHOTOS_GONE` with their ids in `field` and saves nothing, the page takes them out and keeps everything else.
 
 ```ts
 interface Storage { put(key: string, data: Buffer, type: string): Promise<void>; get(key: string): Promise<{ body: ReadableStream; type: string } | null>; remove(prefix: string): Promise<void> }

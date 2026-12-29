@@ -180,7 +180,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P3A-02 | Place an order, delivery or pickup · 2026-12-29 | BR-08, 11, 14, 16, 23, 25 to 27, 31, FR-PAY-01 | L | 2× |
 | [~] | P3A-03 | Many at the same moment. The tests are written, the proof needs Docker | NFR-SCL-02, NFR-REL-01, FR-DSC-05 | M | 2× |
 | [x] | P3A-04 | Change a status, cancel · 2026-12-29 | BR-09, 10, 15, 29 | M | 2× |
-| [ ] | P3A-05 | Payment and the minute timer | FR-PAY-03, 04, NFR-SEC-02 | L | 2× |
+| [x] | P3A-05 | Payment and the minute timer · 2026-12-29 | FR-PAY-03, 04, NFR-SEC-02 | L | 2× |
 | [ ] | P3A-06 | Limits against misuse | NFR-SEC-03 | S | 2× |
 | [ ] | P3A-07 | Sample orders and first load test | NFR-PRF-02, NFR-SCL-03 | M | 1× |
 | [ ] | P3B-01 | Cart | FR-CRT-01 to 09 | L | 1× |

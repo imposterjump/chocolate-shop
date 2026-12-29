@@ -95,7 +95,7 @@ Run the file 20 times in a row. If one run fails, there is a mistake, not bad lu
    - rows of `RateLimitBucket` and `rateLimit` that are over,
    - push devices 30 days after their order was finished.
    Not started in tests, scripts and while building.
-6. Whoever reads an order whose time is over expires it first (`queries/orders.ts` calls `expireUnpaidOrders(db, now, orderId)`).
+6. `expireUnpaidOrders(db, now, orderId)` lets go of one order only, for whoever reads it before the timer comes (P3B-05).
 7. Webhook address: 404 while the provider is `demo`.
 
 **Tests: T12, every row of 7.8** · payment and expiry at the same moment, 20 times · amount different from the order: order not paid, payment `PAID` with what arrived, `REFUND_NEEDED` · **late and sold out: the payment is still stored as `PAID` after the transaction** · "Change order", then the old payment arrives: not brought back, `REFUND_NEEDED` · switched to cash, delivered, then the card payment arrives: `REFUND_NEEDED` · paid twice, one given back: the order stays paid · after each of these the query of [7.8](../ARCHITECTURE.md#78-a-payment-arrives) finds exactly the money to give back · one broken order does not stop the others · clean-up leaves the photo of an old order.
@@ -173,7 +173,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 1. **Code:** link → field with `maxLength` 40, as the action takes no more → "Apply" → `getQuote` with the code. Failure: the text of the error code under the field, with `<min>` and `<missing>` as `Price`. Success: row "Discount" with "Remove". Kept in `sessionStorage`.
 2. **Amounts** from the quote, never calculated in the browser.
-3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order), `timeSeen` with the two moments of the chosen time as they stand on the page. The action in this order: zod, `findByKey`, limits, `placeOrder`, for card `startPayment`, `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
+3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order), `timeSeen` with the two moments of the chosen time as they stand on the page. The action in this order: zod, `findByKey`, limits, `placeOrder`, for card `startPayment` (**the gateway does not answer: caught and logged, `next` is the order page with "Finish paying"**, because the order exists), `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
    **On opening** (and on `pageshow` with `persisted`): step 9 of 7.4.
    **What the schema has to stop, because the service trusts it** (review of P3A-02): `lines` is `CartLines`, nothing weaker, minus three boxes would count · `email` trimmed and in lower case, otherwise one person is two customers · both phones through `readPhone` · an empty `code` is none · every text through `text()` with its maximum, name, area and address with at least one character · `key` as `newKey` makes it, and never in a log, whoever has it gets the token of the order · `to` is one of the two shapes, never both, the emirate one of our seven · `timeSeen` two dates · `customerId` and `now` never come from the browser · no card in production while the provider is the demonstration.
 4. **Answers:**
@@ -212,7 +212,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 **Read:** [PAGES 3.7](../PAGES.md#37-order--orderstoken). In the preview: `order` with `&pane=prep`. **Files:** `orders/[token]/page.tsx`, `components/shop/order/*`, `queries/orders.ts` (`getOrderByToken`)
 
-1. Everything of the page from one query. The first item gives stage and ground.
+1. Everything of the page from one query. The first item gives stage and ground. **An order whose time is over expires first:** `getOrderByToken` calls `expireUnpaidOrders(db, now, orderId)` when it still waits, otherwise the page would offer "Finish paying" for something that cannot be paid any more. Whatever reads an order in another way (P3B-04, P3B-06) does the same.
 2. The state in words: `order.status.*`. For a pickup `OUT_FOR_DELIVERY` is `READY` and `DELIVERED` is `PICKED_UP`: `wordFor(status, isPickup)` in `lib/status.ts` is the only place that knows this, admin and emails use it later. First visit within 10 minutes of ordering: `order.thanks` with the first name.
 3. `Refresh` every 30 s until it is delivered or cancelled.
 4. **Empties the cart** (and `checkout`): when `ordered` in the cart is the token of this page and the order does not wait for payment any more.
