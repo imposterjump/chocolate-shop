@@ -232,7 +232,7 @@ Two things move by themselves: the liquid, and on the home page the boxes that t
 | Button hovered (only where hovering exists) | One line of light crosses it |
 | Loading | From page to page a thin line runs through what was pressed. Parts that come later: the same line of light crosses shapes of the exact final size |
 
-The browser's Back button shows the earlier page at once, without any of this. React leaves history alone on purpose, so that the scroll position and typed text return correctly.
+The browser's Back button shows the earlier page without any of this, at the place where one was. At once, or as soon as the server has answered if the open page has asked for new prices meanwhile. React leaves history alone on purpose, so that the scroll position and typed text return correctly.
 
 Curve: `cubic-bezier(.22, 1, .36, 1)`. Nothing bounces, floats, spins or follows the scroll.
 

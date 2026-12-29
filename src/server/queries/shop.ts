@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { MOST_ORDERED_DAYS } from '@/lib/limits';
 import { db } from '../db';
 
 const isInShop = { isVisible: true, archivedAt: null };
@@ -16,6 +17,37 @@ export const getShop = cache(() =>
     include: { images: { ...images, take: 1 } },
   }),
 );
+
+const MINUTE = 60_000;
+let asked = 0;
+let mostOrdered: Promise<string | null>;
+
+/**
+ * The item sold most often in the last 30 days (BR-21), of two that are equal the older one. Remembered for 10 minutes,
+ * the promise and not its answer, so that many visitors at once ask only once.
+ */
+export function getMostOrderedId(now = Date.now()) {
+  if (now - asked < 10 * MINUTE) return mostOrdered;
+  asked = now;
+  mostOrdered = findMostOrdered(new Date(now - MOST_ORDERED_DAYS * 24 * 60 * MINUTE));
+  mostOrdered.catch(() => {
+    asked = 0; // the next one tries again
+  });
+  return mostOrdered;
+}
+
+async function findMostOrdered(since: Date) {
+  const [best] = await db.$queryRaw<{ id: string }[]>`
+    SELECT p.id FROM "OrderItem" i
+    JOIN "Order" o ON o.id = i."orderId"
+    JOIN "Product" p ON p.id = i."productId"
+    WHERE o."placedAt" >= ${since} AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT')
+      AND p."isVisible" AND p."archivedAt" IS NULL
+    GROUP BY p.id
+    ORDER BY sum(i.quantity) DESC, p."createdAt"
+    LIMIT 1`;
+  return best?.id ?? null;
+}
 
 /** One item with all its photos. Null if it was hidden, removed or never existed. */
 export const getItem = cache((slug: string) =>

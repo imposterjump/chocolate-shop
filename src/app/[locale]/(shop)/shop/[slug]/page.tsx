@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Choose } from '@/components/shop/item/choose';
 import { Photos } from '@/components/shop/item/photos';
+import { Refresh } from '@/components/shop/refresh';
 import { Note } from '@/components/ui/note';
 import { OptionRow } from '@/components/ui/option-row';
 import { Price } from '@/components/ui/price';
@@ -62,6 +63,7 @@ export default async function ItemPage({ params }: Props) {
           </div>
         </Choose>
       </div>
+      <Refresh />
     </NextIntlClientProvider>
   );
 }

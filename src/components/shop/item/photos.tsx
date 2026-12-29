@@ -18,8 +18,12 @@ type Props = { slug: string; name: string; ground: Ground; hasPlaque: boolean; p
 export function Photos({ slug, name, ground, hasPlaque, photos }: Props) {
   const t = useTranslations();
   const { stage, turn, choose } = useTurn(photos[0]?.key ?? '');
+  // A photo can be replaced while the page is open. The first one takes its place
+  const known = (key: string) => (photos.some((photo) => photo.key === key) ? key : photos[0]?.key);
+  const goal = known(turn.goal);
+  const shown = known(turn.shown);
 
-  const beside = (step: 1 | -1) => photos[photos.findIndex(({ key }) => key === turn.goal) + step]?.key;
+  const beside = (step: 1 | -1) => photos[photos.findIndex(({ key }) => key === goal) + step]?.key;
   const next = beside(1);
   useEffect(() => {
     if (next) whenIdle(() => askFor(stage.current, next));
@@ -38,7 +42,7 @@ export function Photos({ slug, name, ground, hasPlaque, photos }: Props) {
     <div
       key={photo.key}
       data-turn={photo.key}
-      hidden={photo.key !== turn.shown}
+      hidden={photo.key !== shown}
       className={`${photo.isCutout ? '' : 'piece-fill'} ${turn.move ?? ''}`}
     >
       <Photo photo={photo} alt={photo.alt} sizes={sizesOf(photo)} first={photo === photos[0]} />
@@ -64,7 +68,7 @@ export function Photos({ slug, name, ground, hasPlaque, photos }: Props) {
                 name="photo"
                 value={photo.key}
                 aria-label={t('item.photo', { number: i + 1, total: photos.length })}
-                checked={photo.key === turn.goal}
+                checked={photo.key === goal}
                 onChange={() => choose(photo.key)}
                 autoComplete="off" // after Back the browser would mark the last one, and the first stands on the stage
                 className="sr-only"

@@ -1,4 +1,6 @@
 import 'server-only';
+import { NEW_DAYS } from '@/lib/limits';
+import type { ItemNote } from '@/lib/types';
 
 // What stands where in the shop, and what it says about its price. The items come in the order of getShop():
 // first those with a place on the landing page, then the others, oldest first.
@@ -8,6 +10,18 @@ type Item = { stagePosition: number | null; stock: number; images: { isCutout: b
 /** "Only 2 boxes left", from the number on that the owner has set. */
 export const isRare = ({ stock, lowStockAt }: { stock: number; lowStockAt: number }) =>
   stock > 0 && stock <= lowStockAt;
+
+const DAY = 24 * 60 * 60 * 1000;
+
+type Notable = { id: string; stock: number; lowStockAt: number; publishedAt: Date | null };
+
+/** One note at most, the first that applies (BR-19 to 21). */
+export function noteFor(item: Notable, now: Date, mostOrderedId: string | null): ItemNote | null {
+  if (item.stock === 0) return { code: 'SOLD_OUT' };
+  if (isRare(item)) return { code: 'LEFT', count: item.stock };
+  if (item.publishedAt && now.getTime() - item.publishedAt.getTime() < NEW_DAYS * DAY) return { code: 'NEW' };
+  return item.id === mostOrderedId ? { code: 'MOST_ORDERED' } : null;
+}
 
 /** The old price, only if the item is really on offer (BR-22). */
 export const oldPriceOf = ({ priceFils, compareAtFils }: { priceFils: number; compareAtFils: number | null }) =>

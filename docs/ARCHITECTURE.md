@@ -523,10 +523,10 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 
 ### 7.7 What stands where on the home page
 
-One query (`queries/shop.ts`, `getShop`) loads all visible items with their photos. Everything else is sorting in memory:
+One query (`queries/shop.ts`, `getShop`) loads all visible items, each with its cover, in the order of `BR-18`. The rest is worked out in memory:
 
 1. **The boxes:** items with a place whose cover is a cut-out, by place, without sold-out ones. None left: all of them, with "Sold out". No item has a place: the first two items with a cut-out cover.
-2. **The grid:** items with a place first, then by `createdAt`, oldest first.
+2. **The grid:** in the order of the query, items with a place first, then the others, oldest first.
 3. **One note** per item (`BR-19`): `SOLD_OUT`, `LEFT` with the number, `NEW`, `MOST_ORDERED`.
 4. **Most ordered** is one small sum over the last 30 days. It is remembered for 10 minutes in a variable of the module. A second copy of the app may be a few minutes apart, which harms nobody.
 
@@ -749,7 +749,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 | Data | How fresh |
 |---|---|
 | Prices, stock, orders | Read from the database on every request |
-| Open shop and item pages | Refreshed every 30 seconds while visible, and when the tab gets focus again |
+| Open home and item page | Never older than 30 seconds while somebody looks at it, and asked for at once when the tab comes back (`Refresh`). Only if `/api/health` answers, so that the page stays when the connection or the server is gone |
 | Most ordered | Cached for 10 minutes |
 | Photos | Cached for a year, the address changes with the photo |
 | Pictures for shared links | Drawn once for each cover and ground. A browser keeps one for an hour, a messenger may show the old one for longer after the cover has changed |

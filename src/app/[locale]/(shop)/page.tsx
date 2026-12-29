@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Refresh } from '@/components/shop/refresh';
 import { WhatsApp } from '@/components/shop/whatsapp';
 import { Boxes } from '@/components/stage/boxes';
 import { Empty } from '@/components/ui/empty';
@@ -71,6 +72,7 @@ export default async function Home() {
           ))}
         </ul>
       </section>
+      <Refresh />
     </>
   );
 }

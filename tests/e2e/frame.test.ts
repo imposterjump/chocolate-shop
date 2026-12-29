@@ -79,6 +79,24 @@ test('the Back button returns from the chocolates to where one was', async ({ pa
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
+test('from a chocolate the Back button returns to where one was among them', async ({ page }) => {
+  await page.goto('/en');
+  if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
+  const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
+  await frame.getByRole('link', { name: 'Chocolates' }).click();
+  await expect(page).toHaveURL(/#all$/);
+  const place = () => page.evaluate(() => scrollY);
+  await expect.poll(place).toBeGreaterThan(300);
+  const before = (await place()) - 60;
+  await page.evaluate((y) => scrollTo(0, y), before);
+  await page.locator('#all').getByRole('link').first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/#all$/);
+  await page.waitForTimeout(300); // the browser goes to the # by itself, and that is not it
+  expect(await place()).toBe(before);
+});
+
 test('whatever is pressed shows that its page is on the way, and the menu waits for it', async ({ page }) => {
   await page.goto('/en/no-such-page'); // the same frame as the page that comes
   let arrives = () => {};

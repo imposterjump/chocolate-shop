@@ -16,13 +16,22 @@ export function FocusOnChange() {
   const page = usePathname();
   const last = useRef(page);
   const back = useRef('');
+  const places = useRef<Record<string, number>>({}); // how far down one was on each page when one left it
 
   useEffect(() => {
     const stay = new AbortController();
     const { signal } = stay;
-    addEventListener('popstate', () => (back.current = location.pathname), { signal });
+    const leave = () => {
+      places.current[last.current] = scrollY;
+    };
+    const goBack = () => {
+      leave();
+      back.current = location.pathname;
+    };
+    addEventListener('popstate', goBack, { signal });
     // Within the page: Next.js leaves the focus behind, and does not even scroll when the address already is the same
     const jump = (event: MouseEvent) => {
+      leave();
       const link = (event.target as Element).closest('a');
       const stays = event.defaultPrevented && link?.hash && link.pathname === location.pathname;
       const goal = stays && focusOn(link.hash);
@@ -37,7 +46,12 @@ export function FocusOnChange() {
     last.current = page;
     const isBack = back.current === location.pathname;
     back.current = '';
-    if (!isBack) focusOn(location.hash); // after the Back button the browser does it
+    const place = places.current[page];
+    if (!isBack) focusOn(location.hash);
+    else if (place !== undefined) {
+      scrollTo(0, place); // the browser does this too, but too early if the page had to be asked for once more
+      if (location.hash) requestAnimationFrame(() => scrollTo(0, place)); // it goes to the # after that
+    }
   }, [page]);
 
   return null;

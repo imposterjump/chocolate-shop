@@ -278,7 +278,7 @@ Each task lists its own. These concern all of them:
 | Reduced motion, reduced transparency, high contrast mode | Calm, solid, readable | Browser tests with emulation |
 | 320 px, 200% zoom, large text | No sideways scrolling, nothing cut off | `test:layout`, by hand |
 | Switched language | Direction, fonts, texts change, the page stays | `tests/e2e/frame.test.ts` |
-| Back button | Earlier page at its scroll position, the ground moves again | `tests/e2e/item.test.ts`, `ground.test.ts` |
+| Back button | Earlier page at its scroll position, the ground moves again | `tests/e2e/item.test.ts`, `ground.test.ts`, after more than 30 seconds `refresh.test.ts`, after "Chocolates" in the navigation `frame.test.ts` |
 
 ## Security
 

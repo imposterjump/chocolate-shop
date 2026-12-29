@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isRare, oldPriceOf, pickBoxes } from '@/server/rules/shop';
+import { isRare, noteFor, oldPriceOf, pickBoxes } from '@/server/rules/shop';
 
 const item = (
   slug: string,
@@ -63,4 +63,27 @@ test('an old price counts only when it was higher (BR-22)', () => {
 test('"Only n boxes left" from the warning level on, and not when it is sold out', () => {
   expect([0, 1, 5, 6].map((stock) => isRare({ stock, lowStockAt: 5 }))).toEqual([false, true, true, false]);
   expect(isRare({ stock: 1, lowStockAt: 0 })).toBe(false);
+});
+
+describe('one note at most (BR-19 to 21)', () => {
+  const NOW = new Date('2026-12-28T10:00:00Z');
+  const ago = (days: number) => new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
+  const note = (more: { stock?: number; publishedAt?: Date | null; id?: string }) =>
+    noteFor({ id: 'box', stock: 20, lowStockAt: 5, publishedAt: ago(100), ...more }, NOW, 'best');
+
+  test.each([
+    ['nothing to say', {}, null],
+    ['never published', { publishedAt: null }, null],
+    ['sold out', { stock: 0 }, { code: 'SOLD_OUT' }],
+    ['at the warning level', { stock: 5 }, { code: 'LEFT', count: 5 }],
+    ['one above it', { stock: 6 }, null],
+    ['on day 14', { publishedAt: ago(13.99) }, { code: 'NEW' }],
+    ['on day 15', { publishedAt: ago(14) }, null],
+    ['sold most often', { id: 'best' }, { code: 'MOST_ORDERED' }],
+    ['new and sold most often', { id: 'best', publishedAt: ago(1) }, { code: 'NEW' }],
+    ['nearly gone, new and sold most often', { id: 'best', stock: 1, publishedAt: ago(1) }, { code: 'LEFT', count: 1 }],
+    ['all of it', { id: 'best', stock: 0, publishedAt: ago(1) }, { code: 'SOLD_OUT' }],
+  ])('%s', (_, item, expected) => {
+    expect(note(item)).toEqual(expected);
+  });
 });
