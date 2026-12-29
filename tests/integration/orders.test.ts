@@ -2,7 +2,7 @@ import { afterAll, beforeEach, expect, test } from 'vitest';
 import type { CartLine, PlaceOrderInput } from '@/lib/types';
 import { db } from '@/server/db';
 import { placeOrder } from '@/server/services/orders';
-import { closeShop, givenCode, givenItem, givenShop, HOME, line, NOW, orderInput, PICKUP, SARA } from './shop';
+import { closeShop, givenCode, givenItem, givenShop, HOME, late, line, NOW, orderInput, PICKUP, SARA } from './shop';
 
 let ribbon: string;
 let card: string;
@@ -360,17 +360,6 @@ test('the same key gives the same order, also when nothing is possible any more'
   expect(await db.order.count()).toBe(1);
 });
 
-/** The shop in which something happens after the checks and before the locks, because somebody else is faster. */
-const late = (happens: () => Promise<unknown>) =>
-  new Proxy(db, {
-    get: (target, name) => {
-      if (name !== '$transaction') return Reflect.get(target, name);
-      return async (...args: Parameters<typeof db.$transaction>) => {
-        await happens();
-        return target.$transaction(...args);
-      };
-    },
-  });
 const lateAnswer = async (input: PlaceOrderInput, happens: () => Promise<unknown>) => {
   const answer = await placeOrder(late(happens), input, { now: NOW });
   return answer.ok ? 'placed' : answer.error;

@@ -42,7 +42,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 3, next is [P3A-03](phases/3-ordering.md).** P3A-00, several branches, P3A-01, the quote, and P3A-02, placing an order, are done. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 3, next is [P3A-03](phases/3-ordering.md).** P3A-00 (several branches), P3A-01 (the quote), P3A-02 (placing an order) and P3A-04 (statuses and cancelling) are done. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 

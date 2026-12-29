@@ -252,7 +252,7 @@ effectsOf(order: OrderFacts, to: OrderStatus): StatusEffects                    
 // services/ : change things
 quoteCart(db, lines: CartLine[], ctx: { isPickup: boolean; code?: string; customerId?: string; phone?: string; email?: string; now: Date }): Promise<Quote>
 placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string }>>
-changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[] }>>
+changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; locale?: Locale; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[] }>>
 cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
 editDetails(db, input: { orderId: string; updatedAt: Date; to: Address | { branchId: string }; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
 expireUnpaidOrders(db, now: Date, orderId?: string): Promise<void>                      // all that are over, or only this one
@@ -497,19 +497,19 @@ stateDiagram-v2
 
 The diagram shows the normal path. **The team may move an order to any status, forwards or backwards** (`BR-15`). `effectsOf` in `rules/status.ts` says what a change does, `changeStatus` does it in one transaction:
 
-1. `UPDATE ... WHERE id = $id AND status = $expected`. Zero rows means a colleague changed it first: return `STATUS_CHANGED` with name and time of the last event. This also locks the order, so two people who cancel at the same time give the stock back once.
+1. Lock the order, then compare its status with `expected`. Another one means that somebody was faster: `STATUS_CHANGED` with `by`, `name` and `time` of the event that led to it. `name` is empty when it was the timer or a payment. Because of the lock two people who cancel at the same time give the stock back once.
 2. **To `CANCELLED`:** set `cancelledAt`, give the stock back, items by id. The use of a code and the place in the time are free again by themselves, because both are counted from orders that are not cancelled.
 3. **From `CANCELLED` to anything else:** take the stock again with the statement from 7.4. Not enough means the change is refused, and the message names the item. Clear `cancelledAt`. A code or a time that is full by now does not stop the team: lock both rows, count, go through, and let `told` say so.
 4. **To `DELIVERED`:** set `deliveredAt`; a cash order becomes `PAID`. **Away from `DELIVERED`, also to `CANCELLED`:** clear `deliveredAt`; a cash order goes back to `UNPAID`.
 5. **Never to `AWAITING_PAYMENT`.** Only placing a card order leads there.
 6. **A card order that is not `PAID` and goes to anything but `CANCELLED` becomes a cash order**, `UNPAID` (`BR-29`): one that waits for payment and is taken on by the team, one that was cancelled because nobody paid within 30 minutes, and a cancelled one whose money was given back. The page says so before.
-7. **A new time is needed** (`when` is required, otherwise `VALIDATION`) when the order goes back from `OUT_FOR_DELIVERY` or `DELIVERED`, and when it comes from `CANCELLED` or `AWAITING_PAYMENT` and is late by now. Never when it goes to `DELIVERED`. `when` sets `dueFrom`, `dueUntil`, `windowId` and `timeChangedAt`. The same happens when the team edits the time.
+7. **A new time is needed** (`when` is required, otherwise `VALIDATION`) when the order goes back from `OUT_FOR_DELIVERY` or `DELIVERED`, and when it comes from `CANCELLED` or `AWAITING_PAYMENT` and is late by now. Never when it goes to `DELIVERED`. `when` sets `dueFrom`, `dueUntil` and `windowId`, and `timeChangedAt` if it is another time than before. The same happens when the team edits the time.
 8. Write an `OrderEvent` with who, from, to and the note.
 9. After the commit, the action notifies the customer if the box is ticked. **The box is only there for changes that have a message** ([12](#12-notifications)): on the way or ready, delivered or picked up, cancelled, a new time. It is ticked by default for a step forward and unticked for a correction.
 
 The team takes on or cancels an order that waits for payment: the action calls `closePayments` first, see [11](#11-payments).
 
-A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYMENT`, otherwise `TOO_LATE`. It is the same `changeStatus` with `by: CUSTOMER`. Did a colleague change the status in between, it reads the order again: still possible, once more; otherwise `TOO_LATE`. **It never passes on `STATUS_CHANGED`,** which carries the name of a team member.
+A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYMENT`, otherwise `TOO_LATE`. One that is cancelled already is `NOT_FOUND`: the page is shown again and says so. It is the same `changeStatus` with `by: CUSTOMER`. Did a colleague change the status in between, it reads the order again: still possible, once more; otherwise `TOO_LATE`. **It never passes on `STATUS_CHANGED`,** which carries the name of a team member.
 
 ### 7.6 Editing stock and items
 

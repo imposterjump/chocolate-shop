@@ -216,7 +216,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 2. The state in words: `order.status.*`. For a pickup `OUT_FOR_DELIVERY` is `READY` and `DELIVERED` is `PICKED_UP`: `wordFor(status, isPickup)` in `lib/status.ts` is the only place that knows this, admin and emails use it later. First visit within 10 minutes of ordering: `order.thanks` with the first name.
 3. `Refresh` every 30 s until it is delivered or cancelled.
 4. **Empties the cart** (and `checkout`): when `ordered` in the cart is the token of this page and the order does not wait for payment any more.
-5. **Cancel:** dialog, action `cancelOrder(token)`: `closePayments` if it waits for payment, then `cancelByCustomer`. The team's push and emails come in Phase 4.
+5. **Cancel:** dialog, action `cancelOrder(token)`: `closePayments` if it waits for payment, then `cancelByCustomer`. `NOT_FOUND`: it is cancelled already, the page is read again. The team's push and emails come in Phase 4.
    `order.late` once `dueUntil` is over, not for a pickup that is ready. `order.paidTooLate`: cancelled by `SYSTEM` and a payment that is `PAID`. `order.cancelledPaid`: cancelled by a person and paid. `order.refunded`: given back.
 6. Address, phone and email are shown completely: who has the link has ordered. For a pickup name and address of its branch with "Open the map", also when the branch was closed meanwhile. The page is not indexed and sends no referrer.
 7. **Receipt** `?print=1`: own print styles, both modes black on white, `order.receipt.invoice` only with a tax number.

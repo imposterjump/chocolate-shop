@@ -105,4 +105,22 @@ export async function givenOrder(lines: CartLine[], more: Partial<PlaceOrderInpu
   return readOrder(answer.data.orderId);
 }
 export const readOrder = (id: string) =>
-  db.order.findUniqueOrThrow({ where: { id }, include: { items: true, events: { orderBy: { createdAt: 'asc' } } } });
+  db.order.findUniqueOrThrow({
+    where: { id },
+    include: { items: true, events: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] } },
+  });
+
+/** The shop in which something happens once, after the checks and before the locks, because somebody else is faster. */
+export function late(happens: () => Promise<unknown>) {
+  let isOver = false;
+  return new Proxy(db, {
+    get: (target, name) => {
+      if (name !== '$transaction' || isOver) return Reflect.get(target, name);
+      return async (...args: Parameters<typeof db.$transaction>) => {
+        isOver = true;
+        await happens();
+        return target.$transaction(...args);
+      };
+    },
+  });
+}
