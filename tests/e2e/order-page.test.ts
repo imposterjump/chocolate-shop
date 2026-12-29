@@ -226,6 +226,7 @@ test('cancel: asks once, and says what becomes of the money', async ({ page }) =
   await expect(news(page)).toContainText('We will give your money back.');
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('.steps')).toHaveCount(0);
+  await expect(page.getByRole('main')).not.toContainText('Delivering to');
   await expect(news(page)).toBeInViewport();
   expect(await read(order)).toMatchObject({ status: 'CANCELLED' });
 });

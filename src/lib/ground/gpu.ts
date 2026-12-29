@@ -10,21 +10,29 @@ export type Draw = (target: HTMLCanvasElement, values: Values) => void;
 
 /**
  * One hidden WebGL canvas draws for every place, phones allow only a few of them. "change" gets the function that draws
- * as soon as it can, and null while the phone has taken the canvas away.
+ * as soon as it can, and null while the phone has taken the canvas away. Returns how to begin again with a new canvas:
+ * what was copied from the old one is empty after a loss, although it says that it is well again.
  */
 export function openGpu(change: (draw: Draw | null) => void) {
-  const shared = document.createElement('canvas');
-  shared.addEventListener('webglcontextlost', (event) => {
-    event.preventDefault(); // otherwise it never comes back
-    change(null);
-  });
-  shared.addEventListener('webglcontextrestored', translate);
-  translate();
+  let shared: HTMLCanvasElement | undefined;
+  let soon: ReturnType<typeof setTimeout>;
+  open();
+  return () => {
+    clearTimeout(soon);
+    soon = setTimeout(open, 100); // every place of the page asks for it at the same moment
+  };
 
-  /** The shader, in the background. Whoever asks for the result too early waits for it, 0.1 s and more. */
-  function translate() {
-    const gl = shared.getContext('webgl', { alpha: false, antialias: false, depth: false });
+  /** Translates the shader in the background. Whoever asks for the result too early waits for it, 0.1 s and more. */
+  function open() {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false });
     if (!gl) return;
+    shared = canvas;
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault(); // otherwise nobody hears when the phone allows it again
+      if (canvas === shared) change(null);
+    });
+    canvas.addEventListener('webglcontextrestored', () => canvas === shared && open());
     const program = gl.createProgram();
     for (const [type, source] of [
       [gl.VERTEX_SHADER, VERTEX],
@@ -42,7 +50,7 @@ export function openGpu(change: (draw: Draw | null) => void) {
     const look = () => {
       if (background && gl.getProgramParameter(program, background.COMPLETION_STATUS_KHR) === false) {
         requestAnimationFrame(look);
-      } else if (gl.getProgramParameter(program, gl.LINK_STATUS)) change(drawWith(gl, program));
+      } else if (canvas === shared && gl.getProgramParameter(program, gl.LINK_STATUS)) change(drawWith(gl, program));
     };
     look();
   }

@@ -43,8 +43,8 @@ test('found from the menu or the footer, with Arabic digits too, and a wrong pai
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find my order');
   const find = page.getByRole('main').getByRole('button', { name: 'Find my order' });
   const refusal = page.locator('form [role=alert]');
-  await find.click(); // empty
-  await expect(refusal).toHaveText('We cannot find an order with this number and email.');
+  await find.click();
+  await expect(refusal).toHaveText('Enter the number of your order and the email you ordered with.');
   await page.getByLabel('Order number').fill(String(number + 1));
   await page.getByLabel('Email').fill(contactEmail.toUpperCase());
   await find.click();

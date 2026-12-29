@@ -9,6 +9,7 @@ import { useRouter } from '@/i18n/navigation';
 import { hasConnection } from '@/lib/connection';
 import { readCount } from '@/lib/item';
 import { newKey } from '@/lib/key';
+import { goOn } from '@/lib/keyboard';
 import { STOCK_MAX } from '@/lib/limits';
 import type { PhotoInfo } from '@/lib/photo';
 import { answerOf, type Failure } from '@/lib/result';
@@ -129,7 +130,7 @@ export function StockForm({ rows }: { rows: Row[] }) {
   };
 
   return (
-    <form onSubmit={save} noValidate>
+    <form onSubmit={save} onKeyDown={goOn} noValidate>
       <div className="sheet">
         <div className="sheet-head">
           <h1>{t('nav.stock')}</h1>
@@ -170,6 +171,7 @@ export function StockForm({ rows }: { rows: Row[] }) {
                     aria-describedby={isWrong || other ? `${id}-says` : undefined}
                     inputMode="numeric"
                     autoComplete="off"
+                    enterKeyHint="next"
                     readOnly={isFixed}
                     value={typed}
                     onChange={({ target }) => change(target.value)}

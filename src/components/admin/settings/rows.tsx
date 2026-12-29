@@ -14,6 +14,7 @@ export type Bind = (
   name: string;
   value: string;
   autoComplete: 'off';
+  enterKeyHint: 'next';
   onChange: (event: { target: { value: string } }) => void;
   error: string | undefined;
 };

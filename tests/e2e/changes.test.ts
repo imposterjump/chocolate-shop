@@ -160,9 +160,9 @@ test.describe('what the owner sets for the whole shop', () => {
     await kept(page, [{ slug: 'the-rose-box' }]);
     await set({ acceptingOrders: false });
     await page.goto('/en/cart');
-    await expect(page.locator('.cart .bar')).toContainText(
-      'We are not taking new orders right now. Your cart is safe.',
-    );
+    const sentence = page.locator('.cart .bar').getByText('We are not taking new orders right now. Your cart is safe.');
+    const [said, sum] = [await sentence.boundingBox(), await page.locator('.cart .total').boundingBox()];
+    expect((said?.y ?? 0) + (said?.height ?? 0)).toBeLessThanOrEqual(sum?.y ?? 0); // on a line of its own, not squeezed beside it
     await expect(page.locator('.cart .line')).toContainText('The Rose Box');
     await expect(page.locator('.total')).toContainText('AED 185');
     await expect(page.locator('.cart').getByRole('link', { name: 'Checkout' })).toHaveCount(0);

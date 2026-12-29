@@ -6,7 +6,7 @@ import { Piece } from '@/components/stage/piece';
 import { Stage } from '@/components/stage/stage';
 import { Travels } from '@/components/stage/travels';
 import { Bar } from '@/components/ui/bar';
-import { canGoBack } from '@/components/ui/focus-on-change';
+import { cameFrom, canGoBack } from '@/components/ui/focus-on-change';
 import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
 import type { Cart as Stored } from '@/lib/cart';
@@ -43,7 +43,8 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   useEffect(() => {
     for (const { id } of readCart().lines) forget(`choice ${id}`);
   }, []);
-  const close = () => (canGoBack() ? router.back() : router.push('/'));
+  // Never back to the checkout: its "Back to cart" would lead here again
+  const close = () => (canGoBack() && !cameFrom('/cart')?.startsWith('/checkout') ? router.back() : router.push('/'));
   const onKey = useEffectEvent(({ key }: KeyboardEvent) => {
     if (key === 'Escape' && !document.querySelector('.menu')) close();
   });
@@ -116,10 +117,9 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
           <p role="status">{isTold && blocked && !quote?.paused && t('cart.problem.first')}</p>
           {!isEmpty && (
             <Bar>
+              {quote?.paused && <p className="basis-full font-medium">{t('cart.paused')}</p>}
               <Total quote={quote} state={state} />
-              {quote?.paused ? (
-                <p className="font-medium">{t('cart.paused')}</p>
-              ) : (
+              {!quote?.paused && (
                 <LinkButton
                   href="/checkout"
                   onNavigate={(event) => {

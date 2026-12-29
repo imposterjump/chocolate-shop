@@ -92,7 +92,7 @@ export function Address({
   );
 }
 
-/** "Where to find us": nothing to type. None is chosen, because the wrong branch would cost a trip. */
+/** "Which branch?": nothing to type. None is chosen, because the wrong branch would cost a trip. */
 export function Branches({ draft, change, missing, branches, news }: Part & { branches: Branch[]; news: ReactNode }) {
   const t = useTranslations();
   const wrong = news || missing('branchId');
@@ -100,7 +100,9 @@ export function Branches({ draft, change, missing, branches, news }: Part & { br
   return (
     <section>
       <Options
-        question={<h2 className="display">{t('checkout.where.titlePickup')}</h2>}
+        question={
+          <h2 className="display">{t(isChoice ? 'checkout.where.titleBranches' : 'checkout.where.titlePickup')}</h2>
+        }
         hint={wrong && <Wrong>{wrong}</Wrong>}
       >
         {branches.map(({ id, name, address }) => (

@@ -9,6 +9,7 @@ import { changed } from '@/lib/changed';
 import { hasConnection } from '@/lib/connection';
 import { nameIn } from '@/lib/item';
 import { newKey } from '@/lib/key';
+import { goOn } from '@/lib/keyboard';
 import { PHOTOS_MAX } from '@/lib/limits';
 import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
@@ -189,7 +190,7 @@ export function Editor({ item, places }: Props) {
   const stockNow = isTold && edits.stock ? inShop : undefined;
 
   return (
-    <form onSubmit={save} noValidate>
+    <form onSubmit={save} onKeyDown={goOn} noValidate>
       <div className="sheet" inert={isFixed}>
         <div className="sheet-head">
           <h1>{title}</h1>

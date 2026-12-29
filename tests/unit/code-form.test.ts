@@ -2,10 +2,12 @@ import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
 import { type CodeFields, fieldsOf, readCode, sayCode, sayDays } from '@/lib/code';
 import adminAr from '../../messages/ar/admin.json';
+import commonAr from '../../messages/ar/common.json';
 import admin from '../../messages/en/admin.json';
+import common from '../../messages/en/common.json';
 
-const en = createTranslator({ locale: 'en', messages: { admin } });
-const ar = createTranslator({ locale: 'ar', messages: { admin: adminAr } });
+const en = createTranslator({ locale: 'en', messages: { admin, common } });
+const ar = createTranslator({ locale: 'ar', messages: { admin: adminAr, common: commonAr } });
 const NOW = new Date('2026-12-29T08:00:00Z');
 
 const PLAIN = {
@@ -28,13 +30,13 @@ const EVERYTHING = {
 
 test('what a code does, in one line', () => {
   expect(sayCode(en, 'en', PLAIN)).toBe('10% off, once per client');
-  expect(sayCode(en, 'en', { ...PLAIN, type: 'FIXED', value: 2525 })).toBe('25.25 off, once per client');
+  expect(sayCode(en, 'en', { ...PLAIN, type: 'FIXED', value: 2525 })).toBe('AED 25.25 off, once per client');
   expect(sayCode(en, 'en', EVERYTHING)).toBe(
-    '10% off, at most 60, orders from 150.50, 2 times per client, 100 uses in total, chosen clients only',
+    '10% off, at most AED 60, orders from AED 150.50, 2 times per client, 100 uses in total, chosen clients only',
   );
   expect(sayCode(ar, 'ar', PLAIN)).toBe('خصم 10%، مرة لكل عميل');
   expect(sayCode(ar, 'ar', EVERYTHING)).toBe(
-    'خصم 10%، بحد أقصى 60، للطلبات من 150.50، مرتين لكل عميل، 100 مرة إجمالًا، لعملاء محددين فقط',
+    'خصم 10%، بحد أقصى 60 درهم، للطلبات من 150.50 درهم، مرتين لكل عميل، 100 مرة إجمالًا، لعملاء محددين فقط',
   );
 });
 

@@ -55,7 +55,7 @@ export function Checkout(shop: Shop) {
   return (
     <div role="status">
       {isSlow ? (
-        <p className="mb-5 font-medium">{t('checkout.noAnswer')}</p>
+        <p className="mb-5 font-medium">{t('checkout.waiting')}</p>
       ) : (
         <span className="sr-only">{t('common.loading')}</span>
       )}

@@ -170,9 +170,15 @@
     background: rgb(var(--air));
   }
 
-  /* What has the focus never stands behind the save bar. As high as the bar: more would move the page under the thumb */
+  /* What has the focus never stands behind the bar. As high as the bar: more would move the page under the thumb */
   :root:has(.admin) {
     scroll-padding-bottom: calc(71px + var(--safe));
+  }
+  :root:has(.checkout) {
+    scroll-padding-bottom: calc(81px + var(--safe));
+  }
+  :root:has(.checkout .bar [role="alert"]) {
+    scroll-padding-bottom: calc(140px + var(--safe));
   }
 
   html {

@@ -272,8 +272,9 @@ test('pressed twice it is saved once, and until the answer is there nothing can 
     await route.continue();
   });
   await field(page, 'Price').fill('160');
-  await field(page, 'Price').press('Enter');
-  await save(page);
+  await field(page, 'Price').press('Enter'); // the next field, nothing is sent
+  await expect(field(page, 'Old price')).toBeFocused();
+  await bar(page).getByRole('button', { name: 'Save' }).dblclick();
   await expect(page.locator('.sheet[inert]')).toHaveCount(1);
   await says(page, 'Saved');
   await expect(page.locator('.sheet[inert]')).toHaveCount(0);
@@ -360,7 +361,7 @@ test('somebody else has saved it meanwhile: one is told and decides, and only th
   await field(page, 'In stock').fill('30');
   await db.product.update({ where: { id }, data: { priceFils: 17000, stock: 12 } });
   await save(page);
-  await expect(bar(page)).toContainText(/This was saved at .+ [ap]m, while you had it open/);
+  await expect(bar(page)).toContainText(/This was saved at .+\s[ap]m, while you had it open/);
   await expect(field(page, 'Price')).toHaveValue('170'); // what the other one saved
   await expect(field(page, 'In stock')).toHaveAccessibleDescription('The shop has 12 now.');
   expect(await now()).toMatchObject({ stock: 12 });

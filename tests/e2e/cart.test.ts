@@ -38,6 +38,29 @@ test('added, the cart opens. The same box adds up, and Back and "Close" return',
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
 });
 
+test('"Close" never leads back to the checkout, also after a line was changed', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }]);
+  await page.goto('/en/cart', { waitUntil: 'networkidle' });
+  await page.getByRole('link', { name: 'Checkout' }).click();
+  await page.getByRole('link', { name: 'Back to cart' }).click();
+  await page.getByRole('link', { name: 'Change The Rose Box' }).click();
+  await page.getByRole('button', { name: 'One more' }).click();
+  await page.getByRole('button', { name: /^Save changes/ }).click();
+  await expect(page).toHaveURL('/en/cart');
+  await button(page, 'Close').click();
+  await expect(page).toHaveURL('/en');
+});
+
+test('after a look at the checkout and "Back", "Close" leads to the chocolate one came from', async ({ page }) => {
+  await page.goto(`/en/shop/${ROSE}`, { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: /^Add to cart/ }).click();
+  await page.getByRole('link', { name: 'Checkout' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
+  await page.goBack();
+  await button(page, 'Close').click();
+  await expect(page).toHaveURL(`/en/shop/${ROSE}`);
+});
+
 test('as a gift: the line says so, and it can be changed on the page of its chocolate', async ({ page }) => {
   await page.goto(`/en/shop/${EVENING}`);
   await page.locator('summary').click();
@@ -186,7 +209,7 @@ test('what cannot be ordered is said on its line, and "Checkout" leads there fir
   );
   await expect(page.getByText('Please decide about the marked items first.')).toBeHidden();
   await expect(total(page)).toContainText('AED 575'); // 155 + 3 × 140
-  await expect(page.locator('.problem')).toHaveCount(0);
+  await expect(page.locator('.problem')).toHaveText(['Only 3 boxes left.']); // why there cannot be more
 });
 
 test('a price that has changed is told once, also while something else is changed', async ({ page }) => {
@@ -240,9 +263,18 @@ test('an older answer that arrives late does not count any more', async ({ page 
   expect(seen).not.toContain('340'); // the one for two boxes
 });
 
-test('at 50 the line says why there cannot be more', async ({ page }) => {
-  await kept(page, [{ slug: EVENING, quantity: 49 }]);
+test('at 50, or at the last box, the line says why there cannot be more', async ({ page }) => {
+  await kept(page, [
+    { slug: EVENING, quantity: 49 },
+    { slug: RARE, quantity: 2, seenFils: 13000 },
+  ]);
   await page.goto('/en/cart');
+  const few = line(page, 'Raspberry and rose');
+  const more = few.getByRole('button', { name: 'One more' });
+  await more.click();
+  await expect(few).toContainText('Only 3 boxes left.');
+  await expect(few).toContainText('The price is now'); // one does not hide the other
+  await expect(more).toHaveAttribute('aria-disabled', 'true');
   const box = line(page, 'The Evening Box');
   await expect(box).toContainText('8,085');
   await expect(box).not.toContainText('Up to 50 at a time.');

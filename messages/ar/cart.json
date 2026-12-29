@@ -6,6 +6,8 @@
   "isFree": "التوصيل مجاني",
   "total": "الإجمالي",
   "totalWithDelivery": "الإجمالي مع التوصيل",
+  "totalWithDiscount": "الإجمالي بعد الخصم",
+  "totalWithBoth": "الإجمالي بعد الخصم مع التوصيل",
   "checkout": "إتمام الطلب",
   "removed": "أُزيل من السلة: {name}.",
   "changeLine": "تعديل {name}",

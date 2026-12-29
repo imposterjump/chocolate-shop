@@ -7,6 +7,8 @@ import { Field } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { useRouter } from '@/i18n/navigation';
 import { cleanCode, fieldsOf, readCode, sayCode, sayDays } from '@/lib/code';
+import { dubaiDay } from '@/lib/dates';
+import { goOn } from '@/lib/keyboard';
 import { saveCode } from '@/server/actions/admin/codes';
 import type { CodeToEdit } from '@/server/queries/codes';
 import { SaveBar } from '../save-bar';
@@ -29,6 +31,10 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
   });
   const id = code?.id ?? newId;
   const { input, wrong } = readCode(fields);
+  // Nobody makes a code that is over already. One that has ended meanwhile can still be changed
+  if (input.lastDay && input.lastDay < dubaiDay(new Date()) && input.lastDay !== fieldsOf(code).lastDay) {
+    wrong.lastDay ??= 'pastBad';
+  }
   const [taken, setTaken] = useState<string>(); // the shop has another one with this name
   const isPercent = fields.type === 'PERCENT';
   const isClear = Object.keys(wrong).every((field) => field === 'code'); // what it does can be said
@@ -47,7 +53,7 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
     return wasChecked && wrong[name] ? t(`admin.codes.${wrong[name]}`) : undefined;
   };
   type Typed = 'value' | 'max' | 'min' | 'firstDay' | 'lastDay' | 'limit' | 'per';
-  const field = (name: Typed, label: string, more: { type?: HTMLInputTypeAttribute; hint?: string } = {}) => (
+  const field = (name: Typed, label: string, more: { type?: HTMLInputTypeAttribute; optional?: boolean } = {}) => (
     <Field
       name={name}
       label={label}
@@ -57,11 +63,12 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
       value={fields[name]}
       onChange={({ target }) => change({ [name]: target.value })}
       error={errorOf(name)}
+      enterKeyHint="next"
       {...more}
     />
   );
   return (
-    <form onSubmit={save} noValidate>
+    <form onSubmit={save} onKeyDown={goOn} noValidate>
       <div className="sheet" inert={isFixed}>
         <div>
           <h1>{code ? <bdi dir="ltr">{title}</bdi> : title}</h1>
@@ -82,8 +89,9 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
             value={fields.code}
             onChange={({ target }) => change({ code: target.value })}
             onBlur={() => change({ code: cleanCode(fields.code) })}
-            hint={t('admin.codes.codeHint')}
+            hint={errorOf('code') ? undefined : t('admin.codes.codeHint')} // it would say the same twice
             error={errorOf('code')}
+            enterKeyHint="next"
           />
           <fieldset className="min-w-0">
             <legend className="mb-1.5 font-medium text-[.9375rem]">{t('admin.codes.kind')}</legend>
@@ -101,13 +109,13 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
           </fieldset>
           <div className="fields mt-0 grid-cols-2">
             {field('value', t(isPercent ? 'admin.codes.percentValue' : 'admin.codes.value'))}
-            {isPercent && field('max', t('admin.codes.max'))}
-            {field('min', t('admin.codes.min'))}
+            {isPercent && field('max', t('admin.codes.max'), { optional: true })}
+            {field('min', t('admin.codes.min'), { optional: true })}
           </div>
           <div className="fields mt-0 grid-cols-2">
-            {field('firstDay', t('admin.codes.from'), { type: 'date' })}
-            {field('lastDay', t('admin.codes.to'), { type: 'date' })}
-            {field('limit', t('admin.codes.limit'), { hint: t('admin.codes.limitHint') })}
+            {field('firstDay', t('admin.codes.from'), { type: 'date', optional: true })}
+            {field('lastDay', t('admin.codes.to'), { type: 'date', optional: true })}
+            {field('limit', t('admin.codes.limit'), { optional: true })}
             {field('per', t('admin.codes.per'))}
           </div>
           <Switch

@@ -77,7 +77,7 @@ new MutationObserver(() => {
   wake();
 }).observe(root, { attributeFilter: ['data-theme', 'data-at', 'class'] });
 
-openGpu((now) => {
+const renew = openGpu((now) => {
   draw = now;
   paintAll();
   wake();
@@ -104,6 +104,7 @@ export function register(canvas: HTMLCanvasElement, look: Look): () => void {
   Object.assign(place, { look, target, measured: false });
   known.set(canvas, place);
   places.set(canvas, place);
+  canvas.oncontextrestored = renew;
 
   const piece = pieceOf(canvas);
   view.observe(canvas);

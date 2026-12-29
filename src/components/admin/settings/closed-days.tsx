@@ -26,6 +26,7 @@ export function ClosedDays({ days, onChange, dueOn, bind }: Props) {
               type="date"
               label={t('admin.set.day')}
               dir="ltr"
+              autoFocus={day === ''}
               hint={dueOn[day] ? t('admin.set.due', { count: dueOn[day] }) : undefined}
               {...bind(`closedDays.${i}`, day, (typed) => onChange(days.with(i, typed)))}
             />

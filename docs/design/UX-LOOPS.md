@@ -215,8 +215,38 @@ Open, from this look: a few seconds later nothing in the list shows that a choco
 
 Open, all **P3**: how one gets a photo without a background is written nowhere (with the real photos, P7) · the price stands far down the page of a chocolate · which chocolates can carry a name is only seen on their own page.
 
+### Phase 3, cart, checkout, card, order, codes, settings, loop 1 · 2026-12-29 · by the builder
+Question: clear
+Looked at: every page when its task was built, and all of them together at the end, 390 × 664 first, English light and Arabic dark.
+
+Each page answers its first question before anything is scrolled, and the next step stands under the thumb. What this loop changed on the way stands in the rows of [PROGRESS](../PROGRESS.md) for P3B-01 to P3C-02.
+
+### Phase 3, loop 2 · 2026-12-29 · by fresh eyes (an agent that built nothing, `/impeccable critique`)
+Question: calm
+Looked at: a gift in Arabic, a pickup by card that is declined, and the settings on a phone, as a customer and as the owner. **Shop 32 of 40, admin 33**, no P0, no P1. Everything it named is changed unless it stands under "Open":
+
+- **P2** "Next" on the keyboard sent a form that was half full. *It goes to the next field.* · The page asked where to find us, although one had to choose. *"Which branch?"* · Without an answer the page said what had not happened instead of what to do. *"Press Place order again, nothing is ordered twice."* · After a declined card "Pay in cash instead" lay behind the bar. *It comes into sight.* · A code that had ended was "On" in the list. *"Ended", and nobody can choose a last day that is over.*
+- **P3** The plus went on beyond the last box and complained afterwards. *It stops there and says why.* · "Close" led from the cart back into the checkout. *Never any more.* · The total in the cart did not say that a discount was in it. · A cancelled order still said "Delivering to". · An empty "Find my order" said that there is no such order. · Amounts of a code without a currency, optional fields that did not say so, two hints that said the same.
+
+### Phase 3, loop 3 · 2026-12-29 · by the builder, the reviewer, then the same fresh eyes
+Question: holds
+Looked at: a name of 57 letters, an address of 113, a branch with a long name, 320 and 360 px, the page as low as with an open keyboard, an answer that takes 5 seconds while somebody presses again, text at 200% and the phone on its side (`test:layout`, 1,044 views).
+
+- **P1**, found by a picture that looked wrong: when a device takes the graphics away for a moment and gives them back, the chocolate behind the pieces stayed away until the page was loaded again. *It comes back by itself, with a new canvas. A test ends the graphics process of the browser.*
+- **P2** On a low page a field stopped half behind the bar. *There is room for the bar, and for more of it while it says something.* · A second Enter took the discount away that the first one had brought. *The focus goes to the line, not to "Remove".*
+- **P3** A closed day without a date vanished while the page said "Saved". *It is named like any other empty field.* · "10 am" was torn over two lines. *It stays together.* · "Value" of a code and the fee did not say that they are dirhams. · "Next" stopped at the rows of the settings that are closed. · While orders are paused the sentence in the cart was squeezed beside the total. *It has a line of its own.*
+
+**The second look: shop 35 of 40, admin 35**, target 34, no P0, no P1. What this look found is corrected as written above, covered by tests, but not scored again.
+
+Open, all **P3**: without a connection the page says so on top, and the bar says "Press Place order again" although that cannot help yet · the checkout has no way to ask a question · the settings are one long page without a shortcut to a part · "Orders from" and "At most" do not say that they are dirhams, the sentence above them does.
+
+For the client, not scored: Dubai is chosen already at the checkout. With none chosen nobody sends a box to the wrong emirate, but everybody has one tap more · the boxes behind a running order go on taking turns, although another one was ordered.
+
 ### Kept on purpose
 
+- **An order appears on the landing page only from the day before it is due**, as `FR-HOM-01` says.
+- **An order that is not paid yet says "See order" there**, not "Pay". Its page offers paying and cancelling.
+- **The card page keeps the language of the order.** The site of a real gateway does the same. Looked at again with P7-04.
 - **Unsaved numbers of the stock page are not kept for "Back".** They are differences. Kept for later they could count twice, and they are a few taps. The next page says that they were not saved.
 - "1 unsaved change" also when five photos have changed: it counts fields, and the photos are one.
 - An empty sign-in field is answered by the browser, in the language of the browser. Phase 6 looks at it with the screen readers.

@@ -226,7 +226,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 
 ### P3B-06 · Find my order, running order on the home stage
 
-1. `/track`: number (Latin or Arabic digits) and email. Both must fit: redirect to the order. Otherwise `order.find.none`, always the same text and about the same time. Limits of P3A-06.
+1. `/track`: number (Latin or Arabic digits) and email. Both must fit: redirect to the order. Otherwise `order.find.none`, always the same text and about the same time, and `order.find.missing` for something that is no number or no email. Limits of P3A-06.
 2. Home stage state 1: `getRunningOrder(token, now)` with the token from the cookie `last_order`: not finished, from the day before `dueFrom` on. The boxes take turns behind it (`Boxes` with `slab`). For somebody who is signed in, and several of them, the next due first: P4A-05.
 3. Add "Find my order" to phone menu, footer and the page "Not found".
 
@@ -297,7 +297,7 @@ Besides those of each task and the state tables in PAGES:
 | Somebody sends a time in two hours without our form | `SLOT_TOO_SOON` | T15 |
 | Midnight between choosing and ordering | The moment counts, not the word: "on 30 December" becomes "tomorrow" and stays possible | P3A-02, unit test of `whenText` |
 | A branch is closed while somebody checks out, or while pickups are open | `PICKUP_CLOSED`. Pickups that are ordered stay and show the address | P3B-03, P3B-05 |
-| Clock of the phone is wrong | Nothing a customer does depends on it, `now` is the server's. Only the owner's settings ask the device whether a closed day is still to come, before they send; the server decides | Reviewer |
+| Clock of the phone is wrong | Nothing a customer does depends on it, `now` is the server's. Only two forms of the owner ask the device, before they send: whether a closed day is still to come, there the server decides, and whether the last day of a code is over, there a mistake costs nothing | Reviewer |
 | Payment arrives after the 30 minutes | Row of 7.8 | T12 |
 | Customer cancels while the kitchen starts | One of them wins, the other is told | P3A-04 |
 | Owner removes the item, the extra, the code, the time while somebody checks out | The right message at the right place, nothing typed is lost | P3A-02, P3B-03 |

@@ -43,8 +43,9 @@ test.each([
   [1439, '11:59 pm', '11:59 م'],
   [1440, '12 am', '12 ص'],
 ])('minute %i is %s and %s', (minute, en, ar) => {
-  expect(showClock(minute, 'en')).toBe(en);
-  expect(showClock(minute, 'ar')).toBe(ar);
+  const oneLine = (words: string) => words.replace(' ', '\u00a0');
+  expect(showClock(minute, 'en')).toBe(oneLine(en));
+  expect(showClock(minute, 'ar')).toBe(oneLine(ar));
 });
 
 test('a day in words, with the year only if it is another one', () => {

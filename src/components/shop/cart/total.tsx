@@ -17,10 +17,13 @@ export function Total({ quote, state, label }: Props) {
     if (state === 'OFFLINE') return <span className="text-[.9375rem] font-normal">{t('offline')}</span>;
     if (!quote) return <Skeleton className="h-10 w-24" />;
     if (quote.itemCount === 0) return null; // nothing of it can be bought
+    const hasFee = quote.deliveryFeeFils > 0;
+    const plain = hasFee ? 'totalWithDelivery' : 'total';
+    const reduced = hasFee ? 'totalWithBoth' : 'totalWithDiscount'; // the code was given at the checkout
     return (
       <>
         <Price fils={quote.totalFils} />
-        <small>{label ?? t(quote.deliveryFeeFils > 0 ? 'totalWithDelivery' : 'total')}</small>
+        <small>{label ?? t(quote.discountFils > 0 ? reduced : plain)}</small>
       </>
     );
   };

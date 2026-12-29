@@ -5,6 +5,7 @@ import { ChoiceCell } from '@/components/ui/choice-cell';
 import { Field } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
 import { Emirate } from '@/generated/prisma/enums';
+import { goOn } from '@/lib/keyboard';
 import { TEXT } from '@/lib/limits';
 import { type SettingsFields, wrongIn } from '@/lib/settings';
 import { saveSettings } from '@/server/actions/admin/settings';
@@ -44,13 +45,15 @@ export function SettingsForm({ saved, dueOn }: Props) {
     name,
     value,
     autoComplete: 'off',
+    enterKeyHint: 'next',
     onChange: ({ target }) => onType(target.value),
     error: wasChecked && wrong[name] ? t(`set.wrong.${wrong[name]}`) : undefined,
   });
   const own = (name: Text) => bind(name, fields[name], (text) => change({ [name]: text }));
+  const lines = { lines: 6, maxLength: TEXT.about, enterKeyHint: undefined }; // Enter makes a new line there
 
   return (
-    <form onSubmit={(event) => submit(event, wrong, () => saveSettings(touched))} noValidate>
+    <form onSubmit={(event) => submit(event, wrong, () => saveSettings(touched))} onKeyDown={goOn} noValidate>
       <div className="sheet" inert={isFixed}>
         <h1>{t('nav.settings')}</h1>
         <div className="grid max-w-[640px] grid-cols-1 gap-11">
@@ -105,7 +108,7 @@ export function SettingsForm({ saved, dueOn }: Props) {
               bind={bind}
             />
             <div className="fields mt-6">
-              <Field label={t('set.ahead')} hint={t('set.aheadHint')} {...NUMBER} {...own('pickupHoursAhead')} />
+              <Field label={t('set.ahead')} {...NUMBER} {...own('pickupHoursAhead')} />
             </div>
           </section>
 
@@ -159,8 +162,8 @@ export function SettingsForm({ saved, dueOn }: Props) {
               </fieldset>
               <Field label={t('set.trn')} optional hint={t('set.trnHint')} {...NUMBER} maxLength={30} {...own('trn')} />
               <Field label={t('set.licence')} optional dir="ltr" maxLength={TEXT.name} {...own('licence')} />
-              <Field label={t('set.aboutEn')} lines={6} maxLength={TEXT.about} {...ENGLISH} {...own('aboutTextEn')} />
-              <Field label={t('set.aboutAr')} lines={6} maxLength={TEXT.about} {...ARABIC} {...own('aboutTextAr')} />
+              <Field label={t('set.aboutEn')} {...ENGLISH} {...own('aboutTextEn')} {...lines} />
+              <Field label={t('set.aboutAr')} {...ARABIC} {...own('aboutTextAr')} {...lines} />
             </div>
           </section>
         </div>

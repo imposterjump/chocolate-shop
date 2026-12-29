@@ -15,7 +15,10 @@ const day = z.iso
   .refine((day) => day >= CODE_DAY_MIN)
   .nullable();
 
-/** What the form of a code sends. The browser says earlier what is wrong, but only this decides. */
+/**
+ * What the form of a code sends. The browser says earlier what is wrong, but only this decides. One thing only the browser
+ * says: that the last day is over. Such a code is worth nothing, `checkCode` refuses it.
+ */
 export const CodeInput = z
   .object({
     id: itemId, // of a new one too: whoever sends it twice, because no answer came, has it once

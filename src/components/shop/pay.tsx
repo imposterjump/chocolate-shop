@@ -46,6 +46,7 @@ export function Pay({ token, start, totalFils, name, held, leftMs }: Props) {
   const [number, setNumber] = useState('4242 4242 4242 4242');
   const [isUnknown, setIsUnknown] = useState(false);
   const fields = useRef<HTMLDivElement>(null);
+  const cash = useRef<HTMLParagraphElement>(null);
   const focusNumber = () => fields.current?.querySelector('input')?.focus();
 
   /** Also after two minutes without news: its own page always knows how an order stands. */
@@ -94,6 +95,11 @@ export function Pay({ token, start, totalFils, name, held, leftMs }: Props) {
       clearTimeout(end);
     };
   }, [isChecking]);
+
+  // What is said in the bar makes it higher, and "Pay in cash instead" may not disappear behind it just then
+  useEffect(() => {
+    if (step === 'DECLINED' || error) cash.current?.scrollIntoView({ block: 'center' });
+  }, [step, error]);
 
   // The time is over while the page is open
   const onOver = useEffectEvent(async () => {
@@ -150,7 +156,7 @@ export function Pay({ token, start, totalFils, name, held, leftMs }: Props) {
         <Field label={t('checkout.pay.cvc')} defaultValue="123" inputMode="numeric" autoComplete="off" dir="ltr" />
         <Field label={t('checkout.pay.owner')} defaultValue={name} autoComplete="off" />
       </div>
-      <p>
+      <p ref={cash}>
         <TextLink onClick={() => busy || payCash()}>{t('checkout.pay.cash')}</TextLink>
       </p>
       <Bar>

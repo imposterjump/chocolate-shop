@@ -18,12 +18,12 @@ export const addDays = (day: string, n: number) => dayFromDb(new Date(dayToDb(da
 /** 0 = Monday */
 export const weekday = (day: string) => (dayToDb(day).getUTCDay() + 6) % 7;
 
-/** 970 is "4:10 pm", 960 is "4 pm". A delivery time may end at 1440, midnight. */
+/** 970 is "4:10 pm", 960 is "4 pm", never torn over two lines. A delivery time may end at 1440, midnight. */
 export function showClock(minute: number, locale: Locale): string {
   const hour = Math.floor(minute / 60) % 24;
   const rest = minute % 60;
   const half = hour < 12 ? { en: 'am', ar: 'ص' } : { en: 'pm', ar: 'م' };
-  return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''} ${half[locale]}`;
+  return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''}\u00a0${half[locale]}`;
 }
 
 /** 600 is "10:00" in a field for a time, midnight at the end of a day is "00:00". */

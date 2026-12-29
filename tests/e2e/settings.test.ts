@@ -42,6 +42,8 @@ test('a branch needs its four texts, and stands in the shop until it is closed',
   await pickup.getByRole('button', { name: 'Add a branch' }).click();
   await expect(field(page, 'branches.3.nameEn')).toBeFocused();
   await page.keyboard.type('Al Reem');
+  await page.keyboard.press('Enter'); // "Next" on a phone, it never saves half a branch
+  await expect(field(page, 'branches.3.nameAr')).toBeFocused();
   await pickup.locator('summary').last().click(); // closed again, with three texts still missing
   await expect(field(page, 'branches.3.nameAr')).toBeHidden();
   await page.locator('.bar').getByRole('button', { name: 'Save' }).click();
@@ -62,6 +64,11 @@ test('a branch needs its four texts, and stands in the shop until it is closed',
   await expect(pickup.locator('details').last()).toContainText('Al Reem');
   await page.goto('/en/about');
   await expect(page.getByRole('main')).not.toContainText('Al Reem');
+});
+
+test('"Next" on the keyboard passes over the rows that are closed', async ({ page }) => {
+  await field(page, 'deliveryHoursAhead').press('Enter');
+  await expect(field(page, 'pickupHoursAhead')).toBeFocused();
 });
 
 test('times: one too many is refused with its reason, the last hour ends at midnight', async ({ page }) => {
@@ -97,6 +104,9 @@ test('a closed day says how many orders it has', async ({ page }) => {
   try {
     await page.reload({ waitUntil: 'networkidle' });
     await press(page, 'Add a day');
+    await expect(field(page, 'closedDays.0')).toBeFocused();
+    await page.locator('.bar').getByRole('button', { name: 'Save' }).click(); // it is not dropped without a word
+    await expect(field(page, 'closedDays.0')).toHaveAccessibleDescription('Choose today or a later day.');
     await field(page, 'closedDays.0').fill('2020-01-01');
     await page.locator('.bar').getByRole('button', { name: 'Save' }).click();
     await expect(field(page, 'closedDays.0')).toHaveAccessibleDescription('Choose today or a later day.');

@@ -119,6 +119,7 @@ export function ShopBlock({ fields, wrong, onChange, missing, places, placeNow, 
           inputMode="numeric"
           dir="ltr"
           autoComplete="off"
+          enterKeyHint="next"
           value={fields.weeks}
           onChange={({ target }) => onChange({ weeks: target.value })}
           error={wrong.weeks && t('edit.weeksBad')}
@@ -129,6 +130,7 @@ export function ShopBlock({ fields, wrong, onChange, missing, places, placeNow, 
           dir="ltr"
           lang="en"
           autoComplete="off"
+          enterKeyHint="next"
           autoCapitalize="none"
           spellCheck={false}
           value={fields.slug}

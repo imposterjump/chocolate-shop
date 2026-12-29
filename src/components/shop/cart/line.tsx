@@ -48,6 +48,7 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
   const t = useTranslations('cart');
   const locale = useLocale();
   const name = known.name[locale];
+  const most = Math.min(MAX_QUANTITY, known.left);
   const chosen = known.extraNames.filter(({ extraId }) => line.extras.some((extra) => extra.extraId === extraId));
   const details = [
     ...chosen.map((extra) => extra.name[locale]),
@@ -63,16 +64,13 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
       {/* What is sold out is not in the total either */}
       <span className="price">{known.left > 0 && <Price fils={line.quantity * known.unitFils} />}</span>
       <p className="line-clamp-2">{listWords(details, locale)}</p>
-      <Quantity
-        value={line.quantity}
-        min={0}
-        max={MAX_QUANTITY}
-        onChange={(n) => (n > 0 ? onQuantity(n) : onRemove())}
-      />
+      <Quantity value={line.quantity} min={0} max={most} onChange={(n) => (n > 0 ? onQuantity(n) : onRemove())} />
       {problem && (
         <LineProblem problem={problem} line={known} onSettle={onSettle} onRemove={onRemove} onWithout={onWithout} />
       )}
-      {!problem && line.quantity === MAX_QUANTITY && <p className="problem">{t('limit')}</p>}
+      {line.quantity === most && (
+        <p className="problem">{most === MAX_QUANTITY ? t('limit') : t('problem.left', { count: most })}</p>
+      )}
     </li>
   );
 }

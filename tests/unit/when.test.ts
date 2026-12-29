@@ -1,13 +1,14 @@
 import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
 import { atDubai } from '@/lib/dates';
-import { whenText } from '@/lib/when';
+import { whenText as withOneLineTimes } from '@/lib/when';
 import commonAr from '../../messages/ar/common.json';
 import common from '../../messages/en/common.json';
 
 const en = createTranslator({ locale: 'en', messages: { common } });
 const ar = createTranslator({ locale: 'ar', messages: { common: commonAr } });
 const now = new Date('2026-12-28T09:10:00Z'); // 1:10 pm in Dubai
+const whenText = (...all: Parameters<typeof withOneLineTimes>) => withOneLineTimes(...all).replaceAll('\u00a0', ' ');
 const afternoon = (day: string) => ({ from: atDubai(day, 16 * 60), until: atDubai(day, 19 * 60) });
 
 test('a day and a time', () => {

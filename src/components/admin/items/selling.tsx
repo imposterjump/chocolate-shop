@@ -24,6 +24,7 @@ export function Selling({ fields, wrong, onChange, stockNow }: Props) {
       inputMode={inputMode}
       dir="ltr"
       autoComplete="off"
+      enterKeyHint="next"
       value={fields[name]}
       onChange={({ target }) => onChange({ [name]: target.value })}
       hint={name === 'stock' && stockNow !== undefined ? t('stockNow', { count: stockNow }) : undefined}

@@ -70,11 +70,13 @@ export default async function OrderPage({ params, searchParams }: Props) {
           )}
         </section>
         <div>
-          <section>
-            <h2 className="display">{t(order.branchId ? 'toPickup' : 'to')}</h2>
-            <Goal order={order} hasMap />
-            {pays && <p className="text-muted">{t(`pay.${pays}`)}</p>}
-          </section>
+          {status !== 'CANCELLED' && (
+            <section>
+              <h2 className="display">{t(order.branchId ? 'toPickup' : 'to')}</h2>
+              <Goal order={order} hasMap />
+              {pays && <p className="text-muted">{t(`pay.${pays}`)}</p>}
+            </section>
+          )}
           <Help order={order} />
         </div>
       </div>

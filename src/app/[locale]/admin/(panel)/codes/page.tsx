@@ -19,6 +19,10 @@ export default async function CodesPage() {
   const [t, locale, codes] = await Promise.all([getTranslations(), getLocale(), listCodes()]);
   const now = new Date();
   const add = <LinkButton href="/admin/codes/new">{t('admin.codes.add')}</LinkButton>;
+  const state = ({ isActive, endsAt }: (typeof codes)[number]) => {
+    if (!isActive) return 'admin.no';
+    return endsAt && endsAt <= now ? 'admin.codes.ended' : 'admin.yes';
+  };
   const [until, used, given] = [t('admin.codes.until'), t('admin.codes.used'), t('admin.codes.given')];
   return (
     <div className="sheet">
@@ -36,9 +40,11 @@ export default async function CodesPage() {
                 </Link>
               </td>
               <td>{sayCode(t, locale, code)}</td>
-              <td data-label={until}>
-                {code.endsAt ? showDay(dubaiDay(code.endsAt), locale, now) : t('admin.codes.noEnd')}
-              </td>
+              {code.endsAt ? (
+                <td data-label={until}>{showDay(dubaiDay(code.endsAt), locale, now)}</td>
+              ) : (
+                <td className="first-letter:uppercase">{t('admin.codes.noEnd')}</td>
+              )}
               <td data-label={used}>{code.used}</td>
               {code.givenFils > 0 ? (
                 <td data-label={given}>
@@ -47,9 +53,7 @@ export default async function CodesPage() {
               ) : (
                 <td />
               )}
-              <td className={code.isActive ? undefined : 'text-muted'}>
-                {t(code.isActive ? 'admin.yes' : 'admin.no')}
-              </td>
+              <td className={state(code) === 'admin.yes' ? undefined : 'text-muted'}>{t(state(code))}</td>
             </tr>
           ))}
         </Table>

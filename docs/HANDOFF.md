@@ -24,7 +24,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 | `/en/about`, `/en/refunds`, `/en/privacy`, `/en/terms` | About us, from the settings, and the legal pages, still drafts |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |
-| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 2 shop and admin had 34 of 40, our target ([UX-LOOPS](design/UX-LOOPS.md)). Both are scored again with their next pages |
+| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 3 shop and admin have 35 of 40, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)). Both are scored again with their next pages |
 
 **`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Chocolates: the list and the page of each one with its photos. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. The other pages of the admin come with Phases 3 to 5 and are missing in the sidebar until then.
 
@@ -43,7 +43,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 3, next is [P3-02](phases/3-ordering.md).** Everything is built, and whole journeys are tested. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. **The client said on 2026-12-29 how it goes on: two rounds of review over Phase 3, commit, then Phase 4 without waiting at gate 3.** The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 3, next is [P3-03](phases/3-ordering.md), the end of the phase.** Everything is built and looked at. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. **The client said on 2026-12-29 how it goes on: two rounds of review over Phase 3, commit, then Phase 4 without waiting at gate 3.** The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 

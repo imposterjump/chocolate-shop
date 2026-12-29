@@ -6,6 +6,8 @@
   "isFree": "Delivery is free",
   "total": "Total",
   "totalWithDelivery": "Total with delivery",
+  "totalWithDiscount": "Total with discount",
+  "totalWithBoth": "Total with delivery and discount",
   "checkout": "Checkout",
   "removed": "{name} removed.",
   "changeLine": "Change {name}",

@@ -45,12 +45,15 @@ test('paid: no digit of the card leaves the browser', async ({ page }) => {
   await expect(page).toHaveURL(pageOf(order));
 });
 
-test('declined: nothing is lost, and another card pays', async ({ page }) => {
+test('declined: nothing is lost, and another card pays', async ({ page, isMobile }) => {
   const order = await open(page);
   await number(page).fill('٤٠٠٠000000000002');
   await expect(number(page)).toHaveValue('4000 0000 0000 0002');
   await button(page, 'Pay').click();
   await expect(refusal(page)).toHaveText('Your bank declined the card. Nothing was charged.');
+  const [cash, bar] = [button(page, 'Pay in cash instead'), page.locator('.bar')];
+  const bottom = async (part: typeof bar) => (await part.boundingBox())?.y ?? 0;
+  if (isMobile) await expect.poll(async () => (await bottom(bar)) - (await bottom(cash))).toBeGreaterThan(24); // not behind it
   expect(await read(order)).toMatchObject({ status: 'AWAITING_PAYMENT', payments: [{ status: 'FAILED' }] });
   await page.reload(); // it is still known
   await button(page, 'Try another card').click();
@@ -120,6 +123,7 @@ test('silence after pressing: the page speaks, and after two minutes the order p
   await button(page, 'Pay').click();
   await page.clock.fastForward(16_000);
   await expect(refusal(page)).toHaveText('We are checking your payment.');
+  await page.waitForTimeout(500); // its two minutes begin a moment after the words
   await page.clock.fastForward(100_000);
   await expect(refusal(page)).toHaveText('We are checking your payment.');
   await page.clock.fastForward(121_000);

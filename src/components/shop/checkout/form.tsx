@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/link-button';
@@ -8,6 +8,7 @@ import { Thumb } from '@/components/ui/thumb';
 import type { Emirate } from '@/generated/prisma/enums';
 import { Link, useRouter } from '@/i18n/navigation';
 import { type Draft, keepDraft, readDraft, shownOf } from '@/lib/checkout';
+import { goOn } from '@/lib/keyboard';
 import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { timeOf } from '@/lib/times';
 import type { Quote, Times } from '@/lib/types';
@@ -163,16 +164,7 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
     });
     if (answer?.code.startsWith('CODE_')) dropCode(answer);
   };
-  /** "Next" on the keyboard of a phone goes to the next field. It must never send a form that is half full. */
-  const goOn = (event: KeyboardEvent<HTMLFormElement>) => {
-    if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement)) return;
-    event.preventDefault();
-    const fields = [...event.currentTarget.querySelectorAll<HTMLElement>('.input')];
-    const at = fields.indexOf(event.target);
-    if (at < 0) return;
-    if (fields[at + 1]) fields[at + 1]?.focus();
-    else event.target.blur();
-  };
+  const count = quote && t('common.items', { count: quote.itemCount });
 
   return (
     <form ref={form} noValidate onSubmit={place} onKeyDown={goOn} className="checkout">
@@ -183,7 +175,7 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
               <Thumb key={line.id} photo={known.photo ?? undefined} />
             ))}
           </span>
-          <span>{quote && t('common.items', { count: quote.itemCount })}</span>
+          <span>{count}</span>
           <span className="text-link ms-auto">
             <span className="group-open:hidden">{t('checkout.show')}</span>
             <span className="hidden group-open:inline">{t('checkout.hide')}</span>
@@ -216,6 +208,7 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
       <aside aria-label={t('checkout.sum.title')} className="order">
         <div className="flex items-baseline justify-between gap-4 max-md:hidden">
           <h2 className="display">{t('checkout.sum.title')}</h2>
+          <span className="me-auto text-muted">{count}</span>
           <TextLink href="/cart">{t('common.do.change')}</TextLink>
         </div>
         {/* It scrolls when it is long, and Safari reaches that with the keys only like this */}

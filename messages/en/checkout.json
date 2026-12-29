@@ -28,6 +28,7 @@
   "where": {
     "title": "Where should it go?",
     "titlePickup": "Where to find us",
+    "titleBranches": "Which branch?",
     "bring": "Your order number is enough. Somebody else can pick it up for you too.",
     "emirate": "Emirate",
     "area": "Area",
@@ -68,7 +69,8 @@
   "place": "Place order",
   "placeFor": "Place order for <price></price>",
   "changed": "The total changed from <was></was> to <now></now>. Please look at it once more.",
-  "noAnswer": "We could not reach the shop. Your order was not sent twice. Try again.",
+  "noAnswer": "No answer came. Press “Place order” again, nothing is ordered twice.",
+  "waiting": "We cannot reach the shop right now. We keep trying.",
   "arrived": "An order you sent before did reach us. <link>Look at it</link> before you place this one too.",
   "missing": {
     "area": "Tell us the area, for example Al Safa.",
@@ -76,7 +78,7 @@
     "name": "Tell us your name.",
     "email": "Enter your email, for example <ltr>sara@example.com</ltr>.",
     "mobile": "Enter a UAE mobile, for example <ltr>050 123 4567</ltr>.",
-    "phone": "Enter a phone number with its country code, for example <ltr>+44 7911 123456</ltr>.",
+    "phone": "Enter a phone number, for example <ltr>050 123 4567</ltr>. A foreign one begins with <ltr>+</ltr> and its country code.",
     "otherName": "Tell us who receives it.",
     "time": "Choose a time.",
     "branch": "Choose a branch."

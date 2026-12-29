@@ -20,7 +20,7 @@ async function fill(page: Page, words: Record<string, string>) {
 const ADDRESS = { Area: 'Al Safa', 'Street, building and flat': 'Street 12, Villa 3' };
 const SARA = { Name: 'سارة أحمد', Mobile: '+971 50 123 4567', Email: 'sara@example.com' };
 
-test('an empty form says at every field what to do, and leads to the first one', async ({ page }) => {
+test('an empty form says at every field what to do, and leads to the first one', async ({ page, isMobile }) => {
   await checkout(page);
   await expect(option(page, /^Delivery/)).toBeChecked();
   await expect(option(page, /^The earliest time/)).toBeChecked();
@@ -31,6 +31,17 @@ test('an empty form says at every field what to do, and leads to the first one',
   await expect(errors(page)).toHaveText([/area/, /street/, /your name/, /UAE mobile/, /email/]);
   await expect(field(page, 'Area')).toBeFocused();
   await expect(field(page, 'Area')).toBeInViewport({ ratio: 1 });
+  if (isMobile) {
+    // Every field that gets the focus stands above the bar, also while a keyboard takes half of the page
+    await page.setViewportSize({ width: 390, height: 330 });
+    for (const name of ['Area', 'Street, building and flat', 'Name', 'Mobile', 'Email']) {
+      await field(page, name).focus();
+      const bar = (await page.locator('.bar').boundingBox())?.y ?? 0;
+      await field(page, name).evaluate((input) => input.scrollIntoView({ block: 'nearest' })); // as a phone does
+      const box = await field(page, name).boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThan(bar + 1);
+    }
+  }
 
   await fill(page, { ...ADDRESS, ...SARA });
   await expect(errors(page)).toHaveCount(0);

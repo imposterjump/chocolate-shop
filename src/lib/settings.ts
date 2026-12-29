@@ -101,9 +101,9 @@ const Extras = z.array(
 
 const isComing = (day: string) => z.iso.date().safeParse(day).success && day >= dubaiDay(new Date());
 const ClosedDays = z
-  .array(z.string().refine((day) => day === '' || isComing(day), say('day')))
+  .array(z.string().refine(isComing, say('day')))
   .max(limits.CLOSED_DAYS_MAX)
-  .transform((days) => [...new Set(days)].filter(Boolean).sort());
+  .transform((days) => [...new Set(days)].sort());
 
 /** Only what was touched is sent, so that two owners do not undo what the other one has done elsewhere on the page. */
 export const SettingsInput = z

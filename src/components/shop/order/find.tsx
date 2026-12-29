@@ -28,7 +28,10 @@ export function Find() {
     setIsBusy(false);
     setError(answer.error.code);
   };
-  const isNone = error === 'NOT_FOUND' || error === 'VALIDATION';
+  const say = (code: ErrorCode) => {
+    if (code === 'VALIDATION') return t('order.find.missing');
+    return t(code === 'NOT_FOUND' ? 'order.find.none' : `errors.${code}`);
+  };
   return (
     <form method="post" noValidate onSubmit={find} className="mt-6 grid max-w-105 gap-5">
       <Field
@@ -41,7 +44,7 @@ export function Find() {
       />
       <Field label={t('checkout.who.email')} name="email" type="email" autoComplete="email" maxLength={254} dir="ltr" />
       <p role="alert" className="font-medium text-danger empty:hidden">
-        {error && t(isNone ? 'order.find.none' : `errors.${error}`)}
+        {error && say(error)}
       </p>
       <Button type="submit" busy={isBusy}>
         {t('order.find.title')}

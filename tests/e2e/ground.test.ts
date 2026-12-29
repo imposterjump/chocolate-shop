@@ -176,6 +176,27 @@ test('a lost context never leaves a black stage, and it goes on afterwards', asy
   await expect.poll(() => moves(page), { timeout: 8000 }).toBe(true);
 });
 
+test('the device takes all graphics away and gives them back: also a ground that stands still is there again', async ({
+  playwright,
+  baseURL,
+}) => {
+  const own = await playwright.chromium.launch({ channel: 'msedge' }); // the loss hits every page of a browser
+  try {
+    const page = await own.newPage({ baseURL, reducedMotion: 'reduce' });
+    await page.goto('/en/style', { waitUntil: 'networkidle' });
+    await expect(stage(page)).toHaveAttribute('data-painted');
+    const back = stage(page).evaluate(
+      (canvas) => new Promise((resolve) => canvas.addEventListener('contextrestored', () => resolve(true))),
+    );
+    await (await own.newBrowserCDPSession()).send('Browser.crashGpuProcess');
+    expect(await back).toBe(true);
+    const seen = (canvas: HTMLCanvasElement) => canvas.getContext('2d')?.getImageData(9, 9, 1, 1).data[3];
+    await expect.poll(() => stage(page).evaluate(seen), { timeout: 10_000 }).toBe(255);
+  } finally {
+    await own.close();
+  }
+});
+
 test('without WebGL the gradient stays and nothing breaks', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', ({ message }) => errors.push(message));

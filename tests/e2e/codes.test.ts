@@ -31,13 +31,16 @@ test('a new code: the sentence on top says what it does, and it stands in the li
   await expect(field(page, 'Code')).toBeFocused();
   await expect(field(page, 'Code')).toHaveAccessibleDescription(/Use 3 to 20 letters and digits/);
   await field(page, 'Code').fill(` ${code.toLowerCase()}`);
-  await field(page, 'At most').fill('60');
-  await field(page, 'Starts on').fill('2027-03-10');
-  await field(page, 'Ends on').fill('2027-03-09');
+  await field(page, 'At most (optional)').fill('60');
+  const last = field(page, 'Ends on (optional)');
+  await last.fill('2026-01-01');
   await save(page);
-  await expect(field(page, 'Ends on')).toHaveAccessibleDescription('It cannot end before it starts.');
-  await field(page, 'Ends on').fill('2027-03-12');
-  await expect(sentence(page)).toHaveText(/^15% off, at most 60, once per client, from 10 March.*, until 12 March/);
+  await expect(last).toHaveAccessibleDescription('This day is over. Choose today or a later one.');
+  await field(page, 'Starts on (optional)').fill('2099-03-10');
+  await last.fill('2099-03-09');
+  await expect(last).toHaveAccessibleDescription('It cannot end before it starts.');
+  await last.fill('2099-03-12');
+  await expect(sentence(page)).toHaveText(/^15% off, at most AED 60, once per client, from 10 March.*, until 12 March/);
   await save(page);
   await says(page, 'Saved');
   const { id } = await db.discountCode.findUniqueOrThrow({ where: { code } });
@@ -50,7 +53,7 @@ test('a new code: the sentence on top says what it does, and it stands in the li
   await says(page, 'Saved');
   await page.goto('/en/admin/codes');
   const row = page.getByRole('row').filter({ hasText: code });
-  await expect(row).toContainText('15% off, at most 60, once per client');
+  await expect(row).toContainText('15% off, at most AED 60, once per client');
   await expect(row).toContainText('Off');
 });
 
@@ -60,13 +63,27 @@ test('a name that is there already, and an amount instead of a percentage', asyn
   await page.goto('/en/admin/codes/new', { waitUntil: 'networkidle' });
   await field(page, 'Code').fill(code);
   await page.getByText('Amount', { exact: true }).click();
-  await expect(field(page, 'At most')).toHaveCount(0);
-  await field(page, 'Value').fill('25');
-  await expect(sentence(page)).toHaveText('25 off, once per client, no end');
+  await expect(field(page, 'At most (optional)')).toHaveCount(0);
+  await field(page, 'Amount off (AED)').fill('25');
+  await expect(sentence(page)).toHaveText('AED 25 off, once per client, no end');
   await save(page);
   await expect(field(page, 'Code')).toHaveAccessibleDescription(/This code exists already\./);
   await field(page, 'Code').fill(newName());
   await expect(field(page, 'Code')).not.toHaveAccessibleDescription(/exists/);
+  await save(page);
+  await says(page, 'Saved');
+});
+
+test('one that is over says so, and can still be changed', async ({ page }) => {
+  const code = newName();
+  await db.discountCode.create({ data: { code, type: 'PERCENT', value: 5, endsAt: new Date('2026-01-01T20:00:00Z') } });
+  await page.goto('/en/admin/codes', { waitUntil: 'networkidle' });
+  const row = page.getByRole('row').filter({ hasText: code });
+  await expect(row).toContainText('Ended');
+  await row.getByRole('link').click();
+  await field(page, 'Percent off').fill('6');
+  await field(page, 'Percent off').press('Enter'); // the next field, nothing is sent
+  await expect(field(page, 'At most (optional)')).toBeFocused();
   await save(page);
   await says(page, 'Saved');
 });

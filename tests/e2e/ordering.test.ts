@@ -114,7 +114,7 @@ test('the answer is lost on its way: whoever presses again gets the order that i
   };
   await page.route('**/en/checkout', lose);
   await press(page);
-  await expect(refusal(page)).toContainText('Your order was not sent twice. Try again.');
+  await expect(refusal(page)).toContainText('Press “Place order” again, nothing is ordered twice.');
   expect(await orders()).toHaveLength(1);
   await page.reload(); // the key is still known
   await expect(field(page, 'Area')).toHaveValue(AREA);
@@ -139,7 +139,7 @@ test('the network is silent: after 15 seconds the page speaks, and nothing is or
   await expect.poll(async () => (await orders()).length).toBe(1);
   await expect(refusal(page)).toHaveCount(0);
   await page.clock.fastForward(16_000);
-  await expect(refusal(page)).toContainText('Your order was not sent twice. Try again.');
+  await expect(refusal(page)).toContainText('Press “Place order” again, nothing is ordered twice.');
   await page.unroute('**/en/checkout', swallow);
   await page.reload();
   await placed(page);
@@ -152,7 +152,7 @@ test('the answer is lost, then something else is ordered: they hear of the first
   };
   await page.route('**/en/checkout', lose);
   await press(page);
-  await expect(refusal(page)).toContainText('Your order was not sent twice. Try again.');
+  await expect(refusal(page)).toContainText('Press “Place order” again, nothing is ordered twice.');
   await page.unroute('**/en/checkout', lose);
   await choose(option(page, 'Sharjah'));
   await press(page);
@@ -182,7 +182,7 @@ test('the answer is lost and they bought the last box: nobody tells them that it
   await expect(refusal(page)).toBeVisible();
   await page.unroute('**/en/checkout', lose);
   await page.reload();
-  await expect(refusal(page)).toContainText('Your order was not sent twice. Try again.');
+  await expect(refusal(page)).toContainText('Press “Place order” again, nothing is ordered twice.');
   await expect(wrong(page)).toContainText('Sold out');
   await press(page);
   await expect(refusal(page)).toContainText('An order you sent before did reach us.');
@@ -359,8 +359,13 @@ test('a discount code: wrong, right, taken away, and used already', async ({ pag
   await expect(total(page)).toContainText('AED 169.50'); // the delivery stays at its price
   await expect(typed).toHaveCount(0);
   const remove = page.getByRole('button', { name: 'Remove' });
-  await expect(remove).toBeFocused();
-  await page.reload();
+  await expect(page.locator('.sums [tabindex="-1"]')).toBeFocused(); // not "Remove": a second Enter would take it away
+  await page.keyboard.press('Enter');
+  await expect(total(page)).toContainText('AED 169.50');
+  await page.getByRole('link', { name: 'Back to cart' }).click();
+  await expect(total(page)).toContainText('AED 169.50');
+  await expect(total(page)).toContainText('Total with delivery and discount');
+  await page.getByRole('link', { name: 'Checkout' }).click();
   await expect(total(page)).toContainText('AED 169.50');
   await remove.click();
   await expect(total(page)).toContainText('AED 185');
@@ -433,7 +438,7 @@ test('back from the site of a gateway: a page out of the memory of the phone ask
     isSilent && route.request().method() === 'POST' ? route.abort() : route.continue(),
   );
   await page.goBack();
-  await expect(page.getByRole('main')).toContainText('Your order was not sent twice.');
+  await expect(page.getByRole('main')).toContainText('We cannot reach the shop right now. We keep trying.');
   expect(await orders()).toMatchObject([{ status: 'AWAITING_PAYMENT' }]);
   isSilent = false;
   await expect(field(page, 'Area')).toHaveValue(AREA, { timeout: 10_000 });

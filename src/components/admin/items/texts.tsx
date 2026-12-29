@@ -20,6 +20,7 @@ export function Texts({ fields, wrong, onChange }: Props) {
         lines={isName ? undefined : 2}
         maxLength={isName ? TEXT.itemName : TEXT.sentence}
         autoComplete="off"
+        enterKeyHint={isName ? 'next' : undefined}
         value={fields[name]}
         onChange={({ target }) => onChange({ [name]: target.value })}
         error={wrong[name] && t('needed')}

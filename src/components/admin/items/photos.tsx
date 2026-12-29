@@ -104,6 +104,7 @@ export function Photos({ photos, onChange, onRemove }: Props) {
       dir={dir}
       maxLength={TEXT.alt}
       autoComplete="off"
+      enterKeyHint="next"
       value={photo?.[name]}
       onChange={({ target }) => change(selected, (one) => [{ ...one, [name]: target.value }])}
     />

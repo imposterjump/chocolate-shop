@@ -39,7 +39,9 @@ export function Sums({ quote, isPickup, code, isAsking, bad, now, onCode }: Prop
   useEffect(() => {
     if (!isPressed.current) return;
     isPressed.current = false;
-    box.current?.querySelector<HTMLElement>('[aria-invalid="true"], button')?.focus({ preventScroll: true });
+    box.current
+      ?.querySelector<HTMLElement>('[aria-invalid="true"], [tabindex], button')
+      ?.focus({ preventScroll: true });
   }, [isReduced, bad]);
 
   const price = (fils?: number) =>
@@ -67,7 +69,8 @@ export function Sums({ quote, isPickup, code, isAsking, bad, now, onCode }: Prop
       {isReduced && !isNothing && (
         <Row
           label={
-            <span className="flex gap-3">
+            // Not on "Remove": whoever presses Enter twice would take it away again
+            <span tabIndex={-1} className="flex gap-3">
               {t('checkout.sum.discount')}
               <TextLink onClick={() => press('')}>{t('common.do.remove')}</TextLink>
             </span>

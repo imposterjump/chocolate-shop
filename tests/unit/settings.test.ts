@@ -51,7 +51,7 @@ const GOOD: [string, Parameters<typeof wrongIn>[0], object][] = [
   ['no times at all', { windows: [] }, { windows: [] }],
   [
     'closed days, in order and once',
-    { closedDays: ['2099-02-01', '', '2099-01-31', '2099-02-01'] },
+    { closedDays: ['2099-02-01', '2099-01-31', '2099-02-01'] },
     { closedDays: ['2099-01-31', '2099-02-01'] },
   ],
   [
@@ -83,7 +83,7 @@ const BAD: [Parameters<typeof wrongIn>[0], Record<string, string>][] = [
   [{ windows: [time('22:00', '01:00')] }, { 'windows.0.to': 'end' }],
   [{ windows: [time('10:00', '13:00'), time('12:59', '16:00')] }, { 'windows.1.from': 'overlap' }],
   [{ windows: [time('10:00', '13:00', '-1')] }, { 'windows.0.maxOrders': 'most' }],
-  [{ closedDays: ['', '2020-01-01'] }, { 'closedDays.1': 'day' }],
+  [{ closedDays: ['', '2020-01-01'] }, { 'closedDays.0': 'day', 'closedDays.1': 'day' }],
   [{ extras: [{ ...EXTRA, priceFils: '1000.25' }] }, { 'extras.0.priceFils': 'price' }],
   [{ extras: [{ ...EXTRA, promptEn: 'What should it say?' }] }, { 'extras.0.promptAr': 'ask' }],
   [

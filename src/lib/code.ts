@@ -24,15 +24,14 @@ type Facts = Pick<
   'type' | 'value' | 'maxDiscountFils' | 'minSubtotalFils' | 'usageLimit' | 'perCustomerLimit' | 'assignedOnly'
 >;
 
-/** What a code does, in one line: "10% off, at most 60, once per client". */
+/** What a code does, in one line: "10% off, at most AED 60, once per client". */
 export function sayCode(t: Translator, locale: Locale, code: Facts, more: string[] = []) {
   const { type, value, maxDiscountFils, minSubtotalFils, usageLimit, perCustomerLimit, assignedOnly } = code;
+  const aed = (fils: number) => ({ price: t('common.price.aed', { amount: showMoney(fils) }) });
   const parts = [
-    type === 'PERCENT'
-      ? t('admin.codes.sayPercent', { value })
-      : t('admin.codes.sayFixed', { price: showMoney(value) }),
-    maxDiscountFils && t('admin.codes.sayMax', { price: showMoney(maxDiscountFils) }),
-    minSubtotalFils && t('admin.codes.sayMin', { price: showMoney(minSubtotalFils) }),
+    type === 'PERCENT' ? t('admin.codes.sayPercent', { value }) : t('admin.codes.sayFixed', aed(value)),
+    maxDiscountFils && t('admin.codes.sayMax', aed(maxDiscountFils)),
+    minSubtotalFils && t('admin.codes.sayMin', aed(minSubtotalFils)),
     t('admin.codes.sayPer', { count: perCustomerLimit }),
     usageLimit && t('admin.codes.sayLimit', { count: usageLimit }),
     assignedOnly && t('admin.codes.sayWho'),
@@ -71,7 +70,7 @@ export const fieldsOf = (code: DiscountCode | null) => ({
 export type CodeFields = ReturnType<typeof fieldsOf>;
 
 /** The names of the texts in admin.codes that say what to do */
-type Advice = 'codeBad' | 'percentBad' | 'amountBad' | 'countBad' | 'yearBad' | 'endBad';
+type Advice = 'codeBad' | 'percentBad' | 'amountBad' | 'countBad' | 'yearBad' | 'endBad' | 'pastBad';
 type WrongCode = Partial<Record<keyof CodeFields, Advice>>;
 
 /** What is sent, and which fields are wrong. The server checks all of it again. */

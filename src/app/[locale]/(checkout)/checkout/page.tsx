@@ -47,7 +47,7 @@ export default async function CheckoutPage() {
             />
           </NextIntlClientProvider>
         ) : (
-          <p className="text-lg">{t('errors.ORDERS_PAUSED')}</p>
+          <p className="mb-16 text-lg">{t('errors.ORDERS_PAUSED')}</p>
         )}
       </main>
       <Footer isShort />

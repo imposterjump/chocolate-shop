@@ -192,7 +192,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P3C-01 | Discount codes in the admin · 2026-12-29 | FR-ADC-01, 02 | M | 1× |
 | [x] | P3C-02 | Settings · 2026-12-29 | FR-ASE-01 to 05, 07 | L | 1× |
 | [~] | P3-01 | The whole way, tested in a browser · 2026-12-29. *The 90 seconds by hand wait for a phone* | NFR-UX-06 | M | 1× |
-| [ ] | P3-02 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
+| [x] | P3-02 | Loops 1 to 3 · 2026-12-29 | NFR-UX-03, 04 | M | 1× |
 | [ ] | P3-03 | Phase review, security review, gate 3, hand over | NFR-SEC-03 | M | phase |
 
 ### Phase 4: People and messages

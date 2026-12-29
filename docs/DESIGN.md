@@ -422,6 +422,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - Do not use `light-dark()`: iPhones that stayed on iOS 16 do not know it. The two modes are two blocks of variables.
 - **Parts that are loaded when they are needed can fail to arrive.** With `next/dynamic` the whole page then breaks and the error page stands there, also without a connection (**checked**). So the phone menu catches it: nothing opens, the page stays, and the line "You are offline" says why. The next press tries again.
 - **A link within the page leaves the focus behind** in Next.js, and does not even scroll when the address already is the same, for example "Chocolates" pressed for the second time. `focus-on-change.tsx` does both for every link.
+- **When the device takes the graphics away and gives them back**, the old WebGL canvas says that it is well again, but whatever is copied from it is empty (**checked** in Edge). `gpu.ts` begins again with a new one. `WEBGL_lose_context` does not show this, the test ends the graphics process of the browser. A picture of the whole page (`fullPage`) makes the same happen.
 - During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 
 **The turn of the boxes**
@@ -451,7 +452,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 
 ### Ground (the moving chocolate)
 - One small WebGL shader, no library, about 4 KB. **Port it from the preview unchanged**: `FS`, `Ground`, `GROUNDS`.
-- One hidden WebGL canvas draws for all visible places and is copied into each `<canvas>`. Never create a second WebGL context: phones allow only a few.
+- One hidden WebGL canvas draws for all visible places and is copied into each `<canvas>`. Never create a second WebGL context: phones allow only a few. The one exception: after a phone has taken it away, a new one replaces it (see the traps).
 - Drawn at 62% of its size, on the fine screens of phones at full size and never under 390 px, always at most 1100 px wide, 30 pictures per second. It pauses when it is not on screen, when the tab is hidden, and when the visitor stops it.
 - When light or dark is switched, every ground takes the other set of colours, the other film values and `uRib` (1 in light mode: the ribbon is drawn).
 - **Fallback:** the CSS gradient is always underneath. No WebGL, a lost context or a slow device: the gradient stays and everything still works.
@@ -515,6 +516,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - Error: danger-coloured text with an icon under the field, danger border, focus moves there. Say what to do: "Enter a UAE mobile, for example 050 123 4567."
 - A field for the other language carries its own `dir` and `lang`. Email, phone and card number are always left-to-right, but start on the side where the page starts.
 - **On phones** every field has a row of its own.
+- **"Next" on the keyboard goes to the next field and never sends a long form** (`goOn` in `lib/keyboard.ts`): checkout, one chocolate, stock, codes, settings. Forms of one or two fields are sent with it: a code, "Find my order", signing in.
 
 | Field | `inputmode` / `type` | `autocomplete` | `enterkeyhint` |
 |---|---|---|---|

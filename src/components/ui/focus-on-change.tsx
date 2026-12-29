@@ -11,6 +11,9 @@ export function focusOn(hash: string) {
   return goal;
 }
 
+const from: Record<string, string> = {};
+/** From where one came to this page the last time, "Back" does not count: that is where "Back" leads from it. */
+export const cameFrom = (page: string) => from[page];
 let hasMoved = false;
 /** Whether "Back" leads to another page of the shop. A browser that cannot say it knows only: this document has had two. */
 export const canGoBack = () => hasMoved && (!('navigation' in window) || window.navigation.canGoBack);
@@ -47,9 +50,10 @@ export function FocusOnChange() {
 
   useEffect(() => {
     if (last.current === page) return;
-    last.current = page;
-    hasMoved = true;
     const isBack = back.current === location.pathname;
+    if (!isBack) from[page] = last.current;
+    hasMoved = true;
+    last.current = page;
     back.current = '';
     const place = places.current[page];
     if (!isBack) focusOn(location.hash);
