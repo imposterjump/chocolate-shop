@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Choose } from '@/components/shop/item/choose';
 import { Photos } from '@/components/shop/item/photos';
+import { ProductData } from '@/components/shop/item/product-data';
 import { Ready } from '@/components/shop/item/ready';
 import { Refresh } from '@/components/shop/refresh';
 import { Note } from '@/components/ui/note';
@@ -45,6 +46,7 @@ export default async function ItemPage({ params }: Props) {
   ]);
   const arabic = locale === 'ar';
   const name = arabic ? item.nameAr : item.nameEn;
+  const text = arabic ? item.descriptionAr : item.descriptionEn;
   const photos = item.images.map(({ altEn, altAr, ...photo }) => ({
     ...photo,
     alt: (arabic ? altAr : altEn) || name,
@@ -92,7 +94,7 @@ export default async function ItemPage({ params }: Props) {
         >
           <div>
             <h1 className="display">{name}</h1>
-            <p className="mt-3">{arabic ? item.descriptionAr : item.descriptionEn}</p>
+            <p className="mt-3">{text}</p>
           </div>
           <div>
             <div className="border-hair border-b">
@@ -127,6 +129,7 @@ export default async function ItemPage({ params }: Props) {
           {item.stock === 0 && isOpen && <Ready />}
         </Choose>
       </div>
+      <ProductData name={name} text={text} photos={photos} fils={item.priceFils} canBeOrdered={canBeOrdered} />
       <Refresh />
     </NextIntlClientProvider>
   );

@@ -800,7 +800,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Password guessing | Rate limits in the database, at least 12 characters, sessions end when the password changes |
 | Code guessing, order spam | Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
 | Harmful uploads | Decoded and re-encoded, own file names, served with the right type and `nosniff` |
-| Injected scripts | React escapes output. Content-Security-Policy with a nonce. No `dangerouslySetInnerHTML` with stored text |
+| Injected scripts | React escapes output. Content-Security-Policy with a nonce. No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
 | Formula injection in exports | Cells starting with `= + - @` get a leading apostrophe |
 | Cross-site requests | Server Actions check the origin; cookies are `HttpOnly`, `SameSite=Lax`, `Secure` in production |
 | Location, camera, microphone | Never asked for. `Permissions-Policy: geolocation=(), camera=(), microphone=()` |

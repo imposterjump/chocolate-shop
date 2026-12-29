@@ -285,7 +285,7 @@ Each task lists its own. These concern all of them:
 | Threat | Protection in this phase |
 |---|---|
 | Admin pages visible before the sign-in exists | Before P2C-01 there is no page below `/admin` but the sign-in itself, and a test says so. A layout that calls `notFound()` would protect nothing: Next.js runs the page below it all the same and sends its content along with the 404 (**checked**) |
-| `/style` in production | 404. Tried on a finished build with `APP_ENV=production` on 2026-12-29: all three pages, both languages. The test comes with P2B-05, which starts such a build anyway |
+| `/style` in production | 404. Tried on a finished build with `APP_ENV=production` on 2026-12-29: all three pages, both languages, and again with P2B-05 |
 | Scripts from elsewhere | The policy in `proxy.ts` stays as it is. If something is blocked, change the code, not the policy |
 
 ## Ready for many

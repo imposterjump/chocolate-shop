@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P2B-04.*
+*Last update: 2026-12-29, after P2B-05.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Done: all rules without a screen (2A) · **all pages of the shop up to the cart**: home, one chocolate, About us, Refunds, Privacy, Terms (P2B-01 to 04). The welcome slab and the cart come with Phase 3 |
+| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Done: all rules without a screen (2A) · **all pages of the shop up to the cart**, also for search engines (2B): home, one chocolate, About us, Refunds, Privacy, Terms. The welcome slab and the cart come with Phase 3 |
 
 **To look at:** `npm run dev`, then
 
@@ -42,7 +42,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**[P2B-05](phases/2-the-range.md#p2b-05--titles-sitemap-data-for-search-engines)**, then the rest of Phase 2 in order: 2B the complete shop, 2C the admin for items, photos and stock. What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
+**[P2C-01](phases/2-the-range.md#p2c-01--team-sign-in-and-roles)**, then the rest of Phase 2 in order: 2C, the admin for items, photos and stock. What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
 
 **Without Docker** Phase 2 can be built to its end. Two things stay open until it is there: seeing the password email of P2C-01, because the mail catcher runs in Docker, and the proof that two people can save at the same moment (P2C-04, P2C-06), because the stand-in works off one question after the other. Write the tests all the same.
 

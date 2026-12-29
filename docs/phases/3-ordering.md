@@ -24,7 +24,7 @@ No screens. Everything is proved by integration tests against the real PostgreSQ
 2. `quoteCart(db, lines, ctx)` returns a `Quote`. It never throws because of a cart. Unknown ids are left out.
 3. The code: `loadCode(db, text, { customerId, phone, email })` = `cleanCode`, look it up, count its uses and those of this customer or phone (orders with this `discountCodeId` that are not cancelled), assigned or not. Then `checkCode`. `placeOrder` uses the same function again after locking the row. A failing code gives `code: { code, failure }` and **no discount**, the quote stays valid.
 4. Then `calculateTotals` with the settings, **for a pickup with a fee of 0** (`BR-31`). `vatRateBps` is 0 without a tax number. `feeIfDeliveredFils` says what a delivery would cost, for the first question of the checkout.
-5. **Action `getQuote`** (`server/actions/cart.ts`, `shopAction`): zod: at most 30 lines, quantity 1 to 50, lengths from `lib/limits.ts`. The lines come from `localStorage` and can hold anything: use `.catch` per line so that one broken line does not lose the others.
+5. **Action `getQuote`** (`server/actions/cart.ts`, `shopAction`): zod: at most 30 lines, quantity 1 to 50, lengths from `lib/limits.ts`. The name in chocolate gets its own `.max()`, about 200, before `plaqueText` cleans it: that counts what one sees, not what was sent. The lines come from `localStorage` and can hold anything: use `.catch` per line so that one broken line does not lose the others.
 
 **Tests:** the worked examples again through the database · T14's first half: two lines of the same item share the stock in the order of the cart: 1 left, two lines of 1 → the first is fine, the second is sold out · the same cart as a delivery and as a pickup · less in stock, sold out, hidden, removed, extra switched off · changed price reported once · name on an item without plaque is dropped · shop paused · unknown code, own code, code of somebody else.
 **Commit:** `P3A-01 quote (FR-CRT-05, 06, BR-13)`
@@ -190,6 +190,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 2. "Pay" calls `finishDemoPayment(token, 'PAID' | 'FAILED')`, which only works with the `demo` provider and never in production.
 3. "Change order" is a link to `/checkout`. Together with the Back button that is one way: the checkout calls `changeOrder` when it opens and finds `ordered` in the cart (P3B-03, step 3).
 4. Waiting for an answer: ask the state every 3 s, at most 2 minutes, then show the order page.
+5. The address holds a secret: `robots: { index: false }` and `referrer: 'no-referrer'`. A search engine only reads that if `robots.ts` lets it open the page, so take `checkout` and `orders` out of its list as soon as their pages say it themselves.
 
 **Test:** the network panel shows no digit of the card (`NFR-SEC-02`): the browser test listens to all requests.
 **Commit:** `P3B-04 demonstration card page (FR-PAY-02 to 06)`

@@ -171,10 +171,10 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 ### P2B-05 · Titles, sitemap, data for search engines
 
-1. `generateMetadata` on every page (home and item have title and description, `metadataBase` stands in the layout of the shop): title, description, `alternates.languages` with `en`, `ar`, `x-default`, canonical without query.
+1. `generateMetadata` on every page: title and description. The one address without query (`canonical`) stands in the layout of the shop. The other language needs nothing: next-intl names `en`, `ar` and `x-default` in the header `Link` of every answer, which search engines read like `alternates.languages`.
 2. `sitemap.ts` (home, items, about, legal, both languages, `lastModified` of items) and `robots.ts` (no admin, account, cart, checkout, orders, api). Outside production `robots.ts` forbids everything. **`export const dynamic = 'force-dynamic'` in both:** they lie outside `[locale]`, so Next.js would build them once, without settings, and the shop would stay forbidden for search engines for ever.
-3. Item page: JSON-LD `Product` with one offer (price as `165.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`, with the nonce. This is the only allowed `dangerouslySetInnerHTML`; give it a `rule-ok` with the reason.
-4. Pages with a secret link: `robots: { index: false }` and `referrer: 'no-referrer'`.
+3. Item page: JSON-LD `Product` with one offer (price as `165.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`. It is data and not a program, so it needs no nonce. This is the only allowed `dangerouslySetInnerHTML`, Biome is told why at the place.
+4. Pages with a secret link: `robots: { index: false }` and `referrer: 'no-referrer'`. They come with Phase 3, and so does this line.
 
 **Tests:** an item name with `</script>` does not break the page (the three pages below `/style` answer 404 in production already, only the proof is missing) · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt` and answers `/style` with 404, with `local` it does neither.
 **Commit:** `P2B-05 titles, sitemap, product data (NFR-SEO-01)`
@@ -336,7 +336,7 @@ Besides those of each task:
 | Guessing passwords | Limits of Better Auth in the database, only through `/api/auth` | Test in P2C-01 |
 | Finding out who is in the team | The same answer and roughly the same time for known and unknown emails | Test |
 | Harmful files | Owner only, size, decoded and written anew | P0-08, P2C-05 |
-| Script in names and texts | React escapes, JSON-LD escaped, About text as plain text | Test in P2B-05 |
+| Script in names and texts | React escapes, JSON-LD escaped, About text as plain text | Test in P2B-05, Biome forbids everything else (`noDangerouslySetInnerHtml`) |
 | Changing other fields through the form (`mass assignment`) | zod schema names every field, unknown ones are dropped | Reviewer |
 
 ## Ready for many

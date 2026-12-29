@@ -9,6 +9,9 @@ export function showMoney(fils: number): string {
   return rest === 0 ? dirhams : `${dirhams}.${String(rest).padStart(2, '0')}`;
 }
 
+/** 16500 is "165.00", the way machines read a price. */
+export const exactMoney = (fils: number) => (fils / 100).toFixed(2);
+
 /** Reads a typed price. Strict about thousands marks, because "165,50" must not become 16,550 dirhams. */
 export function readMoney(text: string): number | null {
   const typed = latinDigits(text.replaceAll('\u066c', ',')).trim(); // the Arabic mark counts as a comma, so it is checked too

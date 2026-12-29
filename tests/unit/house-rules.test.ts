@@ -43,3 +43,11 @@ test.each(RULES)('$why', ({ pattern, files }) => {
     );
   expect(found).toEqual([]);
 });
+
+// Next.js builds these files once, without settings: the shop would stay closed to search engines and keep an old name
+test('files made from settings are made anew for everybody who asks', () => {
+  const files = globSync('src/app/**/{manifest,robots,sitemap,opengraph-image}.ts');
+  expect(files).toHaveLength(5);
+  for (const file of files)
+    expect(readFileSync(file, 'utf8'), file).toMatch(/^export const dynamic = 'force-dynamic';/m);
+});

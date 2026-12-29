@@ -161,7 +161,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P2B-02 | Grid with live tiles, "From our kitchen to your door" · 2026-12-29 | FR-HOM-04 to 06 | M | 1× |
 | [x] | P2B-03 | One chocolate, complete · 2026-12-29 | FR-ITM-03 to 09, BR-12, 13 | L | 1× |
 | [x] | P2B-04 | About us and legal pages · 2026-12-29 | FR-HOM-07 | S | 1× |
-| [ ] | P2B-05 | Titles, sitemap, data for search engines | NFR-SEO-01 | S | 1× |
+| [x] | P2B-05 | Titles, sitemap, data for search engines · 2026-12-29 | NFR-SEO-01 | S | 1× |
 | [ ] | P2C-01 | Team sign-in and roles | FR-ADM-01, NFR-SEC-01 | L | 2× |
 | [ ] | P2C-02 | The access test | NFR-SEC-01 | M | 2× |
 | [ ] | P2C-03 | List of chocolates, remove and restore | FR-AMN-01, 06 | S | 1× |
