@@ -1,15 +1,20 @@
-import { afterAll, beforeEach, expect, test } from 'vitest';
+import { afterAll, beforeEach, expect, test, vi } from 'vitest';
+import { IN_TEN_MINUTES } from '@/lib/limits';
 import type { CartLine, Quote } from '@/lib/types';
 import { getQuote } from '@/server/actions/cart';
 import { db } from '@/server/db';
 import { CartLines, quoteCart } from '@/server/services/quote';
 import { closeShop, givenCode, givenItem, givenShop, line } from './shop';
 
+const visitor = vi.hoisted(() => ({ address: '198.51.100.7' }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'x-forwarded-for': visitor.address }) }));
+
 const NOW = new Date('2026-12-28T10:00:00Z');
 let ribbon: string;
 let card: string;
 beforeEach(async () => {
   ({ ribbon, card } = await givenShop());
+  await db.rateLimitBucket.deleteMany();
 });
 afterAll(async () => {
   await closeShop();
@@ -171,6 +176,33 @@ test('a code that does not count gives its reason and no discount, the cart stay
     code: 'BIG',
     failure: { code: 'CODE_MIN_SUBTOTAL', details: { minFils: 15000, missingFils: 5000 } },
   });
+});
+
+test('codes cannot be found by trying. Whoever only orders does not notice', async () => {
+  const cart = { lines: [line(await givenItem(100))], isPickup: false };
+  await givenCode('RIGHT');
+  const right = async () => {
+    const answer = await getQuote({ ...cart, code: 'RIGHT' });
+    return answer.ok ? { ...answer.data.code?.failure, discount: answer.data.discountFils } : answer.error;
+  };
+  const max = IN_TEN_MINUTES.codeAddress * 100; // on this PC
+  await getQuote({ ...cart, code: 'WRONG' });
+  await right();
+  expect(await db.rateLimitBucket.findMany()).toMatchObject([{ count: 1 }]); // only the one that does not exist
+  await db.rateLimitBucket.updateMany({ data: { count: max - 1 } });
+  expect(await right()).toEqual({ discount: 1000 });
+
+  // One try is left. Many at once are not let through either, and the right one is not told from the others
+  const wrong = Array.from({ length: 30 }, () => getQuote({ ...cart, code: 'WRONG' }));
+  const burst = await Promise.all([...wrong, getQuote({ ...cart, code: 'RIGHT' })]);
+  const answers = burst.map((answer) => (answer.ok ? answer.data.code?.failure?.code : answer.error.code));
+  expect(answers.toSorted()).toEqual(['CODE_UNKNOWN', ...Array.from({ length: 30 }, () => 'RATE_LIMITED')]);
+  expect(await right()).toEqual({ code: 'RATE_LIMITED', discount: 0 });
+  expect(await getQuote(cart)).toMatchObject({ ok: true, data: { code: null } });
+  visitor.address = '203.0.113.9, 198.51.100.8'; // another one. The first value is made up
+  expect(await right()).toEqual({ discount: 1000 });
+  visitor.address = '1.2.3.4, 198.51.100.7';
+  expect(await right()).toMatchObject({ code: 'RATE_LIMITED' });
 });
 
 test('a code of an account counts for its owner alone', async () => {

@@ -181,7 +181,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [~] | P3A-03 | Many at the same moment. The tests are written, the proof needs Docker | NFR-SCL-02, NFR-REL-01, FR-DSC-05 | M | 2× |
 | [x] | P3A-04 | Change a status, cancel · 2026-12-29 | BR-09, 10, 15, 29 | M | 2× |
 | [x] | P3A-05 | Payment and the minute timer · 2026-12-29 | FR-PAY-03, 04, NFR-SEC-02 | L | 2× |
-| [ ] | P3A-06 | Limits against misuse | NFR-SEC-03 | S | 2× |
+| [x] | P3A-06 | Limits against misuse · 2026-12-29 | NFR-SEC-03 | S | 2× |
 | [ ] | P3A-07 | Sample orders and first load test | NFR-PRF-02, NFR-SCL-03 | M | 1× |
 | [ ] | P3B-01 | Cart | FR-CRT-01 to 09 | L | 1× |
 | [ ] | P3B-02 | Checkout: delivery or pickup, and the four questions | FR-CHK-01 to 06, 16, NFR-PRV-01 | L | 1× |

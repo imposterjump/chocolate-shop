@@ -107,13 +107,13 @@ Run the file 20 times in a row. If one run fails, there is a mistake, not bad lu
 
 | What | Key | In 10 minutes |
 |---|---|--:|
-| Place an order | `order:<phone>`, `order:<email>` | 5 |
-| Place an order | `order-ip:<ip>` | 60 |
-| Try a code: counts only answers `CODE_UNKNOWN`, not every quote | `code-ip:<ip>` | 100 |
-| Find an order | `find-ip:<ip>`, `find:<email>` | 60, 10 |
-| Demonstration payment | `pay:<token>` | 20 |
+| Place an order | `order` with the phone, and with the email | 5 |
+| Place an order | `orderAddress` | 60 |
+| Try a code: counts only answers `CODE_UNKNOWN`, not every quote. Each one is counted first and given back when the code exists, otherwise everything that comes at once slips through. Afterwards a right code is not told from a wrong one either: the quote comes without it, and `RATE_LIMITED` stands at the code | `codeAddress` | 100 |
+| Find an order | `findAddress`, `find` with the email | 60, 10 |
+| Demonstration payment | `pay` with the token | 20 |
 
-Phone and email are hashed in the key (SHA-256 with the app's secret): the table holds no personal data. The address comes from the last value of `X-Forwarded-For`, see [ARCHITECTURE 15](../ARCHITECTURE.md#15-security). Answer: `RATE_LIMITED`.
+Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the table holds no personal data. Wired here: the codes. The others with their pages: P3B-03, P3B-04, P3B-06. The address comes from the last value of `X-Forwarded-For`, see [ARCHITECTURE 15](../ARCHITECTURE.md#15-security). Answer: `RATE_LIMITED`.
 **Tests:** the limit, one above, after the time · 30 calls at once count 30.
 **Commit:** `P3A-06 limits (NFR-SEC-03)`
 
@@ -173,7 +173,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 1. **Code:** link → field with `maxLength` 40, as the action takes no more → "Apply" → `getQuote` with the code. Failure: the text of the error code under the field, with `<min>` and `<missing>` as `Price`. Success: row "Discount" with "Remove". Kept in `sessionStorage`.
 2. **Amounts** from the quote, never calculated in the browser.
-3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order), `timeSeen` with the two moments of the chosen time as they stand on the page. The action in this order: zod, `findByKey`, limits, `placeOrder`, for card `startPayment` (**the gateway does not answer: caught and logged, `next` is the order page with "Finish paying"**, because the order exists), `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
+3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order), `timeSeen` with the two moments of the chosen time as they stand on the page. The action in this order: zod, `findByKey`, limits (an order with a code counts as a try of `codeAddress` too, given back unless the answer is `CODE_UNKNOWN`, otherwise codes could be tried here), `placeOrder`, for card `startPayment` (**the gateway does not answer: caught and logged, `next` is the order page with "Finish paying"**, because the order exists), `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
    **On opening** (and on `pageshow` with `persisted`): step 9 of 7.4.
    **What the schema has to stop, because the service trusts it** (review of P3A-02): `lines` is `CartLines`, nothing weaker, minus three boxes would count · `email` trimmed and in lower case, otherwise one person is two customers · both phones through `readPhone` · an empty `code` is none · every text through `text()` with its maximum, name, area and address with at least one character · `key` as `newKey` makes it, and never in a log, whoever has it gets the token of the order · `to` is one of the two shapes, never both, the emirate one of our seven · `timeSeen` two dates · `customerId` and `now` never come from the browser · no card in production while the provider is the demonstration.
 4. **Answers:**
@@ -322,7 +322,7 @@ Besides those of each task and the state tables in PAGES:
 
 ## Ready for many
 
-Placing an order: about 12 short statements in one transaction, no network inside. All deliveries for the same time wait for each other for a few milliseconds: that is wanted. Pickups do not. The quote: four queries for any cart, up to four more with a code. Measured in P3A-07.
+Placing an order: about 12 short statements in one transaction, no network inside. All deliveries for the same time wait for each other for a few milliseconds: that is wanted. Pickups do not. The quote: four queries for any cart, up to six more with a code. Measured in P3A-07.
 
 ## Gate 3
 

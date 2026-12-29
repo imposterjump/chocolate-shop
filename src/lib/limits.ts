@@ -21,6 +21,16 @@ export const PHOTOS_MAX = 30; // of one item
 export const UPLOAD_MAX_BYTES = 12 * 1024 * 1024;
 export const PAGE_SIZE = 50; // rows of a list in the admin
 
+/** Against misuse, each for one person, address or order in 10 minutes (services/limits.ts, ARCHITECTURE 15). */
+export const IN_TEN_MINUTES = {
+  order: 5, // for one phone, and for one email
+  orderAddress: 60, // low numbers per address would hit honest people: a whole mobile network may share one
+  codeAddress: 100, // codes that do not exist
+  find: 10,
+  findAddress: 60,
+  pay: 20,
+} as const;
+
 /** Longest texts that zod accepts. */
 export const TEXT = {
   name: 80,
