@@ -27,7 +27,12 @@ type Box = {
   alt: string;
   price: ReactNode;
 };
-type Props = { boxes: [Box, ...Box[]]; texts: { see: string; label: string; stop: string; start: string } };
+type Props = {
+  boxes: [Box, ...Box[]];
+  texts: { see: string; label: string; stop: string; start: string };
+  /** Something more useful than the names and the price of the boxes. They go on taking turns behind it */
+  slab?: ReactNode;
+};
 
 /** The box that was on the stage at last, so that "Back" finds it again. Set only in the browser, gone with the document */
 let last: string | undefined;
@@ -37,7 +42,7 @@ let last: string | undefined;
  * The clock is the line under the current box, an animation in boxes.css. Whenever it is full the next one comes, there is
  * no other timer.
  */
-export function Boxes({ boxes, texts }: Props) {
+export function Boxes({ boxes, texts, slab }: Props) {
   const [first] = useState(() => boxes.find(({ slug }) => slug === last)?.slug ?? boxes[0].slug);
   const { stage, turn, choose, goOn } = useTurn(first);
   const [leaves, setLeaves] = useState(false);
@@ -96,6 +101,17 @@ export function Boxes({ boxes, texts }: Props) {
     setStopped(!stopped);
   };
 
+  const line = (one: Box) => (
+    <Line
+      key={one.slug}
+      box={one}
+      isCurrent={one === box}
+      runs={one === box && !turn.move && !stopped && !calm}
+      onPress={() => one !== box && choose(one.slug)}
+      onFull={() => goOn(others(1))}
+    />
+  );
+
   return (
     <Stage
       ref={stage}
@@ -103,14 +119,16 @@ export function Boxes({ boxes, texts }: Props) {
       hasPlaque={piece.hasPlaque}
       onSwipe={(step) => choose(others(step)[0] ?? box.slug)}
     >
-      <div className="say">
-        {boxes.map(({ slug, name, text }) => (
-          <div key={slug} data-on={slug === box.slug || undefined} className="word">
-            <h2 className="display">{name}</h2>
-            <p>{text}</p>
-          </div>
-        ))}
-      </div>
+      {!slab && (
+        <div className="say">
+          {boxes.map(({ slug, name, text }) => (
+            <div key={slug} data-on={slug === box.slug || undefined} className="word">
+              <h2 className="display">{name}</h2>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <p role="status" className="sr-only">
         {turn.byHand && box.text}
       </p>
@@ -135,35 +153,33 @@ export function Boxes({ boxes, texts }: Props) {
         </div>
       </Travels>
 
-      <div className="slab shelf">
-        {boxes.length > 1 && (
-          <fieldset aria-label={texts.label} className="turns">
-            {boxes.map((one) => (
-              <Line
-                key={one.slug}
-                box={one}
-                isCurrent={one === box}
-                runs={one === box && !turn.move && !stopped && !calm}
-                onPress={() => one !== box && choose(one.slug)}
-                onFull={() => goOn(others(1))}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={switchClock}
-              aria-label={stopped ? texts.start : texts.stop}
-              className="pause"
-            >
-              <Icon name={stopped ? 'play' : 'pause'} className="size-4.5" />
-            </button>
-          </fieldset>
-        )}
-        <p>{offer.price}</p>
-        <LinkButton href={`/shop/${offer.slug}`} onNavigate={() => setLeaves(true)}>
-          {texts.see}
-          <span className="sr-only">{` ${offer.name}`}</span>
-        </LinkButton>
-      </div>
+      {slab && boxes.length > 1 && (
+        <div inert className="turns sr-only">
+          {line(box)}
+        </div> // nobody sees it, but it is the clock
+      )}
+      {slab ?? (
+        <div className="slab shelf">
+          {boxes.length > 1 && (
+            <fieldset aria-label={texts.label} className="turns">
+              {boxes.map(line)}
+              <button
+                type="button"
+                onClick={switchClock}
+                aria-label={stopped ? texts.start : texts.stop}
+                className="pause"
+              >
+                <Icon name={stopped ? 'play' : 'pause'} className="size-4.5" />
+              </button>
+            </fieldset>
+          )}
+          <p>{offer.price}</p>
+          <LinkButton href={`/shop/${offer.slug}`} onNavigate={() => setLeaves(true)}>
+            {texts.see}
+            <span className="sr-only">{` ${offer.name}`}</span>
+          </LinkButton>
+        </div>
+      )}
     </Stage>
   );
 }

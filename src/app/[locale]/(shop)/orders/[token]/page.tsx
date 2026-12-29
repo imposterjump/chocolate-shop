@@ -15,7 +15,7 @@ import { Stage } from '@/components/stage/stage';
 import { TextLink } from '@/components/ui/link-button';
 import { Thumb } from '@/components/ui/thumb';
 import { contentsOf } from '@/lib/contents';
-import { stepOf } from '@/lib/status';
+import { isOver, stepOf } from '@/lib/status';
 import { getOrderByToken, getPhotosOf } from '@/server/queries/orders';
 
 const read = cache((token: string) => getOrderByToken(token, new Date()));
@@ -41,11 +41,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const [first] = order.items;
   const photo = photos[first?.imageKey ?? ''];
   const { status } = order;
-  const isOver = status === 'DELIVERED' || status === 'CANCELLED';
   const pays = payWord(order);
   return (
     <>
-      {!isOver && <Refresh />}
+      {!isOver(status) && <Refresh />}
       {/* What nobody has paid in time stays in the cart: they may still want it */}
       {status !== 'AWAITING_PAYMENT' && status !== 'CANCELLED' && <EmptyCart token={token} />}
       <Stage ground={first?.product?.ground ?? 'PLAIN'} hasPlaque={first?.product?.hasPlaque ?? false}>

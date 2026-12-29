@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Empty } from '@/components/ui/empty';
-import { LinkButton } from '@/components/ui/link-button';
+import { LinkButton, TextLink } from '@/components/ui/link-button';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common.notFound');
@@ -15,6 +15,7 @@ export default function NotFound() {
     <div className="page">
       <Empty isPage title={t('notFound.title')} text={t('notFound.text')}>
         <LinkButton href="/#all">{t('do.seeAll')}</LinkButton>
+        <TextLink href="/track">{t('nav.find')}</TextLink>
       </Empty>
     </div>
   );

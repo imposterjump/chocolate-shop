@@ -1,7 +1,9 @@
 import 'server-only';
 import type { Prisma } from '@/generated/prisma/client';
+import { addDays, dubaiDay } from '@/lib/dates';
 import { Token } from '@/lib/order-schema';
 import type { PhotoInfo } from '@/lib/photo';
+import { isOver } from '@/lib/status';
 import { db } from '../db';
 import { expireUnpaidOrders } from '../services/payments';
 
@@ -29,6 +31,13 @@ export async function getOrderByToken(token: string, now: Date): Promise<FullOrd
   if (order?.status !== 'AWAITING_PAYMENT' || !order.paymentExpiresAt || order.paymentExpiresAt > now) return order;
   await expireUnpaidOrders(db, now, order.id);
   return read();
+}
+
+/** An order from the day before it is due until it has arrived, also when it is late (FR-HOM-01). */
+export async function getRunningOrder(token: string, now: Date): Promise<FullOrder | null> {
+  const order = await getOrderByToken(token, now);
+  if (!order || isOver(order.status)) return null;
+  return dubaiDay(now) >= addDays(dubaiDay(order.dueFrom), -1) ? order : null;
 }
 
 /** The photos as they were when it was ordered. As long as an order shows them, nobody removes them (services/cleanup.ts). */

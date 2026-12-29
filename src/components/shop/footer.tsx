@@ -8,13 +8,11 @@ import { WhatsApp } from './whatsapp';
 import { Wordmark } from './wordmark';
 
 type Props = {
-  /** For /style: also the links to pages that are still to be built */
-  all?: boolean;
   /** Checkout and card page: only what one may want to read before ordering */
   isShort?: boolean;
 };
 
-export async function Footer({ all, isShort }: Props) {
+export async function Footer({ isShort }: Props) {
   const [t, nav, { licence, trn }] = await Promise.all([
     getTranslations('common.footer'),
     getTranslations('common.nav'),
@@ -39,7 +37,7 @@ export async function Footer({ all, isShort }: Props) {
       <Wordmark className="text-ink [--fs:23px] max-md:basis-full rtl:[--fs:28px]" />
       <nav className="words md:ms-auto">
         <Link href="/about">{nav('about')}</Link>
-        {all && <Link href="/track">{nav('find')}</Link>}
+        <Link href="/track">{nav('find')}</Link>
         <WhatsApp />
         {legal}
       </nav>

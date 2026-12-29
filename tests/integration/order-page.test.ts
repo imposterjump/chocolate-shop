@@ -1,17 +1,22 @@
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { cancelOrder } from '@/server/actions/order';
+import { IN_TEN_MINUTES } from '@/lib/limits';
+import { cancelOrder, findOrder } from '@/server/actions/order';
 import { finishPaying } from '@/server/actions/payment';
 import { db } from '@/server/db';
 import { provider } from '@/server/payments/provider';
-import { getOrderByToken, getPhotosOf } from '@/server/queries/orders';
+import { getOrderByToken, getPhotosOf, getRunningOrder } from '@/server/queries/orders';
 import { newsOf } from '@/server/rules/news';
 import { startPayment } from '@/server/services/payments';
-import { closeShop, givenItem, givenOrder, givenShop, line, readOrder } from './shop';
+import { closeShop, givenItem, givenOrder, givenShop, line, NOW, readOrder } from './shop';
 
 // What the page of an order reads, and what it can do
 
+const visitor = vi.hoisted(() => ({ address: '' }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'x-forwarded-for': visitor.address }) }));
+
 let box: { id: string };
 beforeEach(async () => {
+  visitor.address = '198.51.100.7';
   await givenShop();
   await db.rateLimitBucket.deleteMany();
   await db.productImage.deleteMany();
@@ -109,6 +114,62 @@ test('a chocolate that was removed since is still there, with its photo', async 
   if (!order) throw new Error('no order');
   expect(order.items).toMatchObject([{ product: null, imageKey: photo.key, quantity: 2, lineTotalFils: 20_000 }]);
   expect(await getPhotosOf(order)).toEqual({ [photo.key]: photo });
+});
+
+test('the running order: from the day before until it has arrived', async () => {
+  const { id, token } = await givenOrder([line(box)]); // for the 29th from 4 to 7 pm, placed on the 28th
+  const at = (time: string) => getRunningOrder(token, new Date(`2026-12-${time}+04:00`));
+  expect(await at('27T23:59')).toBeNull();
+  expect(await at('28T00:01')).toMatchObject({ id });
+  expect(await at('29T18:00')).toMatchObject({ id });
+  expect(await at('31T18:00')).toMatchObject({ id }); // late: never forgotten
+  await db.order.update({ where: { id }, data: { status: 'DELIVERED' } });
+  expect(await at('29T18:00')).toBeNull();
+  await db.order.update({ where: { id }, data: { status: 'CANCELLED' } });
+  expect(await at('29T18:00')).toBeNull();
+  expect(await getRunningOrder('nobody', NOW)).toBeNull();
+});
+
+test('one that waited too long for its payment does not run any more', async () => {
+  const { token } = await waiting(new Date(NOW.getTime() + 60_000));
+  expect(await getRunningOrder(token, NOW)).toMatchObject({ status: 'AWAITING_PAYMENT' });
+  expect(await getRunningOrder(token, new Date(NOW.getTime() + 61_000))).toBeNull();
+});
+
+test('found with number and email, and a wrong one of the two gets the same answer', async () => {
+  const { number, token } = await givenOrder([line(box)]);
+  const eastern = `طلب ${String(number).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)] ?? '')}`;
+  for (const typed of [`${number}`, `#${number}`, ` Order ${number} `, eastern]) {
+    expect(await findOrder({ number: typed, email: ' SARA@example.com' })).toEqual({ ok: true, data: token });
+  }
+  const none = { ok: false, error: { code: 'NOT_FOUND' } };
+  expect(await findOrder({ number: `${number}`, email: 'omar@example.com' })).toEqual(none);
+  expect(await findOrder({ number: `${number + 1}`, email: 'sara@example.com' })).toEqual(none);
+  for (const number of ['', '0', 'nobody', '99999999999999']) {
+    expect(await findOrder({ number, email: 'sara@example.com' })).toMatchObject({ error: { code: 'VALIDATION' } });
+  }
+});
+
+test('nobody tries number after number for one email, or email after email from one address', async () => {
+  const { number, token } = await givenOrder([line(box)]);
+  const ask = (email = 'sara@example.com') => findOrder({ number: `${number}`, email });
+  const refused = { ok: false, error: { code: 'RATE_LIMITED' } };
+  const usedUp = (what: 'find' | 'findAddress') =>
+    db.rateLimitBucket.updateMany({
+      where: { key: { startsWith: `${what} ` } },
+      data: { count: IN_TEN_MINUTES[what] * 100 }, // on this PC
+    });
+  expect(await ask()).toEqual({ ok: true, data: token });
+  await usedUp('find');
+  expect(await ask()).toEqual(refused); // even the right one
+  expect(await ask('omar@example.com')).toMatchObject({ error: { code: 'NOT_FOUND' } });
+
+  await db.rateLimitBucket.deleteMany({ where: { key: { startsWith: 'find ' } } });
+  await usedUp('findAddress');
+  expect(await ask()).toEqual(refused);
+  expect(await db.rateLimitBucket.count({ where: { key: { startsWith: 'find ' } } })).toBe(0); // locks out nobody else
+  visitor.address = '198.51.100.8'; // somebody else
+  expect(await ask()).toEqual({ ok: true, data: token });
 });
 
 test('an address that nobody was given finds nothing', async () => {

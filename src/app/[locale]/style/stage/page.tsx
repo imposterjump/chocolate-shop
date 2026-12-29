@@ -46,7 +46,7 @@ export default async function StageSample({ searchParams }: Props) {
           </Stage>
         )}
       </main>
-      <Footer all />
+      <Footer />
     </>
   );
 }

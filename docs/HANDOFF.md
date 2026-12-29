@@ -43,7 +43,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 3, next is [P3B-06](phases/3-ordering.md).** Everything on the server (3A) and the whole way from the cart to the page of the order are done. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 3, next is [P3C-01](phases/3-ordering.md).** Everything on the server (3A) and everything a customer does (3B) are done. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 

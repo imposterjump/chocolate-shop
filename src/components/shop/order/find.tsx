@@ -1,0 +1,51 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { type FormEvent, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { useRouter } from '@/i18n/navigation';
+import { answerOf, type ErrorCode } from '@/lib/result';
+import { findOrder } from '@/server/actions/order';
+
+/** Number and email lead to the page of the order. Whatever does not fit gets the same answer (FR-ORD-04). */
+export function Find() {
+  const t = useTranslations();
+  const router = useRouter();
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState<ErrorCode>();
+
+  const find = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isBusy) return;
+    const typed = new FormData(event.currentTarget);
+    setIsBusy(true);
+    setError(undefined);
+    const answer = await answerOf(
+      findOrder({ number: String(typed.get('number')), email: String(typed.get('email')) }),
+    );
+    if (answer.ok) return router.push(`/orders/${answer.data}`); // busy until this page is gone
+    setIsBusy(false);
+    setError(answer.error.code);
+  };
+  const isNone = error === 'NOT_FOUND' || error === 'VALIDATION';
+  return (
+    <form method="post" noValidate onSubmit={find} className="mt-6 grid max-w-105 gap-5">
+      <Field
+        label={t('order.find.number')}
+        name="number"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={40}
+        dir="ltr"
+      />
+      <Field label={t('checkout.who.email')} name="email" type="email" autoComplete="email" maxLength={254} dir="ltr" />
+      <p role="alert" className="font-medium text-danger empty:hidden">
+        {error && t(isNone ? 'order.find.none' : `errors.${error}`)}
+      </p>
+      <Button type="submit" busy={isBusy}>
+        {t('order.find.title')}
+      </Button>
+    </form>
+  );
+}

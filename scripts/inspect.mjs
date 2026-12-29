@@ -67,7 +67,9 @@ export function inspect(inset) {
       scrolls ||= /auto|scroll/.test(overflowX) && at.scrollWidth > at.clientWidth;
       if (/auto|scroll/.test(overflowY) && at.scrollHeight > at.clientHeight) {
         goesOnBelow = true;
-        lines = [at.getBoundingClientRect()]; // what lies further down can be reached, if the list itself is all there
+        // What lies further down can be reached, if the list itself is all there
+        const { top, bottom } = at.getBoundingClientRect();
+        lines = lines.map(({ left, right }) => ({ left, right, top, bottom }));
       }
       if (scrolls || textOverflow === 'ellipsis') break;
       if (!/hidden|clip/.test(overflowY)) continue;

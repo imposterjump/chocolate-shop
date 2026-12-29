@@ -227,7 +227,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 ### P3B-06 · Find my order, running order on the home stage
 
 1. `/track`: number (Latin or Arabic digits) and email. Both must fit: redirect to the order. Otherwise `order.find.none`, always the same text and about the same time. Limits of P3A-06.
-2. Home stage state 1: `runningOrder(customerId | last_order cookie, now)`: not finished, from the day before `dueFrom` on. Several: the next due.
+2. Home stage state 1: `getRunningOrder(token, now)` with the token from the cookie `last_order`: not finished, from the day before `dueFrom` on. The boxes take turns behind it (`Boxes` with `slab`). For somebody who is signed in, and several of them, the next due first: P4A-05.
 3. Add "Find my order" to phone menu, footer and the page "Not found".
 
 **Commit:** `P3B-06 find my order, running order (FR-ORD-04, FR-HOM-01)`

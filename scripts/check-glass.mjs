@@ -151,6 +151,7 @@ async function measure(tab, { page, width: wide, height: high, lang, theme }) {
     await goThere();
     await tab.evaluate(settled);
     const texts = await tab.evaluate(textsIn, { inside: INSIDE, not: NOT });
+    if (texts.length === 0 && page.press) continue; // a question lies over all of it
     count += texts.length;
 
     const edge = (side) => texts.map(({ box }) => side(box));

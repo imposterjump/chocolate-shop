@@ -4,6 +4,8 @@ import type { OrderStatus } from '@/generated/prisma/enums';
 export const STEPS = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const satisfies OrderStatus[];
 /** -1: it waits for its payment, or was cancelled. */
 export const stepOf = (status: OrderStatus) => (STEPS as readonly OrderStatus[]).indexOf(status);
+/** Nothing more happens to it by itself. */
+export const isOver = (status: OrderStatus) => status === 'DELIVERED' || status === 'CANCELLED';
 
 const PICKUP = { OUT_FOR_DELIVERY: 'READY', DELIVERED: 'PICKED_UP' } as const;
 

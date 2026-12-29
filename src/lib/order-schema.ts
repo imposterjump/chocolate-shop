@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { Emirate } from '@/generated/prisma/enums';
 import type { Draft } from './checkout';
+import { latinDigits } from './digits';
 import { TEXT } from './limits';
 import { isUaeMobile, readPhone } from './phone';
 import { text } from './text';
@@ -24,14 +25,12 @@ const mobile = z
   .transform((typed) => readPhone(typed) ?? '')
   .refine(isUaeMobile, say('mobile'));
 
-const Buyer = z.strictObject({
-  name: filled(TEXT.name, 'name'),
-  // In lower case: the same person is never two customers
-  email: text(254)
-    .transform((typed) => typed.toLowerCase())
-    .pipe(z.email(say('email'))),
-  phone,
-});
+/** In lower case: the same person is never two customers. */
+const email = text(254)
+  .transform((typed) => typed.toLowerCase())
+  .pipe(z.email(say('email')));
+
+const Buyer = z.strictObject({ name: filled(TEXT.name, 'name'), email, phone });
 const Address = z.strictObject({
   emirate: z.enum(Emirate),
   area: filled(TEXT.area, 'area'),
@@ -57,6 +56,14 @@ const Gift = z.object({
 
 /** The secret in the link of an order. Whoever has it has ordered. */
 export const Token = z.object({ token: z.string().regex(/^[\w-]{1,100}$/) });
+
+/** What belongs to an order and only its customer knows: "Order 1042", «١٠٤٢», and the email. */
+export const Finding = z.object({
+  number: text(40)
+    .transform((typed) => Number(latinDigits(typed).replace(/\D/g, '')))
+    .pipe(z.int32().min(1)),
+  email,
+});
 
 /** Where it goes and who it is for. The form shows what is missing, the action lets nothing else through. */
 export const Details = z.union([Pickup, Delivery, Gift]);

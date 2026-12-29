@@ -7,12 +7,13 @@
 //   isTeam  only the team sees it: the owner from .env signs in
 //   isFull  opened by somebody who has put every chocolate into the cart
 //   path    [name] is the secret of an order, see sample-order.ts
+//   order   opened by the browser that has placed this one
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; order?: string; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
@@ -74,6 +75,9 @@ export const PAGES = [
   { name: 'order-cancel', path: '/orders/[placed]', press: '.ordered button.text-link', shows: '.dialog' },
   { name: 'receipt', path: '/orders/[placed]?print=1' },
   { name: 'order-gone', path: '/orders/nothing', status: 404, first: ['main .btn'] },
+  { name: 'home-running', path: '', order: 'ready', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
+  { name: 'find', path: '/track', first: ['main .btn', 'h1', 'main .input'] },
+  { name: 'find-none', path: '/track', press: 'main .btn', shows: '[role=alert]:not(:empty)' },
   { name: 'about', path: '/about' },
   { name: 'refunds', path: '/refunds' },
   { name: 'privacy', path: '/privacy' },
@@ -115,11 +119,14 @@ function secrets() {
 /**
  * Opens one of them, with the liquid frozen at second 20, and waits until it stands still.
  * @param {import('@playwright/test').Page} tab
- * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows'>} page
+ * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'order'>} page
  * @param {{ lang?: string; theme: 'light' | 'dark' }} how
  */
-export async function open(tab, { path, status = 200, press, shows }, { lang, theme }) {
+export async function open(tab, { path, status = 200, press, shows, order }, { lang, theme }) {
   await tab.emulateMedia({ colorScheme: theme });
+  const cookie = { name: 'last_order', url: BASE };
+  if (order) await tab.context().addCookies([{ ...cookie, value: (await secrets())[order] ?? 'missing' }]);
+  else await tab.context().clearCookies({ name: cookie.name });
   const secret = /\[(.+)\]/.exec(path)?.[1];
   const place = secret ? path.replace(`[${secret}]`, (await secrets())[secret] ?? 'missing') : path;
   const address = `${BASE}/${lang}${place}${place.includes('?') ? '&' : '?'}at=20`;

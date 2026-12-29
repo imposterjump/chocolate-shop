@@ -12,6 +12,7 @@ for (const one of PAGES) {
         test.skip(!isMobile && one.phone === true, 'Only on phones');
         if (one.isFull) await page.context().setStorageState(await fillCart(browser));
         await open(page, one, { lang: locale?.slice(0, 2), theme });
+        await expect(page).toHaveTitle(/./); // may arrive a moment after the page
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(
           violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html.slice(0, 120)).join(' | ')}`),
