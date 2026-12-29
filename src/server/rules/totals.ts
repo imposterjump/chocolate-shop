@@ -5,7 +5,7 @@ import type { PricingInput, Totals } from '@/lib/types';
 export function calculateTotals(input: PricingInput): Totals {
   const { lines, code, freeDeliveryFromItems, vatRateBps } = input;
   const itemCount = lines.reduce((sum, { quantity }) => sum + quantity, 0);
-  const subtotalFils = lines.reduce((sum, line) => sum + line.quantity * (line.unitFils + line.extrasFils), 0);
+  const subtotalFils = lines.reduce((sum, line) => sum + line.quantity * line.unitFils, 0);
   const discountFils = code ? Math.min(discountOf(code, subtotalFils), subtotalFils) : 0;
   const isFree = itemCount === 0 || itemCount >= freeDeliveryFromItems;
   const deliveryFeeFils = isFree ? 0 : input.deliveryFeeFils;

@@ -176,7 +176,7 @@ flowchart LR
 ```ts
 // server/actions/wire.ts   (no 'use server' here: it is a helper)
 teamAction(name, role: 'staff' | 'owner', schema, (input, { user, now }) => Promise<Result<T>>)   // wrong role: NOT_ALLOWED, before anything is read. The name is for the log
-shopAction(schema, (input, { customer, ip, now }) => Promise<Result<T>>)                    // open to everybody
+shopAction(name, schema, (input, { now }) => Promise<Result<T>>)                             // open to everybody. P3A-06 adds the address of the caller, P4A-01 the customer
 // server/actions/admin/stock.ts
 'use server';
 export const saveStock = teamAction('saveStock', 'staff', StockInput, (input, { now }) => adjustStock(db, input, now));
@@ -279,7 +279,7 @@ type CartLine = {
   seenFils?: number;                                                       // price of one box with extras as this browser saw it last. Only to say "it was 165"
 };
 type PricingInput = {
-  lines: { quantity: number; unitFils: number; extrasFils: number }[];
+  lines: { quantity: number; unitFils: number }[]; // one box with its extras
   code?: { type: 'PERCENT' | 'FIXED'; value: number; maxDiscountFils: number | null };
   deliveryFeeFils: number; freeDeliveryFromItems: number; vatRateBps: number;   // fee 0 for a pickup, vatRateBps 0 without a tax number
 };
@@ -295,6 +295,7 @@ type Problem = { lineId: string } & (
   | { code: 'PRICE_CHANGED'; wasFils: number; nowFils: number });          // this one only informs
 type Quote = Totals & {
   lines: QuoteLine[]; problems: Problem[]; code: { code: string; failure?: Failure } | null; paused: boolean;
+  vatRateBps: number;                                                      // the order keeps it
   feeIfDeliveredFils: number;                                              // what a delivery of this cart costs, also while pickup is chosen
 };
 type TimesInput = {
@@ -311,6 +312,7 @@ type Address = { emirate: Emirate; area: string; line: string; note?: string };
 type Contact = { name: string; email: string; phone: string; recipient?: { name: string; phone: string } };
 type PlaceOrderInput = {
   key: string; lines: CartLine[]; code?: string; totalSeenFils: number; when: When;
+  timeSeen: { from: Date; until: Date };                                   // the owner may move a time while the checkout is open
   to: Address | { branchId: string };                                      // delivered there, or picked up at this branch
   contact: Contact; payment: 'CASH' | 'CARD'; locale: 'en' | 'ar';
 };
@@ -396,10 +398,10 @@ An empty cart: everything 0, also the delivery.
 
 The cart in the browser holds only ids, quantities and texts, plus photo and ground of the item added last, so that `/cart` can draw its stage at once. `quoteCart` turns it into names, photos, prices and totals, and reports problems instead of failing. The cart and the checkout show what the quote says and nothing else.
 
-**What can be bought.** Decide this in one function (`services/quote.ts`) and use it for the quote and the order:
+**What can be bought.** One function decides it (`quoteLine` in `services/quote.ts`), and an order is placed for what `quoteCart` says:
 
 - An item: visible, not removed. Otherwise `NOT_AVAILABLE`.
-- An extra: `isAvailable`. Otherwise `NOT_AVAILABLE` with its `extraId`.
+- An extra: `isAvailable`. Otherwise `NOT_AVAILABLE` with its `extraId`. The line then counts without it.
 - Stock: enough left. **Two lines can hold the same item** with different names on them, so the stock is handed out in the order of the cart. A line that gets all it wants is fine. The first one that does not is `OUT_OF_STOCK` with what is left **for it**, the next ones with 0. "Only 1 box left. Take 1" then always solves the problem of its line.
 - A line that cannot be bought at all (gone, or 0 left) counts 0 in the totals and not as an item. A line with too few left counts with the wanted quantity: the customer has to decide.
 - An id nobody knows (tampered with, or from another database) is left out of the answer. The browser removes such lines.
@@ -408,7 +410,7 @@ The cart in the browser holds only ids, quantities and texts, plus photo and gro
 
 - **Pickup:** the fee is 0 (`BR-31`). The checkout says which way was chosen. The cart asks in the same way with what the checkout remembers, otherwise as a delivery.
 
-All six items and the extras are loaded with two queries, whatever the cart holds.
+The settings, the items with their first photo and the extras need four queries, whatever the cart holds. A code needs up to four more.
 
 ### 7.3 Times for delivery and pickup
 

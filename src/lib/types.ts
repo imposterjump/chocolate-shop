@@ -37,7 +37,7 @@ export type CartLine = {
 };
 
 export type PricingInput = {
-  lines: { quantity: number; unitFils: number; extrasFils: number }[];
+  lines: { quantity: number; unitFils: number }[]; // one box with its extras
   code?: { type: DiscountType; value: number; maxDiscountFils: number | null };
   deliveryFeeFils: number; // 0 for a pickup
   freeDeliveryFromItems: number;
@@ -76,6 +76,7 @@ export type Quote = Totals & {
   problems: Problem[];
   code: { code: string; failure?: Failure } | null;
   paused: boolean;
+  vatRateBps: number; // the order keeps it
   feeIfDeliveredFils: number; // what a delivery of this cart costs, also while pickup is chosen
 };
 
@@ -118,6 +119,7 @@ export type PlaceOrderInput = {
   code?: string;
   totalSeenFils: number;
   when: When;
+  timeSeen: { from: Date; until: Date }; // the owner may move a time while the checkout is open
   to: Address | { branchId: string }; // delivered there, or picked up at this branch
   contact: Contact;
   payment: PaymentMethod;

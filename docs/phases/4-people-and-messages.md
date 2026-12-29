@@ -69,7 +69,7 @@
 
 1. **Checkout filled in:** name, mobile and email from the `Customer`, so that a change in the account counts. Delivery or pickup as in the last order that was not cancelled (pickup only while it is offered, and with the branch of that order if it is still active, otherwise none is chosen). The address from the last **delivery** that was not cancelled: emirate (only if still active), area, line. Never the recipient of a gift, never the note. What was typed before wins.
 2. **Codes of the account** as rows above the field, one tap applies. Those that do not fit say why with the text of their error code.
-3. **"Order it again"** (`orderAgain(orderId)` for the customer, `orderAgainByToken` for the `last_order` cookie): lines with today's prices, texts included, what is gone is named in `cart.leftOut`. Uses `whatIsWrong` from the quote. The cart is added to, not replaced.
+3. **"Order it again"** (`orderAgain(orderId)` for the customer, `orderAgainByToken` for the `last_order` cookie): lines with today's prices, texts included, what is gone is named in `cart.leftOut`. Uses `quoteCart` from the quote. The cart is added to, not replaced.
 4. **Home stage state 3:** "Welcome back" once per visit (cookie `greeted`, session).
 5. **Order page of a guest:** the block `order.save.*` with the sign-in buttons.
 

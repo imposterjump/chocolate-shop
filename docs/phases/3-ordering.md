@@ -32,9 +32,9 @@ The client wants several branches (2026-12-29), planned was one. **Read:** `BR-3
 
 **File:** `services/quote.ts` · **Read:** [ARCHITECTURE 7.2](../ARCHITECTURE.md#72-quote)
 
-1. `loadBuyable(db)`: all items and extras with two queries. One function `whatIsWrong(line, buyable, wantedPerItem)` decides for the quote **and** for the order.
+1. The items of the cart and all extras. One function, `quoteLine`, decides what can be bought. The order asks `quoteCart` itself ([ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), step 3), so there is no second place that decides.
 2. `quoteCart(db, lines, ctx)` returns a `Quote`. It never throws because of a cart. Unknown ids are left out.
-3. The code: `loadCode(db, text, { customerId, phone, email })` = `cleanCode`, look it up, count its uses and those of this customer or phone (orders with this `discountCodeId` that are not cancelled), assigned or not. Then `checkCode`. `placeOrder` uses the same function again after locking the row. A failing code gives `code: { code, failure }` and **no discount**, the quote stays valid.
+3. The code: `loadCode(db, text, { customerId, phone, email })` = `cleanCode`, look it up, count its uses and those of this customer or phone (orders with this `discountCodeId` that are not cancelled), assigned or not. Then `checkCode`. `loadCode` does all of this and gives either the reason or the code that counts. `placeOrder` uses the same function again after locking the row. A failing code gives `code: { code, failure }` and **no discount**, the quote stays valid.
 4. Then `calculateTotals` with the settings, **for a pickup with a fee of 0** (`BR-31`). `vatRateBps` is 0 without a tax number. `feeIfDeliveredFils` says what a delivery would cost, for the first question of the checkout.
 5. **Action `getQuote`** (`server/actions/cart.ts`, `shopAction`): zod: at most 30 lines, quantity 1 to 50, lengths from `lib/limits.ts`. The name in chocolate gets its own `.max()`, about 200, before `plaqueText` cleans it: that counts what one sees, not what was sent. The lines come from `localStorage` and can hold anything: use `.catch` per line so that one broken line does not lose the others.
 
@@ -171,7 +171,7 @@ Phone and email are hashed in the key (SHA-256 with the app's secret): the table
 
 **Files:** `components/shop/checkout/{code,sums}.tsx`, `server/actions/checkout.ts`
 
-1. **Code:** link → field → "Apply" → `getQuote` with the code. Failure: the text of the error code under the field, with `<min>` and `<missing>` as `Price`. Success: row "Discount" with "Remove". Kept in `sessionStorage`.
+1. **Code:** link → field with `maxLength` 40, as the action takes no more → "Apply" → `getQuote` with the code. Failure: the text of the error code under the field, with `<min>` and `<missing>` as `Price`. Success: row "Discount" with "Remove". Kept in `sessionStorage`.
 2. **Amounts** from the quote, never calculated in the browser.
 3. **Place order:** button busy, the key as in [7.4, step 1](../ARCHITECTURE.md#74-placing-an-order). The action in this order: zod, `findByKey`, limits, `placeOrder`, for card `startPayment`, `after()` for the messages of Phase 4 (until then nothing), cookies `last_order` and `entry`, then `return ok({ token, next })`. **No `redirect`:** the browser first writes `ordered` into the cart and drops the key. Then `router.push(next)`, or `location.assign(next)` when it leads to another site. The button stays busy until the page is gone.
    **On opening** (and on `pageshow` with `persisted`): step 9 of 7.4.
@@ -321,7 +321,7 @@ Besides those of each task and the state tables in PAGES:
 
 ## Ready for many
 
-Placing an order: about 12 short statements in one transaction, no network inside. All deliveries for the same time wait for each other for a few milliseconds: that is wanted. Pickups do not. The quote: five queries for any cart. Measured in P3A-07.
+Placing an order: about 12 short statements in one transaction, no network inside. All deliveries for the same time wait for each other for a few milliseconds: that is wanted. Pickups do not. The quote: four queries for any cart, up to four more with a code. Measured in P3A-07.
 
 ## Gate 3
 

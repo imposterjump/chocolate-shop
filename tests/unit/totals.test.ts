@@ -5,8 +5,7 @@ import { calculateTotals } from '@/server/rules/totals';
 const dirhams = (amount: number) => Math.round(amount * 100);
 const box = (quantity: number, price: number, extras = 0) => ({
   quantity,
-  unitFils: dirhams(price),
-  extrasFils: dirhams(extras),
+  unitFils: dirhams(price + extras),
 });
 const DELIVERED = { deliveryFeeFils: 3000, freeDeliveryFromItems: 4, vatRateBps: 500 };
 const PICKED_UP = { ...DELIVERED, deliveryFeeFils: 0 };
@@ -133,7 +132,6 @@ test('2,000 carts at random keep the rules', () => {
     const lines = Array.from({ length: random(6) }, () => ({
       quantity: 1 + random(50),
       unitFils: 25 * random(4000),
-      extrasFils: 25 * random(100),
     }));
     const code = [
       undefined,
