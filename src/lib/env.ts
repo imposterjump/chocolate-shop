@@ -1,6 +1,17 @@
+import { createPrivateKey } from 'node:crypto';
 import { z } from 'zod';
 
 const optional = z.string().optional();
+
+/** The .p8 file of Apple, as it is or in one line with \n. */
+export const readAppleKey = (text: string) => createPrivateKey(text.replaceAll('\\n', '\n'));
+const isAppleKey = (text: string) => {
+  try {
+    return readAppleKey(text).asymmetricKeyType === 'ec';
+  } catch {
+    return false;
+  }
+};
 
 const schema = z
   .object({
@@ -22,7 +33,8 @@ const schema = z
     APPLE_CLIENT_ID: optional,
     APPLE_TEAM_ID: optional,
     APPLE_KEY_ID: optional,
-    APPLE_PRIVATE_KEY: optional,
+    // Said at the start: otherwise every sign-in would break, the one of the team too
+    APPLE_PRIVATE_KEY: z.string().refine(isAppleKey, 'Not a whole key. Put the .p8 file into double quotes').optional(),
     VAPID_PUBLIC_KEY: optional,
     VAPID_PRIVATE_KEY: optional,
     VAPID_SUBJECT: optional,

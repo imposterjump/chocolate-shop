@@ -571,7 +571,7 @@ An order that comes back this way may be late by now. The team sees that at the 
 | Staff | Email and password at `/admin/login`, invited by the owner | `staff` |
 | Owner | Email and password. The first owner is created by a script | `owner` |
 
-The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `tests/integration/sign-in.test.ts` (**checked**). Phase 4 adds Google and Apple.
+The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `tests/integration/sign-in.test.ts` (**checked**), those for Google, Apple and the sample customer by `customers-sign-in.test.ts`.
 
 - Plugins: `admin` (roles, switching accounts off) and `nextCookies` (must be last).
 - `admin({ defaultRole: 'customer', adminRoles: ['owner'], ac, roles })`. Define `roles` so that `owner` gets create, list, set-role, ban, set-password and session revoke, **without** `impersonate`; `staff` and `customer` get nothing.
@@ -580,7 +580,10 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 - `rateLimit: { enabled: true, storage: 'database' }`. The default keeps counts in memory, which does not work with two app copies. Built in: more than 3 sign-in tries within 10 seconds from one address are refused.
 - **Google and Apple need more room than that.** Phones in one mobile network often share one address, so the fourth customer within 10 seconds would be refused (**checked**: exactly that happened with the default). `customRules: { '/sign-in/social': { window: 10, max: 100 } }` is in the starter, with a test.
 - **Changing plugins changes tables.** Run `npx auth@1.7.32 generate --config src/server/auth.ts --output prisma/schema.prisma --yes`, then `npm run db:migrate`.
-- Account linking for `google` and `apple` by verified email.
+- `accountLinking: { enabled: true }` **without** `trustedProviders`: Google and Apple open the same account only when they say that the email is verified (**checked**).
+- `encryptOAuthTokens: true`: the access and refresh tokens are not readable in the database. The identity token is, it says what the row of the user says anyway.
+- **An email that is not verified gets no account** (`databaseHooks.user.create.before`). Otherwise it would occupy the address, and its owner could never sign in (**checked**). So whoever creates a user sends `emailVerified: true`.
+- Somebody of the team who comes with Google and their verified email enters with the role of the team. That is as strong as the link for the password, which goes to the same mailbox.
 
 **On first sign-in** (`databaseHooks.user.create.after`, and again on every sign-in as a safety net): only for the role `customer`: find the `Customer` with the same verified email. If it exists, set its `userId`. If not, create it. Past guest orders are then already on the account. There is no saved address: the checkout is filled in from the last delivery.
 
@@ -591,8 +594,8 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 **Inside Instagram, TikTok and Facebook** Google refuses to sign in ([its rule](https://developers.googleblog.com/en/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/), error `disallowed_useragent`), and a page cannot force the phone to open Safari or Chrome. `lib/in-app-browser.ts` recognises these apps by the user agent (`Instagram`, `FBAN`, `FBAV`, `TikTok`, `musical_ly`, `BytedanceWebview`, and `; wv)` on Android), and the slab shows the guest first and "Copy link" (`FR-ENT-08`). The list is from memory and must be tried on real phones in Phase 4. If it guesses wrong, nothing is lost: guests can do everything. The cart lies in that app's own storage and does not move to Safari.
 
 **Google:** works on this PC with the redirect address `http://localhost:3000/api/auth/callback/google`.
-**Apple:** does not work on localhost and needs HTTPS, a paid Apple Developer membership, a Service ID, Team ID, Key ID and a `.p8` key. The client secret is a token that lasts at most 6 months, so generate it at startup instead of storing it. Add `https://appleid.apple.com` to `trustedOrigins`. Apple sends the name and email only the first time.
-**A provider without credentials:** the button is hidden, except in local mode, where `DEMO_SIGN_IN=true` signs in a sample customer. The app refuses to start with `DEMO_SIGN_IN` in production.
+**Apple:** does not work on localhost and needs HTTPS, a paid Apple Developer membership, a Service ID, Team ID, Key ID and a `.p8` key. The client secret is a token that lasts at most 6 months, so `server/apple-secret.ts` signs a new one for 180 days at every start. **The app has to be started again at least every 180 days.** `https://appleid.apple.com` is in `trustedOrigins`. Apple sends the name and email only the first time.
+**A provider without credentials:** the button is hidden. With `DEMO_SIGN_IN=true`, which is refused in production, a sample customer can sign in. Its button gives way to the one of Google, its address stays as long as the switch is on. It never signs in somebody of the team. The app refuses to start with `DEMO_SIGN_IN` in production.
 
 ---
 

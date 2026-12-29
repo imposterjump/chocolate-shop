@@ -7,11 +7,11 @@ import { db } from '@/server/db';
 export const password = 'a-long-test-password';
 
 /** Calls the sign-in address the way a browser does. */
-export const call = (path: string, body?: object, cookie = '') =>
+export const call = (path: string, body?: object, cookie = '', headers = {}) =>
   auth.handler(
     new Request(`${env.APP_URL}/api/auth${path}`, {
       method: body ? 'POST' : 'GET',
-      headers: { 'content-type': 'application/json', origin: env.APP_URL, cookie },
+      headers: { 'content-type': 'application/json', origin: env.APP_URL, cookie, ...headers },
       body: body && JSON.stringify(body),
     }),
   );

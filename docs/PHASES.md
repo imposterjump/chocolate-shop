@@ -199,7 +199,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
-| [ ] | P4A-01 | Google, Apple and the demonstration sign-in | FR-ENT-03, 04 | M | 2× |
+| [x] | P4A-01 | Google, Apple and the demonstration sign-in · 2026-12-30 | FR-ENT-03, 04 | M | 2× |
 | [ ] | P4A-02 | Guest orders move into the account | FR-ENT-06 | M | 2× |
 | [ ] | P4A-03 | Sign-in in the shop, welcome slab, inside Instagram | FR-ENT-01, 02, 05, 07, 08 | L | 1× |
 | [ ] | P4A-04 | Account | FR-ACC-01, 03 to 05, NFR-PRV-02 | L | 2× |

@@ -6,7 +6,9 @@ import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { defaultStatements } from 'better-auth/plugins/admin/access';
 import { env } from '@/lib/env';
+import { appleSecret } from './apple-secret';
 import { db } from './db';
+import { demoSignIn } from './demo-sign-in';
 import { log, traceOf } from './log';
 
 const access = createAccessControl(defaultStatements);
@@ -17,6 +19,28 @@ const owner = access.newRole({
 const nothing = access.newRole({ user: [], session: [] });
 
 const DAY = 60 * 60 * 24;
+
+/** Without its keys a way to sign in does not exist, and nobody sees its button (`signInWays`). */
+function socialProviders() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = env;
+  const { APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY } = env;
+  const google = GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET;
+  const apple = APPLE_CLIENT_ID && APPLE_TEAM_ID && APPLE_KEY_ID && APPLE_PRIVATE_KEY;
+  return {
+    google: google
+      ? { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET, prompt: 'select_account' as const }
+      : undefined,
+    apple: apple
+      ? {
+          clientId: APPLE_CLIENT_ID,
+          clientSecret: appleSecret(
+            { clientId: APPLE_CLIENT_ID, teamId: APPLE_TEAM_ID, keyId: APPLE_KEY_ID, privateKey: APPLE_PRIVATE_KEY },
+            new Date(),
+          ),
+        }
+      : undefined,
+  };
+}
 
 export const auth = betterAuth({
   baseURL: env.APP_URL,
@@ -33,6 +57,10 @@ export const auth = betterAuth({
   // The library allows 3 sign-ins in 10 seconds per address. That is right for passwords, but phones in one
   // mobile network share an address, so Google and Apple need more room.
   rateLimit: { enabled: true, storage: 'database', customRules: { '/sign-in/social': { window: 10, max: 100 } } },
+  socialProviders: socialProviders(),
+  trustedOrigins: ['https://appleid.apple.com'], // Apple answers with a form of its own
+  // Google and Apple open the same account when they say that the email is verified. Nothing is trusted without that
+  account: { accountLinking: { enabled: true }, encryptOAuthTokens: true },
   // Only the team has passwords, and only by invitation.
   emailAndPassword: {
     enabled: true,
@@ -48,6 +76,10 @@ export const auth = betterAuth({
         .catch((error) => log.error(traceOf(error), 'password email failed'));
     },
   },
+  databaseHooks: {
+    // An email that nobody has proven gets no account: it would keep out its owner, who comes later
+    user: { create: { before: async ({ emailVerified }) => (emailVerified ? undefined : false) } },
+  },
   plugins: [
     admin({
       defaultRole: 'customer',
@@ -55,6 +87,7 @@ export const auth = betterAuth({
       ac: access,
       roles: { owner, staff: nothing, customer: nothing },
     }),
+    ...(env.DEMO_SIGN_IN ? [demoSignIn] : []),
     nextCookies(), // must be last
   ],
 });

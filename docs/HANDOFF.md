@@ -44,7 +44,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 4, next is [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in).** The client said on 2026-12-29 that it begins without waiting at gate 3. The code of 4A is prepared outside the project and comes in task by task, each with its tests, its review and its commit. **Gate 4 waits for the client again.** Of Phase 3 one thing is open: P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 4, next is [P4A-02](phases/4-people-and-messages.md#p4a-02--guest-orders-move-into-the-account).** The client said on 2026-12-29 that it begins without waiting at gate 3. The code of 4A is prepared outside the project and comes in task by task, each with its tests, its review and its commit. **Gate 4 waits for the client again.** Of Phase 3 one thing is open: P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phases 2 and 3 are still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 
@@ -62,6 +62,18 @@ How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--re
 1. **[P0-01](phases/0-foundation.md#p0-01--check-the-pc)** once more: `docker --version`, `docker compose version`, `docker run --rm hello-world`. The four ports were free on 2026-12-28.
 2. **[P0-05](phases/0-foundation.md#p0-05--database-and-mail)**: `docker compose up -d`, `npm run db:deploy`, `npm run owner:ensure` twice, `npm run db:seed`, then the whole `npm run check` and `npm run test:e2e`. Everything has only run against the stand-in so far (PostgreSQL 17.5, one connection). If something is red now, look at that difference first.
 3. Then P0-11, the first half of P0-12 and P0-13. At gate 0: show the result, stop, wait for the client's yes.
+
+### For the client: Google sign-in
+
+About ten minutes, free of charge. Until then the shop shows only "Continue as Omar (sample)", and everything else works.
+
+1. Open [console.cloud.google.com](https://console.cloud.google.com) with the Google account of the shop and make a new project with the name of the shop.
+2. **OAuth consent screen:** type "External", the name of the shop, an email for questions. Under scopes only `email`, `profile` and `openid`.
+3. **Credentials**, "Create credentials", "OAuth client ID", type **Web application**.
+4. Authorised JavaScript origin: `http://localhost:3000`. Authorised redirect address, exactly like this: `http://localhost:3000/api/auth/callback/google`.
+5. Copy the two values into `.env` yourself, behind `GOOGLE_CLIENT_ID=` and `GOOGLE_CLIENT_SECRET=`, and start the app again. **Never send them in a chat.**
+
+For the real address both lines are added once more with `https://` and the domain (Phase 7). Apple needs a paid membership and HTTPS, so it comes only then too.
 
 ### Without Docker
 

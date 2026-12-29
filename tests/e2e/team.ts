@@ -18,7 +18,9 @@ export const visitor = (request: APIRequest, baseURL = '', storageState?: string
 /** An account that only the tests use, with a password that only this run knows. */
 export async function account(owner: APIRequestContext, name: string, role: Role) {
   const person = { email: `${name}@e2e.example.test`, password: randomUUID() };
-  const made = await owner.post('/api/auth/admin/create-user', { data: { ...person, name, role } });
+  const made = await owner.post('/api/auth/admin/create-user', {
+    data: { ...person, name, role, data: { emailVerified: true } },
+  });
   if (!made.ok()) {
     const query = new URLSearchParams({ searchField: 'email', searchValue: person.email });
     const { users } = await (await owner.get(`/api/auth/admin/list-users?${query}`)).json();
