@@ -39,7 +39,7 @@ export async function changeStatus(db: Database, input: Input): Promise<Result<{
 }
 
 /** The team may choose every time that is not over. The hours of a pickup are the same as those of a delivery. */
-async function readTime(when: When, now: Date) {
+export async function readTime(when: When, now: Date) {
   const times = (await getTimes(now)).delivery;
   const time = findTime(times, when);
   return time && teamMayChoose(times, when, now)
@@ -98,7 +98,10 @@ async function change(tx: Db, input: Input, newTime: Awaited<ReturnType<typeof r
 }
 
 /** Who changed the order while somebody else was looking at it. The timer and the payment have no name. */
-async function whoWasFaster(tx: Db, order: { id: string; status: OrderStatus; contactName: string }): Promise<Failure> {
+export async function whoWasFaster(
+  tx: Db,
+  order: { id: string; status: OrderStatus; contactName: string },
+): Promise<Failure> {
   const last = await tx.orderEvent.findFirstOrThrow({
     where: { orderId: order.id, type: 'STATUS', toStatus: order.status },
     orderBy: { createdAt: 'desc' },

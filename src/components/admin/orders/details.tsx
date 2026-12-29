@@ -6,15 +6,20 @@ import { TextLink } from '@/components/ui/link-button';
 import { PhoneLink } from '@/components/ui/phone-link';
 import { Price } from '@/components/ui/price';
 import { OrderStatus } from '@/generated/prisma/enums';
+import { EMPTY } from '@/lib/checkout';
 import { dubaiDay } from '@/lib/dates';
+import { nameIn } from '@/lib/item';
+import { showPhone } from '@/lib/phone';
 import { isOver } from '@/lib/status';
 import type { When } from '@/lib/types';
 import { whenText } from '@/lib/when';
 import type { TeamOrder } from '@/server/queries/order-desk';
 import { listRefunds } from '@/server/queries/payments';
+import { getBranches } from '@/server/queries/settings';
 import { getTimes } from '@/server/queries/times';
 import { effectsOf, nextStatus } from '@/server/rules/status';
 import { ChangeStatus, type Choice } from './change-status';
+import { EditDetails } from './edit';
 import { GiveBack } from './give-back';
 import { History } from './history';
 import { NextStep } from './next-step';
@@ -35,11 +40,12 @@ export async function Details({ order, isOwner, back }: Props) {
   const shown = { id, number, status };
   const next = nextStatus(status);
   const choices = choicesOf(order, isLate);
-  const [t, locale, refunds, times] = await Promise.all([
+  const [t, locale, refunds, branches, times] = await Promise.all([
     getTranslations(),
     getLocale(),
     isOwner ? listRefunds(id) : [],
-    choices.some(({ needsNewTime }) => needsNewTime) ? timesFor(order, now) : { days: [], first: null },
+    getBranches(),
+    timesFor(order, now),
   ]);
   return (
     <section className="details" aria-labelledby="order">
@@ -78,7 +84,32 @@ export async function Details({ order, isOwner, back }: Props) {
       {refunds.map(({ id, amountFils }) => (
         <GiveBack key={id} id={id} fils={amountFils} />
       ))}
-      <ChangeStatus key={`change ${status}`} order={shown} isPickup={isPickup} choices={choices} {...times} now={now} />
+      <div className="grid gap-2.5">
+        <ChangeStatus
+          key={`change ${status}`}
+          order={shown}
+          isPickup={isPickup}
+          choices={choices}
+          {...times}
+          now={now}
+        />
+        {!isOver(status) && (
+          <EditDetails
+            key={number}
+            order={{ id, number, updatedAt: order.updatedAt }}
+            draft={draftOf(order)}
+            // Its own branch too, when that one takes no new orders any more
+            branches={[...branches, ...(order.branch && !order.branch.isActive ? [order.branch] : [])].map(
+              (branch) => ({
+                id: branch.id,
+                name: nameIn(locale, branch, ''),
+              }),
+            )}
+            {...times}
+            now={now}
+          />
+        )}
+      </div>
       <Fold
         title={t('admin.one.totals')}
         hint={t(
@@ -130,10 +161,28 @@ function choicesOf(order: TeamOrder, isLate: boolean): Choice[] {
     });
 }
 
+/** What the checkout knew when it was ordered, with what was corrected since. */
+const draftOf = (order: TeamOrder) => ({
+  ...EMPTY,
+  isPickup: order.branchId !== null,
+  branchId: order.branchId,
+  emirate: order.emirate,
+  area: order.area ?? '',
+  line: order.addressLine ?? '',
+  note: order.driverNote ?? '',
+  name: order.contactName,
+  phone: showPhone(order.contactPhone),
+  email: order.contactEmail,
+  isForOther: order.recipientName !== null,
+  otherName: order.recipientName ?? '',
+  otherPhone: order.recipientPhone ? showPhone(order.recipientPhone) : '',
+});
+
 /** The times that are not over yet. The one that the order has stands there first, if it can still be had. */
-async function timesFor({ dueFrom, windowId }: TeamOrder, now: Date) {
-  const { delivery } = await getTimes(now);
-  const days = delivery.days
+async function timesFor({ dueFrom, windowId, branchId }: TeamOrder, now: Date) {
+  const { delivery, pickup } = await getTimes(now);
+  const { days: all } = (branchId && pickup) || delivery;
+  const days = all
     .map((day) => ({ ...day, windows: day.windows.filter(({ until }) => until > now) }))
     .filter(({ windows }) => windows.length > 0);
   const present = days.find(({ day }) => day === dubaiDay(dueFrom));

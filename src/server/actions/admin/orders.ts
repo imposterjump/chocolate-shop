@@ -6,9 +6,10 @@ import { z } from 'zod';
 import { OrderStatus } from '@/generated/prisma/enums';
 import { ID } from '@/lib/key';
 import { TEXT } from '@/lib/limits';
-import { When } from '@/lib/order-schema';
+import { Details, When } from '@/lib/order-schema';
 import { text } from '@/lib/text';
 import { db } from '../../db';
+import { editDetails } from '../../services/details';
 import { closePayments, giveBackPayment } from '../../services/payments';
 import * as status from '../../services/status';
 import { teamAction } from '../wire';
@@ -40,6 +41,18 @@ export const moveOrder = teamAction('moveOrder', 'staff', Move, async ({ id, not
   refresh();
   return answer;
 });
+
+export const editOrder = teamAction(
+  'editOrder',
+  'staff',
+  z.strictObject({ id, updatedAt: z.date(), details: Details, when: When.optional() }),
+  async ({ id, updatedAt, details, when }, { user, now }) => {
+    const by = { type: 'TEAM', userId: user.id } as const;
+    const answer = await editDetails(db, { orderId: id, updatedAt, ...details, when, by, now });
+    refresh();
+    return answer;
+  },
+);
 
 export const addNote = teamAction(
   'addNote',
