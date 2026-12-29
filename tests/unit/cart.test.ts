@@ -1,5 +1,15 @@
 import { expect, test } from 'vitest';
-import { addLine, countItems, EMPTY, openCart, packCart, removeLine, replaceLine, setQuantity } from '@/lib/cart';
+import {
+  addLine,
+  countItems,
+  EMPTY,
+  linesLeft,
+  openCart,
+  packCart,
+  removeLine,
+  replaceLine,
+  setQuantity,
+} from '@/lib/cart';
 import type { CartLine } from '@/lib/types';
 
 const NOW = Date.UTC(2026, 11, 29);
@@ -56,12 +66,24 @@ test('a line that is changed keeps its place, and becomes one with another that 
   expect(replaceLine([a, b], changed)).toEqual([a, b]); // removed in another tab meanwhile
 });
 
+test('an order takes what was in it, and leaves what was added since', () => {
+  const [rose, saffron, evening] = [line('rose', { quantity: 2 }), line('saffron'), line('evening')];
+  const taken = [rose, saffron];
+  expect(linesLeft({ lines: taken, taken })).toEqual([]);
+  expect(linesLeft({ lines: [...taken, evening], taken })).toEqual([evening]);
+  expect(linesLeft({ lines: [{ ...rose, quantity: 5 }], taken })).toEqual([{ ...rose, quantity: 3 }]);
+  const forOmar = { ...rose, inscription: 'Omar' }; // changed since: that is another box
+  expect(linesLeft({ lines: [forOmar], taken })).toEqual([forOmar]);
+  expect(linesLeft({ lines: taken })).toEqual([]); // kept by an older version
+});
+
 test('it is there again tomorrow, for 30 days', () => {
   const photo = { key: 'products/a', width: 960, height: 960, blurDataUrl: '', isCutout: true };
   const cart = {
     lines: [line('rose')],
     last: { slug: 'rose', photo, ground: 'PLAIN' as const, hasPlaque: true },
     ordered: 'token',
+    taken: [line('rose')],
   };
   const stored = packCart(cart, NOW);
   expect(openCart(stored, NOW + 30 * DAY - 1)).toEqual(cart);

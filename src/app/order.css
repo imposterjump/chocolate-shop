@@ -1,0 +1,147 @@
+/* The page of an order: what is in it, and beside it where it goes */
+@utility ordered {
+  display: grid;
+  gap: 44px;
+  padding-top: 44px;
+
+  h2 {
+    --fs: 1.75rem;
+    margin-bottom: 10px;
+  }
+
+  > div {
+    display: grid;
+    gap: 40px;
+    align-content: start;
+
+    > section {
+      display: grid;
+      gap: 8px;
+      justify-items: start;
+    }
+
+    h2 {
+      margin-bottom: 2px;
+    }
+  }
+
+  .packed {
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  @media (width >= 901px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(40px, 8vw, 120px);
+    padding-top: 84px;
+  }
+}
+
+/* Four thin lines side by side, with a word under each. What is still to come is paler */
+@utility steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.6rem, 1fr)); /* two rows for very large letters */
+  gap: 12px 8px;
+  margin-top: 20px;
+
+  > li {
+    padding-top: 10px;
+    border-top: 2px solid color-mix(in srgb, currentColor 24%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    hyphens: auto;
+
+    &[data-done] {
+      border-color: currentColor;
+    }
+
+    &[aria-current] {
+      font-weight: 500;
+    }
+  }
+}
+
+/* On paper and on the screen: nothing but the receipt, black on white */
+@utility receipt {
+  --ink: #000;
+  --muted: #000;
+  --line: #bbb;
+  --btn: #000;
+  --btn-hover: #333;
+  --on-btn: #fff;
+  max-width: 720px;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(24px + var(--roof)) var(--gut) 40px;
+  color: #000;
+  color-scheme: light;
+
+  body:has(&) {
+    background: #fff;
+  }
+
+  body:has(&) :is(.header, .footer, .skip) {
+    display: none;
+  }
+
+  > table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  h1 {
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  .sides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    overflow-wrap: anywhere;
+
+    > div {
+      flex: 1 1 10rem;
+    }
+  }
+
+  th,
+  td {
+    padding-block: 14px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    border-color: #000;
+  }
+
+  tr {
+    break-inside: avoid;
+
+    &:last-child > td {
+      border: 0;
+    }
+  }
+
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 0;
+
+    > div {
+      grid-column: 1;
+      opacity: 1;
+    }
+  }
+
+  @media print {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    font-size: 11pt;
+  }
+}

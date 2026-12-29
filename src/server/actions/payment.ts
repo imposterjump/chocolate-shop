@@ -6,7 +6,7 @@ import { fail, ok } from '@/lib/result';
 import { db } from '../db';
 import { isDemo } from '../payments/provider';
 import { getOrderByToken, paymentStep } from '../queries/orders';
-import { recordPayment, switchToCash } from '../services/payments';
+import { openPayment, recordPayment, switchToCash } from '../services/payments';
 import { shopAction } from './wire';
 
 /** Asked again and again while nobody knows whether a payment has arrived. */
@@ -27,6 +27,14 @@ export const finishDemoPayment = shopAction('finishDemoPayment', Result, async (
     await recordPayment(db, { provider, ref, amountFils, result, now });
   }
   return getPaymentStep({ token });
+});
+
+/** "Finish paying", on the page of the order. NOT_FOUND: it does not wait any more, and its page says why. */
+export const finishPaying = shopAction('finishPaying', Token, async ({ token }, { now }) => {
+  const order = await getOrderByToken(token, now);
+  if (order?.status !== 'AWAITING_PAYMENT') return fail({ code: 'NOT_FOUND' });
+  const next = await openPayment(db, { orderId: order.id, token }, now);
+  return next ? ok(next) : fail({ code: 'UNKNOWN' });
 });
 
 export const payInCash = shopAction('payInCash', Token, ({ token }, { now }) => switchToCash(db, token, now));

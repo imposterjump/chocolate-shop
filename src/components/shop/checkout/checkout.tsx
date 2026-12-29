@@ -39,7 +39,7 @@ export function Checkout(shop: Shop) {
       if (!answer.ok) clock = setTimeout(look, 5000);
       else if (answer.data === 'ORDERED') router.replace(`/orders/${ordered}`);
       else {
-        changeCart({ ordered: undefined });
+        changeCart({ ordered: undefined, taken: undefined });
         router.refresh(); // its place and its boxes are free again
         setIsOpen(true);
       }

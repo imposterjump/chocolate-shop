@@ -1,5 +1,5 @@
 import type { Emirate, PaymentMethod } from '@/generated/prisma/enums';
-import { recall, remember } from './session';
+import { forget, recall, remember } from './session';
 import type { When } from './types';
 
 const KEY = 'checkout';
@@ -65,3 +65,4 @@ export function shownOf(draft: Draft, { emirates, branches, hasCard }: Offer): D
 // Only as long as the tab is open, and never in the address: it is somebody's name, phone and home
 export const readDraft = (): Draft => ({ ...EMPTY, ...JSON.parse(recall(KEY) ?? '{}') });
 export const keepDraft = (draft: Draft) => remember(KEY, JSON.stringify(draft));
+export const dropDraft = () => forget(KEY);

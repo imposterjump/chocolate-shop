@@ -133,7 +133,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 
 **Read:** [PAGES 3.4](../PAGES.md#34-cart--cart), [DESIGN, Cart](../DESIGN.md#cart). In the preview: `cart`, `cl`, `ln`, with `&full=1` and `&pane=empty`. **Files:** `lib/cart.ts`, `components/shop/cart/{cart,line,use-cart}.tsx`, `app/[locale]/(shop)/cart/page.tsx`
 
-1. **`lib/cart.ts`**: `localStorage` key `cart`: `{ v: 1, at, lines, last: { slug, photo, ground, hasPlaque }, ordered?: token }`. `ordered` = the order placed from this cart ([7.4](../ARCHITECTURE.md#74-placing-an-order), steps 7 to 9). Pure functions `addLine` (same item, name, extras and texts → quantity adds up), `setQuantity`, `removeLine`, `replaceLine`, `openCart` (unknown shape or older than 30 days → empty). Reading is in `try`: private windows can refuse. `useSyncExternalStore` with the `storage` event, so that two tabs agree.
+1. **`lib/cart.ts`**: `localStorage` key `cart`: `{ v: 1, at, lines, last: { slug, photo, ground, hasPlaque }, ordered?: token, taken?: lines }`. `ordered` = the order placed from this cart, `taken` = its lines ([7.4](../ARCHITECTURE.md#74-placing-an-order), steps 7 to 9). Pure functions `addLine` (same item, name, extras and texts → quantity adds up), `setQuantity`, `removeLine`, `replaceLine`, `openCart` (unknown shape or older than 30 days → empty). Reading is in `try`: private windows can refuse. `useSyncExternalStore` with the `storage` event, so that two tabs agree.
 2. **Ids** for lines and order keys from `crypto.getRandomValues`.
 3. **The page:** the server renders the frame, the lines appear in the browser. No flash of "Your cart is empty": show row shapes until the first read.
 4. **Rows first:** each change shows at once, `getQuote` follows 250 ms after the last change; an older answer that arrives late is ignored (count the requests). While waiting the total keeps its place, slightly muted, `aria-busy`.
@@ -219,7 +219,7 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 5. **Cancel:** dialog, action `cancelOrder(token)`: `closePayments` if it waits for payment, then `cancelByCustomer`. `NOT_FOUND`: it is cancelled already, the page is read again. The team's push and emails come in Phase 4.
    `order.late` once `dueUntil` is over, not for a pickup that is ready. `order.paidTooLate`: cancelled by `SYSTEM` and a payment that is `PAID`. `order.cancelledPaid`: cancelled by a person and paid. `order.refunded`: given back.
 6. Address, phone and email are shown completely: who has the link has ordered. For a pickup name and address of its branch with "Open the map", also when the branch was closed meanwhile. The page is not indexed and sends no referrer.
-7. **Receipt** `?print=1`: own print styles, both modes black on white, `order.receipt.invoice` only with a tax number.
+7. **Receipt** `?print=1`: own print styles, both modes black on white, `order.receipt.invoice` only with a tax number, and only for an order that is placed and not cancelled.
 
 **Edge cases:** the whole table of PAGES 3.7 · **yesterday's order opened from the email while today's cart is full: the cart stays** · an item that was removed since (photo from `imageKey`) · a pickup on the page and on the receipt · 30 lines on the receipt (second page repeats the head) · opened in the other language (the page in that language, the texts of the order in both are stored).
 **Commit:** `P3B-05 order page and receipt (FR-ORD-01 to 08)`

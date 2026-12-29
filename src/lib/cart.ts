@@ -10,6 +10,8 @@ export type Cart = {
   last?: { slug: string; photo: PhotoInfo | null; ground: Ground; hasPlaque: boolean };
   /** The token of the order that was placed from this cart (ARCHITECTURE 7.4, steps 7 to 9) */
   ordered?: string;
+  /** What that order has taken. Whatever is added afterwards belongs to the next one */
+  taken?: CartLine[];
 };
 
 export const EMPTY: Cart = { lines: [] };
@@ -42,6 +44,13 @@ export function replaceLine(lines: CartLine[], line: CartLine): CartLine[] {
   return lines.flatMap((one) => (one === same ? [] : one.id === line.id ? [{ ...line, quantity }] : [one]));
 }
 
+/** What stays when an order has arrived. */
+export const linesLeft = ({ lines, taken = lines }: Cart) =>
+  lines.flatMap((line) => {
+    const quantity = line.quantity - (taken.find((one) => wishesOf(one) === wishesOf(line))?.quantity ?? 0);
+    return quantity > 0 ? [{ ...line, quantity }] : [];
+  });
+
 export const countItems = (lines: CartLine[]) => lines.reduce((sum, { quantity }) => sum + quantity, 0);
 
 /** How it is stored. */
@@ -50,9 +59,14 @@ export const packCart = (cart: Cart, now: number) => JSON.stringify({ v: 1, at: 
 /** Reads what was stored, maybe long ago or by an older version. What cannot be understood is left out. */
 export function openCart(stored: string | null, now: number): Cart {
   try {
-    const { v, at, lines, last, ordered } = JSON.parse(stored ?? '');
+    const { v, at, lines, last, ordered, taken } = JSON.parse(stored ?? '');
     if (v !== 1 || !(now - at < KEPT_FOR) || !Array.isArray(lines)) return EMPTY;
-    return { lines: lines.filter(isLine), last, ordered };
+    return {
+      lines: lines.filter(isLine),
+      last,
+      ordered,
+      taken: Array.isArray(taken) ? taken.filter(isLine) : undefined,
+    };
   } catch {
     return EMPTY;
   }

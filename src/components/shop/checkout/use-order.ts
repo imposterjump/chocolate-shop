@@ -4,13 +4,14 @@ import { useRouter } from '@/i18n/navigation';
 import { newKey } from '@/lib/key';
 import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
+import type { CartLine } from '@/lib/types';
 import { sendOrder } from '@/server/actions/checkout';
 import { changeCart } from '../cart/use-cart';
 import type { useQuote } from '../cart/use-quote';
 
 const KEY = 'order key';
 
-type Order = Omit<Parameters<typeof sendOrder>[0], 'key' | 'locale'>;
+type Order = Omit<Parameters<typeof sendOrder>[0], 'key' | 'locale' | 'lines'> & { lines: CartLine[] };
 /** What was sent and got no answer. Its order is empty once another one went with the same key */
 type Sent = { key: string; order: string };
 /**
@@ -62,7 +63,7 @@ export function useOrder({ state, again }: ReturnType<typeof useQuote>, onRead: 
     }
     const isOther = answer.ok && answer.data.isOld && !isSame;
     if (answer.ok && !isOther) {
-      changeCart({ ordered: answer.data.token });
+      changeCart({ ordered: answer.data.token, taken: order.lines });
       location.assign(answer.data.next); // the page of a gateway is on another site
       return;
     }

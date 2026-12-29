@@ -1,30 +1,78 @@
+import type { Prisma } from '@/generated/prisma/client';
 import { env } from '@/lib/env';
 import { db } from '@/server/db';
 
-// Prints the links of orders for pages.mjs, which looks at the pages that have a secret address
+// Prints the links of orders for pages.mjs, which looks at the pages that have a secret address. They are copies of
+// sample orders in every state a page can show. No stock is touched, and no place of a time is taken
 
 if (env.APP_ENV === 'production') {
   console.error('This is the real shop. Its orders are nobody’s business.');
   process.exit(1);
 }
 
-/** The card page needs an order that waits. It is a copy of a sample order and has no boxes, so no stock is touched. */
-async function waiting() {
-  const where = { contactEmail: { endsWith: '@example.com' }, items: { some: {} } };
-  const { id: _, number: __, ...sample } = await db.order.findFirstOrThrow({ where, orderBy: { number: 'asc' } });
-  const token = 'an-order-that-waits-for-its-payment';
-  const order = {
-    ...sample,
-    token,
-    idempotencyKey: token,
-    status: 'AWAITING_PAYMENT',
-    paymentMethod: 'CARD',
-    paymentStatus: 'UNPAID',
-    paymentExpiresAt: new Date(Date.now() + 60 * 60_000),
-  } as const;
-  await db.order.upsert({ where: { token }, create: order, update: order });
-  return token;
-}
+const now = Date.now();
+const hours = (n: number) => new Date(now + n * 60 * 60_000);
+const soon = { dueFrom: hours(26), dueUntil: hours(29), timeChangedAt: null };
+const branch = await db.branch.findFirstOrThrow({ orderBy: { position: 'asc' } });
+const none = {
+  recipientName: null,
+  recipientPhone: null,
+  emirate: null,
+  area: null,
+  addressLine: null,
+  driverNote: null,
+};
+const card = { paymentMethod: 'CARD', paymentStatus: 'PAID', paymentExpiresAt: null } as const;
 
-console.log(JSON.stringify({ waiting: await waiting() }));
+const STATES = {
+  placed: { ...soon, status: 'NEW' },
+  waiting: { ...soon, ...card, status: 'AWAITING_PAYMENT', paymentStatus: 'UNPAID', paymentExpiresAt: hours(1) },
+  late: { status: 'PREPARING', dueFrom: hours(-5), dueUntil: hours(-2) },
+  moved: { ...soon, status: 'PREPARING', timeChangedAt: hours(-1) },
+  ready: { ...soon, ...card, ...none, status: 'OUT_FOR_DELIVERY', branchId: branch.id, dueFrom: hours(-1) },
+  delivered: { status: 'DELIVERED', deliveredAt: hours(-3), dueFrom: hours(-5), dueUntil: hours(-2) },
+  cancelled: { ...soon, ...card, status: 'CANCELLED', cancelledAt: hours(-1) },
+} satisfies Record<string, Prisma.OrderUncheckedUpdateInput>;
+
+const sample = { contactEmail: { endsWith: '@example.com' }, NOT: { token: { startsWith: 'a-sample-' } } };
+const {
+  id: _,
+  number: __,
+  items,
+  ...order
+} = await db.order.findFirstOrThrow({
+  where: {
+    ...sample,
+    branchId: null,
+    recipientName: { not: null },
+    items: { some: { extras: { some: { text: { not: null } } } } },
+  },
+  include: { items: { include: { extras: true } } },
+  orderBy: { number: 'asc' },
+});
+const copies = items.map(({ id: _, orderId: __, extras, ...item }) => ({
+  ...item,
+  extras: { create: extras.map(({ id: _, orderItemId: __, ...extra }) => extra) },
+}));
+
+const links: Record<string, string> = {};
+for (const [name, state] of Object.entries(STATES)) {
+  const token = `a-sample-${name}`;
+  const events = {
+    create: { type: 'STATUS', by: 'CUSTOMER', toStatus: state.status, createdAt: new Date(now) },
+  } as const;
+  const paid = 'paymentStatus' in state && state.paymentStatus === 'PAID';
+  const payments = {
+    create: paid ? [{ provider: 'demo', providerRef: token, amountFils: 1, status: 'PAID' as const }] : [],
+  };
+  const free = 'branchId' in state && { deliveryFeeFils: 0, totalFils: order.totalFils - order.deliveryFeeFils };
+  const same = { ...order, ...state, ...free, windowId: null, discountCodeId: null, token, idempotencyKey: token };
+  await db.order.upsert({
+    where: { token },
+    create: { ...same, items: { create: copies }, events, payments },
+    update: { ...state, events: { deleteMany: {}, ...events } },
+  });
+  links[name] = token;
+}
+console.log(JSON.stringify(links));
 await db.$disconnect();

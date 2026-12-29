@@ -8,5 +8,9 @@ const languageOf = (locale: Locale) => (locale === 'ar' ? 'ar-AE' : 'en-GB');
  */
 export const joinWords = (words: string[], locale: Locale) => new Intl.ListFormat(languageOf(locale)).format(words);
 
+/** "Sara Ahmed" is Sara. But «عبد الله أحمد» is عبد الله, and "Dr. Sara" is Dr. Sara: such a first word is no name. */
+export const firstName = (name: string) =>
+  /^(\S+\.\s*)?((عبد|أبو|ابو|أم|ام|abd([\s-]+[ae]l)?|abdul|abdel|abu|umm)[\s-]+)?\S+/iu.exec(name.trim())?.[0] ?? name;
+
 /** "Name, Price", the same in every browser. */
 export const listWords = (words: string[], locale: Locale) => words.join(locale === 'ar' ? '، ' : ', ');

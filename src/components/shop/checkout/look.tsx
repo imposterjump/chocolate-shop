@@ -1,10 +1,10 @@
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
-import { Price } from '@/components/ui/price';
 import { Thumb } from '@/components/ui/thumb';
 import type { QuoteLine } from '@/lib/types';
 import { LineProblem } from '../cart/problem';
 import type { useLines } from '../cart/use-lines';
+import { PackedLine } from '../packed-line';
 
 /** The rows of the cart that the shop knows, with what is wrong with them. */
 export const packed = ({ rows }: Pick<ReturnType<typeof useLines>, 'rows'>) =>
@@ -57,24 +57,24 @@ export function Packed({ cart, onSettle, tabIndex = -1 }: PackedProps) {
   );
 }
 
-/** One line as it will be packed: every word that was typed (FR-CHK-14). */
+/** One line as it will be packed. */
 function LookLine({ line, isWrong, children }: { line: QuoteLine; isWrong?: boolean; children?: ReactNode }) {
-  const t = useTranslations('checkout');
   const locale = useLocale();
-  const { quantity, name, inscription, extras, extraNames, unitFils, left } = line;
+  const { quantity, unitFils, extras } = line;
+  const contents = {
+    quantity,
+    name: line.name[locale],
+    fils: line.left > 0 ? quantity * unitFils : null,
+    inscription: line.inscription,
+    extras: line.extraNames.map(({ extraId, name }) => ({
+      name: name[locale],
+      text: extras.find((extra) => extra.extraId === extraId)?.text,
+    })),
+  };
   return (
     <li data-line={line.id} data-wrong={isWrong || undefined} tabIndex={-1} className="line">
       <Thumb photo={line.photo ?? undefined} />
-      <b>{`${quantity} × ${name[locale]}`}</b>
-      <span className="price">{left > 0 && <Price fils={quantity * unitFils} />}</span>
-      <div>
-        {extraNames.map(({ extraId, name }) => (
-          <p key={extraId}>{name[locale]}</p>
-        ))}
-        {inscription && <p>{t('onPlaque', { text: inscription })}</p>}
-        {extras.map(({ extraId, text }) => text && <p key={extraId}>{t('onCard', { text })}</p>)}
-      </div>
-      {children}
+      <PackedLine line={contents}>{children}</PackedLine>
     </li>
   );
 }

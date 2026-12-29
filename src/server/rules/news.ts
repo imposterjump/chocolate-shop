@@ -1,0 +1,29 @@
+import 'server-only';
+import type { Order, OrderEvent, Payment } from '@/generated/prisma/client';
+
+type Facts = Pick<Order, 'status' | 'branchId' | 'dueUntil' | 'timeChangedAt' | 'paymentExpiresAt'> & {
+  events: Pick<OrderEvent, 'type' | 'by' | 'createdAt'>[];
+  payments: Pick<Payment, 'status'>[];
+};
+
+const THANKS_FOR = 10 * 60_000;
+
+/** What the page of an order tells below its state: one thing, or nothing if the state says it all (PAGES 3.7). */
+export function newsOf(order: Facts, now: Date) {
+  const { status, branchId, dueUntil, timeChangedAt, paymentExpiresAt } = order;
+  const last = order.events.findLast(({ type }) => type === 'STATUS');
+  // It may still wait after its time, as long as the gateway does not answer (services/payments.ts)
+  if (status === 'AWAITING_PAYMENT') return paymentExpiresAt && paymentExpiresAt > now ? 'finishUntil' : 'over';
+  if (status === 'DELIVERED') return 'delivered';
+  if (status === 'CANCELLED') {
+    const isBySystem = last?.by === 'SYSTEM';
+    if (order.payments.some(({ status }) => status === 'PAID')) return isBySystem ? 'paidTooLate' : 'cancelledPaid';
+    if (order.payments.some(({ status }) => status === 'REFUNDED')) return 'refunded';
+    return isBySystem ? 'over' : null;
+  }
+  // Never a time that has passed as if it were still coming (FR-ORD-08). What waits in the branch is not late
+  if (dueUntil <= now) return branchId && status === 'OUT_FOR_DELIVERY' ? null : 'late';
+  if (timeChangedAt) return 'timeChanged';
+  const isJustPlaced = status === 'NEW' && last && last.by !== 'TEAM' && +now - +last.createdAt < THANKS_FOR;
+  return isJustPlaced ? 'thanks' : 'arrives';
+}

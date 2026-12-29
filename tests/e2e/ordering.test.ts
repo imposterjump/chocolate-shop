@@ -53,6 +53,9 @@ async function press(page: Page) {
   await expect(button(page)).not.toHaveAttribute('aria-busy');
   await button(page).click();
 }
+/** The page of the order has opened, and has emptied the cart. */
+const isEmptied = (page: Page) =>
+  expect.poll(() => page.evaluate(() => localStorage.getItem('cart'))).toContain('"lines":[]');
 /** The whole way: one order, and the browser is at the place where it goes on. */
 async function placed(page: Page, at = 'orders') {
   await press(page);
@@ -62,6 +65,7 @@ async function placed(page: Page, at = 'orders') {
   const [order] = all;
   if (!order) throw new Error('no order');
   expect(page.url()).toContain(order.token);
+  if (at === 'orders') await isEmptied(page);
   return order;
 }
 
@@ -86,7 +90,15 @@ test('pressed twice: one order, exactly as it stood on the page', async ({ page,
   const cookies = await context.cookies();
   expect(cookies.find(({ name }) => name === 'last_order')).toMatchObject({ value: all[0]?.token, httpOnly: true });
 
-  // The checkout is opened again with the same cart: it is an order by now
+  await isEmptied(page);
+  await page.goto('/en/cart');
+  await expect(page.getByRole('main')).toContainText('Your cart is empty');
+
+  // If its page never opened, the cart is still there. But it is an order by now, so the checkout leads to it
+  await kept(page, [{ slug: item.slug }]);
+  await page.evaluate((ordered) => {
+    localStorage.setItem('cart', JSON.stringify({ ...JSON.parse(localStorage.getItem('cart') ?? ''), ordered }));
+  }, all[0]?.token);
   await page.goto('/en/checkout');
   await expect(page).toHaveURL(`/en/orders/${all[0]?.token}`);
   expect(await orders()).toHaveLength(1);
@@ -361,7 +373,10 @@ test('a discount code: wrong, right, taken away, and used already', async ({ pag
   await expect(total(page)).toContainText('AED 169.50');
   expect(await placed(page)).toMatchObject({ discountCodeId: code.id, discountFils: 1550, totalFils: 16_950 });
   await open(page);
-  await expect(total(page)).toContainText('AED 169.50'); // the tab still knows the code
+  await page.getByRole('button', { name: 'I have a discount code' }).click();
+  await typed.fill('TEST10');
+  await typed.press('Enter');
+  await expect(total(page)).toContainText('AED 169.50');
   await press(page);
   await expect(page.locator('.sums')).toContainText('You have used this code already.');
   await expect(typed).toBeFocused();
@@ -387,6 +402,10 @@ test('by card: to the payment page, and Back gives the boxes free again', async 
   const order = await placed(page, 'checkout/pay');
   expect(order).toMatchObject({ status: 'AWAITING_PAYMENT', paymentMethod: 'CARD' });
   expect(await stock()).toBe(13);
+  // The cart knows its order, and what that one has taken: what is added from now on belongs to the next
+  const cart = await page.evaluate(() => JSON.parse(localStorage.getItem('cart') ?? '{}'));
+  expect(cart).toMatchObject({ ordered: order.token, taken: [{ quantity: 1 }], lines: [{ quantity: 1 }] });
+  expect(cart.taken[0].productId).toBe(cart.lines[0].productId);
   await page.goBack();
   await expect(field(page, 'Area')).toHaveValue(AREA);
   await expect(option(page, 'Card')).toBeChecked();
@@ -447,4 +466,25 @@ test('a fourth cash order that is still open has to be paid by card', async ({ p
   await expect(wrong(page)).toHaveCount(0);
   await press(page);
   await expect(page).toHaveURL(/\/en\/checkout\/pay\//);
+});
+
+test('with a tax number the receipt is a tax invoice', async ({ page }) => {
+  await set({ trn: '100000000000003', vatRateBps: 500 });
+  await page.reload();
+  const { token } = await placed(page);
+  await expect(page.getByRole('main')).toContainText('VAT 5% included');
+  await page.goto(`/en/orders/${token}?print=1`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tax Invoice');
+  const receipt = page.locator('.receipt');
+  await expect(receipt).toContainText('Tax number: 100000000000003');
+  await expect(receipt).toContainText('VAT 5% included');
+  await expect(receipt).toContainText('8.81'); // of 185
+
+  // The shop has given its number back since: no word about tax any more, also not for an order that had some
+  await set({ trn: null });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Receipt');
+  await expect(receipt).not.toContainText(/tax|vat/i);
+  await page.goto(`/en/orders/${token}`);
+  await expect(page.getByRole('main')).not.toContainText(/tax|vat/i);
 });

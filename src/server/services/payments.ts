@@ -6,6 +6,7 @@ import { fail, ok, type Result } from '@/lib/result';
 import type { Database, Db } from '../db';
 import { log, traceOf } from '../log';
 import { provider } from '../payments/provider';
+import { mayTry } from './limits';
 import { countOpenCashOrders } from './orders';
 import { changeStatus } from './status';
 import { takeStock } from './stock';
@@ -21,6 +22,20 @@ export async function startPayment(db: Db, token: string, now: Date): Promise<Re
   const attempt = { orderId: order.id, provider: env.PAYMENT_PROVIDER, providerRef: ref, amountFils: order.totalFils };
   await db.payment.create({ data: attempt });
   return ok({ redirectUrl });
+}
+
+/**
+ * The address of a new payment page. Undefined: there is nothing to pay, or it was tried too often, or the gateway is
+ * silent. Then the page of the order offers "Finish paying".
+ */
+export async function openPayment(db: Db, { orderId, token }: { orderId: string; token: string }, now: Date) {
+  if (!(await mayTry(db, 'pay', token, now))) return;
+  try {
+    const page = await startPayment(db, token, now);
+    return page.ok ? page.data.redirectUrl : undefined;
+  } catch (error) {
+    log.error({ orderId, ...traceOf(error) }, 'the gateway opens no payment page');
+  }
 }
 
 type Report = { provider: string; ref: string; amountFils: number; result: 'PAID' | 'FAILED'; now: Date };

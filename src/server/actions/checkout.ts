@@ -10,11 +10,10 @@ import { fail, ok } from '@/lib/result';
 import { text } from '@/lib/text';
 import { addressOfVisitor } from '../address';
 import { db } from '../db';
-import { log, traceOf } from '../log';
 import { takesCards } from '../payments/provider';
 import { giveBack, mayTry } from '../services/limits';
 import { findByKey, placeOrder } from '../services/orders';
-import { changeOrder, startPayment } from '../services/payments';
+import { changeOrder, openPayment } from '../services/payments';
 import { CartLines } from '../services/quote';
 import { shopAction } from './wire';
 
@@ -70,18 +69,7 @@ async function follow(order: { orderId: string; token: string; isOld: boolean },
   const jar = await cookies();
   jar.set('last_order', token, { ...kept, httpOnly: true, maxAge: 90 * DAY });
   jar.set('entry', '1', { ...kept, maxAge: 180 * DAY }); // they know the shop, no welcome any more
-  return { token, isOld, next: (await openPayment(order, now)) ?? `/${locale}/orders/${token}` };
-}
-
-/** Undefined: it is paid in cash. Or the gateway is silent, then the page of the order offers "Finish paying". */
-async function openPayment({ orderId, token }: { orderId: string; token: string }, now: Date) {
-  if (!(await mayTry(db, 'pay', token, now))) return;
-  try {
-    const page = await startPayment(db, token, now);
-    return page.ok ? page.data.redirectUrl : undefined;
-  } catch (error) {
-    log.error({ orderId, ...traceOf(error) }, 'the gateway opens no payment page');
-  }
+  return { token, isOld, next: (await openPayment(db, order, now)) ?? `/${locale}/orders/${token}` };
 }
 
 /** The checkout is opened again after an order was placed from this cart: may it go on, or is it an order by now? */

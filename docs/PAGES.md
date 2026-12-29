@@ -236,11 +236,11 @@ Stage with the first chocolate of the order. On the slab: "Order 1042" · "Thank
 
 On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with name and address of the chosen branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
 
-**The cart is emptied here**, not when "Place order" is pressed: when the page shows the order that was placed from this cart and it no longer waits for payment. Another, older order leaves the cart alone.
+**The cart is emptied here**, not when "Place order" is pressed: when the page shows the order that was placed from this cart and it no longer waits for payment. What was added to the cart since stays in it. Another, older order leaves the cart alone.
 
 | State | Shows |
 |---|---|
-| Waiting for payment | `order.status.AWAITING_PAYMENT`, **Finish paying**, until when |
+| Waiting for payment | `order.status.AWAITING_PAYMENT`, **Finish paying**, until when. If its time has passed and the gateway does not answer, so that it cannot be cancelled yet: `checkout.pay.over`, without the button |
 | Being prepared or later | "Do you have a question?" with WhatsApp and "Call us" |
 | The team moved the time | `order.timeChanged` |
 | The time has passed (the **end** of the chosen time) and it is not delivered | `order.late` with WhatsApp and "Call us". Never the old time as if it were still coming |
@@ -252,7 +252,7 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 | Notifications refused, or an iPhone | `order.notify.denied`, `order.notify.iphone` |
 | Unknown link | `order.unknownTitle` with "Find my order". Answer code 404 |
 
-**Receipt:** `/orders/[token]?print=1`. One page, black on white, in both modes. "Tax Invoice" with tax number and VAT when the tax number is set, otherwise "Receipt" and no word about VAT.
+**Receipt:** `/orders/[token]?print=1`. One page, black on white, in both modes. "Tax Invoice" with tax number and VAT when the tax number is set, otherwise "Receipt" and no word about VAT, also for an older order that had some. **An order that waits for its payment or was cancelled has no receipt**, nobody shall hand in a sheet for something that never took place.
 
 ### 3.8 Find my order · `/track`
 Order number and email, **Find my order**. One neutral answer for every wrong pair (`order.find.none`). `FR-ORD-04`.

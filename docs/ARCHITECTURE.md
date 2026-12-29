@@ -137,14 +137,14 @@ src/
   server/
     db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
     start.ts                  checks the environment, starts the minute timer
-    rules/                    pure functions: totals, times, codes, status, stock, shop. No database, no clock
+    rules/                    pure functions: totals, times, codes, status, news, stock, shop. No database, no clock
     queries/                  read-only database functions, one file per area
     services/                 change things: quote, orders, payments, stock, items, once (a save that comes twice), photos, codes, customers, settings, team, limits
     actions/                  Server Actions of the shop: cart, checkout, payment, order, account
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, words, text, plaque, item, slug, csv, map, photo, env, key, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, words, status, contents, text, plaque, item, slug, csv, map, photo, env, key, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -471,8 +471,8 @@ sequenceDiagram
    5. Insert the order with `dueFrom`, `dueUntil`, `discountCodeId`, items, extras and the first `OrderEvent`.
 5. **Cash:** status `NEW`. **Card:** status `AWAITING_PAYMENT`, `paymentExpiresAt = now + 30 minutes`. Stock is already taken.
 6. **After the commit**, in the action: a card order gets its payment page through `startPayment`. If the gateway does not answer, the order still exists, and the customer lands on the order page with "Finish paying". Then the messages, with `after()`. The service does neither, so tests can call it without Next.js. A failed email never fails an order.
-7. **The answer is `{ token, next, isOld }`, not a redirect:** the browser has to remember which order belongs to its cart. It writes `ordered: token` into the cart, drops the key and goes to `next`, the order page or the payment page.
-8. **The cart is emptied by the order page**, once it shows **the order whose token stands in the cart as `ordered`** and that order no longer waits for payment. An older order opened from an email leaves the cart alone. Until then "Change order" finds everything as it was.
+7. **The answer is `{ token, next, isOld }`, not a redirect:** the browser has to remember which order belongs to its cart. It writes `ordered: token` and `taken`, the lines that were sent, into the cart, drops the key and goes to `next`, the order page or the payment page.
+8. **The cart is emptied by the order page**, once it shows **the order whose token stands in the cart as `ordered`** and that order no longer waits for payment. It takes out what that order has `taken`: a box that was added since stays, because the page may be opened much later (the tab was closed after paying). An older order opened from an email leaves the cart alone. Until then "Change order" finds everything as it was.
 9. **The checkout opens and `ordered` is set** (the customer pressed Back on the payment page, or came back later; also on `pageshow` from the browser's memory): it calls `changeOrder(token)`. `FREE`: the unpaid order is cancelled or was over anyway, forget `ordered` and go on. `ORDERED`: it is paid or accepted, go to the order page.
 
 The locked `SELECT` is what makes this safe: PostgreSQL makes the second buyer wait, and then gives them the number that the first one has left. `stock >= 0` stands in the table as well, should anybody ever forget the lock. Proof with 50 buyers: `tests/integration/many.test.ts`, it needs the real PostgreSQL.
@@ -831,7 +831,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `NEXT_LOCALE` | cookie | 1 year | Language |
 | `last_order` | cookie, `HttpOnly`, holds the order token | 90 days | A guest sees the running order and "Order it again" on the home stage |
 | `greeted` | cookie | until the browser is closed | "Welcome back" is shown once per visit |
-| `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", the chocolate that was added last with its photo, and the token of the order placed from it ([7.4](#74-placing-an-order)) |
+| `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", the chocolate that was added last with its photo, and the token of the order placed from it with the lines it has taken ([7.4](#74-placing-an-order)) |
 | `theme`, `movement` | `localStorage` | until changed | Light or dark, movement stopped |
 | `turns` | `sessionStorage` | until the tab is closed | The boxes on the landing page were paused |
 | `choice <address or line>` | `sessionStorage` | until the tab is closed, for a line until the cart is seen again | Quantity, the name in chocolate, extras and the text of the card for one chocolate or one line of the cart, so that they survive a change of the language |

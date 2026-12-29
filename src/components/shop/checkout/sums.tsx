@@ -1,19 +1,13 @@
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { TextLink } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Quote } from '@/lib/types';
+import { Row } from '../row';
 import { Code } from './code';
 import { Said } from './said';
 import type { Refused } from './use-order';
-
-const Row = ({ label, children }: { label: ReactNode; children: ReactNode }) => (
-  <p className="flex justify-between gap-4">
-    <span>{label}</span>
-    <span>{children}</span>
-  </p>
-);
 
 export type BadCode = { code: string; why: Refused };
 
