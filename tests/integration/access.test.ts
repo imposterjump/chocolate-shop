@@ -126,6 +126,7 @@ test('every page of the admin begins with the question who somebody is', () => {
 });
 
 test('every action of the admin is built with teamAction, under its own name', () => {
+  expect(Object.keys(TEXTS)).not.toEqual([]);
   for (const [file, text] of Object.entries(TEXTS)) {
     const built = text.match(/^export const (\w+) = teamAction\(\s*'\1',/gm) ?? [];
     expect(built.length, file).toBeGreaterThan(0);

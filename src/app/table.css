@@ -37,6 +37,12 @@
     > a {
       --rail: -5px; /* below the letters */
 
+      &:has(.thumb) {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
       &::after {
         content: "";
         position: absolute;
@@ -83,6 +89,10 @@
       &:has(button) {
         margin-inline-start: auto;
       }
+
+      &:empty {
+        display: none;
+      }
     }
 
     td:first-child {
@@ -92,6 +102,18 @@
       > a::after {
         inset: 0;
       }
+    }
+
+    /* A picture stands beside all that is said about it */
+    tr:has(.thumb) {
+      min-height: 92px;
+      padding-inline-start: 80px;
+    }
+
+    .thumb {
+      position: absolute;
+      inset-block-start: 14px;
+      inset-inline-start: 0;
     }
   }
 

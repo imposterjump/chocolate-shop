@@ -8,6 +8,9 @@ export type Result<T = void> = { ok: true; data: T } | { ok: false; error: Failu
 export const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 export const fail = (error: Failure): Result<never> => ({ ok: false, error });
 
+/** What an action answers. Without a connection there is no answer, and in the browser that is a Result too. */
+export const answerOf = <T>(action: Promise<Result<T>>) => action.catch(() => fail({ code: 'UNKNOWN' }));
+
 /** Thrown inside a database transaction, so that everything already written there is undone. */
 export class Refusal extends Error {
   constructor(readonly failure: Failure) {

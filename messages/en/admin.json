@@ -189,6 +189,7 @@
   },
   "items": {
     "text": "The boxes take turns on the landing page in this order.",
+    "name": "Chocolate",
     "add": "Add a chocolate",
     "price": "Price",
     "inStock": "In stock",

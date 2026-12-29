@@ -4,10 +4,11 @@
 //   shows   what has to be there after it: some parts are loaded only when they are needed
 //   phone   exists only on phones
 //   wanted  the errors that belong to the page. Every other one in the console is a finding
+//   isTeam  only the team sees it: the owner from .env signs in
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string; shows?: string; phone?: boolean; wanted?: RegExp; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
@@ -37,6 +38,7 @@ export const PAGES = [
   { name: 'admin-login', path: '/admin/login', first: ['.btn', '.input'] },
   { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
+  { name: 'items', path: '/admin/items', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'admin', path: '/style/admin' },
   {
     name: 'admin-unsaved',
@@ -69,8 +71,8 @@ export async function open(tab, { path, status = 200, press, shows }, { lang, th
   // Nothing turns on a frozen page, so the button that stops the boxes is hidden there. It has to be measured too
   await tab.addStyleTag({ content: '.pause { display: grid !important }' });
   if (press) {
-    await tab.locator(press).click();
-    await tab.locator(shows).waitFor();
+    await tab.locator(press).first().click();
+    await tab.locator(shows).first().waitFor();
   }
   await tab.evaluate(settled);
 }
@@ -84,6 +86,15 @@ export const settled = () =>
       .filter(({ effect }) => effect?.getTiming().iterations !== Number.POSITIVE_INFINITY)
       .map(({ finished }) => finished.catch(() => {})),
   ).then(() => undefined);
+
+/** The owner from .env, for the pages that only the team sees. */
+async function signIn(browser) {
+  const { request } = await browser.newContext();
+  const data = { email: process.env.OWNER_EMAIL, password: process.env.OWNER_PASSWORD };
+  const answer = await request.post(`${BASE}/api/auth/sign-in/email`, { data, headers: { origin: BASE } });
+  if (!answer.ok()) throw new Error(`The owner could not sign in, the answer was ${answer.status()}`);
+  return request.storageState();
+}
 
 /**
  * Does the same work on every page, in every size, language and mode, six at the same time. Whoever starts the tool can
@@ -100,12 +111,15 @@ export async function onEveryPage(work, { pages = PAGES, screens, options }) {
   if (jobs.length === 0) throw new Error(`No page is called ${only}`);
 
   const browser = await chromium.launch({ channel: 'msedge' });
+  const storageState = jobs.some(({ page }) => page.isTeam) ? await signIn(browser) : undefined;
   const waiting = [...jobs];
   await Promise.all(
     Array.from({ length: 6 }, async () => {
-      const tab = await browser.newPage(options);
+      const customer = await browser.newPage(options);
+      const owner = await browser.newPage({ ...options, storageState });
       for (let job = waiting.shift(); job; job = waiting.shift()) {
         const { page, width, height, lang, theme } = job;
+        const tab = page.isTeam ? owner : customer;
         try {
           await tab.setViewportSize({ width, height });
           await work(tab, job);

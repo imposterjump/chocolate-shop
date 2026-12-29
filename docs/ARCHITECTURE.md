@@ -949,7 +949,7 @@ Traps:
 |---|---|---|
 | Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates, CSV |
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
-| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout` |
+| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |
 | Load | autocannon and a script | 200 shoppers at once; many orders for little stock |
 

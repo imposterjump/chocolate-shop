@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import type { Prisma } from '@/generated/prisma/client';
 import { MOST_ORDERED_DAYS } from '@/lib/limits';
 import { db } from '../db';
 
@@ -8,13 +9,21 @@ const images = {
   orderBy: { position: 'asc' },
   select: { key: true, width: true, height: true, blurDataUrl: true, isCutout: true, altEn: true, altAr: true },
 } as const;
+/** The first photo stands for the item in every list. */
+export const cover = { ...images, take: 1 } as const;
 
-/** Everything the shop shows: first the boxes of the landing page by their place, then the others, oldest first. */
+/** The boxes of the landing page by their place, then the others, the oldest first (BR-18). */
+export const inOrder: Prisma.ProductOrderByWithRelationInput[] = [
+  { stagePosition: { sort: 'asc', nulls: 'last' } },
+  { createdAt: 'asc' },
+];
+
+/** Everything the shop shows. */
 export const getShop = cache(() =>
   db.product.findMany({
     where: isInShop,
-    orderBy: [{ stagePosition: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
-    include: { images: { ...images, take: 1 } },
+    orderBy: inOrder,
+    include: { images: cover },
   }),
 );
 

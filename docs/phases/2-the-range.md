@@ -226,12 +226,12 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 **Read:** [PAGES 4.6](../PAGES.md#46-chocolates--adminitems--owner). In the preview: `items`. **Files:** `app/[locale]/admin/(panel)/items/page.tsx`, `server/queries/items.ts`, `server/actions/admin/items.ts`
 
-Rows: photo, name, price, stock, `admin.items.place`. An item without a price (0) shows none, because `Price` writes "Free" for 0. "Show removed chocolates" by `?removed=1`. `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place. Each with `revalidatePath`. The list is the `Table` of `components/admin`.
+Rows: photo, name, price, stock, `admin.items.place`. An item without a price (0) shows none, because `Price` writes "Free" for 0. "Show removed chocolates" opens below the list, each with "Restore". `removeItem(id)`: `archivedAt = now`, `isVisible = false`, `stagePosition = null`. `restoreItem(id)`: back, hidden, without place, and its page opens; "Undo" right after a removal (P2C-04) brings back both, the place only if nobody has taken it. Restoring shows the new state with `refresh()`. Removing does not: the page that is open would say "not found" before the list appears. The list is the `Table` of `components/admin`.
 
-**Two texts are missing** in both languages, one for the message after removing (with "Undo") and one for the warning of `BR-28`, which P2C-04 shows:
+**Two texts are new** in both languages, one for the message after removing (with "Undo") and one for the warning of `BR-28`. P2C-04 adds them, because it is the first to show them:
 
 ```
-admin.items.gone      {name} was removed.                                 تمت إزالة {name}.
+admin.edit.gone       {name} was removed.                                 تمت إزالة {name}.
 admin.edit.noPhoto    No photo yet. The shop shows only its background.   لا توجد صورة بعد. تظهر في المتجر خلفيتها فقط.
 ```
 
@@ -351,7 +351,7 @@ On the client's phone: look around, find a gift for tomorrow, type a name. Then 
 
 - `auth.api.*` on the server skips the limits of Better Auth. Sign-in and password forms use the browser client.
 - A layout does not run again on every navigation. The role is checked in the page.
-- `revalidatePath` needs the path with the language, or the pattern `'/[locale]/admin/items'` with `'page'`.
+- After a change an action calls `refresh()` of `next/cache`: nothing is kept on the server, only the open page has to be read again. `revalidatePath` is not needed anywhere.
 - Stage places are unique in the database: empty first, then set.
 - `Intl.ListFormat` in Arabic writes the "و" itself. Do not build lists with commas.
 - Server Actions accept 1 MB. Files go through the Route Handler.

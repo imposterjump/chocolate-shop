@@ -160,6 +160,16 @@
   inset-inline-start: clamp(14px, 1.6vw, 24px);
 }
 
+/* The small picture beside a name, in every list */
+@utility thumb {
+  display: block;
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  overflow: clip;
+  background: var(--tile);
+}
+
 @utility who {
   display: grid;
   gap: 14px clamp(28px, 6vw, 100px);
