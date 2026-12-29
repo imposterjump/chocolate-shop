@@ -87,7 +87,7 @@
 
 1. **Tab "All"** is one list, 50 per page: first the unfinished orders by `dueFrom`, then the finished ones by `placedAt`, newest first. Two queries: with `n` unfinished orders, page `p` takes the unfinished ones from `50 × (p − 1)` on and fills up with finished ones from `max(0, 50 × (p − 1) − n)` on. Other tabs: one status, 50 per page. Numbers next to the tabs from one `groupBy`, only for unfinished statuses.
 2. **Row:** due time with `whenText`, "late" once `dueUntil` is over (the **end** of the chosen time, not its start), what to make ("2 × The Evening Box"), number and name, "Pickup" with the name of the branch or the emirate, total, status with the words of `wordFor` (P3B-05). Below 700 px a block.
-3. **Search** by `?q=`: only digits up to 6 → number; phone → `readPhone`, `contains` on the digits; otherwise name and email with `contains`, not case-sensitive. At most 50, newest first.
+3. **Search** by `?q=` (`readSearch`): only digits → a phone, `contains` on the digits as typed and on their stored form, up to 6 digits the number as well; otherwise name and email with `contains`, not case-sensitive. At most 50, newest first.
 4. **New orders:** the `Refresh` part of Phase 2 with 15 seconds. No extra address, no socket. The scroll position stays by itself. New since the last look: a line at the start side that disappears after 10 s, `aria-live` "Order 481043".
 5. **Sound:** switch, remembered per device. One short tone made with Web Audio when an order has the status `NEW` that did not have it at the last look: compare the ids. A card order therefore rings when it is paid. Browsers want one tap first: the switch is that tap and plays the tone once.
 

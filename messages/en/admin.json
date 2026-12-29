@@ -63,8 +63,8 @@
   "soldOut": "Sold out",
   "none": "Nothing found for “{query}”.",
   "page": {
-    "earlier": "Earlier",
-    "later": "Later",
+    "before": "Previous page",
+    "next": "Next page",
     "of": "Page {page} of {pages}"
   },
   "dash": {
