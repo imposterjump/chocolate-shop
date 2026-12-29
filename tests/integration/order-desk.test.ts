@@ -3,7 +3,10 @@ import type { OrderStatus } from '@/generated/prisma/enums';
 import { PAGE_SIZE } from '@/lib/limits';
 import { readWhere } from '@/lib/order-desk';
 import { db } from '@/server/db';
-import { getNewNumbers, listOrders } from '@/server/queries/order-desk';
+import { getNewNumbers, getOrderForTeam, listOrders } from '@/server/queries/order-desk';
+import { getOrderByToken } from '@/server/queries/orders';
+import { addNote } from '@/server/services/status';
+import { invite, removePeople } from './people';
 import { closeShop, givenItem, givenOrder, givenShop, line, NOW } from './shop';
 
 // What the team sees first: every order in its place, and a search that finds it
@@ -116,4 +119,20 @@ test('all that nobody has begun, for the mark and the sound: none may look new b
   const news = await getNewNumbers();
   expect(news).toHaveLength(120);
   expect(news[0]).toBe(1119); // the newest first
+});
+
+test('what the team notes for itself is on its own page, and never on the one of the customer', async () => {
+  const { user } = await invite('mona@test.example', 'staff');
+  const { id, number, token } = await givenOrder([line(await givenItem(100))]);
+  expect(await addNote(db, 'nobody-knows', 'Call first', user.id, NOW)).toEqual({
+    ok: false,
+    error: { code: 'NOT_FOUND' },
+  });
+  expect(await addNote(db, id, 'Call first', user.id, NOW)).toEqual({ ok: true });
+  const forTeam = await getOrderForTeam(number);
+  expect(forTeam?.events.at(-1)).toMatchObject({ type: 'NOTE', message: 'Call first', actor: { name: user.name } });
+  const forCustomer = await getOrderByToken(token, NOW);
+  expect(forCustomer?.events.map(({ type }) => type)).toEqual(['STATUS']);
+  expect(JSON.stringify(forCustomer)).not.toContain('Call first');
+  await removePeople();
 });

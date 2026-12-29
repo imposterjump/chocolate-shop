@@ -205,7 +205,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P4A-04 | Account · 2026-12-30 | FR-ACC-01, 03 to 05, NFR-PRV-02 | L | 2× |
 | [x] | P4A-05 | The shop knows its customers · 2026-12-30 | FR-CHK-09, FR-DSC-02, FR-HOM-08, FR-ACC-02, FR-ORD-07 | M | 2× |
 | [x] | P4B-01 | Order desk: list and new orders · 2026-12-30 | FR-AOR-01, 05 | L | 1× |
-| [ ] | P4B-02 | Order desk: one order | FR-AOR-02 to 04, 07, 08, 11 | L | 2× |
+| [x] | P4B-02 | Order desk: one order · 2026-12-30 | FR-AOR-02 to 04, 07, 08, 11 | L | 2× |
 | [ ] | P4B-03 | Edit the details | FR-AOR-09, FR-ORD-08 | M | 2× |
 | [ ] | P4B-04 | Slip and preparation list | FR-AOR-06, 10 | M | 1× |
 | [ ] | P4B-05 | Clients | FR-ACL-01 to 03 | M | 2× |

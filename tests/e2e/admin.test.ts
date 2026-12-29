@@ -208,17 +208,17 @@ test('whoever signs in sees their own pages, and after signing out nothing any m
   await page.getByLabel('Email').fill(person.email);
   await page.getByLabel('Password').fill(person.password);
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/en/admin/stock');
+  await expect(page).toHaveURL('/en/admin/orders');
   await expect(title(page)).toBeFocused();
-  await expect(pages(page)).toHaveText(['Stock']);
+  await expect(pages(page)).toHaveText([/^Orders/, 'Stock']);
   await page.goto('/en/admin/login'); // already inside
-  await expect(page).toHaveURL('/en/admin/stock');
+  await expect(page).toHaveURL('/en/admin/orders');
 
   // Without an answer nobody is signed out, and it does not look like it
   await page.route('**/api/auth/sign-out', (route) => route.abort());
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.locator('.toast')).toContainText('Something went wrong');
-  await expect(page).toHaveURL('/en/admin/stock');
+  await expect(page).toHaveURL('/en/admin/orders');
   await page.unroute('**/api/auth/sign-out');
 
   await page.getByRole('button', { name: 'Sign out' }).click();

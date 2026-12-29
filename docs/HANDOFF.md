@@ -44,7 +44,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 4, next is [P4B-02](phases/4-people-and-messages.md#p4b-02--order-desk-one-order).** The client said on 2026-12-29 that it begins without waiting at gate 3. The code of 4A is prepared outside the project and comes in task by task, each with its tests, its review and its commit. **Gate 4 waits for the client again.** Of Phase 3 one thing is open: P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 4, next is [P4B-03](phases/4-people-and-messages.md#p4b-03--edit-the-details).** The client said on 2026-12-29 that it begins without waiting at gate 3. The code of 4A is prepared outside the project and comes in task by task, each with its tests, its review and its commit. **Gate 4 waits for the client again.** Of Phase 3 one thing is open: P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phases 2 and 3 are still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 

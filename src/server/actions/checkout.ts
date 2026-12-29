@@ -6,7 +6,7 @@ import { PaymentMethod } from '@/generated/prisma/enums';
 import { type Locale, routing } from '@/i18n/routing';
 import { ENTRY } from '@/lib/entry';
 import { env } from '@/lib/env';
-import { Details, Token } from '@/lib/order-schema';
+import { Details, Token, When } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
 import { text } from '@/lib/text';
 import { addressOfVisitor } from '../address';
@@ -30,7 +30,7 @@ const Asked = z.object({
     .transform((typed) => typed || undefined)
     .optional(),
   totalSeenFils: z.int().min(0),
-  when: z.object({ day: z.iso.date(), windowId: z.string().max(50) }),
+  when: When,
   timeSeen: z.object({ from: z.date(), until: z.date() }),
   payment: z.enum(PaymentMethod),
   locale: z.enum(routing.locales),

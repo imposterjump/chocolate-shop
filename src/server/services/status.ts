@@ -133,3 +133,11 @@ export async function cancelByCustomer(db: Database, token: string, now: Date): 
     if (answer.error.code !== 'STATUS_CHANGED') return answer;
   }
 }
+
+/** What the team writes down for itself. The customer never sees it. */
+export async function addNote(db: Db, orderId: string, message: string, userId: string, now: Date) {
+  const order = await db.order.findUnique({ where: { id: orderId }, select: { id: true } });
+  if (!order) return fail({ code: 'NOT_FOUND' });
+  await db.orderEvent.create({ data: { orderId, type: 'NOTE', by: 'TEAM', actorId: userId, message, createdAt: now } });
+  return ok(undefined);
+}

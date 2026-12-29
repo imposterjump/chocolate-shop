@@ -311,7 +311,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
 4. From 1280 px the details open beside the list, below that on their own page with "Back to orders".
 
-**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button** · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
+**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button**, always in reach at the lower edge · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
 
 | State | Shows |
 |---|---|

@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Price } from '@/components/ui/price';
+import { Link } from '@/i18n/navigation';
 import { nameIn } from '@/lib/item';
 import { sayWhere, type Where } from '@/lib/order-desk';
 import { isOver } from '@/lib/status';
@@ -11,7 +12,7 @@ import { Status } from './status';
 import { Tabs } from './tabs';
 
 /** The orders of one tab, or what a search has found. What is still to do stands on top (FR-AOR-01). */
-export async function OrderList({ where }: { where: Where }) {
+export async function OrderList({ where, open }: { where: Where; open?: number }) {
   const now = new Date();
   const [t, locale, { orders, pages }] = await Promise.all([getTranslations(), getLocale(), listOrders(where)]);
   const { tab, page, q } = where;
@@ -27,11 +28,17 @@ export async function OrderList({ where }: { where: Where }) {
               ? `${t('checkout.way.pickup')}, ${nameIn(locale, branch, '')}`
               : emirate && t(`common.emirate.${emirate}`);
             return (
-              <tr key={id} id={`order-${number}`}>
+              <tr key={id} id={`order-${number}`} data-open={number === open || undefined}>
                 <td>
-                  <span className="block first-letter:uppercase">
+                  <Link
+                    href={`/admin/orders/${number}${sayWhere(where)}`}
+                    scroll={false}
+                    aria-current={number === open || undefined}
+                    className="block first-letter:uppercase"
+                  >
                     {whenText(t, locale, { from: dueFrom, until: dueUntil }, now)}
-                  </span>
+                    <span className="sr-only">{`, ${t('order.number', { number })}`}</span>
+                  </Link>
                   {!isOver(status) && dueUntil <= now && <b className="text-danger">{t('admin.orders.late')}</b>}
                 </td>
                 <td>

@@ -7,11 +7,13 @@ import {
   changeOrder,
   closePayments,
   expireUnpaidOrders,
+  giveBackPayment,
   recordPayment,
   startPayment,
   switchToCash,
 } from '@/server/services/payments';
 import { cancelByCustomer, changeStatus } from '@/server/services/status';
+import { invite, removePeople } from './people';
 import { closeShop, givenItem, givenOrder, givenShop, line, NOW, readOrder, SARA } from './shop';
 import { isStandIn } from './stand-in';
 
@@ -177,19 +179,30 @@ test('changed to cash and paid at the door, then the card as well: one of the tw
 });
 
 test('paid twice on two pages: one is given back, and the order stays paid', async () => {
+  const { user: owner } = await invite('owner@test.example', 'owner');
   const order = await card();
   const refs = [await open(order), await open(order)];
   expect([await report(refs[0] ?? ''), await report(refs[1] ?? '')]).toEqual(['DONE', 'REFUND_NEEDED']);
   await shows(order, PAID);
   const list = await listRefunds();
   expect(list).toMatchObject([{ orderId: order.id, number: order.number, amountFils: 13000 }]);
-  await db.payment.update({ where: { id: list[0]?.id }, data: { status: 'REFUNDED' } });
+  const giveBack = async (id = '') => (await giveBackPayment(db, id, owner.id, NOW)).ok;
+  const [paying] = await db.payment.findMany({ where: { orderId: order.id, id: { not: list[0]?.id } } });
+  expect(await giveBack(paying?.id)).toBe(false); // this one pays the order
+  expect(await giveBack('nobody-knows')).toBe(false);
+  expect([await giveBack(list[0]?.id), await giveBack(list[0]?.id)]).toEqual([true, false]);
   await shows(order, PAID);
   expect(await refunds()).toEqual([]);
   // Cancelled later, the other one has to go back too
   await cancelByCustomer(db, order.token, NOW);
   expect(await refunds()).toEqual([13000]);
   expect([await listRefunds(order.id), await listRefunds('nobody-knows')]).toMatchObject([[{}], []]);
+  await shows(order, { status: 'CANCELLED', paymentStatus: 'PAID' });
+  expect(await giveBack(paying?.id)).toBe(true);
+  await shows(order, { status: 'CANCELLED', paymentStatus: 'REFUNDED' });
+  const { events } = await readOrder(order.id);
+  expect(events.at(-1)).toMatchObject({ type: 'PAYMENT', by: 'TEAM', actorId: owner.id, failed: false });
+  await removePeople();
 });
 
 test('before an order is let go its page is closed. Was the customer faster, it is an order', async () => {

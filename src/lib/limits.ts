@@ -49,4 +49,5 @@ export const TEXT = {
   sentence: 120,
   alt: 160,
   about: 2000,
+  teamNote: 500,
 } as const;

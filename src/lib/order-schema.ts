@@ -55,6 +55,9 @@ const Gift = z.object({
   }),
 });
 
+/** A day in Dubai and one of its times. Whether there is such a time is asked where it is used. */
+export const When = z.strictObject({ day: z.iso.date(), windowId: z.string().max(50) });
+
 /** What somebody can change in their account. Without a number they type it at the next order. */
 export const Me = z.strictObject({
   name: filled(TEXT.name, 'name'),

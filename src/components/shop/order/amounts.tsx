@@ -5,7 +5,7 @@ import { getSettings } from '@/server/queries/settings';
 import { Row } from '../row';
 
 /** How the total of an order is made up, as it was when it was placed. */
-export async function Amounts({ order }: { order: FullOrder }) {
+export async function Amounts({ order }: { order: Omit<FullOrder, 'items' | 'events'> }) {
   const [t, { trn }] = await Promise.all([getTranslations(), getSettings()]);
   const { discountFils, discountCode, branchId, vatRateBps, vatFils } = order;
   return (

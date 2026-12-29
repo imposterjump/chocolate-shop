@@ -134,7 +134,7 @@
     "card": "On the card",
     "blankCard": "Blank card",
     "to": "Delivering to",
-    "pickup": "Pickup at the branch",
+    "pickup": "Pickup",
     "note": "Note for the driver",
     "receives": "{name} receives it",
     "collect": "Collect in cash",
@@ -147,7 +147,11 @@
     "addNote": "Add note",
     "resend": "Send again",
     "refunded": "Mark as given back",
-    "totals": "Amounts"
+    "totals": "Amounts",
+    "refundedTitle": "Was the money given back?",
+    "refundedText": "{price} must have gone back to the customer already, on the page of the payment provider. This cannot be undone.",
+    "refundedNo": "Not yet",
+    "openAgain": "Close this and open it again to see what is new."
   },
   "change": {
     "to": "New status",
@@ -158,9 +162,11 @@
     "cancel": "The chocolates go back into stock.",
     "cancelPaid": "The chocolates go back into stock. The customer has paid, so give the money back.",
     "back": "The chocolates are taken out of stock again.",
-    "full": "Done. This time was already full.",
-    "code": "Done. The discount code was already used up.",
-    "do": "Change status"
+    "full": "This time was already full.",
+    "code": "The discount code was already used up.",
+    "do": "Change status",
+    "keep": "Leave it",
+    "done": "Done."
   },
   "log": {
     "status": "{who}: {from} → {to}",

@@ -6,6 +6,7 @@ import { fail, ok, type Result } from '@/lib/result';
 import type { Database, Db } from '../db';
 import { log, traceOf } from '../log';
 import { provider } from '../payments/provider';
+import { listRefunds } from '../queries/payments';
 import { mayTry } from './limits';
 import { countOpenCashOrders } from './orders';
 import { changeStatus } from './status';
@@ -163,3 +164,30 @@ export async function expireUnpaidOrders(db: Database, now: Date, orderId?: stri
     }
   }
 }
+
+/**
+ * The owner has given money back in the gateway. NOT_FOUND: this payment is not one of those that have to be given back,
+ * or somebody has done it already. A cancelled order is settled once nothing of it is left to give back.
+ */
+export const giveBackPayment = (
+  db: Database,
+  paymentId: string,
+  userId: string,
+  now: Date,
+): Promise<Result<undefined>> =>
+  db.$transaction(async (tx) => {
+    const payment = await tx.payment.findUnique({ where: { id: paymentId }, select: { orderId: true } });
+    if (!payment) return fail({ code: 'NOT_FOUND' });
+    const { orderId } = payment;
+    await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${orderId} FOR NO KEY UPDATE`;
+    const open = await listRefunds(orderId, tx);
+    if (!open.some(({ id }) => id === paymentId)) return fail({ code: 'NOT_FOUND' });
+    await tx.payment.update({ where: { id: paymentId }, data: { status: 'REFUNDED' } });
+    if (open.length === 1) {
+      const where = { id: orderId, status: 'CANCELLED', paymentStatus: 'PAID' } as const;
+      await tx.order.updateMany({ where, data: { paymentStatus: 'REFUNDED' } });
+    }
+    const event = { orderId, type: 'PAYMENT', by: 'TEAM', actorId: userId, createdAt: now } as const;
+    await tx.orderEvent.create({ data: event });
+    return ok(undefined);
+  });
