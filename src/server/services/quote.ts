@@ -7,6 +7,7 @@ import { plaqueText } from '@/lib/plaque';
 import { text } from '@/lib/text';
 import type { CartLine, Problem, Quote, QuoteLine } from '@/lib/types';
 import type { Db } from '../db';
+import { cover } from '../queries/shop';
 import { checkCode, cleanCode } from '../rules/codes';
 import { calculateTotals } from '../rules/totals';
 import { itemId } from './items';
@@ -44,7 +45,7 @@ export async function quoteCart(
   const settings = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
   const items = await db.product.findMany({
     where: { id: { in: cart.map(({ productId }) => productId) } },
-    include: { images: { orderBy: { position: 'asc' }, take: 1, select: { key: true } } },
+    include: { images: cover },
   });
   const extras = await db.extra.findMany({ orderBy: { position: 'asc' } });
 
@@ -82,7 +83,7 @@ export async function quoteCart(
   };
 }
 
-type Item = Prisma.ProductGetPayload<{ include: { images: { select: { key: true } } } }>;
+type Item = Prisma.ProductGetPayload<{ include: { images: typeof cover } }>;
 
 /** One line with its names and prices. What cannot be bought at all costs nothing and does not count as an item. */
 function quoteLine(line: CartLine, item: Item, allExtras: Extra[], there: number) {
@@ -114,7 +115,7 @@ function quoteLine(line: CartLine, item: Item, allExtras: Extra[], there: number
     })),
     slug: item.slug,
     name: { en: item.nameEn, ar: item.nameAr },
-    photoKey: item.images[0]?.key ?? null,
+    photo: item.images[0] ?? null,
     ground: item.ground,
     extraNames: extras.map(({ id, nameEn, nameAr, priceFils }) => ({
       extraId: id,

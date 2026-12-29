@@ -18,14 +18,14 @@ export function Step({ by, isOff, onClick }: StepProps) {
   );
 }
 
-type Props = { value: number; max: number; onChange: (value: number) => void };
+type Props = { value: number; min?: number; max: number; onChange: (value: number) => void };
 
 /** Whoever uses it says why there cannot be more, as soon as value is max. */
-export function Quantity({ value, max, onChange }: Props) {
+export function Quantity({ value, min = 1, max, onChange }: Props) {
   const t = useTranslations('common.step');
   return (
     <fieldset aria-label={t('quantity')} className="inline-flex min-w-0 items-center tabular-nums">
-      <Step by={-1} isOff={value <= 1} onClick={() => onChange(value - 1)} />
+      <Step by={-1} isOff={value <= min} onClick={() => onChange(value - 1)} />
       <output className="min-w-[1.6em] text-center font-medium">{value}</output>
       <Step by={1} isOff={value >= max} onClick={() => onChange(value + 1)} />
     </fieldset>

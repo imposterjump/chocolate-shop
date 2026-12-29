@@ -11,6 +11,10 @@ export function focusOn(hash: string) {
   return goal;
 }
 
+let hasMoved = false;
+/** Whether "Back" leads to another page of the shop. A browser that cannot say it knows only: this document has had two. */
+export const canGoBack = () => hasMoved && (!('navigation' in window) || window.navigation.canGoBack);
+
 /** Whoever pressed a link goes on at its goal, with the keyboard and the screen reader too. */
 export function FocusOnChange() {
   const page = usePathname();
@@ -44,6 +48,7 @@ export function FocusOnChange() {
   useEffect(() => {
     if (last.current === page) return;
     last.current = page;
+    hasMoved = true;
     const isBack = back.current === location.pathname;
     back.current = '';
     const place = places.current[page];

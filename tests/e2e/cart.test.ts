@@ -1,0 +1,366 @@
+import { expect, type Page, test } from '@playwright/test';
+import { chocolate, db } from './database';
+import { kept } from './kept-cart';
+
+// Of the samples: Rose Box 155, Evening Box 165, Raspberry and Rose 140 with 3 left. A delivery costs 30, from 4 items on nothing
+const ROSE = 'the-rose-box';
+const EVENING = 'the-evening-box';
+const RARE = 'raspberry-and-rose';
+const lines = (page: Page) => page.locator('.cart .line');
+const line = (page: Page, name: string | RegExp) => lines(page).filter({ hasText: name });
+const total = (page: Page) => page.locator('.total');
+const inHeader = (page: Page, name: string) => page.locator('.header').getByRole('link', { name, exact: true });
+const button = (page: Page, name: string) => page.locator('.cart').getByRole('button', { name, exact: true });
+
+test('added, the cart opens. The same box adds up, and Back and "Close" return', async ({ page }) => {
+  await page.goto(`/en/shop/${ROSE}`);
+  // A phone has room for one of the two: on the first visit the language, until something is in the cart
+  const isPhone = (page.viewportSize()?.width ?? 0) < 901;
+  await expect(inHeader(page, 'عربي')).toBeVisible();
+  await expect(inHeader(page, 'Cart')).toHaveCount(isPhone ? 0 : 1);
+  await page.getByRole('button', { name: /^Add to cart/ }).click();
+  await expect(page).toHaveURL('/en/cart');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your cart' })).toBeFocused();
+  await expect(line(page, 'The Rose Box')).toContainText('155');
+  await expect(total(page)).toContainText('AED 185');
+  await expect(total(page).locator('small')).toHaveText('Total with delivery');
+  await expect(page.locator('.way')).toHaveText('3 more items and delivery is free');
+  await expect(inHeader(page, 'Cart 1')).toBeVisible();
+
+  await button(page, 'Close').click();
+  await expect(page).toHaveURL(`/en/shop/${ROSE}`);
+  await page.getByRole('button', { name: 'One more' }).click();
+  await page.getByRole('button', { name: /^Add to cart/ }).click();
+  await expect(inHeader(page, 'Cart 3')).toBeVisible();
+  await expect(lines(page)).toHaveCount(1);
+  await expect(line(page, 'The Rose Box').locator('output')).toHaveText('3');
+  await page.goBack();
+  await expect(page).toHaveURL(`/en/shop/${ROSE}`);
+});
+
+test('as a gift: the line says so, and it can be changed on the page of its chocolate', async ({ page }) => {
+  await page.goto(`/en/shop/${EVENING}`);
+  await page.locator('summary').click();
+  await page.getByLabel('A name on a chocolate plaque').fill('Sara');
+  await page.getByRole('checkbox', { name: /^Gift ribbon/ }).check();
+  await page.getByRole('checkbox', { name: /^Greeting card/ }).check();
+  await page.getByRole('textbox', { name: 'What should the card say?' }).fill('Happy birthday!');
+  await page.getByRole('button', { name: /^Add to cart/ }).click();
+  await expect(line(page, 'The Evening Box')).toContainText('Gift ribbon, Greeting card, “Sara”');
+  await expect(line(page, 'The Evening Box')).toContainText('183');
+
+  await page.getByRole('link', { name: 'Change The Evening Box' }).click();
+  await expect(page.getByLabel('A name on a chocolate plaque')).toHaveValue('Sara');
+  await expect(page.getByRole('textbox', { name: 'What should the card say?' })).toHaveValue('Happy birthday!');
+  await page.getByLabel('A name on a chocolate plaque').fill('Omar');
+  await page.getByRole('checkbox', { name: /^Greeting card/ }).uncheck();
+  await page.getByRole('button', { name: 'One more' }).click();
+  await page.getByRole('button', { name: 'Save changes AED 350' }).click();
+  await expect(page).toHaveURL('/en/cart');
+  await expect(lines(page)).toHaveCount(1);
+  await expect(line(page, 'The Evening Box')).toContainText('Gift ribbon, “Omar”');
+  await expect(line(page, 'The Evening Box').locator('output')).toHaveText('2');
+
+  // The page of the chocolate begins anew for the next one
+  await page.goto(`/en/shop/${EVENING}`);
+  await expect(page.getByRole('button', { name: 'Add to cart AED 165' })).toBeVisible();
+});
+
+test('a change that was given up on the page of its chocolate does not come back', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }]);
+  await page.goto('/en/cart');
+  await page.getByRole('link', { name: 'Change The Rose Box' }).click();
+  await expect(page.getByRole('button', { name: 'Save changes AED 155' })).toBeVisible();
+  await page.getByRole('button', { name: 'One more' }).click();
+  await expect(page.getByRole('button', { name: 'Save changes AED 310' })).toBeVisible();
+  await page.goBack();
+  const quantity = line(page, 'The Rose Box').locator('output');
+  await expect(quantity).toHaveText('1');
+  for (const number of ['2', '3', '4']) {
+    await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+    await expect(quantity).toHaveText(number);
+  }
+  await page.getByRole('link', { name: 'Change The Rose Box' }).click();
+  await expect(page.getByRole('button', { name: 'Save changes AED 620' })).toBeVisible();
+});
+
+test('the quantity, the way to free delivery, and a line that is removed and comes back', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }, { slug: EVENING, quantity: 2 }]);
+  await page.goto('/en/cart');
+  await expect(total(page)).toContainText('AED 515'); // 155 + 330 + 30
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+  await expect(line(page, 'The Rose Box')).toContainText('310');
+  await expect(total(page)).toContainText('AED 640');
+  await expect(total(page).locator('small')).toHaveText('Total');
+  await expect(page.locator('.way')).toHaveText('Delivery is free');
+
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One less' }).click();
+  const height = (await line(page, 'The Rose Box').boundingBox())?.height;
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One less' }).click();
+  await expect(page.getByText('The Rose Box removed.')).toBeVisible();
+  await expect(button(page, 'Undo')).toBeFocused();
+  expect(Math.abs(((await page.locator('.removed').boundingBox())?.height ?? 0) - (height ?? 0))).toBeLessThan(3);
+  await expect(total(page)).toContainText('AED 360');
+  await button(page, 'Undo').click();
+  await expect(lines(page).first()).toContainText('The Rose Box'); // at its old place
+  await expect(total(page)).toContainText('AED 515');
+});
+
+test('all lines removed one after the other: every one can come back, until the cart is closed', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }, { slug: EVENING }, { slug: RARE }]);
+  await page.goto('/en/cart');
+  for (const name of ['The Evening Box', 'The Rose Box', 'Raspberry and rose']) {
+    await line(page, name).getByRole('button', { name: 'One less' }).click();
+  }
+  await expect(page.locator('.removed')).toHaveText([
+    /The Rose Box removed/,
+    /The Evening Box removed/,
+    /Raspberry and rose removed/,
+  ]);
+  await expect(page.locator('.cart .bar')).toHaveCount(0);
+  await page.locator('.removed').nth(1).getByRole('button').click();
+  await expect(line(page, 'The Evening Box')).toBeVisible();
+  await expect(total(page)).toContainText('AED 195');
+
+  await line(page, 'The Evening Box').getByRole('button', { name: 'One less' }).click();
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your cart is empty');
+  await page.getByRole('link', { name: 'See all chocolates' }).click();
+  await expect(page).toHaveURL('/en#all');
+});
+
+test('it survives a reload and the other language', async ({ page }) => {
+  await kept(page, [{ slug: ROSE, inscription: 'سارة' }]);
+  await page.goto('/en/cart');
+  await page.reload();
+  await expect(line(page, 'The Rose Box')).toContainText('“سارة”');
+  await page.goto('/ar/cart');
+  await expect(line(page, 'علبة الورد')).toContainText('«سارة»');
+  await expect(total(page)).toContainText('الإجمالي مع التوصيل');
+  await expect(inHeader(page, 'السلة 1')).toBeVisible();
+});
+
+let made: { hidden: string; old: string } | undefined;
+test.afterEach(async () => {
+  if (!made) return;
+  await db.product.delete({ where: { id: made.hidden } });
+  await db.extra.delete({ where: { id: made.old } });
+  made = undefined;
+});
+
+test('what cannot be ordered is said on its line, and "Checkout" leads there first', async ({ page }) => {
+  const hidden = await chocolate({ nameEn: 'Gone for a test' });
+  const texts = { nameEn: 'Old ribbon', nameAr: 'شريط قديم' };
+  const old = await db.extra.create({ data: { ...texts, priceFils: 500, isAvailable: false } });
+  made = { hidden: hidden.id, old: old.id };
+  await kept(page, [
+    { slug: ROSE, extras: [{ extraId: old.id }] },
+    { slug: RARE, quantity: 5 },
+    { slug: RARE },
+    { slug: hidden.slug },
+  ]);
+  await page.goto('/en/cart');
+  const ribbon = line(page, 'The Rose Box');
+  const few = line(page, 'Raspberry and rose').first();
+  const sold = line(page, 'Raspberry and rose').nth(1); // the first line has taken all three
+  const gone = line(page, 'Gone for a test');
+  await expect(ribbon).toContainText('Old ribbon is no longer available.');
+  await expect(few).toContainText('Only 3 boxes left.');
+  await expect(sold).toContainText('Sold out.');
+  await expect(sold.locator('.price')).toBeEmpty(); // it is not in the total either
+  await expect(gone).toContainText('No longer in the shop.');
+
+  await page.getByRole('link', { name: 'Checkout' }).click();
+  await expect(page.getByText('Please decide about the marked items first.')).toBeVisible();
+  await expect(ribbon).toBeFocused();
+  await ribbon.getByRole('button', { name: 'Continue without it' }).click();
+  await expect(ribbon).not.toContainText('Old ribbon');
+  await few.getByRole('button', { name: 'Take 3' }).click();
+  await expect(few.locator('output')).toHaveText('3');
+  await sold.getByRole('button', { name: 'Continue without it' }).click();
+  // The list does not move under the thumb that has just pressed
+  const height = (await gone.boundingBox())?.height;
+  await gone.getByRole('button', { name: 'Continue without it' }).click();
+  expect(Math.abs(((await page.locator('.removed').last().boundingBox())?.height ?? 0) - (height ?? 0))).toBeLessThan(
+    2,
+  );
+  await expect(page.getByText('Please decide about the marked items first.')).toBeHidden();
+  await expect(total(page)).toContainText('AED 575'); // 155 + 3 × 140
+  await expect(page.locator('.problem')).toHaveCount(0);
+});
+
+test('a price that has changed is told once, also while something else is changed', async ({ page }) => {
+  await kept(page, [{ slug: ROSE, seenFils: 15000 }]);
+  await page.goto('/en/cart');
+  const news = page.locator('.problem');
+  await expect(news).toContainText('The price is now');
+  await expect(news).toContainText('AED 155');
+  await expect(news).toContainText('AED 150');
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+  await expect(total(page)).toContainText('AED 340');
+  await expect(news).toBeVisible();
+  await page.reload();
+  await expect(total(page)).toContainText('AED 340');
+  await expect(news).toHaveCount(0);
+});
+
+test('an older answer that arrives late does not count any more', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }]);
+  await page.goto('/en/cart');
+  await expect(total(page)).toContainText('AED 185');
+  let letGo = () => {};
+  const isHeld = new Promise<void>((held) => {
+    page.route(
+      ({ pathname }) => pathname === '/en/cart',
+      async (route) => {
+        const response = await route.fetch();
+        held();
+        await new Promise<void>((go) => {
+          letGo = go;
+        });
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
+  });
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver(() => seen.push(document.querySelector('.total')?.textContent ?? '')).observe(
+      document.querySelector('.total') as Element,
+      { subtree: true, childList: true, characterData: true, attributes: true },
+    );
+  });
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+  await isHeld;
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+  letGo();
+  await expect(total(page)).toContainText('AED 495'); // 3 × 155 + 30
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen.join(' '));
+  expect(seen).not.toContain('340'); // the one for two boxes
+});
+
+test('at 50 the line says why there cannot be more', async ({ page }) => {
+  await kept(page, [{ slug: EVENING, quantity: 49 }]);
+  await page.goto('/en/cart');
+  const box = line(page, 'The Evening Box');
+  await expect(box).toContainText('8,085');
+  await expect(box).not.toContainText('Up to 50 at a time.');
+  await box.getByRole('button', { name: 'One more' }).click();
+  await expect(box).toContainText('Up to 50 at a time.');
+});
+
+test('without a connection the lines stay, and the total comes by itself afterwards', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }]);
+  await page.goto('/en/cart');
+  await expect(total(page)).toContainText('AED 185');
+  const isAction = ({ pathname }: URL) => pathname === '/en/cart';
+  await page.route(isAction, (route) => route.abort());
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+  await expect(total(page)).toHaveText('We will calculate this when you are back online.');
+  await expect(line(page, 'The Rose Box')).toContainText('310');
+  await page.unroute(isAction);
+  await expect(total(page)).toContainText('AED 340', { timeout: 10_000 });
+});
+
+test('two tabs agree', async ({ page, context }) => {
+  await kept(page, [{ slug: ROSE }, { slug: EVENING }]);
+  await page.goto('/en/cart');
+  const other = await context.newPage();
+  await other.goto('/en/cart');
+  await line(other, 'The Rose Box').getByRole('button', { name: 'One less' }).click();
+  await expect(line(page, 'The Rose Box')).toHaveCount(0);
+  await expect(total(page)).toContainText('AED 195');
+  await expect(inHeader(page, 'Cart 1')).toBeVisible();
+});
+
+test('a browser that keeps nothing: the cart works as long as the tab is open', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', ({ message }) => errors.push(message));
+  await page.addInitScript(() => {
+    for (const name of ['getItem', 'setItem', 'removeItem']) {
+      Object.defineProperty(Storage.prototype, name, {
+        value: () => {
+          throw new DOMException('refused', 'SecurityError');
+        },
+      });
+    }
+  });
+  await page.goto(`/en/shop/${ROSE}`);
+  await page.getByRole('button', { name: /^Add to cart/ }).click();
+  await expect(line(page, 'The Rose Box')).toBeVisible();
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One more' }).click();
+  await expect(total(page)).toContainText('AED 340');
+  expect(errors).toEqual([]);
+});
+
+test('something strange in the browser is an empty cart, and a line nobody knows is left out', async ({ page }) => {
+  await page.goto('/en/about');
+  await page.evaluate(() => localStorage.setItem('cart', '{"v":1,"at":"yesterday","lines":{}}'));
+  await page.goto('/en/cart');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your cart is empty');
+  await kept(page, [{ slug: ROSE }, { slug: 'nobody-knows', productId: 'nobody-knows' }]);
+  await page.goto('/en/cart');
+  await expect(total(page)).toContainText('AED 185');
+  await expect(page.locator('.cart li')).toHaveCount(1);
+});
+
+test('30 lines: the list scrolls inside, "Checkout" stays, and one more does not fit', async ({ page }) => {
+  await kept(
+    page,
+    Array.from({ length: 30 }, (_, n) => ({ slug: EVENING, inscription: `Guest ${n}` })),
+  );
+  await page.goto('/en/cart');
+  await expect(lines(page).last()).toContainText('Guest 29');
+  await expect(lines(page)).toHaveCount(30);
+  await expect(page.getByRole('link', { name: 'Checkout' })).toBeInViewport({ ratio: 1 });
+  await lines(page).last().scrollIntoViewIfNeeded();
+  await expect(lines(page).last()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('link', { name: 'Checkout' })).toBeInViewport({ ratio: 1 });
+
+  await page.goto(`/en/shop/${ROSE}`);
+  await page.getByRole('button', { name: /^Add to cart/ }).click();
+  await expect(page.getByText('Your cart is full with 30 different boxes.')).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(`/en/shop/${ROSE}`);
+});
+
+test('without scrolling one sees four lines on a phone and six on a computer', async ({ page }) => {
+  const slugs = [ROSE, EVENING, RARE, 'the-garden-box', 'the-saffron-box', 'pistachio-and-orange-blossom'];
+  await kept(
+    page,
+    slugs.map((slug) => ({ slug })),
+  );
+  for (const [width, height, seen] of [
+    [390, 664, 4],
+    [1440, 900, 6],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const language of ['en', 'ar']) {
+      await page.goto(`/${language}/cart`);
+      await expect(lines(page)).toHaveCount(6);
+      const end = (await page.locator('.cart .bar').boundingBox())?.y ?? 0;
+      const last = await lines(page)
+        .nth(seen - 1)
+        .boundingBox();
+      expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(end);
+      expect(end).toBeLessThan(height);
+    }
+  }
+});
+
+test('Escape closes the cart, but an open menu first. Whoever came straight here lands in the shop', async ({
+  page,
+}) => {
+  await kept(page, [{ slug: ROSE }]);
+  await page.goto('/en/cart');
+  await expect(total(page)).toContainText('AED 185');
+  if ((page.viewportSize()?.width ?? 0) < 901) {
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeHidden();
+    await expect(page).toHaveURL('/en/cart');
+  }
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL('/en');
+});

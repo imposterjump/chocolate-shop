@@ -5,10 +5,11 @@
 //   phone   exists only on phones
 //   wanted  the errors that belong to the page. Every other one in the console is a finding
 //   isTeam  only the team sees it: the owner from .env signs in
+//   isFull  opened by somebody who has put every chocolate into the cart
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
@@ -24,6 +25,14 @@ export const PAGES = [
   { name: 'item-rare', path: '/shop/raspberry-and-rose', first: ITEM },
   { name: 'item-gift', path: '/shop/the-evening-box', press: 'summary', shows: '.plaque' },
   { name: 'item-gone', path: '/shop/nothing', status: 404 },
+  { name: 'cart-empty', path: '/cart', shows: '.none', first: ['.none .btn', '.piece', 'h1'] },
+  {
+    name: 'cart',
+    path: '/cart',
+    isFull: true,
+    shows: '.total small',
+    first: ['.bar .btn', 'h1', '.way', '.line:nth-child(-n+4)', '.total'],
+  },
   { name: 'about', path: '/about' },
   { name: 'refunds', path: '/refunds' },
   { name: 'privacy', path: '/privacy' },
@@ -72,10 +81,8 @@ export async function open(tab, { path, status = 200, press, shows }, { lang, th
   });
   // Nothing turns on a frozen page, so the button that stops the boxes is hidden there. It has to be measured too
   await tab.addStyleTag({ content: '.pause { display: grid !important }' });
-  if (press) {
-    await tab.locator(press).first().click();
-    await tab.locator(shows).first().waitFor();
-  }
+  if (press) await tab.locator(press).first().click();
+  if (shows) await tab.locator(shows).first().waitFor();
   await tab.evaluate(settled);
 }
 
@@ -98,6 +105,22 @@ async function signIn(browser) {
   return request.storageState();
 }
 
+/** Puts one box of every chocolate into the cart, and keeps what the browser has then. */
+export async function fillCart(browser) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' }); // the way to the cart takes no second
+  const tab = await context.newPage();
+  await tab.goto(`${BASE}/en`);
+  const links = await tab.locator('#all a[href*="/shop/"]').evaluateAll((all) => all.map(({ href }) => href));
+  for (const link of links) {
+    await tab.goto(link, { waitUntil: 'networkidle' });
+    await tab.locator('.panel [type=submit]').click();
+    await tab.waitForURL('**/cart');
+  }
+  const state = await context.storageState();
+  await context.close();
+  return state;
+}
+
 /**
  * Does the same work on every page, in every size, language and mode, six at the same time. Whoever starts the tool can
  * name the pages: npm run test:layout -- "item|menu"
@@ -113,15 +136,17 @@ export async function onEveryPage(work, { pages = PAGES, screens, options }) {
   if (jobs.length === 0) throw new Error(`No page is called ${only}`);
 
   const browser = await chromium.launch({ channel: 'msedge' });
-  const storageState = jobs.some(({ page }) => page.isTeam) ? await signIn(browser) : undefined;
+  const team = jobs.some(({ page }) => page.isTeam) ? await signIn(browser) : undefined;
+  const full = jobs.some(({ page }) => page.isFull) ? await fillCart(browser) : undefined;
   const waiting = [...jobs];
   await Promise.all(
     Array.from({ length: 6 }, async () => {
       const customer = await browser.newPage(options);
-      const owner = await browser.newPage({ ...options, storageState });
+      const owner = await browser.newPage({ ...options, storageState: team });
+      const buyer = await browser.newPage({ ...options, storageState: full });
       for (let job = waiting.shift(); job; job = waiting.shift()) {
         const { page, width, height, lang, theme } = job;
-        const tab = page.isTeam ? owner : customer;
+        const tab = page.isTeam ? owner : page.isFull ? buyer : customer;
         try {
           await tab.setViewportSize({ width, height });
           await work(tab, job);

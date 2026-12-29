@@ -69,11 +69,11 @@ export default async function ItemPage({ params }: Props) {
       <div className="item">
         <Photos slug={slug} name={name} ground={item.ground} hasPlaque={item.hasPlaque} photos={photos} />
         <Choose
-          slug={slug}
+          id={item.id}
+          stage={{ slug, photo: item.images[0] ?? null, ground: item.ground, hasPlaque: item.hasPlaque }}
           fils={item.priceFils}
           max={canBeOrdered ? Math.min(item.stock, MAX_QUANTITY) : 0}
           isRare={isRare(item)}
-          hasPlaque={item.hasPlaque}
           extras={extras}
           giftHint={joinWords(
             [...(item.hasPlaque ? [t('item.plaque.short')] : []), ...extras.map((extra) => extra.name)],

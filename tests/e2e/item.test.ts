@@ -213,8 +213,8 @@ test('the photos change with the small pictures and the arrow keys, and the last
   await expect(onStage(page)).not.toHaveAttribute('data-turn', third ?? '');
 });
 
-test('a swipe shows the next photo, and stops at the last one', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Only with fingers');
+test('a swipe shows the next photo, and stops at the last one', async ({ page, isMobile, browserName }) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'Only with fingers, and only Edge can be given some');
   await page.goto(ROSE);
   for (const number of [2, 3, 3]) {
     await swipe(page, 300, 120);
@@ -224,8 +224,12 @@ test('a swipe shows the next photo, and stops at the last one', async ({ page, i
   await expect(photo(page, 2)).toBeChecked();
 });
 
-test('a finger on the small pictures scrolls the page like everywhere else', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Only with fingers');
+test('a finger on the small pictures scrolls the page like everywhere else', async ({
+  page,
+  isMobile,
+  browserName,
+}) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'Only with fingers, and only Edge can be given some');
   await page.setViewportSize({ width: 360, height: 600 });
   await page.goto(ROSE);
   const small = await page.locator('.shots').boundingBox();

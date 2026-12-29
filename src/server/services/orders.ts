@@ -197,7 +197,7 @@ async function writeOrder(tx: Db, input: PlaceOrderInput, quote: Quote, { now, .
 const itemOf = ({
   productId,
   name,
-  photoKey,
+  photo,
   quantity,
   inscription,
   extras,
@@ -207,7 +207,7 @@ const itemOf = ({
   productId,
   nameEn: name.en,
   nameAr: name.ar,
-  imageKey: photoKey,
+  imageKey: photo?.key,
   unitPriceFils: line.unitFils - extraNames.reduce((sum, { priceFils }) => sum + priceFils, 0),
   quantity,
   inscription,

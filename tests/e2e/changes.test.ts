@@ -1,12 +1,14 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import type { Prisma } from '../../src/generated/prisma/client';
 import { chocolate, db } from './database';
+import { kept } from './kept-cart';
 import { stateOf } from './team';
 
 // What the owner saves is what customers see. These tests change the shop for everybody, so they run alone, after all others
 
 const SOON = 31_000;
 const made: string[] = [];
+const madeExtras: string[] = [];
 const places = new Map<string, number | null>();
 
 test.beforeAll(async () => {
@@ -15,6 +17,7 @@ test.beforeAll(async () => {
 // At once: the next test counts the chocolates of the shop
 test.afterEach(async () => {
   await db.product.deleteMany({ where: { id: { in: made.splice(0) } } });
+  await db.extra.deleteMany({ where: { id: { in: madeExtras.splice(0) } } });
 });
 test.afterAll(async () => {
   await db.product.updateMany({ data: { stagePosition: null } });
@@ -62,6 +65,35 @@ test('hidden while somebody looks at it: they are told, and see the others', asy
   await page.clock.fastForward(SOON);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This chocolate is no longer in the shop');
   await expect(page.locator('.tile')).toHaveCount(6);
+});
+
+test('the longest name with three extras: two lines of details in the cart', async ({ page }) => {
+  const nameEn = 'The Great Midnight Collection of Dates, Saffron and Rosewater';
+  const nameAr = 'مجموعة منتصف الليل الكبرى من التمر والزعفران وماء الورد الفاخر';
+  const item = await chocolate({ nameEn, nameAr, hasPlaque: true });
+  const third = await db.extra.create({
+    data: { nameEn: 'Handwritten envelope', nameAr: 'ظرف بخط اليد', priceFils: 900 },
+  });
+  made.push(item.id);
+  madeExtras.push(third.id);
+  const extras = await db.extra.findMany({ where: { isAvailable: true } });
+  expect(extras).toHaveLength(3);
+  await db.product.update({ where: { id: item.id }, data: { isVisible: true } });
+  const line = { slug: item.slug, inscription: 'Sara', extras: extras.map(({ id }) => ({ extraId: id })) };
+  await kept(page, [line, { slug: 'the-rose-box' }]);
+  for (const [language, name] of [
+    ['en', nameEn],
+    ['ar', nameAr],
+  ] as const) {
+    await page.goto(`/${language}/cart`);
+    const first = page.locator('.cart .line').first();
+    await expect(first).toContainText(name);
+    const rows = await first
+      .locator('p')
+      .evaluate((el) => el.clientHeight / Number.parseFloat(getComputedStyle(el).lineHeight));
+    expect(Math.round(rows)).toBeLessThanOrEqual(2);
+    await expect(page.locator('.cart .bar .btn')).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('set to 0 on the stock page: whoever looks at it is told, and sees what is ready', async ({ page, browser }) => {
@@ -125,6 +157,18 @@ test.describe('what the owner sets for the whole shop', () => {
     await expect(main).toContainText('We cannot offer a delivery time at the moment.');
     await expect(main.getByRole('link', { name: '+971 4 123 4567' })).toBeVisible();
     await expect(button).toHaveCount(0);
+  });
+
+  test('orders paused: the cart keeps everything and says so instead of "Checkout"', async ({ page }) => {
+    await kept(page, [{ slug: 'the-rose-box' }]);
+    await set({ acceptingOrders: false });
+    await page.goto('/en/cart');
+    await expect(page.locator('.cart .bar')).toContainText(
+      'We are not taking new orders right now. Your cart is safe.',
+    );
+    await expect(page.locator('.cart .line')).toContainText('The Rose Box');
+    await expect(page.locator('.total')).toContainText('AED 185');
+    await expect(page.locator('.cart').getByRole('link', { name: 'Checkout' })).toHaveCount(0);
   });
 
   test('free delivery without waiting and without a branch: "About us" leaves out what there is not', async ({

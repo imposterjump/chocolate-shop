@@ -1,26 +1,35 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { changeCart, readCart, useCart } from '@/components/shop/cart/use-cart';
 import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
+import { canGoBack } from '@/components/ui/focus-on-change';
 import { Note } from '@/components/ui/note';
 import { Price } from '@/components/ui/price';
 import { Quantity } from '@/components/ui/quantity';
+import { useRouter } from '@/i18n/navigation';
+import { addLine, type Cart, replaceLine } from '@/lib/cart';
 import { ringAround } from '@/lib/ground/load';
+import { newKey } from '@/lib/key';
 import { MAX_QUANTITY } from '@/lib/limits';
 import { lineFils } from '@/lib/money';
-import { recall, remember } from '@/lib/session';
+import { isCalm } from '@/lib/movement';
+import { forget, recall, remember } from '@/lib/session';
+import type { CartLine } from '@/lib/types';
 import { Gift, type GiftExtra, type Wishes } from './gift';
 
 type Props = {
-  slug: string;
+  id: string;
+  /** What the stage of the cart shows of it */
+  stage: NonNullable<Cart['last']>;
   fils: number;
   /** How many one order can have. 0: it cannot be ordered now */
   max: number;
   /** The page says already how many are left */
   isRare: boolean;
-  hasPlaque: boolean;
   extras: GiftExtra[];
   giftHint: string;
   /** What it contains, below everything that can be chosen */
@@ -30,32 +39,67 @@ type Props = {
 type Choice = Wishes & { quantity: number };
 
 const NOTHING: Choice = { quantity: 1, name: '', extras: {} };
+const choiceOf = ({ quantity, inscription = '', extras }: CartLine): Choice => ({
+  quantity,
+  name: inscription,
+  extras: Object.fromEntries(extras.map(({ extraId, text = '' }) => [extraId, text])),
+});
 
 /** The slab beside a chocolate: what the page says about it, what can be chosen, and the button with the exact price. */
-export function Choose({ slug, fils, max, isRare, hasPlaque, extras, giftHint, contents, children }: Props) {
+export function Choose({ id, stage, fils, max, isRare, extras, giftHint, contents, children }: Props) {
   const t = useTranslations('item');
+  const { slug, hasPlaque } = stage;
+  const router = useRouter();
+  const lineId = useSearchParams().get('line'); // it comes from the cart, to be changed
+  const isChange = useCart()?.lines.some((line) => line.id === lineId && line.productId === id) ?? false;
   const [choice, setChoice] = useState(NOTHING);
   const [wasGift, setWasGift] = useState(false);
+  const [isFull, setIsFull] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(leaving.current), []);
   const quantity = Math.min(choice.quantity, max); // somebody else may have bought some meanwhile
   const chosen = extras.filter(({ id }) => choice.extras[id] !== undefined); // an extra may be switched off meanwhile
 
   // The other language is another document, so what was chosen waits in the browser
-  const key = `choice ${slug}`;
+  const key = `choice ${lineId ?? slug}`;
   useEffect(() => {
-    const kept: Choice = { ...NOTHING, ...JSON.parse(recall(key) ?? '{}') };
+    const line = readCart().lines.find((line) => line.id === lineId && line.productId === id);
+    const kept: Choice = { ...(line ? choiceOf(line) : NOTHING), ...JSON.parse(recall(key) ?? '{}') };
     setChoice(kept);
     setWasGift(kept.name !== '' || Object.keys(kept.extras).length > 0);
-  }, [key]);
+  }, [key, lineId, id]);
   const change = (news: Partial<Choice>) => {
+    if (isLeaving) return; // it is in the cart already
     const next = { ...choice, ...news };
     setChoice(next);
     remember(key, JSON.stringify(next));
   };
 
-  // Until Phase 3 there is no cart: the liquid answers, nothing is stored
+  /** Into the cart at once. Then a ring runs through the liquid, and the cart takes the place of the slab. */
   const add = (event: FormEvent) => {
     event.preventDefault();
+    if (isLeaving) return;
+    const { lines } = readCart();
+    const line: CartLine = {
+      id: isChange && lineId ? lineId : newKey(),
+      productId: id,
+      quantity,
+      inscription: (hasPlaque && choice.name.trim()) || undefined,
+      extras: chosen.map(({ id }) => ({ extraId: id, text: choice.extras[id]?.trim() || undefined })),
+      seenFils: lineFils(fils, chosen, 1),
+    };
+    const next = isChange ? replaceLine(lines, line) : addLine(lines, line);
+    if (!next) return setIsFull(true);
+    changeCart({ lines: next, last: stage });
+    // No welcome any more for whoever has chosen something
+    // biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API does not exist over plain http
+    document.cookie = 'entry=1; path=/; max-age=15552000; samesite=lax';
+    forget(key);
+    setIsLeaving(true);
+    if (isChange) return canGoBack() ? router.back() : router.replace('/cart');
     ringAround(document.querySelector('.stage'));
+    leaving.current = setTimeout(() => router.push('/cart'), isCalm() ? 0 : 900);
   };
 
   return (
@@ -76,12 +120,14 @@ export function Choose({ slug, fils, max, isRare, hasPlaque, extras, giftHint, c
       </div>
       {max > 0 && (
         <Bar>
-          <p role="status" className={isRare ? 'sr-only' : 'why'}>
-            {quantity === max && (max < MAX_QUANTITY ? <Note note={{ code: 'LEFT', count: max }} /> : t('limit'))}
+          <p role="status" className={isRare && !isFull ? 'sr-only' : 'why'}>
+            {isFull
+              ? t('full')
+              : quantity === max && (max < MAX_QUANTITY ? <Note note={{ code: 'LEFT', count: max }} /> : t('limit'))}
           </p>
           <Quantity value={quantity} max={max} onChange={(quantity) => change({ quantity })} />
-          <Button type="submit">
-            {t('add')}
+          <Button type="submit" busy={isLeaving}>
+            {t(isChange ? 'save' : 'add')}
             <span>
               <Price fils={lineFils(fils, chosen, quantity)} />
             </span>

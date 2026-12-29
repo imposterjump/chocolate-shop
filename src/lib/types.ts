@@ -8,6 +8,7 @@ import type {
   PaymentStatus,
 } from '@/generated/prisma/enums';
 import type { Locale } from '@/i18n/routing';
+import type { PhotoInfo } from './photo';
 import type { Failure } from './result';
 
 // The shapes that pages, actions, services and rules hand to each other. Agreed in docs/ARCHITECTURE.md 5, "Contracts":
@@ -57,7 +58,7 @@ export type Totals = {
 export type QuoteLine = CartLine & {
   slug: string;
   name: Text;
-  photoKey: string | null;
+  photo: PhotoInfo | null;
   ground: Ground;
   extraNames: { extraId: string; name: Text; priceFils: number }[];
   unitFils: number; // price plus extras

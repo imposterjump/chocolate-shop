@@ -1,7 +1,12 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 
-type ButtonProps = { href: string; kind?: 'main' | 'quiet'; onNavigate?: () => void; children: ReactNode };
+type ButtonProps = {
+  href: string;
+  kind?: 'main' | 'quiet';
+  onNavigate?: ComponentProps<typeof Link>['onNavigate'];
+  children: ReactNode;
+};
 type TextProps = { children: ReactNode } & ({ href: string } | { onClick: () => void });
 
 /** Looks like a Button and leads somewhere. onNavigate: this page is left, not when a new tab opens. */

@@ -285,7 +285,7 @@ type PricingInput = {
 };
 type Totals = { itemCount: number; subtotalFils: number; discountFils: number; deliveryFeeFils: number; totalFils: number; vatFils: number; itemsUntilFree: number };
 type QuoteLine = CartLine & {
-  slug: string; name: Text; photoKey: string | null; ground: Ground;
+  slug: string; name: Text; photo: PhotoInfo | null; ground: Ground;
   extraNames: { extraId: string; name: Text; priceFils: number }[];
   unitFils: number; lineFils: number; left: number;                        // unitFils: price plus extras. left: what is there for this line, see 7.2
 };
@@ -830,10 +830,10 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `NEXT_LOCALE` | cookie | 1 year | Language |
 | `last_order` | cookie, `HttpOnly`, holds the order token | 90 days | A guest sees the running order and "Order it again" on the home stage |
 | `greeted` | cookie | until the browser is closed | "Welcome back" is shown once per visit |
-| `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", and the token of the order placed from it ([7.4](#74-placing-an-order)) |
+| `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", the chocolate that was added last with its photo, and the token of the order placed from it ([7.4](#74-placing-an-order)) |
 | `theme`, `movement` | `localStorage` | until changed | Light or dark, movement stopped |
 | `turns` | `sessionStorage` | until the tab is closed | The boxes on the landing page were paused |
-| `choice <address>` | `sessionStorage` | until the tab is closed | Quantity, the name in chocolate, extras and the text of the card for one chocolate, so that they survive a change of the language |
+| `choice <address or line>` | `sessionStorage` | until the tab is closed, for a line until the cart is seen again | Quantity, the name in chocolate, extras and the text of the card for one chocolate or one line of the cart, so that they survive a change of the language |
 | `unsaved <id>` | `sessionStorage` | until it is saved, discarded or left on purpose | What the owner has typed in the editor of one chocolate, so that "Back" loses nothing |
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
 | `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was typed so far, and the key of a press that got no answer ([7.4](#74-placing-an-order)) |
@@ -980,7 +980,7 @@ Tests that must exist before launch, because these mistakes cost money. The numb
 | T15 | A time that begins in 23 hours and 59 minutes: refused with `SLOT_TOO_SOON`, whatever the browser sent. In exactly 24 hours: accepted. The same for a pickup with its own hours | P2A-02, P3A-02 |
 | T16 | A pickup pays no delivery, with one item and with ten. At a branch that is closed or that nobody knows it is refused | P3A-02 |
 
-Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, so nothing has to be downloaded. **WebKit, the engine of Safari on every iPhone, joins as soon as the client says yes to the download** (asked on 2026-12-28), at the latest in Phase 6 together with Firefox. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
+Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, and, for the way from a chocolate to its order, **WebKit, the engine of Safari on every iPhone** (project `iphone`, since 2026-12-29 with the client's yes). A new PC needs it once: `npx playwright install webkit`. Firefox joins in Phase 6. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
 
 **How much to test:** every business rule, every edge case of the phase files, every way money or stock can go wrong. Not: that React renders a text, that a library works, that a constant is a constant.
 

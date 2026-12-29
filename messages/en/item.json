@@ -18,6 +18,7 @@
   "save": "Save changes",
   "added": "Added to cart",
   "limit": "Up to 50 at a time. For more, call us.",
+  "full": "Your cart is full with 30 different boxes. Please order these first.",
   "soldOut": "Sold out today. These are ready:",
   "photo": "Photo {number} of {total}",
   "gone": {

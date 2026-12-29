@@ -54,7 +54,7 @@ test('fewer boxes, no ribbon, nothing for a gift, sold out: what one has chosen 
   await changes(/"extras":\[[^\]]*\]/, '"extras":[]');
   await expect(button).toHaveAccessibleName('Add to cart AED 1,320'); // there are enough again
   await expect(page.getByRole('checkbox')).toHaveCount(0);
-  await changes(/"hasPlaque":true,"extras":\[[^\]]*\]/, '"hasPlaque":false,"extras":[]');
+  await changes(/"hasPlaque":true\}(,"fils":.*?"extras":)\[[^\]]*\]/, '"hasPlaque":false}$1[]');
   await expect(page.getByText('Make it a gift')).toHaveCount(0);
   await changes(/"max":\d+/, '"max":0');
   await expect(button).toHaveCount(0);

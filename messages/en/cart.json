@@ -9,6 +9,7 @@
   "checkout": "Checkout",
   "removed": "{name} removed.",
   "changeLine": "Change {name}",
+  "limit": "Up to 50 at a time. For more, call us.",
   "problem": {
     "left": "Only {count, plural, one {# box} other {# boxes}} left.",
     "take": "Take {count}",

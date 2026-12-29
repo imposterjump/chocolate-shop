@@ -79,7 +79,7 @@ test('names, photo and extras come from the shop, in the order of the owner', as
   expect(lines[0]).toMatchObject({
     name: { en: 'The Evening Box', ar: 'علبة المساء' },
     slug: box.slug,
-    photoKey: 'photo',
+    photo: { key: 'photo', isCutout: true },
     inscription: 'سارة',
     extras: [
       { extraId: ribbon, text: undefined },

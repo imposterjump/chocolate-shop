@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { open, PAGES } from '../../scripts/pages.mjs';
+import { fillCart, open, PAGES } from '../../scripts/pages.mjs';
 import { stateOf } from './team';
 
 for (const one of PAGES) {
@@ -8,8 +8,9 @@ for (const one of PAGES) {
     if (one.isTeam) test.use({ storageState: stateOf('owner') });
 
     for (const theme of ['light', 'dark'] as const) {
-      test(`axe finds nothing, ${theme}`, async ({ page, isMobile, locale }) => {
+      test(`axe finds nothing, ${theme}`, async ({ browser, page, isMobile, locale }) => {
         test.skip(!isMobile && one.phone === true, 'Only on phones');
+        if (one.isFull) await page.context().setStorageState(await fillCart(browser));
         await open(page, one, { lang: locale?.slice(0, 2), theme });
         const { violations } = await new AxeBuilder({ page }).analyze();
         expect(

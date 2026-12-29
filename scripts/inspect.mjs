@@ -59,13 +59,16 @@ export function inspect(inset) {
 
   const pictures = [...root.querySelectorAll('button svg, a > i, label img')].filter(visible); // pressed without words
   for (const el of [...texts, ...pictures]) {
-    const lines = pictures.includes(el) ? [el.getBoundingClientRect()] : linesOf(el);
+    let lines = pictures.includes(el) ? [el.getBoundingClientRect()] : linesOf(el);
     let scrolls = false;
     let goesOnBelow = false;
     for (let at = el; at !== root; at = at.parentElement) {
       const { overflowX, overflowY, textOverflow } = style(at);
       scrolls ||= /auto|scroll/.test(overflowX) && at.scrollWidth > at.clientWidth;
-      goesOnBelow ||= /auto|scroll/.test(overflowY) && at.scrollHeight > at.clientHeight;
+      if (/auto|scroll/.test(overflowY) && at.scrollHeight > at.clientHeight) {
+        goesOnBelow = true;
+        lines = [at.getBoundingClientRect()]; // what lies further down can be reached, if the list itself is all there
+      }
       if (scrolls || textOverflow === 'ellipsis') break;
       if (!/hidden|clip/.test(overflowY)) continue;
       const box = at.getBoundingClientRect();
