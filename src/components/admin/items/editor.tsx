@@ -44,10 +44,10 @@ export function Editor({ item, places }: Props) {
   const [round, setRound] = useState(0); // "Discard" also ends the uploads
   const [isSaving, start] = useTransition();
 
-  // Of a save that has no answer yet. Nobody knows whether it is in the shop, so exactly the same is sent again with the
-  // same key, and until then nothing can be changed
-  const [sentKey, setSentKey] = useState('');
-  const isFixed = sentKey !== '';
+  // A save without an answer yet. Nobody knows whether it is in the shop, so exactly the same is sent again, with the same
+  // key and for the same version, and until then nothing can be changed
+  const [sent, setSent] = useState<{ key: string; version: number }>();
+  const isFixed = sent !== undefined;
 
   // The stock that was shown when somebody began to change it. The number typed is compared with that one, so what is
   // sold meanwhile is taken off, not brought back: the page may show a newer number long before it is saved
@@ -66,7 +66,7 @@ export function Editor({ item, places }: Props) {
   const isBusy = isSaving || fields.photos.some(({ upload }) => upload && !upload.lost);
 
   // On a phone "Back" is the usual way out, and no page can ask before it. So what is not saved waits in this tab, until
-  // it is saved, discarded or left on purpose. If the chocolate was saved elsewhere meanwhile, it is out of date
+  // it is saved, discarded or left on purpose. Is there a newer version, only what was sent stays: the shop decides
   const place = `unsaved ${item?.id ?? 'new'}`;
   const version = item ? item.updatedAt.getTime() : 0;
   const waiting = JSON.stringify(changed(atRest(edits), saved));
@@ -75,21 +75,21 @@ export function Editor({ item, places }: Props) {
     if (isOpen.current) return; // only when the page opens: later it would take away what is on its way
     isOpen.current = true;
     const kept = JSON.parse(recall(place) ?? '{}');
-    if (kept.version !== version) return;
+    if (kept.version !== version && !kept.sent) return;
     setEdits(JSON.parse(kept.waiting));
     setShown(kept.shown);
-    setSentKey(kept.sentKey);
-    if (kept.sentKey) setRefusal({ code: 'UNKNOWN' });
-    toast(t('admin.save.back'));
+    setSent(kept.sent);
+    if (kept.sent) setRefusal({ code: 'UNKNOWN' });
+    else toast(t('admin.save.back'));
   }, [place, version, t]);
   useEffect(() => {
     if (waiting === '{}') forget(place);
-    else remember(place, JSON.stringify({ version, shown, sentKey, waiting }));
-  }, [place, version, shown, sentKey, waiting]);
+    else remember(place, JSON.stringify({ version, shown, sent, waiting }));
+  }, [place, version, shown, sent, waiting]);
 
   const reset = () => {
     setEdits({});
-    setSentKey('');
+    setSent(undefined);
     setRefusal(undefined);
     setGone(undefined);
     setWasChecked(false);
@@ -145,19 +145,23 @@ export function Editor({ item, places }: Props) {
     if (isBusy || count === 0) return;
     setWasChecked(true);
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
-    if (first) return (first as HTMLElement).focus();
+    if (first && !sent) return (first as HTMLElement).focus();
 
-    const key = sentKey || newKey();
-    setSentKey(key);
+    const here = location.pathname;
+    const now = sent ?? { key: newKey(), version };
+    setSent(now);
     start(async () => {
-      const opened = item && { id: item.id, updatedAt: item.updatedAt };
-      const answer = await answerOf(saveItem({ ...input, key, saved: opened, seen: Number(saved.stock) }));
+      const opened = item && { id: item.id, updatedAt: new Date(now.version) };
+      const answer = await answerOf(saveItem({ ...input, key: now.key, saved: opened, seen: Number(saved.stock) }));
       if (!answer.ok) {
-        const { error } = answer;
+        // After "Back" nobody reads the answer. So it counts as lost, and what was sent waits there
+        const isAway = location.pathname !== here;
+        if (isAway) toast(t('admin.save.open', { name: title }));
+        const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
         return start(() => {
           setRefusal(error);
           // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
-          if (error.code !== 'UNKNOWN') setSentKey(error.code === 'NOT_ALLOWED' ? sentKey : '');
+          if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
         });
       }
       const { id, sold, stock } = answer.data;

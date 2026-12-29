@@ -45,6 +45,7 @@
     "discarded": "Changes discarded.",
     "back": "What you had not saved is back.",
     "kept": "“{name}” is not saved yet. Your changes wait there.",
+    "open": "Open “{name}” again, it may not be saved.",
     "photoLost": "A photo that was still on its way is not kept.",
     "noAnswer": "No clear answer came. Press Save again, nothing is saved twice.",
     "leave": "Leave without saving?",

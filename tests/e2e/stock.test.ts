@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { stateOf } from './team';
 
@@ -161,7 +161,86 @@ test('the answer is lost on its way: pressed again, nothing is counted twice', a
   expect(await rose.now()).toBe(11);
 });
 
-test('no answer, and then away and back: the page shows what the shop has', async ({ page }) => {
+test.describe('"Back" and "Forward" while it is being saved', () => {
+  test.use({ storageState: stateOf('owner') });
+  /** The answer to the first save waits until it is let go. */
+  async function saveAndLeave(page: Page, end: (route: Route) => Promise<void>) {
+    const [{ name }] = (await open(page, 10)) as [Row];
+    await page.goto('/en/admin/items');
+    await page.getByRole('link', { name: 'Stock', exact: true }).click();
+    const field = page.getByRole('group', { name }).getByRole('textbox');
+    await field.fill('30');
+    let letGo = () => {};
+    const isOver = new Promise<void>((done) => {
+      letGo = done;
+    });
+    let isFirst = true;
+    await page.route('**/admin/stock', async (route) => {
+      if (route.request().method() !== 'POST' || !isFirst) return route.continue();
+      isFirst = false;
+      await isOver;
+      await end(route);
+    });
+    await save(page);
+    await page.goBack();
+    await expect(page).toHaveURL('/en/admin/items');
+    const now = async () => (await db.product.findFirstOrThrow({ where: { nameEn: name } })).stock;
+    return { field, now, letGo };
+  }
+
+  test('the answer comes: it counts once', async ({ page }) => {
+    const { field, now, letGo } = await saveAndLeave(page, (route) => route.continue());
+    await page.goForward();
+    await expect(field).toHaveValue('30');
+    await expect(field).toHaveAttribute('readonly');
+    letGo();
+    await says(page, 'Saved');
+    await expect(bar(page)).toHaveCount(0);
+    await expect(field).toHaveValue('30');
+    expect(await now()).toBe(30);
+  });
+
+  test('the answer is lost and the page cannot be read again: it counts once', async ({ page }) => {
+    const { field, now, letGo } = await saveAndLeave(page, async (route) => {
+      await route.fetch();
+      await route.abort();
+    });
+    await page.route('/api/health', (route) => route.abort());
+    letGo();
+    await says(page, 'Open “Stock” again, it may not be saved.');
+    expect(await now()).toBe(30);
+    await page.goForward();
+    await expect(field).toHaveValue('30');
+    await expect(field).toHaveAttribute('readonly');
+    await expect(bar(page)).toContainText('No clear answer came');
+    await save(page);
+    await expect(bar(page)).toHaveCount(0);
+    await expect(field).toHaveValue('30');
+    expect(await now()).toBe(30);
+  });
+
+  test('it is refused: one is told, and what was typed waits there', async ({ page, context }) => {
+    const { field, now, letGo } = await saveAndLeave(page, (route) => route.continue());
+    const cookies = await context.cookies();
+    await context.clearCookies();
+    await page.route('**/admin/stock', async (route) => {
+      const headers = { ...route.request().headers(), cookie: '' };
+      return route.request().method() === 'POST' ? route.fallback({ headers }) : route.fallback();
+    });
+    letGo();
+    await says(page, 'Open “Stock” again, it may not be saved.');
+    expect(await now()).toBe(10);
+    await context.addCookies(cookies);
+    await page.goForward();
+    await expect(field).toHaveValue('30');
+    await page.unrouteAll();
+    await save(page);
+    await expect(bar(page)).toHaveCount(0);
+    expect(await now()).toBe(30);
+  });
+});
+
+test('no answer, and then away and back: the same is still waiting', async ({ page }) => {
   const [rose] = (await open(page, 10)) as [Row];
   await page.route('**/admin/stock', async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
@@ -174,8 +253,52 @@ test('no answer, and then away and back: the page shows what the shop has', asyn
   await page.getByRole('link', { name: 'Open the shop' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL('/en');
+  await page.unrouteAll();
   await page.goBack();
   await expect(rose.field).toHaveValue('30');
+  await expect(bar(page)).toContainText('No clear answer came');
+  await save(page);
+  await expect(bar(page)).toHaveCount(0);
+  await expect(rose.field).toHaveValue('30');
+  expect(await rose.now()).toBe(30);
+});
+
+test('it never arrived, and a sale makes the number right by chance: the difference is not lost', async ({ page }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  page.on('dialog', (dialog) => dialog.accept()); // the question of the browser before a reload
+  await page.route('**/admin/stock', (route) =>
+    route.request().method() === 'POST' ? route.abort() : route.continue(),
+  );
+  await rose.field.fill('9'); // one box broke
+  await save(page);
+  await expect(bar(page)).toContainText('No clear answer came');
+  await page.unrouteAll();
+  await rose.set({ stock: 9 }); // and one was sold
+  await page.reload();
+  await expect(bar(page)).toContainText('No clear answer came');
+  await expect(rose.field).toHaveAttribute('readonly');
+  await save(page);
+  await expect(bar(page)).toHaveCount(0);
+  await expect(rose.field).toHaveValue('8');
+  expect(await rose.now()).toBe(8);
+});
+
+test('what was sent is forgotten after a day, before the shop forgets its key', async ({ page }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.route('**/admin/stock', (route) =>
+    route.request().method() === 'POST' ? route.abort() : route.continue(),
+  );
+  await rose.field.fill('30');
+  await save(page);
+  await expect(bar(page)).toContainText('No clear answer came');
+  await page.evaluate(() => {
+    const sent = JSON.parse(sessionStorage.getItem('sent stock') ?? '');
+    sessionStorage.setItem('sent stock', JSON.stringify({ ...sent, at: sent.at - 25 * 60 * 60_000 }));
+  });
+  await page.reload();
+  await expect(rose.field).toHaveValue('10');
+  await expect(rose.field).not.toHaveAttribute('readonly');
   await expect(bar(page)).toHaveCount(0);
 });
 

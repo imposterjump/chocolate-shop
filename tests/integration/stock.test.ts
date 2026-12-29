@@ -61,7 +61,7 @@ test('a save that never arrived is made up for, also after a sale', async () => 
   const rose = await chocolate(10);
   const row = { id: rose, seen: 10, wanted: 30 };
   // Something breaks after the key was written: both are undone
-  const breaks = adjustStock(db, { key: 'one press', rows: [{ ...row, wanted: 3_000_000_000 }] }, NOW);
+  const breaks = adjustStock(db, { key: 'one press', rows: [{ ...row, wanted: Number.NaN }] }, NOW);
   await expect(breaks).rejects.toThrow();
   await sell(rose, 2);
   expect(await save([row], 'one press')).toEqual([{ id: rose, stock: 28, sold: 2 }]);

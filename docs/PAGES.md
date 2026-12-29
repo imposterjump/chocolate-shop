@@ -331,7 +331,8 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | State | Shows |
 |---|---|
 | Orders came in while typing | The number is corrected by the difference, not overwritten: `admin.stock.corrected` in the row |
-| No answer after saving | `admin.save.noAnswer` in the bar. Everything typed is still there, but fixed until "Save" got an answer: the same is sent again and never counts twice. "Discard" shows what the shop has |
+| No answer after saving | `admin.save.noAnswer` in the bar. Everything typed is still there, but fixed until "Save" got an answer: the same is sent again and never counts twice, also after "Back" or a reload. "Discard" shows what the shop has |
+| "Back" while it is being saved | The next page says "Saved", or `admin.save.open` when it was refused or no answer came |
 | Removed by the owner meanwhile | `admin.stock.removed` names it, the other numbers are saved |
 | Left with "Back" | The next page says `admin.stock.lost`. The numbers are not kept |
 | Not a number | `admin.edit.countBad` in the row, nothing is saved |
@@ -366,7 +367,7 @@ At the end of the page: "Remove this chocolate". One bar at the lower edge, only
 | Saved elsewhere meanwhile | `errors.CHANGED_MEANWHILE` with "Look at it" (opens the saved version in a new tab) and "Save anyway". Fields one has not touched show the newer version, beside the stock stands what the shop has now |
 | Signed out meanwhile | The reason in the bar, with "Sign in" in a new tab. Everything typed is still there |
 | No answer after saving | `admin.save.noAnswer` in the bar. Everything typed is still there. It is fixed until "Save" got an answer: the same is sent again and never counts twice, a new chocolate is then opened. "Discard" shows what the shop has, without "Undo" |
-| Left with "Back" | The next page says `admin.save.kept`, and `admin.save.photoLost` when a photo was still on its way. After a save without an answer it says nothing |
+| Left with "Back" | The next page says `admin.save.kept`, and `admin.save.photoLost` when a photo was still on its way. After a save without an answer it says nothing. "Back" while it is being saved: "Saved", or `admin.save.open` when it was refused or no answer came |
 | The address of a chocolate that was in the shop is changed | `admin.edit.addressHint`: shared links stop working |
 | Place is taken | The two items swap, the list says so |
 | Removing | A dialog: it leaves the shop, stays in old orders and can be restored |

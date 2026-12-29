@@ -209,6 +209,38 @@ test('"Back" and "Forward" while it is being saved: it counts once', async ({ pa
   expect(await now()).toMatchObject({ stock: 30 });
 });
 
+test('refused after "Back": one is told, and the next try does not replace what somebody else has saved', async ({
+  page,
+}) => {
+  const { id, name, now } = await open(page);
+  await page.goto('/en/admin/items');
+  await page.getByRole('link', { name }).click();
+  await field(page, 'Price').fill('171');
+  await field(page, 'In stock').fill('30');
+  await db.product.update({ where: { id }, data: { priceFils: 17000, stock: 12 } }); // a colleague was faster
+  let letGo = () => {};
+  const isOver = new Promise<void>((done) => {
+    letGo = done;
+  });
+  await page.route('**/admin/items/*', async (route) => {
+    if (route.request().method() === 'POST') await isOver;
+    await route.continue();
+  });
+  await save(page);
+  await page.goBack();
+  await expect(page).toHaveURL('/en/admin/items');
+  letGo();
+  await says(page, `Open “${name}” again, it may not be saved.`);
+
+  await page.goForward();
+  await expect(field(page, 'Price')).toHaveValue('171');
+  await expect(bar(page)).toContainText('No clear answer came');
+  await page.waitForTimeout(700); // the page is read again and has the version of the colleague now
+  await save(page);
+  await expect(bar(page).getByRole('button', { name: 'Save anyway' })).toBeVisible();
+  expect(await now()).toMatchObject({ priceFils: 17000, stock: 12 });
+});
+
 test('whoever goes back while a new chocolate is being saved stays where they are', async ({ page }) => {
   const name = `Later ${Date.now()}`;
   await page.goto('/en/admin/items');

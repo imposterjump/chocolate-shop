@@ -12,6 +12,7 @@ import { newKey } from '@/lib/key';
 import { STOCK_MAX } from '@/lib/limits';
 import type { PhotoInfo } from '@/lib/photo';
 import { answerOf, type Failure } from '@/lib/result';
+import { forget, recall, remember } from '@/lib/session';
 import { listWords } from '@/lib/words';
 import { saveStock } from '@/server/actions/admin/stock';
 import { SaveBar } from '../save-bar';
@@ -21,6 +22,10 @@ type Row = { id: string; name: string; photo?: PhotoInfo; stock: number; note?: 
 /** The number that was shown when somebody began to change it, and what stands in the field now */
 type Edit = { seen: number; typed: string };
 type News = { id: string; stock: number; sold: number };
+/** A save that has no answer yet: nobody knows whether it is in the shop */
+type Sent = { key: string; at: number; edits: Record<string, Edit> };
+const PLACE = 'sent stock';
+const DAY = 24 * 60 * 60_000; // the shop knows a key for much longer, see once.ts
 
 /** The stock of all chocolates in one form (FR-AST-01). */
 export function StockForm({ rows }: { rows: Row[] }) {
@@ -31,10 +36,25 @@ export function StockForm({ rows }: { rows: Row[] }) {
   const [news, setNews] = useState<News[]>([]); // numbers that are not the ones that were typed
   const [wasChecked, setWasChecked] = useState(false); // nobody is told off before pressing "Save"
   const [refusal, setRefusal] = useState<Failure>();
-  const [lostKey, setLostKey] = useState(''); // of a save without an answer: nobody knows whether it is in already
+  const [sent, setSent] = useState<Sent>();
   const [isBusy, start] = useTransition();
+  // Until the answer is there, exactly the same is sent again with the same key, so nobody can change it
+  const isFixed = sent !== undefined;
 
-  // "Back" shows this page from memory, maybe with the numbers from before a save whose answer was lost
+  // What was sent waits in this tab, because "Back" and a reload would forget it. Whoever then types the same number once
+  // more would count it twice. First what waits is read, then what is over is forgotten
+  useEffect(() => {
+    const kept = JSON.parse(recall(PLACE) ?? '{}');
+    if (!(kept.at > Date.now() - DAY)) return;
+    setSent(kept);
+    setEdits(kept.edits);
+    setRefusal({ code: 'UNKNOWN' });
+  }, []);
+  useEffect(() => {
+    if (sent) remember(PLACE, JSON.stringify(sent));
+    else forget(PLACE);
+  }, [sent]);
+  // "Back" shows this page from memory, with the numbers from before
   useEffect(() => {
     void hasConnection().then((isThere) => isThere && router.refresh());
   }, [router]);
@@ -46,14 +66,17 @@ export function StockForm({ rows }: { rows: Row[] }) {
   });
   const reset = () => {
     setEdits({});
-    setLostKey('');
+    setSent(undefined);
     setRefusal(undefined);
     setWasChecked(false);
   };
+  // Every chocolate that was sent was removed meanwhile. That a number is right by now says nothing: one box sold in
+  // between is enough for that, only the key knows whether the save has arrived
+  if (sent && !isBusy && changed.length === 0) reset();
 
   const discard = () => {
     if (isBusy) return; // too late
-    if (!lostKey) {
+    if (!sent) {
       reset();
       return () => setEdits((now) => ({ ...edits, ...now }));
     }
@@ -66,30 +89,35 @@ export function StockForm({ rows }: { rows: Row[] }) {
       });
     });
   };
-  // Until it is clear, exactly the same is sent again, so nobody can change it
-  const isFixed = isBusy || lostKey !== '';
 
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isBusy || changed.length === 0) return;
     setWasChecked(true);
-    const sent = changed.flatMap(({ wanted, ...row }) => (wanted === null ? [] : [{ ...row, wanted }]));
+    const typed = changed.flatMap(({ wanted, ...row }) => (wanted === null ? [] : [{ ...row, wanted }]));
     const wrong = changed.find(({ wanted }) => wanted === null);
     if (wrong) return (event.currentTarget.elements.namedItem(wrong.id) as HTMLElement).focus();
 
+    const here = location.pathname;
+    const now = sent ?? { key: newKey(), at: Date.now(), edits };
+    setSent(now);
     start(async () => {
-      const key = lostKey || newKey();
-      const answer = await answerOf(saveStock({ key, rows: sent }));
+      const answer = await answerOf(saveStock({ key: now.key, rows: typed }));
       if (!answer.ok) {
-        const { error } = answer;
+        // After "Back" nobody reads the answer. So it counts as lost, and what was sent waits there
+        const isAway = location.pathname !== here;
+        if (isAway) toast(t('save.open', { name: t('nav.stock') }));
+        const error: Failure = isAway ? { code: 'UNKNOWN' } : answer.error;
         return start(() => {
           setRefusal(error);
-          if (error.code === 'UNKNOWN') setLostKey(key);
+          // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
+          if (error.code !== 'UNKNOWN') setSent(error.code === 'NOT_ALLOWED' ? sent : undefined);
         });
       }
       const { data } = answer;
-      const other = data.filter(({ id, stock }) => sent.some((row) => row.id === id && row.wanted !== stock));
-      const isGone = ({ id }: Row) => sent.some((row) => row.id === id) && !data.some((row) => row.id === id);
+      forget(PLACE); // after "Back" the page cannot do that itself
+      const other = data.filter(({ id, stock }) => typed.some((row) => row.id === id && row.wanted !== stock));
+      const isGone = ({ id }: Row) => typed.some((row) => row.id === id) && !data.some((row) => row.id === id);
       const gone = rows.filter(isGone).map(({ name }) => name);
       if (gone.length > 0) toast(t('stock.removed', { names: listWords(gone, locale) }));
       else toast(other.length > 0 ? t('stock.look') : t('save.saved'));
@@ -167,7 +195,7 @@ export function StockForm({ rows }: { rows: Row[] }) {
       <SaveBar
         count={changed.length}
         onDiscard={discard}
-        backSays={isBusy || lostKey ? undefined : t('stock.lost')}
+        backSays={isFixed ? undefined : t('stock.lost')}
         isBusy={isBusy}
         refusal={refusal}
       />
