@@ -71,7 +71,7 @@ Also: `maxOrders: 0` is always full · too soon **and** full says `TOO_SOON` · 
 | 6 | `usedByCustomer >= perCustomerLimit` | `CODE_USED` | |
 | 7 | subtotal below `minSubtotalFils` | `CODE_MIN_SUBTOTAL` | `minFils`, `missingFils` |
 
-`CodeFacts` = the fields of `DiscountCode` named here. `used` and `usedByCustomer` are counted from the orders that are not cancelled (P3A-01). "Ends on 31 December" is stored as the last millisecond of that Dubai day. `cleanCode(text)`: Latin digits, no spaces, upper case.
+`CodeFacts` = the fields of `DiscountCode` named here. `used` and `usedByCustomer` are counted from the orders that are not cancelled (P3A-01). "Ends on 31 December" is stored as the last millisecond of that Dubai day. `cleanCode(text)`: Latin digits, no spaces, no invisible characters (a code copied from an Arabic message brings direction marks along), upper case.
 
 **`nextStatus(status)`**: NEW → PREPARING → OUT_FOR_DELIVERY → DELIVERED → `null`. AWAITING_PAYMENT and CANCELLED → `null`.
 
@@ -92,7 +92,7 @@ Also: `maxOrders: 0` is always full · too soon **and** full says `TOO_SOON` · 
 
 **Payment in the two rows "see below"**, after `becomesCash` was applied: a cash order that goes to DELIVERED is `PAID`, every other cash order is `UNPAID`, a card order that is paid stays as it is (`null`).
 
-A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash paid, card paid, card refunded), late and not late, so that no case is forgotten.
+A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash paid, card paid, card unpaid, card refunded), late and not late, so that no case is forgotten.
 
 **Commit:** `P2A-03 codes and statuses (BR-15, FR-DSC-03)`
 

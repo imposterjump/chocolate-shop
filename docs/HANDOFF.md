@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P2A-02.*
+*Last update: 2026-12-29, after P2A-03.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Done: the calculation of an order and the times with the rule of 24 hours (P2A-01, 02). Nothing of it can be seen yet |
+| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Done: all rules without a screen, that is the calculation, the 24 hours, codes and statuses (2A) |
 
 **To look at:** `npm run dev`, then
 
@@ -41,7 +41,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**[P2A-03](phases/2-the-range.md#p2a-03--rules-codes-and-statuses)**, then the rest of Phase 2 in order: 2A the rules of money, time and codes, 2B the complete shop, 2C the admin for items, photos and stock.
+**[P2B-01](phases/2-the-range.md#p2b-01--query-of-the-shop)**, then the rest of Phase 2 in order: 2B the complete shop, 2C the admin for items, photos and stock.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
