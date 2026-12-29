@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: Phase 2 is being built.** The look is approved (2026-12-28) and built (Phase 1, 2026-12-29), only the check on real phones is open. Phase 0 is finished except for what needs Docker, the client installs that later. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phase 2 is finished and waits at gate 2 for the client's yes.** The look (Phase 1) and the range with its admin (Phase 2) are built, only the check on real phones is open. Phase 0 is finished except for what needs Docker, the client installs that later. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 

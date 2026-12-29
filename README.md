@@ -2,7 +2,7 @@
 
 An online shop for luxury chocolate in the United Arab Emirates. Six items, each a box of 15 pieces, delivered or picked up at the branch. Arabic and English, light and dark, made for phones first. The name is a placeholder.
 
-**Under construction.** The look stands, ordering does not exist yet: [where we are and what is next](docs/HANDOFF.md).
+**Under construction.** The look, the chocolates and their admin stand, ordering does not exist yet: [where we are and what is next](docs/HANDOFF.md).
 
 One Next.js app holds the shop and the admin area, with PostgreSQL, in Docker.
 

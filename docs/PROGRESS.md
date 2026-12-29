@@ -15,14 +15,14 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent builds it since then |
 | 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
 | 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
-| 2 The range | **Begun on 2026-12-29.** Done: 2A, the rules for totals, times, codes and statuses, and P2B-01. Open: the rest of the shop (2B), the admin (2C), the loops, the review | Open. It is the next gate that waits for the client |
+| 2 The range | **Finished on 2026-12-29**, tag `phase-2`. The rules (2A), the shop up to the cart (2B), the admin for chocolates, photos and stock (2C), four loops, the review of the whole phase | **Waits for the client's yes** |
 | 3 Ordering | Not started | |
 | 4 People and messages | Not started | |
 | 5 Figures and team | Not started | |
 | 6 Hardening | Not started | |
 | 7 Go-live | Not started. Waits for things from the client | |
 
-The tested configuration ("the starter") was moved into the project root by P0-03. Of the shop the home page and the page of a chocolate exist, both grow in Phase 2.
+The tested configuration ("the starter") was moved into the project root by P0-03. Of the shop everything exists up to the cart, of the admin sign-in, chocolates and stock.
 
 ---
 
@@ -40,7 +40,8 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
-| 2026-12-29 | **P2-01** `design/UX-LOOPS.md`, `components/admin/{save-bar,leave-guard,sidebar}.tsx`, `components/admin/{items,stock}`, `item.css` | **Four loops for everything of Phase 2.** In the editor "Back" and "Discard" lose nothing any more, on the stock page one is told, the page of a chocolate shows that it can be a gift, and the stock page says what a number was. Score by an agent that built nothing: shop 34 of 40 (34, then 35 before), admin 34 (29, then 33), target 34; what the third look found was corrected and not scored again. Every save of the editor carries a key now, because without an answer a chocolate or its stock could count twice. 366 unit, 101 database and 684 browser tests green on the finished build, 39 browser and three database tests skipped. A first run had 14 red ones: 12 browsers at once were too many for this PC, with 6 none was red. Layout: 816 views, nothing found, lowest contrast 6.04. On the moving ground: 208 views at 10 moments, lowest 4.54. Each correction was taken out once on purpose, and tests turned red. Reviewer: 2 rounds, 5 must, 5 should, 6 notes. All solved, the last two must by the key, which came after round 2 and was not read by a reviewer |
+| 2026-12-29 | **P2-02** the reviewer on the whole phase, every automated test on a finished build, the handoff rewritten | The code is that of P2-01, where every test was run on the finished build. The reviewer tried to get into the admin as a customer, as staff on the pages of the owner and as somebody who was removed while signed in, and found no way. All rows of the tables "Edge cases" and "Security" of the phase were gone through. By hand only: a shop without any chocolate, and owner and staff in the same browser. Half of it open until P3A-02: a time that is chosen at midnight. Reviewer: whole phase, 2 rounds, 4 must, 4 should, 5 notes. All four must were about a save without an answer: a chocolate twice, stock counted twice, a change lost while the page said "Saved". Solved by one key for every save (`services/once.ts`). **That came after the second round, so no reviewer has read it yet** |
+| 2026-12-29 | **P2-01** `design/UX-LOOPS.md`, `components/admin/{save-bar,leave-guard,sidebar}.tsx`, `components/admin/{items,stock}`, `item.css` | **Four loops for everything of Phase 2.** In the editor "Back" and "Discard" lose nothing any more, on the stock page one is told, the page of a chocolate shows that it can be a gift, and the stock page says what a number was. Score by an agent that built nothing: shop 34 of 40 (34, then 35 before), admin 34 (29, then 33), target 34; what the third look found was corrected and not scored again. Every save of the editor carries a key now, because without an answer a chocolate or its stock could count twice. 366 unit, 101 database and 684 browser tests green on the finished build, 39 browser and three database tests skipped. A first run had 14 red ones: 12 browsers at once were too many for this PC, with 6 none was red. Layout: 816 views, nothing found, lowest contrast 6.04. On the moving ground: 208 views at 10 moments, lowest 4.54. The corrections to stock and saving were taken out once on purpose, and their tests turned red. Reviewer: 2 rounds, 5 must, 5 should, 6 notes, all solved. The key came with the review of the whole phase (P2-02) |
 | 2026-12-29 | **Stand-in database** `scripts/stand-in-db.mjs`, only until Docker is there | One client is heard to the end, also to the end of its transaction, before the next one speaks. No new package. Ten clients at once with transactions, errors and broken connections: no wrong answer. How to start it: [HANDOFF, Without Docker](HANDOFF.md#without-docker) |
 | 2026-12-29 | **P2C-06** `admin/(panel)/stock`, `components/admin/stock/form.tsx`, `services/stock.ts`, `rules/stock.ts` | **All stock on one page, for owner and staff:** minus, number, plus, one "Save" for everything. What is sold while somebody types is never lost, what a lost answer has saved is never counted twice. Sold out here is sold out in the shop. 364 unit, 98 database and 636 browser tests green on the finished build, 39 browser tests skipped, and three database tests: several saves at the same moment need the real PostgreSQL. Layout: 288 views, nothing found, lowest contrast 6.55. Reviewer: 2 rounds, 1 must, 1 should, 2 notes, all solved: a save that was repeated after a lost answer could count twice |
 | 2026-12-29 | **P2C-05** `components/admin/items/{photos,file-pick}.tsx`, `use-uploads.ts`, `use-drag.ts`, `app/api/uploads` | **Photos, one at a time:** several are chosen or dropped at once, two travel at the same time, each with its own progress. One can be replaced, moved, made the cover, described or removed with "Undo", the others are not touched. Order by dragging, also with a finger, and by buttons. 364 unit and 92 database tests green, one waits for the real PostgreSQL. 608 browser tests: 607 green, 39 skipped, and one about the boxes of the landing page red once: it read its record one picture too early. Repeated 20 times on the same build it was green, the gap in the test is closed in P2-01. Layout: 72 views, nothing found, lowest contrast 6.87. Reviewer: 2 rounds, 0 must, 7 should, 2 notes, all solved |
@@ -279,6 +280,20 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2026-12-29 · Phase 2 finished
+
+The session before had ended in the middle of the work. Much of the code was written, but neither committed nor in the documents. It was compared with the plan, reviewed, corrected and committed task by task.
+
+**Done:**
+- P2B-03 to P2C-06, P2-01 and P2-02, one commit each. They lie on this PC only, nothing was pushed since Phase 1.
+- A stand-in database of our own, because the one of the package mixed up answers.
+
+**Not done, next:** gate 2. The client looks at it and says yes, then P3A-01. See [HANDOFF](HANDOFF.md).
+
+**The last correction of the editor** (a key for every save) came after the second round of the phase review, and more than two rounds are not done. Its tests turn red without it, but no second pair of eyes has read it. Whoever reviews Phase 3 should begin there: `services/once.ts`, `editor.tsx`.
+
+**Not checked:** real phones, Safari, a real PostgreSQL, Docker, a password email in a real inbox, two people who save at the same moment, screen readers, the Arabic by a native reader. See [Not checked yet](#not-checked-yet).
 
 ### Session: 2026-12-29 · Phase 2 begun
 

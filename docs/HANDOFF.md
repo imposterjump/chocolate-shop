@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P2-01.*
+*Last update: 2026-12-29, at the end of Phase 2.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Everything of the phase is built: all rules without a screen (2A) · all pages of the shop up to the cart (2B). The welcome slab and the cart come with Phase 3 · **the admin for chocolates, photos and stock** (2C). The loops are done, the review of the whole phase is next |
+| **2 The range** | **Finished**, tag `phase-2`, **waits at gate 2 for the client's yes.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The welcome slab and the cart come with Phase 3 · the admin for chocolates, photos and stock (2C) |
 
 **To look at:** `npm run dev`, then
 
@@ -31,7 +31,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
-| How to build each task, step by step | [phases/](phases/), now [2-the-range.md](phases/2-the-range.md) |
+| How to build each task, step by step | [phases/](phases/), next [3-ordering.md](phases/3-ordering.md) |
 | The approved look | [design/preview.html](design/preview.html) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."* · *"there should be a database that supports deploying on a server in case we wanted to switch"* · *"the most important users that will use the app is phone users, so make sure you handle that first and then all the other screens, this web app should work with all kind of devices and screens"*
@@ -42,9 +42,14 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**[P2-02](phases/2-the-range.md#p2-02--phase-review-gate-2-hand-over)**: the review of the whole phase, then gate 2. There one stops and waits for the client. What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
+**Gate 2. Stop here until the client has said yes.** What they can try, on their phone if possible:
 
-**Without Docker** Phase 2 can be built to its end. Two things stay open until it is there: seeing the password email of P2C-01, because the mail catcher runs in Docker, and the proof that two people can save at the same moment (P2C-04, P2C-06), because the stand-in works off one question after the other. Write the tests all the same.
+1. As a customer: look around, find a gift for tomorrow, type a name.
+2. As the owner: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
+
+How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--real-phones). **After the yes:** ask the open questions 1 to 4 below, tell the client the steps of Phase 3, then begin with [P3A-01](phases/3-ordering.md).
+
+**Without Docker** Phase 2 was built to its end. Two things stay open until it is there: seeing the password email of P2C-01, because the mail catcher runs in Docker, and the proof that two people can save at the same moment (P2C-04, P2C-06), because the stand-in works off one question after the other. The three tests for it are written and wait.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -108,7 +113,7 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## Open questions for the client
 
-None of them stops Phase 2. The first two were asked on 2026-12-28. **Ask again when Phase 3 begins,** together with 3 to 5. No answer: build what stands in REQUIREMENTS.
+None of them stopped Phase 2. The first two were asked on 2026-12-28. **Ask again when Phase 3 begins,** together with 3 to 5. No answer: build what stands in REQUIREMENTS.
 
 | # | Question | Our suggestion | Needed before |
 |--:|---|---|---|
