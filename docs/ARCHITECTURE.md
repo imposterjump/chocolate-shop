@@ -957,7 +957,7 @@ Traps:
 |---|---|---|
 | Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates, CSV |
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
-| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data. What changes the shop for everybody is in `changes.test.ts` and runs alone, after all others |
+| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data. What changes the shop for everybody, or really sells boxes, runs alone and after all others: the files of `ALONE` in `playwright.config.ts` |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |
 | Load | Two scripts of our own | 200 shoppers at once; many orders for little stock |
 
@@ -982,7 +982,7 @@ Tests that must exist before launch, because these mistakes cost money. The numb
 | T15 | A time that begins in 23 hours and 59 minutes: refused with `SLOT_TOO_SOON`, whatever the browser sent. In exactly 24 hours: accepted. The same for a pickup with its own hours | P2A-02, P3A-02 |
 | T16 | A pickup pays no delivery, with one item and with ten. At a branch that is closed or that nobody knows it is refused | P3A-02 |
 
-Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, and, for the way from a chocolate to its order, **WebKit, the engine of Safari on every iPhone** (project `iphone`, since 2026-12-29 with the client's yes). A new PC needs it once: `npx playwright install webkit`. Firefox joins in Phase 6. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
+Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, and, for the way from a chocolate to its order, **WebKit, the engine of Safari on every iPhone** (project `iphone`, since 2026-12-29 with the client's yes). A new PC needs it once: `npx playwright install webkit`. Firefox joins in Phase 6. WebKit on Windows is close to an iPhone but not the same: it shows no AVIF, so no photo and no turn of the boxes, its Tab key passes over links as in Safari, and keyboard, home line and address bar can only be judged on a real one.
 
 **How much to test:** every business rule, every edge case of the phase files, every way money or stock can go wrong. Not: that React renders a text, that a library works, that a constant is a constant.
 

@@ -70,7 +70,12 @@ test('an unknown link and an unknown page lead there', async ({ page }) => {
 test('an order for tomorrow stands on the landing page, and the boxes take turns behind it', async ({
   page,
   baseURL,
+  browserName,
 }) => {
+  test.skip(
+    browserName === 'webkit' && process.platform === 'win32',
+    'WebKit for Windows shows no AVIF, so nothing turns',
+  );
   const { number, token } = await given({
     dueFrom: tomorrow(),
     dueUntil: new Date(Date.now() + day + 3_600_000),

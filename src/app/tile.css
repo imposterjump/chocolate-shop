@@ -14,6 +14,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   place-items: stretch; /* the tiles of a row are equally high, and one that has grown is not wider too */
   gap: 3px;
+  overflow: clip; /* what a tile hides would make the page wider all the same */
   margin: 20px calc(max(3px, var(--side)) - var(--gut)) 0;
 
   @media (width >= 901px) {
@@ -34,7 +35,7 @@
   flex-direction: column;
   justify-content: flex-end;
   aspect-ratio: 5 / 7.2;
-  overflow: clip;
+  clip-path: inset(0); /* with `overflow: clip` Safari does not let the tile become higher */
   padding: 84% clamp(14px, 1.6vw, 24px) clamp(14px, 1.5vw, 22px);
   background-color: var(--tile);
   font-size: min(0.9375rem, 6vw); /* so that very large letters do not cut a price off */

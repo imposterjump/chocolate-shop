@@ -14,7 +14,9 @@ export function askFor(stage: HTMLElement | null, name: string) {
   img.loading = 'eager';
   if (img.hidden) {
     img.hidden = false;
-    img.setAttribute('srcset', img.srcset);
+    const { srcset } = img;
+    img.srcset = ''; // Safari does nothing when it is only given the same again
+    img.srcset = srcset;
   }
   return img;
 }

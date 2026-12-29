@@ -91,7 +91,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 - `npm run check` is green, the reviewer has passed it,
 - nothing is left half done without a line in PROGRESS.
 
-**A phase** is done when all its tasks are, the loops are logged, the reviewer passed the whole phase, the gate was shown and the client said yes, the documents are up to date and the state is tagged. The client let one gate go in advance: after Phase 1 the work goes on without waiting (2026-12-29, [HANDOFF](HANDOFF.md)).
+**A phase** is done when all its tasks are, the loops are logged, the reviewer passed the whole phase, the gate was shown and the client said yes, the documents are up to date and the state is tagged. The client let two gates go in advance: after Phase 1 and after Phase 3 the work goes on without waiting (2026-12-29, [HANDOFF](HANDOFF.md)).
 
 **Report honestly.** What was not checked is written down as not checked.
 
@@ -191,7 +191,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P3B-06 | Find my order, running order on the home stage · 2026-12-29 | FR-ORD-04, FR-HOM-01 | S | 2× |
 | [x] | P3C-01 | Discount codes in the admin · 2026-12-29 | FR-ADC-01, 02 | M | 1× |
 | [x] | P3C-02 | Settings · 2026-12-29 | FR-ASE-01 to 05, 07 | L | 1× |
-| [ ] | P3-01 | The whole way, tested in a browser | NFR-UX-06 | M | 1× |
+| [~] | P3-01 | The whole way, tested in a browser · 2026-12-29. *The 90 seconds by hand wait for a phone* | NFR-UX-06 | M | 1× |
 | [ ] | P3-02 | Loops 1 to 3 | NFR-UX-03, 04 | M | 1× |
 | [ ] | P3-03 | Phase review, security review, gate 3, hand over | NFR-SEC-03 | M | phase |
 

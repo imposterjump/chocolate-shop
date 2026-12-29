@@ -269,7 +269,7 @@ One form, one Save, one transaction. Rules:
 
 ### P3-01 · The whole way, tested in a browser
 
-`tests/e2e/order.test.ts`, on `phone-ar`, `phone-en` and `desktop-en`: guest orders two items with a name and a card for tomorrow, in cash · the same picked up at one of three branches, without a fee · card declined, then paid · Back from the card page and change something · cancel · find the order again. Plus the clock: a guest orders one box in under 90 seconds (`NFR-UX-06`), by hand on a phone, twice, the time is written down.
+`tests/e2e/order.test.ts`, in the projects `alone` (phone, English), `alone-ar`, `alone-desktop` and `alone-iphone`, because boxes are really sold: guest orders two items with a name and a card for tomorrow, in cash · the same picked up at one of three branches, without a fee · card declined, then paid · Back from the card page and change something · cancel · find the order again. Plus the clock: a guest orders one box in under 90 seconds (`NFR-UX-06`), by hand on a phone, twice, the time is written down.
 **Commit:** `P3-01 whole journeys in the browser`
 
 ### P3-02 · Loops 1 to 3
@@ -280,7 +280,7 @@ One form, one Save, one transaction. Rules:
 
 1. Reviewer on the whole phase, up to two rounds.
 2. `/security-review`. Every finding is fixed or explained.
-3. Gate, `git tag phase-3`, `HANDOFF.md`. Stop.
+3. Gate, `git tag phase-3`, `HANDOFF.md`. The client let this gate go in advance (2026-12-29): Phase 4 begins without waiting.
 
 ---
 

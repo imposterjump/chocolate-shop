@@ -43,7 +43,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 3, next is [P3-01](phases/3-ordering.md).** Everything on the server (3A), everything a customer does (3B), the discount codes and the settings (3C) are done. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 3, next is [P3-02](phases/3-ordering.md).** Everything is built, and whole journeys are tested. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. **The client said on 2026-12-29 how it goes on: two rounds of review over Phase 3, commit, then Phase 4 without waiting at gate 3.** The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 
@@ -100,6 +100,7 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 | 2026-12-29 | Gate 2: Phase 2 is approved without a test by hand, and Phase 3 may begin |
 | 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phase 2 |
 | 2026-12-29 | Downloading WebKit for the browser tests. It is installed on this PC |
+| 2026-12-29 | Gate 3 in advance: when Phase 3 is finished, two rounds of review, commit, and Phase 4 may begin without waiting |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 

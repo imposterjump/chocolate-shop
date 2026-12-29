@@ -246,6 +246,7 @@ Start as soon as P1-09 stands. One iPhone and one mid-range Android, with the cl
 | iPhone with VoiceOver: where does it go on after the menu was closed? | |
 | Does a swipe on the box ever trigger the browser's "back"? | |
 | Text size of the phone set to large: does anything break? | |
+| With a clock, twice: does a guest order one box in under 90 seconds (`NFR-UX-06`)? | |
 
 3. Afterwards set `APP_URL` back to `localhost`.
 

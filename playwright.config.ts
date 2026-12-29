@@ -7,7 +7,7 @@ try {
 }
 const address = process.env.APP_URL ?? 'http://localhost:3000';
 
-const ALONE = ['changes.test.ts', 'ordering.test.ts', 'settings.test.ts'];
+const ALONE = ['changes.test.ts', 'order.test.ts', 'ordering.test.ts', 'settings.test.ts'];
 
 // What a phone really shows while the bars of its browser are visible
 const phone = { ...devices['Pixel 7'], channel: 'msedge', viewport: { width: 390, height: 664 } };
@@ -31,7 +31,7 @@ export default defineConfig({
     {
       // The way to an order, in the engine that every browser on an iPhone uses
       name: 'iphone',
-      testMatch: /(item|cart|checkout|paying|order-page)\.test\.ts/,
+      testMatch: /(cart|checkout|find|grid|info|item|languages|order-page|pages|paying)\.test\.ts/,
       use: { ...iphone, locale: 'en-AE' },
     },
     {
@@ -43,10 +43,26 @@ export default defineConfig({
       use: { ...phone, locale: 'en-AE' },
     },
     {
-      name: 'alone-iphone',
+      name: 'alone-ar',
       dependencies: ['alone'],
       testIgnore: [],
-      testMatch: 'ordering.test.ts',
+      testMatch: 'order.test.ts',
+      workers: 1,
+      use: { ...phone, locale: 'ar-AE' },
+    },
+    {
+      name: 'alone-desktop',
+      dependencies: ['alone-ar'],
+      testIgnore: [],
+      testMatch: 'order.test.ts',
+      workers: 1,
+      use: { ...devices['Desktop Edge'], channel: 'msedge', locale: 'en-AE' },
+    },
+    {
+      name: 'alone-iphone',
+      dependencies: ['alone-desktop'],
+      testIgnore: [],
+      testMatch: ['order.test.ts', 'ordering.test.ts'],
       workers: 1,
       use: { ...iphone, locale: 'en-AE' },
     },
