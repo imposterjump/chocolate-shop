@@ -75,6 +75,17 @@
       font-weight: 500;
       white-space: nowrap;
     }
+
+    /* On a phone the reason of a refusal stands above the buttons */
+    @media (width < 901px) {
+      > p:has([role="alert"]) {
+        flex-basis: 100%;
+
+        ~ .btn {
+          flex: 1;
+        }
+      }
+    }
   }
 
   .btn {

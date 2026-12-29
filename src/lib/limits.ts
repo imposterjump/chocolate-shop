@@ -14,6 +14,10 @@ export const STAGE_PLACES = 4; // boxes that take turns on the landing page, BR-
 export const NEW_DAYS = 14; // BR-20
 export const MOST_ORDERED_DAYS = 30; // BR-21
 
+export const PRICE_MAX = 1_000_000; // fils, 10,000 AED
+export const STOCK_MAX = 9999;
+export const PHOTOS_MAX = 30; // of one item
+
 export const UPLOAD_MAX_BYTES = 12 * 1024 * 1024;
 export const PAGE_SIZE = 50; // rows of a list in the admin
 

@@ -243,7 +243,7 @@ admin.edit.noPhoto    No photo yet. The shop shows only its background.   لا �
 
 ```ts
 type ItemInput = {
-  id?: string; updatedAt?: Date;                       // both or none
+  saved: { id: string; updatedAt: Date } | null;       // the version that was open. null: a new one
   nameEn; nameAr; descriptionEn; descriptionAr: string;
   slug: string; ground: Ground; hasPlaque: boolean; isVisible: boolean; stagePosition: 1 | 2 | 3 | 4 | null;
   allergens: Allergen[]; shelfLifeWeeks: number | null;
@@ -253,21 +253,23 @@ type ItemInput = {
 };
 ```
 
-1. **One form, one Save.** `ItemInput` stands in `lib/types.ts`. State in one object; "2 unsaved changes" is the number of changed blocks and fields compared with the loaded state.
-2. **`saveItem`** in one transaction: lock the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (**not** `FOR UPDATE`: that and an order at the same moment would wait for each other, [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), last paragraph), compare `updatedAt` (`CHANGED_MEANWHILE`), check the rules below, stock by difference, never by number, photos (attach, detach, `position`, texts), `publishedAt` when it becomes visible for the first time, `updatedAt` always, and **last** `slug` and the places (empty both, then set).
+1. **One form, one Save.** Only what somebody has changed is kept in the browser, everything else is what the server said last. "2 unsaved changes" is the number of fields that differ from it. So a change that is taken back is none, and "Save anyway" replaces only the fields one has touched.
+2. **`saveItem`** in one transaction: first a lock that lets one save pass after the other (`pg_advisory_xact_lock`), so that two new chocolates never get the same address or place; then lock the item and the one whose place it takes, by id, with `FOR NO KEY UPDATE` (**not** `FOR UPDATE`: that and an order at the same moment would wait for each other, [ARCHITECTURE 7.4](../ARCHITECTURE.md#74-placing-an-order), last paragraph), compare `updatedAt` (`CHANGED_MEANWHILE`), check the rules below, stock by difference, never by number, photos (attach, detach, `position`, texts), `publishedAt` when it becomes visible for the first time, `updatedAt` always, and **last** `slug` and the places (empty both, then set).
 3. **Rules on the server**, the browser only shows them earlier:
 
    | Rule | Answer |
    |---|---|
    | Visible needs names, sentences and a price above 0 | `VALIDATION`, `field: 'isVisible'`, the page shows `admin.edit.missing` with the list. The database refuses it too |
-   | Price and old price in steps of 25 fils, at most 10,000 AED | `admin.edit.priceStep` |
+   | Price and old price in steps of 25 fils, at most 10,000 AED (`lib/item.ts`, the same on both sides) | `admin.edit.priceStep` |
    | Old price above the price | `admin.edit.oldLower` |
-   | Stock 0 to 9,999 | |
+   | Stock 0 to 9,999, weeks 1 to 99 | `admin.edit.countBad`, `weeksBad` |
    | Address: from the English name, changeable, unique. Taken: `-2`, `-3` | |
 
 4. **Moving background:** the only place in the admin where the ground moves, four small canvases, `role="radiogroup"`.
 5. **Landing page:** Not there, 1 to 4, each with the name of who has it now. `admin.edit.landingNeedsCut` when the cover has a background.
-6. **Leaving:** `SaveBar` brings `LeaveGuard` along. **Removing:** dialog, then back to the list with "Undo".
+6. **Leaving:** `LeaveGuard`. **Removing:** dialog, then back to the list with "Undo".
+7. **What the server refuses** stands in the bar beside Save (`Refused`), with a way to do something about it: "Look at it" and "Sign in" open in a new tab, because this page is not saved.
+8. **What customers see of it** is tested once for all in `tests/e2e/changes.test.ts`: these tests change the shop for everybody, so they are a project of their own (`alone`) and run after all others.
 
 **Edge cases:** two owners edit the same item · an order arrives between opening and saving (stock by difference) · price typed with Arabic digits or a comma · the price of a visible box is emptied (refused with the reason) · saved without a photo and visible (allowed, with the warning from P2C-03) · Save pressed twice · session ended meanwhile (`NOT_ALLOWED`, nothing typed is lost).
 **Tests** (integration): each rule · swapping places, also with a third item · parallel saves · stock stays right when sold meanwhile · past orders do not change (later, in Phase 3: price change after an order).
@@ -321,9 +323,9 @@ Besides those of each task:
 
 | Situation | Expected | Proof |
 |---|---|---|
-| The owner hides an item while somebody looks at it | Next refresh: `item.gone`, no crash | Browser test |
-| Price changed while the page is open | New price within 30 s, also on the button | Browser test |
-| All times of the next 30 days are full or closed | `item.noDelivery`, no button. With pickup: its earliest time and the button | Unit, by hand |
+| The owner hides an item while somebody looks at it | Next refresh: `item.gone`, no crash | `tests/e2e/changes.test.ts` |
+| Price changed while the page is open | New price within 30 s, also on the button | `tests/e2e/changes.test.ts` |
+| All times of the next 30 days are full or closed | `item.noDelivery`, no button. With pickup: its earliest time and the button | Unit, `tests/e2e/changes.test.ts` |
 | Opened at 23:59:50, chosen at 00:00:10 Dubai time | Times are calculated again by the server | Unit, P3A-02 |
 | Shop without any item, first day | Home shows `home.empty`, admin shows `admin.items.empty` | By hand with an empty database |
 | Owner and staff signed in on the same browser | The newer sign-in counts | By hand |

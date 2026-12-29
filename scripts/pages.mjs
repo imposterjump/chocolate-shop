@@ -39,6 +39,7 @@ export const PAGES = [
   { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
   { name: 'items', path: '/admin/items', isTeam: true, first: ['tbody tr:first-child a'] },
+  { name: 'editor', path: '/admin/items', isTeam: true, press: 'tbody a', shows: '.fields' },
   { name: 'admin', path: '/style/admin' },
   {
     name: 'admin-unsaved',

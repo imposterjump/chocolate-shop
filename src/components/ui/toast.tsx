@@ -6,11 +6,14 @@ import { useEffect } from 'react';
 
 const manager = Toast.createToastManager();
 
+/** Takes the message away as soon as it is no longer true. */
+export const clearToast = () => manager.close('only');
+
 /** Says for six seconds what has just happened, with a way back if there is one. A new message replaces the last. */
 export function toast(text: string, undo?: () => void) {
   const actionProps = undo && {
     onClick: () => {
-      manager.close('only'); // first: nobody can press twice, and the focus returns to where it was
+      clearToast(); // first: nobody can press twice, and the focus returns to where it was
       undo();
     },
   };

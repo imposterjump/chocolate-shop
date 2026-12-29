@@ -10,6 +10,7 @@
 @import "./frame.css";
 @import "./admin.css";
 @import "./table.css";
+@import "./editor.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* A phone lying on its side, and the smallest ones */

@@ -262,7 +262,7 @@ startPayment(db, token: string, now: Date): Promise<Result<{ redirectUrl: string
 recordPayment(db, input: { provider: string; ref: string; amountFils: number; result: 'PAID' | 'FAILED'; now: Date }): Promise<{ orderId: string; outcome: 'DONE' | 'KNOWN' | 'REFUND_NEEDED' } | null>   // null: nobody knows this payment
 switchToCash(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
 adjustStock(db, rows: { productId: string; seen: number; wanted: number }[]): Promise<Result<{ productId: string; stock: number; sold: number }[]>>
-saveItem(db, input: ItemInput, now: Date): Promise<Result<{ id: string; slug: string }>>
+saveItem(db, input: ItemInput, now: Date): Promise<Result<{ id: string; stock: number; sold: number }>>
 savePhoto(db, file: Buffer): Promise<Result<PhotoRow>>
 takeOne(db, key: string, max: number, seconds: number, now: Date): Promise<boolean>     // services/limits.ts
 ```
@@ -316,7 +316,7 @@ type PlaceOrderInput = {
 };
 type OrderFacts = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; isLate: boolean };
 type StatusEffects = { stock: 'GIVE_BACK' | 'TAKE' | null; payment: 'PAID' | 'UNPAID' | null; becomesCash: boolean; needsNewTime: boolean; tellByDefault: boolean };
-type PhotoRow = ProductImage;                                              // the row as Prisma returns it. In services/photos.ts, all others in lib/types.ts
+type PhotoRow = ProductImage;                                              // the row as Prisma returns it. In services/photos.ts, ItemInput in services/items.ts, all others in lib/types.ts
 type Translator = ReturnType<typeof createTranslator<Messages>>;           // of next-intl, works in pages and emails. Without <Messages> any key would compile
 ```
 
@@ -513,9 +513,9 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 
 - **No answer came:** never send a difference twice by itself. Read the numbers again and show what is true.
 
-**The item editor** saves the stock the same way. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; "Save anyway" sends that newer time. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
+**The item editor** saves the stock the same way. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; the page then holds the newer version below what was typed, and "Save anyway" sends its time. So only the fields one has touched replace what the other person saved. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
 
-**Locks in the item editor:** the item and the one whose place it takes, both in one statement and sorted by id, before anything else is read. An order takes its items in the same order, so one waits for the other and never both.
+**Locks in the item editor:** one save after the other (`pg_advisory_xact_lock`), so that two new items never take the same address or place. Then the item and the one whose place it takes, both in one statement and sorted by id, before anything else is read. An order takes its items in the same order, so one waits for the other and never both.
 
 **A place on the landing page that is taken:** the item that had it gets the old place of this one, or none. Because the column is unique, both are emptied first.
 
@@ -949,7 +949,7 @@ Traps:
 |---|---|---|
 | Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates, CSV |
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
-| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data |
+| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data. What changes the shop for everybody is in `changes.test.ts` and runs alone, after all others |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |
 | Load | autocannon and a script | 200 shoppers at once; many orders for little stock |
 

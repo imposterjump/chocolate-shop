@@ -20,7 +20,7 @@
   "STATUS_CHANGED": "{name} changed this at {time}. You see the current state now.",
   "CHANGED_MEANWHILE": "This was saved at {time}, while you had it open.",
   "NOT_AVAILABLE": "{name} is no longer available.",
-  "NOT_ALLOWED": "Your account cannot do this.",
+  "NOT_ALLOWED": "You are signed out, or your account cannot do this.",
   "NOT_FOUND": "We cannot find this.",
   "TOO_LATE": "We have already started on your order. Please call us.",
   "LAST_OWNER": "The shop needs at least one owner.",

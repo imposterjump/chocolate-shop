@@ -15,7 +15,7 @@ const FOR_THE_OWNER = [
   '/settings',
 ];
 const FOR_THE_TEAM = ['/stock', '/orders', '/orders/1001', '/orders/prepare'];
-const BUILT = ['/items', '/stock'];
+const BUILT = ['/items', '/items/new', '/stock'];
 
 test.beforeEach(({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 901, 'The same on every device');

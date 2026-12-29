@@ -359,7 +359,9 @@ At the end of the page: "Remove this chocolate". One bar at the lower edge, only
 | A photo fails | `admin.edit.photoBad` or `photoBig`. The others continue |
 | Old price not above the price | `admin.edit.oldLower` |
 | Stock changed meanwhile | Corrected by the difference, as on the stock page |
-| Saved elsewhere meanwhile | `errors.CHANGED_MEANWHILE` with "Look at it" (opens the saved version in a new tab) and "Save anyway" |
+| Saved elsewhere meanwhile | `errors.CHANGED_MEANWHILE` with "Look at it" (opens the saved version in a new tab) and "Save anyway". Fields one has not touched show the newer version, beside the stock stands what the shop has now |
+| Signed out meanwhile, or no answer | The reason in the bar, with "Sign in" in a new tab. Everything typed is still there |
+| The address of a chocolate that was in the shop is changed | `admin.edit.addressHint`: shared links stop working |
 | Place is taken | The two items swap, the list says so |
 | Removing | A dialog: it leaves the shop, stays in old orders and can be restored |
 

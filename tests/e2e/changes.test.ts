@@ -1,0 +1,135 @@
+import { type Browser, expect, type Page, test } from '@playwright/test';
+import type { Prisma } from '../../src/generated/prisma/client';
+import { chocolate, db } from './database';
+import { stateOf } from './team';
+
+// What the owner saves is what customers see. These tests change the shop for everybody, so they run alone, after all others
+
+const SOON = 31_000;
+const made: string[] = [];
+const places = new Map<string, number | null>();
+
+test.beforeAll(async () => {
+  for (const { id, stagePosition } of await db.product.findMany()) places.set(id, stagePosition);
+});
+// At once: the next test counts the chocolates of the shop
+test.afterEach(async () => {
+  await db.product.deleteMany({ where: { id: { in: made.splice(0) } } });
+});
+test.afterAll(async () => {
+  await db.product.updateMany({ data: { stagePosition: null } });
+  for (const [id, stagePosition] of places) await db.product.update({ where: { id }, data: { stagePosition } });
+  await db.$disconnect();
+});
+
+/** The owner at another place, with the editor of this chocolate open. */
+async function editor(browser: Browser, id: string) {
+  const page = await (await browser.newContext({ storageState: stateOf('owner') })).newPage();
+  await page.goto(`/en/admin/items/${id}`);
+  const save = async () => {
+    await page.locator('.bar').getByRole('button', { name: 'Save' }).click();
+    await expect(page.locator('.toast')).toContainText('Saved');
+  };
+  return { page, save, field: (name: string) => page.getByLabel(name, { exact: true }) };
+}
+/** A customer looks at a new chocolate and has chosen two of it. */
+async function customer(page: Page) {
+  const item = await chocolate({ isVisible: true });
+  made.push(item.id);
+  await page.clock.install();
+  await page.goto(`/en/shop/${item.slug}`);
+  await page.getByRole('button', { name: 'One more' }).click();
+  await expect(page.locator('.bar')).toContainText('310');
+  return item;
+}
+
+test('a new price reaches a page that is open, also its button', async ({ page, browser }) => {
+  const { id } = await customer(page);
+  const owner = await editor(browser, id);
+  await owner.field('Price').fill('160.25');
+  await owner.field('Old price').fill('180');
+  await owner.save();
+  await page.clock.fastForward(SOON);
+  await expect(page.locator('.bar')).toContainText('320.50');
+  await expect(page.locator('main')).toContainText('160.25');
+});
+
+test('hidden while somebody looks at it: they are told, and see the others', async ({ page, browser }) => {
+  const { id } = await customer(page);
+  const owner = await editor(browser, id);
+  await owner.field('Visible in the shop').uncheck();
+  await owner.save();
+  await page.clock.fastForward(SOON);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This chocolate is no longer in the shop');
+  await expect(page.locator('.tile')).toHaveCount(6);
+});
+
+test.describe('what the owner sets for the whole shop', () => {
+  const set = (data: Prisma.StoreSettingsUpdateInput) => db.storeSettings.update({ where: { id: 1 }, data });
+  let undo: () => Promise<unknown>;
+  test.beforeAll(async () => {
+    const [{ id: _, ...settings }, windows] = await Promise.all([
+      db.storeSettings.findUniqueOrThrow({ where: { id: 1 } }),
+      db.timeWindow.findMany(),
+    ]);
+    undo = async () => {
+      await set(settings);
+      for (const { id, maxOrders } of windows) await db.timeWindow.update({ where: { id }, data: { maxOrders } });
+    };
+  });
+  test.afterEach(() => undo());
+
+  test('orders paused, only pickup, no time at all: the chocolate says what is possible', async ({ page }) => {
+    const main = page.getByRole('main');
+    const button = page.getByRole('button', { name: /^Add to cart/ });
+    await set({ acceptingOrders: false });
+    await page.goto('/en/shop/the-evening-box');
+    await expect(main).toContainText('We are not taking new orders right now.');
+    await expect(main).not.toContainText('24 hours');
+    await expect(button).toHaveCount(0);
+    // Sold out as well: nothing is offered instead that nobody can order
+    const { id, slug } = await chocolate({ isVisible: true, stock: 0 });
+    made.push(id);
+    await page.goto(`/en/shop/${slug}`);
+    await expect(main).toContainText('We are not taking new orders right now.');
+    await expect(main).not.toContainText('These are ready');
+
+    await page.goto('/en/shop/the-evening-box');
+    await set({ acceptingOrders: true, offersPickup: true });
+    await db.timeWindow.updateMany({ data: { maxOrders: 0 } });
+    await page.reload();
+    await expect(main).toContainText('We cannot deliver at the moment, but you can pick it up at our branch.');
+    await expect(button).toBeVisible();
+
+    await set({ offersPickup: false });
+    await page.reload();
+    await expect(main).toContainText('We cannot offer a delivery time at the moment.');
+    await expect(main.getByRole('link', { name: '+971 4 123 4567' })).toBeVisible();
+    await expect(button).toHaveCount(0);
+  });
+
+  test('free delivery without waiting and without a branch: "About us" leaves out what there is not', async ({
+    page,
+  }) => {
+    await set({ deliveryFeeFils: 0, deliveryHoursAhead: 0, offersPickup: false });
+    await page.goto('/en/about');
+    await expect(page.locator('dt')).toHaveText(['We deliver to', 'Fee', 'Times']);
+    await expect(page.locator('dd').nth(1)).toHaveText('Free');
+    await expect(page.getByRole('link', { name: 'Open the map' })).toHaveCount(0);
+  });
+});
+
+test('a place on the landing page that is taken: the two boxes swap', async ({ page, browser }) => {
+  const rose = await db.product.findUniqueOrThrow({ where: { slug: 'the-rose-box' } });
+  const owner = await editor(browser, rose.id);
+  const boxes = page.getByRole('group', { name: 'Our boxes' }).locator('[aria-pressed]');
+  await owner.page.getByRole('radio', { name: /^Place 1/ }).check();
+  await owner.save();
+  await page.goto('/en');
+  await expect(boxes).toHaveText([/Rose/, /Evening/, /Garden/, /Saffron/]);
+
+  await owner.page.getByRole('radio', { name: /^Place 2/ }).check();
+  await owner.save();
+  await page.reload();
+  await expect(boxes).toHaveText([/Evening/, /Rose/, /Garden/, /Saffron/]);
+});

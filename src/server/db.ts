@@ -12,3 +12,5 @@ if (process.env.NODE_ENV !== 'production') kept.db = db;
 
 /** What services take as first argument: the database, or a transaction that is already running. */
 export type Db = Prisma.TransactionClient;
+/** For a service that begins its own transaction. */
+export type Database = typeof db;

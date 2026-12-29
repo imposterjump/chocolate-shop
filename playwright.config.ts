@@ -15,6 +15,7 @@ export default defineConfig({
   fullyParallel: true,
   // Edge is already on this PC, so nothing has to be downloaded. Phase 6 adds Firefox and WebKit.
   use: { baseURL: address, channel: 'msedge', timezoneId: 'Asia/Dubai', trace: 'retain-on-failure' },
+  testIgnore: 'changes.test.ts',
   projects: [
     { name: 'team', testMatch: 'team.setup.ts' },
     { name: 'phone-en', dependencies: ['team'], use: { ...phone, locale: 'en-AE' } },
@@ -23,6 +24,14 @@ export default defineConfig({
       name: 'desktop-en',
       dependencies: ['team'],
       use: { ...devices['Desktop Edge'], channel: 'msedge', locale: 'en-AE' },
+    },
+    {
+      name: 'alone',
+      dependencies: ['phone-en', 'phone-ar', 'desktop-en'],
+      testIgnore: [],
+      testMatch: 'changes.test.ts',
+      workers: 1,
+      use: { ...phone, locale: 'en-AE' },
     },
   ],
   webServer: {
