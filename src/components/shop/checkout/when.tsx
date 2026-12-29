@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { OptionRow, Options } from '@/components/ui/option-row';
 import { addDays, dubaiDay, dubaiMinute, showClock, showShortDay, showWeekday } from '@/lib/dates';
@@ -16,10 +16,17 @@ const load = () =>
     () => undefined,
   );
 
-type Props = Part & { times: Times; time: ReturnType<typeof timeOf>; hours: number; now: Date };
+type Props = Part & {
+  times: Times;
+  time: ReturnType<typeof timeOf>;
+  hours: number;
+  now: Date;
+  /** Why the time that stood here is not possible any more */
+  news?: ReactNode;
+};
 
 /** "When should it arrive?" The earliest time is chosen already, days and times come only for whoever wants another one. */
-export function When({ draft, change, times, time, hours, now }: Props) {
+export function When({ draft, change, times, time, hours, now, news }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const [Calendar, setCalendar] = useState<Awaited<ReturnType<typeof load>>>();
@@ -36,7 +43,7 @@ export function When({ draft, change, times, time, hours, now }: Props) {
 
   const { when } = time;
   const isPicking = draft.when !== null;
-  const isWrong = time.isGone;
+  const isWrong = news || time.isGone;
   const ahead = t(draft.isPickup ? 'common.when.aheadPickup' : 'common.when.ahead', { hours }); // nothing for 0 hours
   const today = dubaiDay(now);
   const nameOf = (day: string) => {
@@ -59,7 +66,7 @@ export function When({ draft, change, times, time, hours, now }: Props) {
         hint={
           (isWrong || ahead) && (
             <>
-              {isWrong && <Wrong>{t('errors.SLOT_UNAVAILABLE')}</Wrong>}
+              {isWrong && <Wrong>{news || t('errors.SLOT_UNAVAILABLE')}</Wrong>}
               {ahead}
             </>
           )

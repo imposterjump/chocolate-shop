@@ -17,8 +17,9 @@ export function Price({ fils, was }: Props) {
         dir="ltr"
         className="inline-flex items-baseline gap-[.24em] whitespace-nowrap tabular-nums"
       >
+        {fils < 0 && '−'}
         <Icon name="dirham" className="h-[.7em] w-[.8em]" />
-        {showMoney(fils)}
+        {showMoney(Math.abs(fils))}
       </span>
       {was != null && (
         <s aria-hidden="true" className="ms-[.55em] whitespace-nowrap tabular-nums decoration-1 opacity-[.84]">

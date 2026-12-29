@@ -1,9 +1,11 @@
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { OptionRow, Options } from '@/components/ui/option-row';
 import type { Part } from './part';
+import { Wrong } from './wrong';
 
 /** "Payment". Without a real gateway the shop takes only cash, then it is a sentence and no question. */
-export function How({ draft, change, hasCard }: Part & { hasCard: boolean }) {
+export function How({ draft, change, hasCard, news }: Part & { hasCard: boolean; news?: ReactNode }) {
   const t = useTranslations('checkout.how');
   const cash = {
     label: t(draft.isPickup ? 'cashPickup' : 'cash'),
@@ -11,7 +13,7 @@ export function How({ draft, change, hasCard }: Part & { hasCard: boolean }) {
   };
   return (
     <section>
-      <Options question={<h2 className="display">{t('title')}</h2>}>
+      <Options question={<h2 className="display">{t('title')}</h2>} hint={news && <Wrong>{news}</Wrong>}>
         {hasCard ? (
           <>
             <OptionRow

@@ -1,25 +1,26 @@
-'use client';
-
 import { useTranslations } from 'next-intl';
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/link-button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Price } from '@/components/ui/price';
 import { Thumb } from '@/components/ui/thumb';
 import type { Emirate } from '@/generated/prisma/enums';
 import { Link, useRouter } from '@/i18n/navigation';
 import { type Draft, keepDraft, readDraft, shownOf } from '@/lib/checkout';
-import { missingIn } from '@/lib/order-schema';
+import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { timeOf } from '@/lib/times';
-import type { Times } from '@/lib/types';
+import type { Quote, Times } from '@/lib/types';
 import { Total } from '../cart/total';
-import { useCart } from '../cart/use-cart';
+import { readCart } from '../cart/use-cart';
 import { useLines } from '../cart/use-lines';
 import { How } from './how';
-import { LookLine } from './look';
+import { lead } from './lead';
+import { Packed, packed } from './look';
 import type { Branch, Part } from './part';
-import { Sums } from './sums';
+import { Said } from './said';
+import { type BadCode, Sums } from './sums';
+import { type Refused, useOrder } from './use-order';
 import { Way } from './way';
 import { When } from './when';
 import { Address, Branches } from './where';
@@ -27,7 +28,7 @@ import { Who } from './who';
 import { Wrong } from './wrong';
 
 /** What the shop offers at this moment. */
-type Shop = {
+export type Shop = {
   now: Date;
   delivery: Times;
   /** Null: the shop only delivers */
@@ -38,19 +39,13 @@ type Shop = {
   hasCard: boolean;
 };
 
-/** Cart and answers are known to the browser alone. Until it has read them there are only shapes. */
-export function Checkout(shop: Shop) {
-  const t = useTranslations('common');
-  if (useCart()) return <Form {...shop} />;
-  return (
-    <div role="status">
-      <span className="sr-only">{t('loading')}</span>
-      <Skeleton className="h-[60svh] w-full" />
-    </div>
-  );
-}
+type Props = Shop & {
+  /** Another tab has ordered from this cart meanwhile */
+  onReopen: () => void;
+};
 
-function Form({ now, delivery, pickup, hours, emirates, branches, hasCard }: Shop) {
+/** The questions, the order beside them, and what the shop answers to "Place order" (FR-CHK-01 to 16). */
+export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard, onReopen }: Props) {
   const t = useTranslations();
   const router = useRouter();
   // The emirate that stands there from the beginning is an answer too, when the shop stops delivering there
@@ -65,15 +60,34 @@ function Form({ now, delivery, pickup, hours, emirates, branches, hasCard }: Sho
   useEffect(() => keepDraft({ ...answers, isPickup }), [answers, isPickup]); // the cart asks the same way
   const times = (isPickup && pickup) || delivery;
   const time = timeOf(times, draft.when);
-  const { isEmpty, rows, quote, state } = useLines({ isPickup });
+  const cart = useLines({ isPickup, code: draft.code });
+  const { isEmpty, quote, state } = cart;
   useEffect(() => {
     if (isEmpty) router.replace('/cart');
   }, [isEmpty, router]);
+  const form = useRef<HTMLFormElement>(null);
+  const { isBusy, isUnsure, refused, setRefused, send } = useOrder(cart, () => land());
+
+  // A code that does not work is told once and forgotten, otherwise every new total would try it again
+  const [badCode, setBadCode] = useState<BadCode>();
+  const dropCode = (why: Refused) => {
+    setBadCode({ code: draft.code, why });
+    setAnswers((before) => ({ ...before, code: '' }));
+  };
+  const hear = useEffectEvent(({ code }: Quote) => {
+    if (code?.failure && draft.code) dropCode(code.failure);
+  });
+  useEffect(() => {
+    if (quote) hear(quote);
+  }, [quote]);
 
   const missing = missingIn(draft);
   const part: Part = {
     draft,
-    change: (news) => setAnswers((before) => ({ ...before, ...news })),
+    change: (news) => {
+      setAnswers((before) => ({ ...before, ...news }));
+      setRefused(undefined);
+    },
     missing: (field) => {
       const what = told.includes(field) && missing[field];
       if (!what) return null;
@@ -95,25 +109,59 @@ function Form({ now, delivery, pickup, hours, emirates, branches, hasCard }: Sho
   const areaNews =
     emirate && emirate !== draft.emirate && t('errors.AREA_CLOSED', { place: t(`common.emirate.${emirate}`) });
 
-  const lines = rows.flatMap(({ line, known }) => (known ? [{ ...known, quantity: line.quantity }] : []));
-  const list = (tabIndex?: number) => (
-    <ul tabIndex={tabIndex} className="packed">
-      {lines.map((line) => (
-        <LookLine key={line.id} line={line} />
-      ))}
-    </ul>
-  );
+  const lines = packed(cart);
+  const isBlocked = lines.some((line) => line.isBlocked);
+  // Nobody orders for a total that is just changing. What is missing is shown at once all the same
+  const isWaiting = state === 'ASKING' && Object.keys(missing).length === 0;
+  // What the shop has refused is said where it can be changed. Everything else stands above the button
+  const says = refused && <Said {...refused} now={now} />;
+  const isAbout = (...codes: Refused['code'][]) => refused !== undefined && codes.includes(refused.code);
+  const isNoPickup = isPickupGone || (!pickup && isAbout('PICKUP_CLOSED'));
+  const isTime = isAbout('SLOT_FULL', 'SLOT_UNAVAILABLE', 'SLOT_TOO_SOON');
+  const isPayment = isAbout('TOO_MANY_OPEN_ORDERS');
+  const isSaid =
+    isTime ||
+    isPayment ||
+    refused?.code.startsWith('CODE_') ||
+    (isBlocked && isAbout('OUT_OF_STOCK', 'NOT_AVAILABLE')) ||
+    (areaNews && isAbout('AREA_CLOSED')) ||
+    ((branchNews || isNoPickup) && isAbout('PICKUP_CLOSED'));
 
-  const place = (event: FormEvent<HTMLFormElement>) => {
+  /**
+   * Leads to what is wrong. That pickup has ended, or that a time is gone, is told once and never ordered over. After that
+   * the delivery or the time that stands there instead is chosen.
+   */
+  const land = () => {
+    if (isPickupGone) {
+      setRefused({ code: 'PICKUP_CLOSED' });
+      setAnswers((before) => ({ ...before, isPickup }));
+    } else if (time?.isGone) {
+      if (!isTime) setRefused({ code: 'SLOT_UNAVAILABLE' });
+      setAnswers((before) => ({ ...before, when: time.when }));
+    }
+    requestAnimationFrame(() => form.current && lead(form.current));
+  };
+
+  const place = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    setAnswers({ ...answers, isPickup }); // that there is no pickup any more was read
-    setTold(Object.keys(missing) as (keyof Draft)[]);
-    requestAnimationFrame(() => {
-      const first = form.querySelector<HTMLElement>('[aria-invalid="true"], [data-wrong]');
-      first?.focus({ preventScroll: true });
-      first?.scrollIntoView({ block: 'center' });
+    setRefused(undefined);
+    const details = Details.safeParse(detailsOf(draft));
+    if (!details.success || !time || time.isGone || isPickupGone || (isBlocked && !isUnsure())) {
+      setTold(Object.keys(missing) as (keyof Draft)[]);
+      return land();
+    }
+    if (!quote || !draft.payment) return; // without a total its place says why
+    if (readCart().ordered) return onReopen();
+    const answer = await send({
+      details: details.data,
+      lines: lines.map(({ line }) => line),
+      code: draft.code,
+      totalSeenFils: quote.totalFils,
+      when: time.when,
+      timeSeen: { from: time.from, until: time.until },
+      payment: draft.payment,
     });
+    if (answer?.code.startsWith('CODE_')) dropCode(answer);
   };
   /** "Next" on the keyboard of a phone goes to the next field. It must never send a form that is half full. */
   const goOn = (event: KeyboardEvent<HTMLFormElement>) => {
@@ -127,12 +175,12 @@ function Form({ now, delivery, pickup, hours, emirates, branches, hasCard }: Sho
   };
 
   return (
-    <form noValidate onSubmit={place} onKeyDown={goOn} className="checkout">
+    <form ref={form} noValidate onSubmit={place} onKeyDown={goOn} className="checkout">
       <details className="look group">
         <summary>
           <span className="flex gap-1">
-            {lines.slice(0, 3).map(({ id, photo }) => (
-              <Thumb key={id} photo={photo ?? undefined} />
+            {lines.slice(0, 3).map(({ line, known }) => (
+              <Thumb key={line.id} photo={known.photo ?? undefined} />
             ))}
           </span>
           <span>{quote && t('common.items', { count: quote.itemCount })}</span>
@@ -141,21 +189,28 @@ function Form({ now, delivery, pickup, hours, emirates, branches, hasCard }: Sho
             <span className="hidden group-open:inline">{t('checkout.hide')}</span>
           </span>
         </summary>
-        {list()}
+        <Packed cart={cart} onSettle={() => setRefused(undefined)} />
         <TextLink href="/cart">{t('common.do.change')}</TextLink>
       </details>
 
       <div className="asks">
         {pickup && <Way {...part} fee={quote?.feeIfDeliveredFils} />}
-        {isPickupGone && <Wrong>{t('errors.PICKUP_CLOSED')}</Wrong>}
-        <When {...part} times={times} time={time} hours={isPickup ? hours.pickup : hours.delivery} now={now} />
+        {isNoPickup && <Wrong>{t('errors.PICKUP_CLOSED')}</Wrong>}
+        <When
+          {...part}
+          times={times}
+          time={time}
+          hours={isPickup ? hours.pickup : hours.delivery}
+          now={now}
+          news={isTime && says}
+        />
         {isPickup ? (
           <Branches {...part} branches={branches} news={branchNews} />
         ) : (
           <Address {...part} emirates={emirates} news={areaNews} />
         )}
         <Who {...part} />
-        <How {...part} hasCard={hasCard} />
+        {quote?.totalFils !== 0 && <How {...part} hasCard={hasCard} news={isPayment && says} />}
       </div>
 
       <aside aria-label={t('checkout.sum.title')} className="order">
@@ -164,13 +219,37 @@ function Form({ now, delivery, pickup, hours, emirates, branches, hasCard }: Sho
           <TextLink href="/cart">{t('common.do.change')}</TextLink>
         </div>
         {/* It scrolls when it is long, and Safari reaches that with the keys only like this */}
-        <div className="contents max-md:hidden">{list(0)}</div>
+        <div className="contents max-md:hidden">
+          <Packed cart={cart} onSettle={() => setRefused(undefined)} tabIndex={0} />
+        </div>
         <div className="sums">
-          <Sums quote={quote} isPickup={isPickup} />
+          <Sums
+            quote={quote}
+            isPickup={isPickup}
+            code={draft.code}
+            isAsking={state === 'ASKING'}
+            bad={badCode}
+            now={now}
+            onCode={(code) => {
+              if (code === '') setBadCode(undefined);
+              part.change({ code });
+            }}
+          />
         </div>
         <Bar>
+          {says && !isSaid && (
+            <p role="alert" className="basis-full font-medium text-danger">
+              {says}
+            </p>
+          )}
           <Total quote={quote} state={state} label={t('checkout.sum.total')} />
-          <Button type="submit">{t('checkout.place')}</Button>
+          <Button type="submit" busy={isBusy || isWaiting}>
+            <span>
+              {quote && isAbout('PRICE_CHANGED')
+                ? t.rich('checkout.placeFor', { price: () => <Price fils={quote.totalFils} /> })
+                : t('checkout.place')}
+            </span>
+          </Button>
         </Bar>
         <p className="note">
           {quote && quote.vatRateBps > 0 && `${t('checkout.sum.vat')} `}

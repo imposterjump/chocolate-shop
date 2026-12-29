@@ -21,7 +21,7 @@ const isOpen = (line: CartLine, problem: Problem) =>
       (!problem.extraId || line.extras.some(({ extraId }) => extraId === problem.extraId));
 
 /** The rows of the cart with all that is known about them, and what can be done with each. For cart and checkout. */
-export function useLines(question: { isPickup: boolean }) {
+export function useLines(question: { isPickup: boolean; code?: string }) {
   const cart = useCart();
   const lines = cart?.lines ?? NONE;
   const answer = useQuote({ lines, ...question });

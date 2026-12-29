@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Checkout } from '@/components/shop/checkout/form';
+import { Checkout } from '@/components/shop/checkout/checkout';
 import { Footer } from '@/components/shop/footer';
 import { Header } from '@/components/shop/header';
 import { clientTexts } from '@/i18n/client-texts';

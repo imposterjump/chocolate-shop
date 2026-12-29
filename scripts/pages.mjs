@@ -50,6 +50,7 @@ export const PAGES = [
     press: ['.option:has([name=way]) >> nth=1', '[type=submit]'],
     shows: '[data-wrong]',
   },
+  { name: 'checkout-code', ...CHECKOUT, press: '.sums .text-link', shows: '.sums .input' },
   { name: 'calendar', ...CHECKOUT, press: ['.option:has([name=when]) >> nth=1', 'button.cell'], shows: '.calendar' },
   { name: 'about', path: '/about' },
   { name: 'refunds', path: '/refunds' },

@@ -2,8 +2,9 @@ import { latinDigits } from './digits';
 
 // Money is whole fils everywhere, 1 AED = 100 fils. Only this file and the Price component turn it into dirhams.
 
-/** 16500 is "165", 21275 is "212.75". */
+/** 16500 is "165", 21275 is "212.75", what is taken off has a minus. */
 export function showMoney(fils: number): string {
+  if (fils < 0) return `−${showMoney(-fils)}`;
   const dirhams = Math.trunc(fils / 100).toLocaleString('en-US');
   const rest = fils % 100;
   return rest === 0 ? dirhams : `${dirhams}.${String(rest).padStart(2, '0')}`;

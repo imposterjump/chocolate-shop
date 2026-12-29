@@ -20,7 +20,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | `localhost:3000/en`, `/ar` | The stage with the four boxes that take turns, below it all six chocolates and what delivery costs |
 | `/en/shop/the-evening-box` | One chocolate: photos, price, the earliest time, "Make it a gift" with the name in chocolate, "Add to cart" |
-| `/en/cart`, `/en/checkout` | The cart and the questions of the checkout. "Place order" only checks the form until P3B-03 |
+| `/en/cart`, `/en/checkout` | The cart and the checkout. An order can be placed, its page comes with P3B-05 and the card page with P3B-04 |
 | `/en/about`, `/en/refunds`, `/en/privacy`, `/en/terms` | About us, from the settings, and the legal pages, still drafts |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |
@@ -43,7 +43,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Phase 3, next is [P3B-03](phases/3-ordering.md).** Everything on the server (3A), the cart and the questions of the checkout are done. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 3, next is [P3B-04](phases/3-ordering.md).** Everything on the server (3A), the cart and the checkout are done: an order can be placed, but its page (P3B-05) and the card page (P3B-04) are missing. P3A-03 (many at the same moment) is written, but **proven only once Docker is there: run `many.test.ts` 20 times in a row, and the one test in `payments.test.ts` that waits for it, then the second round of the reviewer.** `npm run test:load` has to be repeated then too. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 

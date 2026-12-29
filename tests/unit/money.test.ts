@@ -10,6 +10,7 @@ test.each([
   [100000000, '1,000,000'],
   [25, '0.25'],
   [0, '0'],
+  [-2025, '−20.25'],
 ])('%i fils are shown as %s', (fils, text) => {
   expect(showMoney(fils)).toBe(text);
 });

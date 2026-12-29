@@ -55,6 +55,9 @@ const Gift = z.object({
   }),
 });
 
+/** The secret in the link of an order. Whoever has it has ordered. */
+export const Token = z.object({ token: z.string().regex(/^[\w-]{1,100}$/) });
+
 /** Where it goes and who it is for. The form shows what is missing, the action lets nothing else through. */
 export const Details = z.union([Pickup, Delivery, Gift]);
 

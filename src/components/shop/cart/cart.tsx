@@ -32,8 +32,8 @@ const focusOn = (id: string, inside?: 'button') =>
 export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   const t = useTranslations();
   const router = useRouter();
-  const [isPickup] = useState(() => readDraft().isPickup); // chosen at the checkout, before coming back
-  const { isRead, last, isEmpty, rows, quote, state, set, leaveOut, remove, bringBack } = useLines({ isPickup });
+  const [{ isPickup, code }] = useState(readDraft); // chosen at the checkout, before coming back
+  const { isRead, last, isEmpty, rows, quote, state, set, leaveOut, remove, bringBack } = useLines({ isPickup, code });
   const [isTold, setIsTold] = useState(false);
   const blocked = rows.find((row) => row.isBlocked);
   if (isTold && !blocked) setIsTold(false);

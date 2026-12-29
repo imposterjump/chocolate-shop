@@ -14,12 +14,13 @@ import { loadCode, quoteCart } from './quote';
 import { takeStock } from './stock';
 
 type Context = { customerId?: string; now: Date }; // the customer only when signed in
-type Placed = { orderId: string; number: number; token: string };
+/** isOld: it was there already, so it is not known whether it is what was asked for this time */
+type Placed = { orderId: string; number: number; token: string; isOld: boolean };
 
 /** The order that was placed with this key. The same key never makes a second one. */
 export async function findByKey(db: Db, key: string): Promise<Placed | null> {
   const order = await db.order.findUnique({ where: { idempotencyKey: key } });
-  return order && { orderId: order.id, number: order.number, token: order.token };
+  return order && { orderId: order.id, number: order.number, token: order.token, isOld: true };
 }
 
 /**
@@ -191,7 +192,7 @@ async function writeOrder(tx: Db, input: PlaceOrderInput, quote: Quote, { now, .
       events: { create: { type: 'STATUS', by: 'CUSTOMER', toStatus: status, createdAt: now } },
     },
   });
-  return { orderId: id, number, token };
+  return { orderId: id, number, token, isOld: false };
 }
 
 const itemOf = ({

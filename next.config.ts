@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   partialPrefetching: false,
   poweredByHeader: false,
+  logging: { serverFunctions: false }, // it would write the secrets of orders into the log of `npm run dev`
   devIndicators: false, // The badge lies on our phone menu. Errors still open their window
   experimental: { agentUpgrade: false },
   turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },

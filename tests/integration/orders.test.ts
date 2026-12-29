@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, expect, test } from 'vitest';
+import { ok } from '@/lib/result';
 import type { CartLine, PlaceOrderInput } from '@/lib/types';
 import { db } from '@/server/db';
 import { placeOrder } from '@/server/services/orders';
@@ -356,7 +357,9 @@ test('the same key gives the same order, also when nothing is possible any more'
   const input = await orderInput([line(await givenItem(100, { stock: 1 }))]);
   const first = await placeOrder(db, input, { now: NOW });
   await db.storeSettings.update({ where: { id: 1 }, data: { acceptingOrders: false } });
-  expect(await placeOrder(db, input, { now: NOW })).toEqual(first);
+  if (!first.ok) throw new Error('refused');
+  expect(first.data.isOld).toBe(false);
+  expect(await placeOrder(db, input, { now: NOW })).toEqual(ok({ ...first.data, isOld: true }));
   expect(await db.order.count()).toBe(1);
 });
 
@@ -407,7 +410,7 @@ test('T11: the same order arrives twice, also for the last box: one order, and b
   for (const stock of [1, 10]) {
     const box = await givenItem(100, { stock });
     const input = await orderInput([line(box)]);
-    let first: unknown;
+    let first: Awaited<ReturnType<typeof placeOrder>> | undefined;
     const second = await placeOrder(
       late(async () => {
         first = await placeOrder(db, input, { now: NOW });
@@ -415,8 +418,8 @@ test('T11: the same order arrives twice, also for the last box: one order, and b
       input,
       { now: NOW },
     );
-    expect(second).toMatchObject({ ok: true });
-    expect(second).toEqual(first);
+    if (!first?.ok) throw new Error('refused');
+    expect(second).toEqual(ok({ ...first.data, isOld: true }));
     expect(await stockOf(box)).toBe(stock - 1);
   }
 });

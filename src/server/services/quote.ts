@@ -79,7 +79,8 @@ export async function quoteCart(
     code: code && { code: code.code, failure: code.failure },
     paused: !settings.acceptingOrders,
     vatRateBps,
-    feeIfDeliveredFils: delivered.deliveryFeeFils,
+    // Nothing that can be bought: no delivery, but it is not free either
+    feeIfDeliveredFils: delivered.itemCount > 0 ? delivered.deliveryFeeFils : settings.deliveryFeeFils,
   };
 }
 

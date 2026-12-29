@@ -1,8 +1,8 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import type { Prisma } from '../../src/generated/prisma/client';
 import { chocolate, db } from './database';
 import { choose, kept } from './kept-cart';
 import { stateOf } from './team';
+import { rememberShop, set } from './whole-shop';
 
 // What the owner saves is what customers see. These tests change the shop for everybody, so they run alone, after all others
 
@@ -116,19 +116,9 @@ test('set to 0 on the stock page: whoever looks at it is told, and sees what is 
 });
 
 test.describe('what the owner sets for the whole shop', () => {
-  const set = (data: Prisma.StoreSettingsUpdateInput) => db.storeSettings.update({ where: { id: 1 }, data });
   let undo: () => Promise<unknown>;
   test.beforeAll(async () => {
-    const [{ id: _, ...settings }, windows, branches] = await Promise.all([
-      db.storeSettings.findUniqueOrThrow({ where: { id: 1 } }),
-      db.timeWindow.findMany(),
-      db.branch.findMany(),
-    ]);
-    undo = async () => {
-      await set(settings);
-      for (const { id, isActive } of branches) await db.branch.update({ where: { id }, data: { isActive } });
-      for (const { id, maxOrders } of windows) await db.timeWindow.update({ where: { id }, data: { maxOrders } });
-    };
+    undo = await rememberShop();
   });
   test.afterEach(() => undo());
 
@@ -218,6 +208,8 @@ test.describe('what the owner sets for the whole shop', () => {
     await expect(wrong).toHaveText([/^Pickup at this branch/, 'We do not deliver to Sharjah at the moment.']);
     await choose(page.getByRole('radio', { name: 'Dubai' }));
     await page.getByLabel('Area', { exact: true }).fill('Al Safa');
+    await page.getByRole('button', { name: 'Place order' }).click(); // the first press only leads there
+    await expect(wrong).toBeFocused();
     await page.getByRole('button', { name: 'Place order' }).click(); // what was read is no mistake any more
     await expect(wrong).toHaveCount(0);
     await expect(page.getByLabel('Street, building and flat')).toBeFocused();

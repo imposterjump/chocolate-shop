@@ -251,7 +251,7 @@ effectsOf(order: OrderFacts, to: OrderStatus): StatusEffects                    
 
 // services/ : change things
 quoteCart(db, lines: CartLine[], ctx: { isPickup: boolean; code?: string; customerId?: string; phone?: string; email?: string; now: Date }): Promise<Quote>
-placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string }>>
+placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string; isOld: boolean }>>
 changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; locale?: Locale; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[] }>>
 cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
 editDetails(db, input: { orderId: string; updatedAt: Date; to: Address | { branchId: string }; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
@@ -458,8 +458,9 @@ sequenceDiagram
 ```
 
 1. **Same key, same answer.** If an order with this `idempotencyKey` exists, that is the answer (`findByKey`). The action asks this directly after validating, **before the limits**, so that a retry is never refused as "too many". A double click, a retry or a lost connection can never create two orders. If two requests race, the unique index stops the second (Prisma error `P2002`); catch that error outside the transaction and return the first order.
-   - **The browser** makes the key at the first press and keeps it with the `checkout` texts. **It keeps the key** when no answer came, and after `UNKNOWN` and `RATE_LIMITED`: the order may exist. It sends the same key again, also after a reload. **It throws the key away** after success and after every other refusal. `crypto.randomUUID` is missing on plain `http` addresses other than localhost: use `crypto.getRandomValues`.
-   - **Before `placeOrder` returns any refusal, it looks for the key.** The first of two equal requests may have taken the last box, and the second must not tell the same person that it is sold out.
+   - **The browser** makes the key at the first press and keeps it as `order key`, together with what was sent ([section 15](#15-security)). **It keeps the key** when no answer came, and after `UNKNOWN` and `RATE_LIMITED`: the order may exist. It sends the same key again, also after a reload. **It throws the key away** after success and after every other refusal. `crypto.randomUUID` is missing on plain `http` addresses other than localhost: use `crypto.getRandomValues`.
+   - **Something else goes with the same key**, because the customer has changed it after a lost answer: the first order may be there or not, and nobody but the shop knows. So the key stays the same, which makes one order at most, and the answer says `isOld` when the order was there before. Then the browser does not follow it: it says that an earlier order has arrived, with a link, drops the key, and leaves the cart alone. Ordering this one too is the next press, and their decision.
+   - **Before `placeOrder` returns any refusal, it looks for the key.** The first of two equal requests may have taken the last box, and the second must not tell the same person that it is sold out. The checkout keeps to it as well: after a reload without an answer their own box may look sold out, so a blocked line does not stop the press, and the shop says what is there.
 2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`) or the chosen branch is (`PICKUP_CLOSED`), the time can be chosen (`checkTime`) and still has the hours that the customer has read (`timeSeen`, otherwise `SLOT_UNAVAILABLE`), for a delivery the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash with something to collect).
 3. **Quote again** from the database. A problem that blocks, or an error of the code, is returned. If the total differs from the one the customer saw, return `PRICE_CHANGED` with the new total.
 4. **Transaction**, default isolation, locks always taken in this order, everywhere, to avoid deadlocks: **order, time, items by id, customer, code.**
@@ -470,7 +471,7 @@ sequenceDiagram
    5. Insert the order with `dueFrom`, `dueUntil`, `discountCodeId`, items, extras and the first `OrderEvent`.
 5. **Cash:** status `NEW`. **Card:** status `AWAITING_PAYMENT`, `paymentExpiresAt = now + 30 minutes`. Stock is already taken.
 6. **After the commit**, in the action: a card order gets its payment page through `startPayment`. If the gateway does not answer, the order still exists, and the customer lands on the order page with "Finish paying". Then the messages, with `after()`. The service does neither, so tests can call it without Next.js. A failed email never fails an order.
-7. **The answer is `{ token, next }`, not a redirect:** the browser has to remember which order belongs to its cart. It writes `ordered: token` into the cart, drops the key and goes to `next`, the order page or the payment page.
+7. **The answer is `{ token, next, isOld }`, not a redirect:** the browser has to remember which order belongs to its cart. It writes `ordered: token` into the cart, drops the key and goes to `next`, the order page or the payment page.
 8. **The cart is emptied by the order page**, once it shows **the order whose token stands in the cart as `ordered`** and that order no longer waits for payment. An older order opened from an email leaves the cart alone. Until then "Change order" finds everything as it was.
 9. **The checkout opens and `ordered` is set** (the customer pressed Back on the payment page, or came back later; also on `pageshow` from the browser's memory): it calls `changeOrder(token)`. `FREE`: the unpaid order is cancelled or was over anyway, forget `ordered` and go on. `ORDERED`: it is paid or accepted, go to the order page.
 
@@ -836,7 +837,8 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `choice <address or line>` | `sessionStorage` | until the tab is closed, for a line until the cart is seen again | Quantity, the name in chocolate, extras and the text of the card for one chocolate or one line of the cart, so that they survive a change of the language |
 | `unsaved <id>` | `sessionStorage` | until it is saved, discarded or left on purpose | What the owner has typed in the editor of one chocolate, so that "Back" loses nothing |
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
-| `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was typed so far, and the key of a press that got no answer ([7.4](#74-placing-an-order)) |
+| `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was chosen and typed so far |
+| `order key` | `sessionStorage` | until the shop has answered, or the tab is closed | The key of a press that got no answer, and what was sent with it ([7.4](#74-placing-an-order)) |
 
 All limits stand in one place, `lib/limits.ts`. With `APP_ENV=local` the numbers **per 10 minutes** (P3A-06) are a hundred times higher, the business rules such as 3 open cash orders or 50 of one item are not, otherwise browser tests and a demonstration would lock themselves out; the test of the limiter passes its own number.
 

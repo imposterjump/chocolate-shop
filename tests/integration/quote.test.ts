@@ -65,6 +65,8 @@ test('a pickup has no fee, and says what a delivery would cost', async () => {
     feeIfDeliveredFils: 3000,
     itemsUntilFree: 3,
   });
+  const gone = await givenItem(165, { stock: 0 });
+  expect(await quote([line(gone)])).toMatchObject({ itemCount: 0, totalFils: 0, feeIfDeliveredFils: 3000 });
 });
 
 test('names, photo and extras come from the shop, in the order of the owner', async () => {
