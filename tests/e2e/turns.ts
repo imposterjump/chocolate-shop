@@ -1,16 +1,23 @@
 import { expect, type Page } from '@playwright/test';
 
-// What the tests of the boxes share. The four samples: The Evening Box, The Rose Box, The Garden Box, The Saffron Box
+// What the tests of the boxes share. The four samples and their prices
+const PRICES: Record<string, string> = {
+  'The Evening Box': '165',
+  'The Rose Box': '155',
+  'The Garden Box': '155',
+  'The Saffron Box': '175',
+};
 
 export const line = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Our boxes' }).getByRole('button', { name });
 
-/** Name, piece, line and link belong together. */
+/** Name, piece, line, price and link belong together. */
 export async function shows(page: Page, name: string, timeout?: number) {
   const slug = name.toLowerCase().replaceAll(' ', '-');
   await expect(page.locator('[data-turn]:not([hidden])')).toHaveAttribute('data-turn', slug, { timeout });
   await expect(page.locator('.word').getByRole('heading')).toHaveText([name]);
   await expect(line(page, name)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.shelf > p [dir=ltr]')).toHaveText(PRICES[name] ?? 'not a sample');
   await expect(page.getByRole('link', { name: 'See it' })).toHaveAttribute('href', `/en/shop/${slug}`);
 }
 

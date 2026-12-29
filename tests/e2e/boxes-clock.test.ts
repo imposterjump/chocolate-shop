@@ -46,7 +46,7 @@ test('the line under a box fills in the direction in which one reads', async ({ 
   }
 });
 
-test('the pause button stops the boxes until the browser is closed', async ({ page }) => {
+test('the pause button stops the boxes until the tab is closed', async ({ page }) => {
   await page.goto('/en');
   await page.getByRole('button', { name: 'Stop the boxes' }).click();
   await page.waitForTimeout(8000);
@@ -65,6 +65,25 @@ test('with reduced motion nothing turns by itself, and a press changes the box a
   await shows(page, 'The Evening Box');
   await line(page, 'The Rose Box').click();
   await expect(page.locator('[data-turn="the-rose-box"]')).toBeVisible({ timeout: 400 });
+});
+
+test('who asked the device for calm and starts the liquid all the same still sees which box it is', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => localStorage.setItem('movement', 'on'));
+  await page.goto('/en');
+  await expect(page.locator('html')).not.toHaveClass(/still/);
+  const ink = (name: string) => () =>
+    line(page, name).evaluate((button) => getComputedStyle(button.querySelector('i') as Element).borderTopColor);
+  for (const [current, other] of [
+    ['The Evening Box', 'The Rose Box'],
+    ['The Rose Box', 'The Evening Box'],
+  ] as const) {
+    await line(page, current).press('Enter');
+    await expect(line(page, current)).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(ink(current)).not.toBe(await ink(other)());
+  }
 });
 
 test('the clock waits for the keyboard and while the boxes are out of sight', async ({ page }) => {

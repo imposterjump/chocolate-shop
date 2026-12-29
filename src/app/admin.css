@@ -135,9 +135,11 @@
     }
   }
 
-  a:hover,
-  button:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    a:hover,
+    button:hover {
+      color: var(--ink);
+    }
   }
 
   @media (width < 901px) {

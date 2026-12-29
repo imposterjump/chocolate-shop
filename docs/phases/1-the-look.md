@@ -274,18 +274,18 @@ Each task lists its own. These concern all of them:
 | Situation | Expected | Proof |
 |---|---|---|
 | JavaScript off or not loaded yet | Gradient, first box, texts, prices, links work | Browser test with `javaScriptEnabled: false` |
-| No WebGL | Gradient instead of the liquid, everything else the same | Browser test with `--disable-gpu --disable-webgl` |
+| No WebGL | Gradient instead of the liquid, everything else the same | `tests/e2e/ground.test.ts`, a canvas that gives no WebGL |
 | Reduced motion, reduced transparency, high contrast mode | Calm, solid, readable | Browser tests with emulation |
 | 320 px, 200% zoom, large text | No sideways scrolling, nothing cut off | `test:layout`, by hand |
-| Switched language | Direction, fonts, texts change, the page stays | `tests/e2e/languages.test.ts` |
-| Back button | Earlier page at its scroll position, the ground moves again | Browser test |
+| Switched language | Direction, fonts, texts change, the page stays | `tests/e2e/frame.test.ts` |
+| Back button | Earlier page at its scroll position, the ground moves again | `tests/e2e/item.test.ts`, `ground.test.ts` |
 
 ## Security
 
 | Threat | Protection in this phase |
 |---|---|
 | Admin pages visible before the sign-in exists | Before P2C-01 there is no page below `/admin` but the sign-in itself, and a test says so. A layout that calls `notFound()` would protect nothing: Next.js runs the page below it all the same and sends its content along with the 404 (**checked**) |
-| `/style` in production | 404 |
+| `/style` in production | 404. Tried on a finished build with `APP_ENV=production` on 2026-12-29: all three pages, both languages. The test comes with P2B-05, which starts such a build anyway |
 | Scripts from elsewhere | The policy in `proxy.ts` stays as it is. If something is blocked, change the code, not the policy |
 
 ## Ready for many

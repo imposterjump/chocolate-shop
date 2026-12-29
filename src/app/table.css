@@ -95,7 +95,9 @@
     }
   }
 
-  tr:has(td:first-child > a:hover) {
-    background: var(--tile);
+  @media (hover: hover) {
+    tr:has(td:first-child > a:hover) {
+      background: var(--tile);
+    }
   }
 }

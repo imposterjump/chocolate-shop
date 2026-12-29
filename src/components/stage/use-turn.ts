@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
 import { ringAround } from '@/lib/ground/load';
-import { isStill } from '@/lib/movement';
+import { isCalm } from '@/lib/movement';
 
 /** `goal` is what was asked for, `shown` is what stands on the stage. They differ while one leaves for the other. */
 type Turn = { goal: string; shown: string; move?: 'sinks' | 'rises'; byHand?: boolean };
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const reducesMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** The photo of a piece, asked for now, and once more if it failed before (ui/photo.tsx): the connection may be back. */
 export function askFor(stage: HTMLElement | null, name: string) {
@@ -40,7 +39,7 @@ export function useTurn(first: string) {
     if (isTurning.current) return; // the turn that is running brings it
     isTurning.current = true;
     while (now.current.goal !== now.current.shown) {
-      const moves = !isStill() && !reducesMotion();
+      const moves = !isCalm();
       if (moves) {
         change({ move: 'sinks' });
         await wait(260);

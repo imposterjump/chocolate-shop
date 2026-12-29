@@ -14,15 +14,15 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent starts Phase 0 |
 | 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
-| 1 The look | **Started on 2026-12-28**, before gate 0, on the client's word: "continue next phase" | |
-| 2 The range | Not started | |
+| 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
+| 2 The range | **Next** | |
 | 3 Ordering | Not started | |
 | 4 People and messages | Not started | |
 | 5 Figures and team | Not started | |
 | 6 Hardening | Not started | |
 | 7 Go-live | Not started. Waits for things from the client | |
 
-The tested configuration ("the starter") was moved into the project root by P0-03. No page of the shop exists yet.
+The tested configuration ("the starter") was moved into the project root by P0-03. Of the shop the home page and the page of a chocolate exist, both grow in Phase 2.
 
 ---
 
@@ -40,7 +40,8 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
-| 2026-12-29 | **P1-14** three loops for the shop and the frame of the admin in `design/UX-LOOPS.md`, `docs/PRODUCT.md` for the skill `impeccable`, and the last corrections: `price.tsx` (spoken in the order of the language), `frame.css` (the switch of the movement stays on one line), `parts.css` (dark dialogs have an edge), `crash.tsx` (the title takes the focus) | 198 unit tests, 49 database tests, 398 browser tests on the finished build (19 skipped, phone or desktop only), layout: 420 pages and nothing found, contrast before the last corrections: 96 views, 2,194 texts, lowest 5.66. Three rules broken on purpose and each noticed: a price that is drawn but not spoken, a wrong price on the screen, a wider row of switches. Score by an agent that built nothing: shop 35 of 40 (26, then 33 before), target 34. Frame of the admin 29 of 40 (27 before), target missed: what is missing comes with P2-01 and P4-01. Its questions about the approved look went on the list for the client. Not checked: real phones, a native Arabic reader. Reviewer: 2 rounds, 1 must (the questions for the client were nowhere on their list), 5 should |
+| 2026-12-29 | **P1-15** the reviewer on the whole phase, every automated test on a finished build, `README.md`, the handoff rewritten, the public repository | Everything run on the finished build of exactly this state: 198 unit, 49 database and 395 browser tests green (19 skipped, they are for another size of screen) · layout: 420 pages, nothing found · contrast on the moving ground: 96 views at 10 moments, none below 4.5, lowest 5.04 · in production mode `/style` answers 404. Corrected after the review: whoever asked the device for calm and started the liquid by hand could not see on a phone which box is current (`isCalm` in `lib/movement.ts`, with a test) · no test read the price on the landing page, a wrong one would have stayed unnoticed · a sample page that the real pages have replaced is gone, with three doubled tests · "Back" to the same place has a test · two hover rules that would stick on a touch screen · the name of the shop is worked out in one place (`getShopName`) · sentences in the documents that were no longer true. Not checked: real phones, Safari, a native Arabic reader. Reviewer: 2 rounds, 2 must (both about publishing: the skills of other people had to leave the history before the push, done; whether the client knows that their email becomes public: they chose it, see the decisions), 6 should, 3 notes |
+| 2026-12-29 | **P1-14** three loops for the shop and the frame of the admin in `design/UX-LOOPS.md`, `docs/PRODUCT.md` for the skill `impeccable`, and the last corrections: `price.tsx` (spoken in the order of the language), `frame.css` (the switch of the movement stays on one line), `parts.css` (dark dialogs have an edge), `crash.tsx` (the title takes the focus) | 198 unit tests, 49 database tests, 398 browser tests on the finished build (19 skipped, phone or desktop only), layout: 420 pages and nothing found, contrast before the last corrections: 96 views, 2,194 texts, lowest 5.04. Three rules broken on purpose and each noticed: a price that is drawn but not spoken, a wrong price on the screen, a wider row of switches. Score by an agent that built nothing: shop 35 of 40 (26, then 33 before), target 34. Frame of the admin 29 of 40 (27 before), target missed: what is missing comes with P2-01 and P4-01. Its questions about the approved look went on the list for the client. Not checked: real phones, a native Arabic reader. Reviewer: 2 rounds, 1 must (the questions for the client were nowhere on their list), 5 should |
 | 2026-12-29 | **P1-12** `scripts/icons.mjs` with `app/{icon.svg,apple-icon.png,favicon.ico}` and `public/icon-{192,512}.png`, `app/manifest.ts`, `server/share-picture.ts` with both `opengraph-image.ts` | 198 unit, 49 database and 396 browser tests pass on the finished build, 18 skipped. Layout: 420 pages, 9,444 texts, **nothing found**. 8 rules broken on purpose, all noticed. Edge cases of the plan: a chocolate without photo, a photo with its own background, one that does not exist (404), a shop without any box. A picture takes 70 ms to draw, 900 before the review found that it was written as AVIF in between. By hand: complete addresses in both languages also with another `APP_URL`, the manifest asks for the name each time, the tags stand early enough in the page for messengers. Not checked: how WhatsApp and an iPhone show them, they need an address on the internet. Reviewer: 2 rounds, 0 must, 4 should (a picture written as AVIF in between, many at once drew the same picture, a box that does not stand there first, three missing tests), 4 notes, all solved |
 | 2026-12-29 | **P1-11** `components/admin/{frame,sidebar,table,save-bar,leave-guard,sign-in}.tsx`, `app/{admin,table}.css`, the look of the sign-in page, the sample on `/style/admin` | 198 unit, 44 database and 375 browser tests pass on the finished build, 18 skipped. Layout: 420 pages, 9,444 texts, lowest contrast 6.34 to 1, one finding (the icon for the browser tab, P1-12). 15 rules broken on purpose, each one is noticed now: a page without a check below `/admin` was missed at first, because the test looked at three addresses only. Edge cases of the plan: 100 new orders in the sidebar, an email address of 60 characters (it pushed the last column out of the page), unsaved changes with links, "Sign out", a new tab, a closed tab, "Leave" that leads to the same page. The Back button cannot be stopped reliably, that is accepted and written down. The sign-in page sends only its own texts, not those of the whole admin. Looked at: 390 × 664, 360 × 600 and 1440 × 900, both languages and modes. Not checked: Safari, a real phone, a real sign-in (P2C-01). Reviewer: 2 rounds, 1 must (a long email address pushed the last column out of the page), 7 should (a layout that protected nothing, the focus after Undo, Discard and Save, a low window, texts of the admin sent to strangers …), 3 notes, all solved |
 | 2026-12-29 | **P1-10** `scripts/{pages,inspect,check-layout,check-glass,shots}.mjs`, `tests/e2e/a11y.test.ts`, a third project `phone-en` for the browser tests | 198 unit, 44 database and 324 browser tests pass on the finished build, 18 skipped. **Layout:** 312 pages, 6,044 texts on paper, lowest contrast 6.34 to 1. One finding, the icon for the browser tab, comes with P1-12. **Contrast on the moving stage and on glass:** 96 views, 2,184 texts at 10 moments each, none below 4.5, lowest 5.04. It found one real fault: under an open menu the header could leave, and "Close" stood on the bare liquid (2.2 to 1). The header stays there now, with a test. 40 mistakes planted on purpose, all found, many of them only after the review: a wrong address counted as checked, icons and small photos behind the camera and an invisible button were not noticed, the contrast tool did not read the common list, and the button that stops the boxes was never seen by any tool. "Not found" and "Error" are a little higher now, so that their button is in reach of the thumb. Not done: WebKit for the phone projects, it is a download the client has not said yes to, so they run in Edge. Not checked: Safari, a real phone. Reviewer: 2 rounds, 4 must (a wrong address counted as checked, icons and photos behind the camera, the contrast tool had a list of its own, WebKit was left out without a word), 9 should, 5 notes, all solved |
@@ -94,6 +95,8 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-29 | The liquid follows the visitor, the boxes and all other animations follow the device | "Start the movement" is a clear wish for the liquid. Whoever asked the device for calm should not get pages that slide and boxes that sink because of it | `isStill` for the ground, `isCalm` for the boxes, the media query in `globals.css` for the rest |
+| 2026-12-29 | The public repository has no licence | Nobody was asked. Without one everybody may look and nobody may reuse it, and that can be changed at any time, the other way round it cannot | Told the client |
 | 2026-12-29 | The picture of a shared link is a chocolate, also for the shop itself, not the wordmark | The name stands beside it anyway. Letters in a picture need two font files, and the renderer of Next.js cannot write Arabic from right to left | One function for all pictures. The client sees it at gate 1 |
 | 2026-12-29 | Unsaved changes in the admin: links, "Sign out", closing and reloading are asked about, the Back button is not | Browsers do not let a page stop the Back button reliably, and keeping half a form somewhere else would need rules for old data | `LeaveGuard`. If it hurts in daily use: keep the fields in `sessionStorage` |
 | 2026-12-29 | `font-synthesis: none` for the whole app | IBM Plex Sans Arabic exists in 400 and 500. For 600 the browser smeared the letters to look bolder | Arabic headings of the admin are 500, no further font file |
@@ -124,7 +127,7 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 | 2026-12-28 | **Client:** the documents, above all HANDOFF, are updated after every step, not only at the end of a session | Their message | CLAUDE.md, HANDOFF, later the skill `update-docs` |
 | 2026-12-28 | `showDay` is told what "now" is | It leaves out the year only in this year. A function that reads the clock cannot be tested | `lib/dates.ts`, phase file of Phase 0 |
 | 2026-12-28 | A UAE number that lacks digits is refused, although it has a country code | Otherwise "+971 50 123 456" would be taken for a foreign number, and nobody could call the customer | `lib/phone.ts` |
-| 2026-12-28 | **Client:** commits never name Claude, Anthropic or another AI tool, neither as author nor in the text. Author is Ayoub Bassem | Their message | Rule in CLAUDE.md. Set for this repository only (`git config user.name`), not for the whole PC |
+| 2026-12-28 | **Client:** commits never name Claude, Anthropic or another AI tool, neither as author nor in the text. Author is Ayoub Bassem | Their message | Rule in CLAUDE.md. Set for this repository only (`git config user.name`), not for the whole PC. Name and email are their choice: asked before the first commit, with the note that everybody who can open the repository sees both and that this cannot be undone, and told again before the push |
 | 2026-12-28 | **Client:** the code goes to a GitHub repository later, and the whole app runs in containers on a server | Their message | They name the repository. Until then nothing is pushed. The plan already fits: P0-11 and P7-01 |
 | 2026-12-28 | **Client:** yes to the repository, `npm ci`, the Docker images and adapting the two skill files | Their message | P0-02, P0-03, P0-11, P0-12 |
 | 2026-12-28 | **Client:** the bright version is light mode, the earlier one is dark mode | *"I like this new bright one"* | The look is decided. DESIGN, PRD 7 |
@@ -232,7 +235,7 @@ Written down so that nobody believes it was.
 | Virtualisation | ✅ Switched on | Needed by Docker |
 | WSL | ❌ Missing | [HANDOFF](HANDOFF.md#for-the-client-install-docker) |
 | Docker Desktop | ❌ Missing | The same. Installer 4.103.0 in `Downloads\Docker Desktop` |
-| Git repository | ✅ Created | Branch `main`, no remote yet |
+| Git repository | ✅ Created | Branch `main`, public at <https://github.com/imposterjump/chocolate-shop> since 2026-12-29. What may be pushed: [HANDOFF](HANDOFF.md#github) |
 | `.env` | ✅ Created | On this PC only. Google, Apple and notification keys stay empty until Phase 4 |
 | Google sign-in | ⏳ Phase 4 | Free. Until then a demonstration sign-in |
 | Browser notification keys (VAPID) | ⏳ Phase 4 | We create them ourselves, free |
@@ -243,6 +246,18 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2026-12-28 to 2026-12-29 · Phase 0 without Docker, Phase 1
+
+**Done:**
+- P0-08, P0-09, P0-10 and P0-14 with a stand-in database, then the whole of Phase 1 except P1-13, one commit each.
+- Three new rules of the client worked into plan, documents, data and texts: one box of 15, pickup without a fee, 24 hours ahead.
+- A public repository, without the ready-made skills of other people.
+
+**Not done, next:** P2A-01. As soon as Docker is there, first the open rest of Phase 0. See [HANDOFF](HANDOFF.md).
+
+**Not checked:** real phones, Safari, a real PostgreSQL, Docker. See [Not checked yet](#not-checked-yet).
+
 
 ### Session: 2026-12-28 · Phase 0 begun, up to where Docker is needed
 

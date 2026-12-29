@@ -113,7 +113,7 @@
       }
     },
     {
-      "includes": ["tests/**", "prisma/seed.ts", "src/lib/ground/**"],
+      "includes": ["tests/**", "prisma/seed.ts"],
       "linter": {
         "rules": {
           "style": {

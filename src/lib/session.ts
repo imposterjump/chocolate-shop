@@ -1,4 +1,4 @@
-// Remembered until the browser is closed. Storage can be blocked, then it only holds for this page.
+// Remembered until the tab is closed. Storage can be blocked, then it only holds for this page.
 
 export function remember(key: string, value: string) {
   try {

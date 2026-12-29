@@ -153,7 +153,8 @@ test('an address that does not exist is answered with 404, a broken one with 400
   expect((await page.request.get('/en?utm=50%off')).status()).toBe(200); // links from an advertisement look like this
 });
 
-test('from the landing page the box travels to its own page, and its name gets the focus', async ({ page }) => {
+/** From the landing page to the first box. Gives what the browser moved meanwhile. */
+async function open(page: Page) {
   await page.goto('/en');
   await page.evaluate(() => {
     const names = new Set<string>();
@@ -169,21 +170,39 @@ test('from the landing page the box travels to its own page, and its name gets t
   });
   await page.getByRole('link', { name: 'See it' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'The Evening Box' })).toBeFocused();
-  // The focus is there a moment before the browser begins to move anything
-  const names = () => page.evaluate(() => [...(window as unknown as { names: Set<string> }).names]);
-  await expect.poll(names).toContain('::view-transition-group(piece-the-evening-box)');
+  return () => page.evaluate(() => [...(window as unknown as { names: Set<string> }).names]);
+}
+
+const BOX = '::view-transition-group(piece-the-evening-box)';
+
+test('from the landing page the box travels to its own page, and its name gets the focus', async ({ page }) => {
+  await expect.poll(await open(page)).toContain(BOX); // the focus is there a moment earlier
 });
 
-test('whoever went back once still gets the focus on the title when a link leads there', async ({ page }) => {
+test('it does not travel when the movement is stopped', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('movement', 'off'));
+  const moved = await open(page);
+  await page.waitForTimeout(500);
+  expect(await moved()).not.toContain(BOX);
+});
+
+test('a link leads to the title of the page, "Back" to the place one came from', async ({ page }) => {
   await page.goto('/en');
   const title = page.getByRole('heading', { level: 1 });
+  await expect(title).not.toBeFocused(); // nobody pressed a link yet
   const tiles = page.locator('#all').getByRole('link');
-  await tiles.first().click();
+  const place = () => page.evaluate(() => scrollY);
+  await tiles.last().scrollIntoViewIfNeeded();
+  const before = await place();
+  expect(before).toBeGreaterThan(100);
+  await tiles.last().click();
   await expect(title).toBeFocused();
+  expect(await place()).toBe(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/en$/);
+  await expect.poll(place).toBe(before);
   await expect(title).not.toBeFocused();
-  await tiles.last().click();
+  await tiles.first().click();
   await expect(title).toBeFocused();
   await page.getByRole('banner').getByRole('link', { name: /^LAYL/ }).click();
   await expect(page).toHaveURL(/\/en$/);

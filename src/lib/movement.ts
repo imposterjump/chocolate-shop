@@ -24,6 +24,9 @@ export const movementScript = (canFreeze: boolean) => `(${startMovement})(${canF
 
 export const isStill = () => document.documentElement.classList.contains('still');
 
+/** For the boxes, which move with CSS: who asked the device for calm sees none of it, even after starting the liquid. */
+export const isCalm = () => isStill() || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function setStill(still: boolean) {
   document.documentElement.classList.toggle('still', still);
   try {

@@ -41,7 +41,8 @@ test('a photo with its own background fills what the slab leaves free and ends b
     boxOf(page, '.slab'),
   ]);
   expect(photo).toMatchObject({ x: stage.x, y: stage.y });
-  const behind = page.viewportSize()?.width === 1280 ? photo.x + photo.width - slab.x : photo.y + photo.height - slab.y;
+  const isWide = (page.viewportSize()?.width ?? 0) >= 901;
+  const behind = isWide ? photo.x + photo.width - slab.x : photo.y + photo.height - slab.y;
   expect(behind).toBeCloseTo(90, 0);
 });
 

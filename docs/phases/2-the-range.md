@@ -154,7 +154,7 @@ A test runs through **all** 6 × 6 pairs for four payments (cash unpaid, cash pa
 3. Item page: JSON-LD `Product` with one offer (price as `165.00`, `AED`, availability). Built with `JSON.stringify` and `<` replaced by `\u003c`, with the nonce. This is the only allowed `dangerouslySetInnerHTML`; give it a `rule-ok` with the reason.
 4. Pages with a secret link: `robots: { index: false }` and `referrer: 'no-referrer'`.
 
-**Tests:** an item name with `</script>` does not break the page · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt`, with `local` it does not.
+**Tests:** an item name with `</script>` does not break the page · the finished build started with `APP_ENV=production` allows the shop in `/robots.txt` and answers `/style` with 404, with `local` it does neither.
 **Commit:** `P2B-05 titles, sitemap, product data (NFR-SEO-01)`
 
 ---

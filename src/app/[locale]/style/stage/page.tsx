@@ -5,7 +5,6 @@ import { Footer } from '@/components/shop/footer';
 import { Header } from '@/components/shop/header';
 import { Piece } from '@/components/stage/piece';
 import { Stage } from '@/components/stage/stage';
-import { Travels } from '@/components/stage/travels';
 import { Button } from '@/components/ui/button';
 import { Ground } from '@/generated/prisma/enums';
 import { env } from '@/lib/env';
@@ -33,9 +32,7 @@ export default async function StageSample({ searchParams }: Props) {
         ) : (
           <Stage ground={ground} hasPlaque>
             {photo && wanted.photo !== 'none' && (
-              <Travels slug="sample">
-                <Piece photo={{ ...photo, isCutout: wanted.photo !== 'own' }} alt="" first />
-              </Travels>
+              <Piece photo={{ ...photo, isCutout: wanted.photo !== 'own' }} alt="" first />
             )}
             <div className="slab slab-side">
               <h1 className="display [--fs:2.1rem] md:[--fs:clamp(2.2rem,1.4rem+1.7vw,3.1rem)]">{t('title')}</h1>

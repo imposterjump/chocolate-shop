@@ -6,14 +6,14 @@ import { Empty } from '@/components/ui/empty';
 import { Note } from '@/components/ui/note';
 import { Price } from '@/components/ui/price';
 import { Link } from '@/i18n/navigation';
-import { getSettings } from '@/server/queries/settings';
+import { getShopName } from '@/server/queries/settings';
 import { getShop } from '@/server/queries/shop';
 import { oldPriceOf, pickBoxes } from '@/server/rules/shop';
 
 /** The title for browsers and search engines, and the first line for screen readers: "LAYL: Chocolate …" */
 async function getTitle() {
-  const [t, locale, { nameEn, nameAr }] = await Promise.all([getTranslations('home'), getLocale(), getSettings()]);
-  return `${locale === 'ar' ? nameAr : nameEn}: ${t('metaTitle')}`;
+  const [t, name] = await Promise.all([getTranslations('home'), getShopName()]);
+  return `${name}: ${t('metaTitle')}`;
 }
 
 export async function generateMetadata(): Promise<Metadata> {

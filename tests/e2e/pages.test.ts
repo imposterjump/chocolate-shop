@@ -1,43 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// What happens between two pages, and when a page cannot be shown
-
-test('after a page change the focus stands on the title, with the Back button the browser decides', async ({
-  page,
-}) => {
-  await page.goto('/en/style');
-  await expect(page.getByRole('heading', { level: 1 })).not.toBeFocused();
-  await page.getByRole('link', { name: 'Stage' }).click();
-  await expect(page).toHaveURL(/\/en\/style\/stage$/);
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-  await page.goBack();
-  await expect(page).toHaveURL(/\/en\/style$/);
-  await expect(page.getByRole('heading', { level: 1 })).not.toBeFocused();
-});
-
-test('the pressed piece travels to its stage, but not when the movement is stopped', async ({ page }) => {
-  await page.goto('/en/style');
-  const travels = async () => {
-    await page.evaluate(() => {
-      const moved = new Set<string | null>();
-      Object.assign(window, { moved });
-      const look = () => {
-        for (const { effect } of document.getAnimations()) moved.add((effect as KeyframeEffect).pseudoElement);
-        requestAnimationFrame(look);
-      };
-      look();
-    });
-    await page.getByRole('link', { name: 'Stage' }).click();
-    await expect(page).toHaveURL(/\/en\/style\/stage$/);
-    await page.waitForTimeout(500);
-    const moved = await page.evaluate(() => [...(window as unknown as { moved: Set<string | null> }).moved]);
-    return moved.includes('::view-transition-group(piece-sample)');
-  };
-  expect(await travels()).toBe(true);
-  await page.evaluate(() => localStorage.setItem('movement', 'off'));
-  await page.goto('/en/style');
-  expect(await travels()).toBe(false);
-});
+// When a page cannot be shown. What happens between two pages stands in item.test.ts
 
 test('an unknown address keeps the frame of the shop and leads to the chocolates', async ({ page }) => {
   expect((await page.goto('/no-such-page'))?.status()).toBe(404);

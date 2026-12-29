@@ -684,7 +684,7 @@ ring(canvas): void                         // the answer to "Add to cart", to a 
 - Work stops when nothing is in view (`IntersectionObserver`), when the tab is hidden (`requestAnimationFrame` stops by itself) and on `webglcontextlost`. The last picture or the gradient stays.
 - **The shader is translated in the background** (`KHR_parallel_shader_compile`). Asking for the result at once blocked the page for 110 ms on this PC, on a phone it would be more. Now no task above 50 ms comes from the ground, with the processor slowed down four times (measured on 2026-12-28).
 - **The boxes** (`boxes.tsx`, `use-turn.ts`) hold the current box, the one that is seen while they change, and one flag, "a turn is running". The clock is the CSS animation of the line; each time it is full (`animationiteration`) the next box comes whose photo is there. No `setInterval`, no carousel package. Times and curves: [DESIGN, the turn](DESIGN.md#the-turn-of-the-boxes).
-- The choice "Stop the movement" is kept in `localStorage`. Reduced motion draws one picture and stops.
+- The choice "Stop the movement" is kept in `localStorage` and wins over the device: whoever asked the device for calm sees one still picture and can start the liquid all the same. **The boxes and every other animation always follow the device** (`isCalm` in `lib/movement.ts`).
 - Tests freeze time: `?at=20` works only when `APP_ENV` is not production, so screenshots are repeatable.
 
 ---
@@ -948,7 +948,7 @@ Traps:
 |---|---|---|
 | Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates, CSV |
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
-| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1440 × 900 |
+| End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout` |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |
 | Load | autocannon and a script | 200 shoppers at once; many orders for little stock |
 

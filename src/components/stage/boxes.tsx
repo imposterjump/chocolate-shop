@@ -8,7 +8,7 @@ import type { Ground } from '@/generated/prisma/enums';
 import { Link } from '@/i18n/navigation';
 import { ringAround } from '@/lib/ground/load';
 import { whenIdle } from '@/lib/idle';
-import { isStill, onMovement } from '@/lib/movement';
+import { isCalm, onMovement } from '@/lib/movement';
 import type { PhotoInfo } from '@/lib/photo';
 import { recall, remember } from '@/lib/session';
 import { sizesOf } from './piece';
@@ -42,7 +42,7 @@ export function Boxes({ boxes, texts }: Props) {
   const { stage, turn, choose, goOn } = useTurn(first);
   const [leaves, setLeaves] = useState(false);
   const [stopped, setStopped] = useState(false);
-  const still = useSyncExternalStore(onMovement, isStill, () => true);
+  const calm = useSyncExternalStore(onMovement, isCalm, () => true);
 
   const find = (slug: string) => boxes.find((box) => box.slug === slug) ?? boxes[0];
   const box = find(turn.goal);
@@ -143,7 +143,7 @@ export function Boxes({ boxes, texts }: Props) {
                 key={one.slug}
                 box={one}
                 isCurrent={one === box}
-                runs={one === box && !turn.move && !stopped && !still}
+                runs={one === box && !turn.move && !stopped && !calm}
                 onPress={() => one !== box && choose(one.slug)}
                 onFull={() => goOn(others(1))}
               />

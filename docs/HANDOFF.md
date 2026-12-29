@@ -2,47 +2,46 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P1-14.*
+*Last update: 2026-12-29, end of Phase 1.*
 
 ---
 
 ## Where we are
 
-**The client said on 2026-12-28: go on with the next phase, Docker comes later.** So Phase 0 keeps an open end, and Phase 1 is built with a [stand-in database](#without-docker).
-
-| Done and committed | Waits for Docker |
+| Phase | State |
 |---|---|
-| P0-02 repository · P0-03 starter in the project root · P0-04 `.env` · P0-06 helpers for money, phones, dates and CSV · P0-07 results, types and limits · P0-08 photo service · P0-09 sample chocolates · P0-10 list of the six · P0-14 one box of 15, pickup and 24 hours in the data · P0-12, second half: the two old skills | P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · P0-12, first half: the reviewer on the whole phase · P0-13 gate 0 |
+| 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
+| **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
+| 2 The range | **Next**, begins with [P2A-01](phases/2-the-range.md#p2a-01--rule-totals) |
 
-**Phase 1 has begun.** Done: P1-01 first parts (button, links, price, photo, note, loading, empty) · P1-02 choosing and typing (field, rows and cells to choose from, quantity, fold, switch) · P1-03 dialog, short message, bar at the lower edge · P1-04 the moving chocolate with its switch · P1-05 the stage with its piece and the slab of glass (`/en/style/stage`) · P1-06 the frame of the shop: header, phone menu, footer, language, light and dark · P1-07 from page to page: focus, the travelling piece, not found, error, offline · P1-08 the home page: four boxes that take turns · P1-09 the page of one chocolate: photos, price, the 24 hours · P1-10 the tools that measure layout, contrast and accessibility (`npm run test:layout`, `test:glass`, `shots`) · P1-11 the frame of the admin, to be seen on `/style/admin`; signing in comes with P2C-01 · P1-12 icon, home screen, pictures for shared links · P1-14 three loops over shop and admin, judged by somebody who did not build them ([UX-LOOPS](design/UX-LOOPS.md)): the shop has 35 of 40 points. **The frame of the admin has 29, below our 34.** What is missing comes with its pages, so it is scored again in P2-01 and P4-01.
+**To look at:** `npm run dev`, then
 
-**P1-13 is open: nothing was checked on a real phone.** It needs one iPhone and one Android phone of the client, the list of questions stands [in the task](phases/1-the-look.md#p1-13--real-phones).
+| Address | What |
+|---|---|
+| `localhost:3000/en`, `/ar` | The stage with the four boxes that take turns. The plain list below it is replaced by P2B-02 |
+| `/en/shop/the-rose-box` | One chocolate: photos, price, the 24 hours. "Add to cart" does nothing yet, the cart comes with P3B-01 |
+| `/en/anything` | "Not found" |
+| `/en/style` | Every finished part of the design in every state. Development only |
+| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. **The admin has 29 of 40 points, below our 34** ([UX-LOOPS](design/UX-LOOPS.md)): what is missing comes with its pages, so it is scored again in P2-01 and P4-01. The shop has 35 |
 
-**To look at:** `npm run dev`, then `localhost:3000/en/style` or `/ar/style`: every finished part of the design in every state, it grows with each task. `localhost:3000` shows the stage with the four boxes; the plain list below it is replaced by P2B-02.
+`/admin` answers 404 on purpose until the team can sign in (P2C-01). The sign-in page at `/en/admin/login` shows its look and says that nobody has an account yet.
 
 | | |
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
-| **What changed last** | The client's message of 2026-12-28, see below. It is in all documents, in the database and in the types |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
-| How to build each task, step by step | [phases/](phases/), now [1-the-look.md](phases/1-the-look.md) |
+| How to build each task, step by step | [phases/](phases/), now [2-the-range.md](phases/2-the-range.md) |
 | The approved look | [design/preview.html](design/preview.html) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."* · *"there should be a database that supports deploying on a server in case we wanted to switch"* · *"the most important users that will use the app is phone users, so make sure you handle that first and then all the other screens, this web app should work with all kind of devices and screens"*
 
-### Three new rules, 2026-12-28
-
-1. **All boxes have the same size, 15 pieces.** One price, one stock, nothing to choose (`BR-30`).
-2. **Pickup at the branch, without a fee** (`BR-31`). The first question of the checkout, only when the owner has switched it on.
-3. **Never earlier than 24 hours after ordering** (`BR-11`). Said on the chocolate's page and in the checkout, and checked by the server when the order is placed.
-
-They stand in PRD, REQUIREMENTS, ARCHITECTURE, DESIGN, PAGES, all phase files and in the texts of both languages. P0-14 brought them into the database, the samples and the types. What a visitor sees of them comes with its page: price and 24 hours on the chocolate's page in P1-09, the earliest time in P2B-03, pickup and the choice of a time in P3B-02, the check by the server in P3A-02. The approved preview is older: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
+**Three rules came on 2026-12-28** and stand in all documents: every item is one box of 15 pieces (`BR-30`) · pickup at the branch without a fee (`BR-31`) · never earlier than 24 hours after ordering (`BR-11`). The approved preview is older: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
 
 ---
 
 ## Next step
 
-**[P1-15](phases/1-the-look.md#p1-15--phase-review-gate-1-hand-over)**, the end of [Phase 1](phases/1-the-look.md).
+**[P2A-01](phases/2-the-range.md#p2a-01--rule-totals)**, then the rest of Phase 2 in order: 2A the rules of money, time and codes, 2B the complete shop, 2C the admin for items, photos and stock.
 
 **As soon as the client says "Docker is ready"**, finish the task at hand, then:
 
@@ -64,25 +63,29 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 - **It knows only one database and ignores names.** `npm run check` without the address above would empty the database of the app.
 - `DATABASE_URL` in `.env` ends with `?sslmode=disable`, because it knows no encryption. Docker accepts that too, so it can stay.
 - Never `npx prisma dev`: it downloads a package, even for `--help`.
-- **Pages answer 500 with "Connection terminated unexpectedly":** a program that is killed instead of closed keeps its connections counted for ever, until no place is left. Start the stand-in and the three commands again. With places free, 300 pages at the same moment all arrived (2026-12-28).
+- **Pages answer 500 with "Connection terminated unexpectedly":** a program that is killed instead of closed keeps its connections counted for ever, until no place is left. Start the stand-in and the three commands again.
 - It works off one question after the other, so it proves nothing about several buyers at the same moment.
 
 **Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
 
 ---
 
-## What the client allowed on 2026-12-28
+## GitHub
 
-1. A git repository in this folder.
-2. `npm ci`, the packages of `package-lock.json`.
-3. Downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world`.
-4. Adapting the two skills `code-review` and `update-docs`. Done.
+**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Ask before the next one.** Once they have said that finished work may always be pushed, write it here.
 
-**On 2026-12-29 they added:** *"after u finish phase 1 make an automated test and if it passes everything push … make a new public one if u cant just push locally or save and then start with phase 2 and i will test manually later."* So, once, at the end of Phase 1:
+- **The ready-made skills are not part of it**, not even in old commits: other people wrote them, and most do not say that they may be published. They lie in this folder all the same, `.gitignore` names what is left out. Ours are `agents/code-reviewer.md`, `code-review` and `update-docs`.
+- The history was written anew for that. The old one with the skills is kept on this PC as `refs/backup/before-publishing`. So push only `git push origin main`, **never `--all`, `--mirror` or `--tags`**. The tag of a phase goes up by its name: `git push origin phase-1`.
+- There is no licence: everybody may look, nobody may reuse it. The client can change that at any time.
 
-1. Every automated test must be green. Until then nothing is uploaded.
-2. A **new public repository** on GitHub. If that does not work, a branch on this PC. How: [P1-15](phases/1-the-look.md#p1-15--phase-review-gate-1-hand-over).
-3. **Phase 2 begins at once.** Gate 1 does not wait, they look at it by hand later. All other gates still wait.
+---
+
+## What the client allowed
+
+| When | What |
+|---|---|
+| 2026-12-28 | A git repository in this folder · `npm ci` · downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world` · adapting the skills `code-review` and `update-docs` |
+| 2026-12-29 | After Phase 1, when every automated test is green: a new public repository on GitHub and the push, or a branch on this PC. Then Phase 2 without waiting at gate 1. All other gates still wait |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -90,7 +93,7 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## Decided. Do not ask, do not change
 
-- The look in both modes. Pages can become simpler, not different. The client said *"there is still some things that will need to be removed"*: ask at gate 1 what.
+- The look in both modes. Pages can become simpler, not different.
 - Six items, each a box of 15 pieces. Four of them take turns on the landing page. No sizes, no categories, no search.
 - Delivery or pickup without a fee, never earlier than 24 hours after ordering.
 - The cart: rows and one total.
@@ -102,7 +105,7 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## Open questions for the client
 
-None of them stops Phase 0, 1 or 2. The first two were asked on 2026-12-28. **Ask again when Phase 3 begins,** together with 3 to 5. No answer: build what stands in REQUIREMENTS.
+None of them stops Phase 2. The first two were asked on 2026-12-28. **Ask again when Phase 3 begins,** together with 3 to 5. No answer: build what stands in REQUIREMENTS.
 
 | # | Question | Our suggestion | Needed before |
 |--:|---|---|---|
@@ -132,6 +135,8 @@ Is this what you approved, and what can we still take away? Nothing waits for th
 | 6 | A shared link shows a chocolate on a calm ground in its colours, not the name of the shop | Fine? | Yes. WhatsApp writes the name beside it |
 | 7 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
 
+**Different from the preview, on purpose:** single chocolates are drawn larger, so that they weigh as much as a box; the boxes have the approved size · the chocolate on its own page is a little smaller on phones, so that the 24 hours are seen without scrolling · darker lines below the boxes and a veil above the title, both so that one can read them · "Only 3 boxes left" instead of "Only 3 left", because 15 pieces are in a box · no sizes.
+
 ---
 
 ## For the client: install Docker
@@ -143,7 +148,7 @@ Docker is the box the shop runs in, here and later on the server. It needs one f
 3. **Restart the PC.**
 4. Open the folder **Downloads → Docker Desktop** and run **Docker Desktop Installer.exe**. It was downloaded from docker.com on 2026-12-28 and its signature was checked. Keep every suggested option.
 5. Start Docker Desktop and accept its terms. An account is not needed, choose "Skip". Wait until it says that the engine is running.
-6. The restart closes the session. Start a new one in this folder and write: **"Docker is ready. Read docs/HANDOFF.md and go on with Phase 0."** The agent checks the rest.
+6. The restart closes the session. Start a new one in this folder and write: **"Docker is ready. Read docs/HANDOFF.md and go on."** The agent checks the rest.
 
 Docker Desktop is free for companies with fewer than 250 employees **and** less than 10 million US dollars of yearly revenue ([terms](https://docs.docker.com/subscription/desktop-license/)).
 
@@ -159,9 +164,10 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 
 ## Good to know
 
-- **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknowns are Docker and real phones, above all Safari on an iPhone. Both come early on purpose.
-- The preview shows how it looks and moves, PAGES says what is on a page. The differences are [listed there](PAGES.md#not-in-the-preview).
-- **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer). That worked for P0-06 and P0-07, since P0-08 the agent itself is there.
+- **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknowns are Docker and real phones, above all Safari on an iPhone.
+- **Before a commit that changes a page:** `npm run check`, then a finished build (`npm run build`, `npm start`) and against it `npm run test:e2e`, `npm run test:layout` and, when something on a stage changed, `npm run test:glass`. Pictures in all sizes, languages and modes: `npm run shots`.
+- **A test that has never failed proves nothing.** Break the rule on purpose, once, and look whether a test turns red. In Phase 1 this found more than ten tests that would have let a mistake pass. Unknown addresses and errors behave differently in development mode: break and test them on a finished build.
+- **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer).
 - **Join commands with care:** `check && git add -A; git commit` commits even when the check fails. It happened once. Use `&&` up to the end.
 - **Stopping the app on Windows:** ending the shell that runs `npm run dev` can leave its child on port 3000. It still answers, but every page that is not built yet becomes a 500 ("worker exited with code 3221225794"), and `npm run test:e2e` then tests that instead of the finished build. Find out who listens on port 3000 and stop that process.
 - Git Bash does not hand `TZ=America/New_York` or a path like `/app` to Windows programs unchanged. PowerShell does.

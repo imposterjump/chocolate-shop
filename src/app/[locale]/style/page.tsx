@@ -16,7 +16,6 @@ import { Buttons } from './buttons';
 import { Choices } from './choices';
 import { Grounds } from './grounds';
 import { Overlays } from './overlays';
-import { SampleTile } from './sample-tile';
 
 export const metadata: Metadata = { title: 'Parts of the design' };
 
@@ -107,12 +106,6 @@ export default async function StylePage({ params, searchParams }: Props) {
           <Skeleton className="aspect-4/5 w-40" />
           <Skeleton className="h-6 w-60 max-w-full" />
         </Part>
-
-        {photo && (
-          <Part title="A piece that travels to its stage">
-            <SampleTile photo={photo} />
-          </Part>
-        )}
 
         <Empty
           title={arabic ? 'سلتك فارغة' : 'Your cart is empty'}

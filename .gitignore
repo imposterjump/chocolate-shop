@@ -12,3 +12,14 @@ shots/
 .env.*
 !.env.example
 .vs/
+
+# Ready-made skills of other people, only on this PC. Ours are named below
+.agent/
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/code-reviewer.md
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/code-review/
+!.claude/skills/update-docs/

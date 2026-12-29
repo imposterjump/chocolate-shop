@@ -462,7 +462,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - It carries the photo's description as `alt`.
 
 ### Slab
-- A look, not a component: the class `slab` on any element, together with a second one for its place (`slab-side`, later `panel`, `shelf`, `menu`).
+- A look, not a component: the class `slab` on any element, together with a second one for its place (`slab-side`, `panel`, `shelf`, `menu`).
 - Padding 42 px, on phones 22 px and 8 px away from the edges of the screen. One title, one sentence, one main action.
 - Slides in with `transform` only.
 
