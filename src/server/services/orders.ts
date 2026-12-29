@@ -58,7 +58,7 @@ async function place(db: Database, input: PlaceOrderInput, { customerId, now }: 
     const missing = await takeStock(tx, quote.lines, locale);
     if (missing) refuse(missing);
     const buyerId = customerId
-      ? await keepMobile(tx, customerId, contact.phone)
+      ? await fillAccount(tx, customerId, contact)
       : await findOrCreateGuest(tx, contact, locale);
     const discountCodeId = quote.code && (await takeCode(tx, quote.code.code, who, quote.subtotalFils, now));
     return writeOrder(tx, order, quote, { ...time, customerId: buyerId, discountCodeId, now });
@@ -130,9 +130,11 @@ async function takePlace(tx: Db, when: When) {
   if (place.booked >= place.max) refuse({ code: 'SLOT_FULL' });
 }
 
-/** Whoever is signed in stays as they are in their account. Only a mobile that is missing there is kept. */
-async function keepMobile(tx: Db, id: string, phone: string) {
+/** Whoever is signed in stays as they are in their account. Only what is missing there is kept: Apple may send no name. */
+async function fillAccount(tx: Db, id: string, { name, phone }: Contact) {
   await tx.customer.updateMany({ where: { id, phone: null }, data: { phone } });
+  await tx.customer.updateMany({ where: { id, name: '' }, data: { name } });
+  await tx.user.updateMany({ where: { name: '', customer: { id } }, data: { name } });
   return id;
 }
 

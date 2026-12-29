@@ -301,7 +301,7 @@ test('a guest is known by the email, and follows the newest order', async () => 
   expect((await read(first.number)).contactName).toBe('Sara'); // the old order stays as it was
 });
 
-test('nobody changes an account by typing its email. Whoever is signed in only gets the mobile that is missing', async () => {
+test('nobody changes an account by typing its email. Whoever is signed in only gets what is missing', async () => {
   const cart = [line(await givenItem(100))];
   const user = await db.user.create({ data: { id: 'sara', name: 'Sara Ali', email: SARA.email } });
   try {
@@ -316,6 +316,13 @@ test('nobody changes an account by typing its email. Whoever is signed in only g
     expect(own.customer).toMatchObject({ name: 'Sara Ali', email: SARA.email, phone: SARA.phone });
     await placed(cart, { contact: { ...contact, phone: '+971500000000' } }, { customerId });
     expect(await db.customer.findMany()).toMatchObject([{ phone: SARA.phone }]); // and nobody new
+
+    // Apple sends the name only once, or not at all
+    await db.order.deleteMany(); // three open ones are the most (BR-25)
+    await db.customer.update({ where: { id: customerId }, data: { name: '', user: { update: { name: '' } } } });
+    await placed(cart, { contact: { ...contact, name: 'Sara' } }, { customerId });
+    const named = await db.customer.findMany({ include: { user: true } });
+    expect(named).toMatchObject([{ name: 'Sara', user: { name: 'Sara' } }]);
   } finally {
     await db.user.delete({ where: { id: user.id } });
   }

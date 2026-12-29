@@ -2,8 +2,9 @@ import { generateKeyPairSync, verify } from 'node:crypto';
 import { afterAll, afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { appleSecret } from '@/server/apple-secret';
 import { db } from '@/server/db';
+import { linkCustomer } from '@/server/services/customers';
 import { invite, removePeople } from './people';
-import { closeShop, givenShop } from './shop';
+import { closeShop, givenItem, givenOrder, givenShop, line } from './shop';
 
 const GOOGLE = { GOOGLE_CLIENT_ID: 'an-id', GOOGLE_CLIENT_SECRET: 'a-secret' };
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
@@ -29,6 +30,7 @@ const cookiesOf = (response: Response) =>
     .map((c) => c.split(';')[0])
     .join('; ');
 
+const SARA = { name: 'Sara', email: 'sara@test.example', phone: '+971501234567' };
 const omar = { email: 'omar@example.com' }; // the customer of the demonstration
 const clean = async () => {
   await db.customer.deleteMany({ where: { orders: { none: {} } } });
@@ -153,4 +155,59 @@ test('the demonstration never becomes somebody of the team', async () => {
 test('half a key of Apple is said at the start', async () => {
   const half = start({ ...APPLE, APPLE_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----' });
   await expect(half).rejects.toThrow(/Not a whole key[\s\S]*APPLE_PRIVATE_KEY/);
+});
+
+/** The customer with this email, and how many orders are theirs. */
+const customerOf = (email: string) =>
+  db.customer.findUnique({ where: { email }, include: { user: true, _count: { select: { orders: true } } } });
+
+test('orders of a guest are in the account after signing in, and later ones too (T8)', async () => {
+  const box = await givenItem(100);
+  await givenOrder([line(box)], { contact: SARA });
+  expect(await customerOf(SARA.email)).toMatchObject({ userId: null, _count: { orders: 1 } });
+
+  await throughGoogle({ email: 'Sara@Test.example', email_verified: true });
+  const known = { name: 'Sara', phone: SARA.phone, user: { email: SARA.email }, _count: { orders: 1 } };
+  expect(await customerOf(SARA.email)).toMatchObject(known);
+
+  // As a guest once more: the order is there at once, but what a stranger can type changes nothing in the account
+  await givenOrder([line(box)], { contact: { ...SARA, name: 'Somebody', phone: '+971507654321' } });
+  expect(await customerOf(SARA.email)).toMatchObject({ ...known, _count: { orders: 2 } });
+});
+
+test.each(['ar-AE,ar;q=0.9,en;q=0.8', 'fr-FR,ar;q=0.8'])(
+  'somebody new gets a customer in their language: %s',
+  async (languages) => {
+    await throughGoogle({ email: 'lina@test.example', email_verified: true }, { 'accept-language': languages });
+    expect(await customerOf('lina@test.example')).toMatchObject({ name: 'Sara', phone: null, locale: 'ar' });
+  },
+);
+
+test('if the customer cannot be linked once, the sign-in works, and the next one does it', async () => {
+  const profile = { email: SARA.email, email_verified: true };
+  const fails = vi.spyOn(db.customer, 'createMany').mockRejectedValueOnce(new Error('the database is busy'));
+  expect((await throughGoogle(profile)).cookie).toContain('session_token');
+  expect(fails).toHaveBeenCalledOnce();
+  expect(await customerOf(SARA.email)).toBeNull();
+  await throughGoogle(profile);
+  expect(await customerOf(SARA.email)).toMatchObject({ user: { email: SARA.email } });
+});
+
+test('an email that is not verified moves nothing, and the team has no customer', async () => {
+  await givenOrder([line(await givenItem(100))], { contact: SARA });
+  const { user } = await invite(SARA.email, 'customer');
+  await db.user.update({ where: { id: user.id }, data: { emailVerified: false } });
+  await linkCustomer(db, user.id, 'en');
+  expect(await customerOf(SARA.email)).toMatchObject({ userId: null });
+
+  await db.user.update({ where: { id: user.id }, data: { emailVerified: true, role: 'staff' } });
+  await linkCustomer(db, user.id, 'en');
+  expect(await customerOf(SARA.email)).toMatchObject({ userId: null });
+});
+
+test.each([true, false])('two sign-ins at once end with one customer, a guest before: %s', async (wasGuest) => {
+  if (wasGuest) await givenOrder([line(await givenItem(100))], { contact: SARA });
+  const { user } = await invite(SARA.email, 'customer');
+  await Promise.all([linkCustomer(db, user.id, 'en'), linkCustomer(db, user.id, 'en')]);
+  expect(await db.customer.findMany({ where: { email: SARA.email } })).toMatchObject([{ userId: user.id }]);
 });

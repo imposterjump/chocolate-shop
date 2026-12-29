@@ -10,6 +10,7 @@ import { appleSecret } from './apple-secret';
 import { db } from './db';
 import { demoSignIn } from './demo-sign-in';
 import { log, traceOf } from './log';
+import { linkCustomer } from './services/customers';
 
 const access = createAccessControl(defaultStatements);
 const owner = access.newRole({
@@ -79,6 +80,18 @@ export const auth = betterAuth({
   databaseHooks: {
     // An email that nobody has proven gets no account: it would keep out its owner, who comes later
     user: { create: { before: async ({ emailVerified }) => (emailVerified ? undefined : false) } },
+    session: {
+      create: {
+        // The account works without it, and the next sign-in tries again
+        after: async ({ userId }, context) => {
+          const wanted = context?.getCookie('NEXT_LOCALE') ?? context?.headers?.get('accept-language') ?? '';
+          const first = /\b(ar|en)\b/.exec(wanted)?.[0]; // "fr-FR,ar;q=0.8" reads Arabic here, like the pages
+          await linkCustomer(db, userId, first === 'ar' ? 'ar' : 'en').catch((error) =>
+            log.error(traceOf(error), 'customer not linked'),
+          );
+        },
+      },
+    },
   },
   plugins: [
     admin({
