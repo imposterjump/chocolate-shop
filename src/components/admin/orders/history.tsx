@@ -1,10 +1,13 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { dubaiDay, dubaiMinute, showClock, showShortDay } from '@/lib/dates';
 import { wordFor } from '@/lib/status';
+import { subjectOf } from '@/server/notifications/messages';
 import type { TeamOrder } from '@/server/queries/order-desk';
+import type { Message } from '@/server/rules/messages';
 
 /** What has happened to an order, the newest first, with what the team has noted for itself. */
-export function History({ order }: { order: TeamOrder }) {
+export function History({ order, now }: { order: TeamOrder; now: Date }) {
+  const all = useTranslations();
   const t = useTranslations('admin');
   const locale = useLocale();
   const isPickup = order.branchId !== null;
@@ -17,7 +20,11 @@ export function History({ order }: { order: TeamOrder }) {
       if (by === 'TEAM') return t('log.refunded', { who });
       return t(failed ? 'log.payFailed' : 'log.paid');
     }
-    if (type !== 'STATUS' || !toStatus) return null; // emails come with P4C-02
+    if (type === 'NOTIFICATION') {
+      const subject = subjectOf(all, message as Message, order, locale, now);
+      return t(failed ? 'log.mailFailed' : 'log.mail', { subject });
+    }
+    if (!toStatus) return null;
     if (!fromStatus) return t('log.placed', { who });
     const nameOf = (status: typeof toStatus) => t(`status.${wordFor(status, isPickup)}`);
     return t('log.status', { who, from: nameOf(fromStatus), to: nameOf(toStatus) });

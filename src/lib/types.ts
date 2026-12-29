@@ -140,5 +140,4 @@ export type StatusEffects = {
   payment: 'PAID' | 'UNPAID' | null;
   becomesCash: boolean;
   needsNewTime: boolean;
-  tellByDefault: boolean;
 };

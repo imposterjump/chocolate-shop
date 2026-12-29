@@ -22,7 +22,6 @@ const NOTHING: StatusEffects = {
   payment: null,
   becomesCash: false,
   needsNewTime: false,
-  tellByDefault: false,
 };
 
 /** The table of P2A-03, row by row. */
@@ -34,18 +33,18 @@ function expected(from: OrderStatus, to: OrderStatus, { paymentMethod, paymentSt
       return NOTHING;
     case 'NEW > OUT_FOR_DELIVERY':
     case 'PREPARING > OUT_FOR_DELIVERY':
-      return { ...NOTHING, tellByDefault: true };
+      return NOTHING;
     case 'NEW > DELIVERED':
     case 'PREPARING > DELIVERED':
     case 'OUT_FOR_DELIVERY > DELIVERED':
-      return { ...NOTHING, payment: cash('PAID'), tellByDefault: true };
+      return { ...NOTHING, payment: cash('PAID') };
     case 'AWAITING_PAYMENT > CANCELLED':
     case 'NEW > CANCELLED':
     case 'PREPARING > CANCELLED':
     case 'OUT_FOR_DELIVERY > CANCELLED':
-      return { ...NOTHING, stock: 'GIVE_BACK', tellByDefault: true };
+      return { ...NOTHING, stock: 'GIVE_BACK' };
     case 'DELIVERED > CANCELLED':
-      return { ...NOTHING, stock: 'GIVE_BACK', payment: cash('UNPAID'), tellByDefault: true };
+      return { ...NOTHING, stock: 'GIVE_BACK', payment: cash('UNPAID') };
     case 'DELIVERED > NEW':
     case 'DELIVERED > PREPARING':
     case 'DELIVERED > OUT_FOR_DELIVERY':
@@ -62,7 +61,6 @@ function expected(from: OrderStatus, to: OrderStatus, { paymentMethod, paymentSt
     payment: isCash ? (to === 'DELIVERED' ? 'PAID' : 'UNPAID') : null,
     becomesCash,
     needsNewTime: isLate && to !== 'DELIVERED',
-    tellByDefault: false,
   };
 }
 

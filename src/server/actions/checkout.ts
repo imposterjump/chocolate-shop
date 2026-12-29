@@ -11,6 +11,7 @@ import { fail, ok } from '@/lib/result';
 import { text } from '@/lib/text';
 import { addressOfVisitor } from '../address';
 import { db } from '../db';
+import { tellLater } from '../notifications/later';
 import { takesCards } from '../payments/provider';
 import { currentCustomerId } from '../queries/account';
 import { giveBack, mayTry } from '../services/limits';
@@ -61,6 +62,7 @@ export const sendOrder = shopAction('sendOrder', Asked, async ({ details, ...ord
     : await placeOrder(db, { ...order, ...details }, { customerId, now });
   const refusal = answer.ok ? undefined : answer.error.code;
   if (code && refusal !== 'CODE_UNKNOWN') await giveBack(db, 'codeAddress', address);
+  if (answer.ok && !answer.data.isOld) tellLater(answer.data.orderId, 'placed'); // one that waits for its payment: not yet
   if (answer.ok) return ok(await follow(answer.data, locale, now, customerId));
   // Nothing was ordered. Otherwise anybody could lock out a phone or an email that is not theirs
   await Promise.all(buyer.map((who) => giveBack(db, 'order', who)));

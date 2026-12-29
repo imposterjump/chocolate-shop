@@ -1,8 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { atDubai } from '@/lib/dates';
-import { type Message, orderMail, passwordMail } from '@/server/notifications/messages';
+import { orderMail, passwordMail } from '@/server/notifications/messages';
 import type { FullOrder } from '@/server/queries/orders';
+import type { Message } from '@/server/rules/messages';
 
 // Every email in both languages. `npm run mails` runs this file, and shots/mails/ holds them afterwards to look at
 

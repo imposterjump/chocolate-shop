@@ -8,6 +8,7 @@ import { Finding, Token } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
 import { addressOfVisitor } from '../address';
 import { db } from '../db';
+import { tellLater } from '../notifications/later';
 import { getOrderByToken } from '../queries/orders';
 import { orderAgain } from '../services/again';
 import { mayTry } from '../services/limits';
@@ -20,7 +21,9 @@ export const cancelOrder = shopAction('cancelOrder', Token, async ({ token }, { 
   const order = await getOrderByToken(token, now);
   if (order?.status === 'AWAITING_PAYMENT') await closePayments(db, order.id, now);
   const answer = await cancelByCustomer(db, token, now);
-  return answer.ok ? ok(undefined) : answer;
+  if (!answer.ok) return answer;
+  if (answer.data.wasPlaced) tellLater(answer.data.orderId, 'cancelled');
+  return ok(undefined);
 });
 
 /** "Find my order": its secret, for whoever knows number and email. Which of the two was wrong is never said. */

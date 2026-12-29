@@ -21,8 +21,13 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['tests/integration/**/*.test.ts'],
-          env: { DATABASE_URL: testDatabaseUrl(), UPLOADS_DIR: join(tmpdir(), `shop-test-${process.pid}`) },
+          env: {
+            DATABASE_URL: testDatabaseUrl(),
+            UPLOADS_DIR: join(tmpdir(), `shop-test-${process.pid}`),
+            SMTP_PORT: '1026',
+          },
           globalSetup: './tests/integration/migrate.ts',
+          setupFiles: './tests/integration/quiet.ts',
           // Its navigation asks for 'next/navigation' in a way that only a bundler understands
           server: { deps: { inline: ['next-intl'] } },
           fileParallelism: false,

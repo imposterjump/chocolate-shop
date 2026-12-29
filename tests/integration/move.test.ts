@@ -39,7 +39,8 @@ async function paying() {
   await startPayment(db, token, new Date());
   return { id, ref: (await db.payment.findFirstOrThrow({ where: { orderId: id } })).providerRef };
 }
-const move = (id: string, to: 'CANCELLED' | 'NEW') => actions.moveOrder({ id, expected: 'AWAITING_PAYMENT', to });
+const move = (id: string, to: 'CANCELLED' | 'NEW') =>
+  actions.moveOrder({ id, expected: 'AWAITING_PAYMENT', to, tell: false });
 
 test('the gateway closes its page before the order is cancelled or taken on', async () => {
   const close = vi.spyOn(provider, 'close');

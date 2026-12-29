@@ -150,8 +150,8 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 
 **File:** `server/notifications/send.ts`
 
-1. `tellAbout(orderId, what)` decides by the table in [ARCHITECTURE 12](../ARCHITECTURE.md#12-notifications) who is told, sends email and push. **Every email** writes one event `NOTIFICATION` with `message` = its key (`received`, `way`, `ready`, `delivered`, `pickedUp`, `cancelled`, `time`, `team`) and `failed`. The history shows the subject belonging to the key. Push writes no event, its errors go to the log. Language: `Customer.locale` with a login, otherwise the order's. Called with `after()` in the actions, awaited in timer and tests. It never throws.
-2. nodemailer with `connectionTimeout`, `greetingTimeout` and `socketTimeout` of 10 s, `pool: true`, at most 5 connections.
+1. `tellAbout(orderId, what)` decides by the table in [ARCHITECTURE 12](../ARCHITECTURE.md#12-notifications) who is told, sends email and push. **Every email** writes one event `NOTIFICATION` with `message` = its key (`received`, `way`, `ready`, `delivered`, `pickedUp`, `cancelled`, `time`, `team`) and `failed`. The history shows the subject belonging to the key. Push writes no event, its errors go to the log. Language: `Customer.locale` with a login, otherwise the order's. Called through `tellLater`: with `after()` where somebody waits for an answer, at once in the timer, which never waits for a mail server. It never throws.
+2. nodemailer with `pool: true`, at most 5 connections, and one `AbortSignal.timeout` of 10 s for each mail. The separate timeouts of nodemailer count every step anew, and none counts the waiting for a connection.
 3. Call it at: order placed (cash), payment recorded, status changed, delivery edited, cancelled by the customer.
 4. **Send again** on the order: the same message with today's data. Shown for a failed one as long as no later event with the same key succeeded, and for "We have your order" always.
 

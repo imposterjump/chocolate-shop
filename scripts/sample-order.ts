@@ -60,9 +60,15 @@ const copies = items.map(({ id: _, orderId: __, extras, ...item }) => ({
 const links: Record<string, string> = {};
 for (const [name, state] of Object.entries(STATES)) {
   const token = `a-sample-${name}`;
+  // The team sees that the customer has not got the email, and the shop has got its own
+  const mail = { type: 'NOTIFICATION', by: 'SYSTEM', createdAt: new Date(now + 1000) } as const;
   const events = {
-    create: { type: 'STATUS', by: 'CUSTOMER', toStatus: state.status, createdAt: new Date(now) },
-  } as const;
+    create: [
+      { type: 'STATUS', by: 'CUSTOMER', toStatus: state.status, createdAt: new Date(now) },
+      { ...mail, message: 'received', failed: true },
+      { ...mail, message: 'team' },
+    ],
+  } satisfies Prisma.OrderEventCreateNestedManyWithoutOrderInput;
   const paid = 'paymentStatus' in state && state.paymentStatus === 'PAID';
   const payments = {
     create: paid ? [{ provider: 'demo', providerRef: token, amountFils: 1, status: 'PAID' as const }] : [],

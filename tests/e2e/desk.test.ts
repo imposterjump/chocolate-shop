@@ -70,7 +70,7 @@ test('from the list to delivered, one large button after the other', async ({ pa
   await expect(details).toContainText('Payment received');
   await expect(details).not.toContainText('Collect in cash');
   expect(await read(order)).toMatchObject({ status: 'DELIVERED', paymentStatus: 'PAID' });
-  await expect(history(page).getByRole('listitem').first()).toContainText('On the way → Delivered');
+  await expect(history(page)).toContainText('On the way → Delivered');
 });
 
 test('two people at one order: the second one reads who was faster, and nothing happens twice', async ({
@@ -114,6 +114,41 @@ test('back from "On the way" asks for a time, and cancelling says what it brings
   expect((await read(order)).status).toBe('PREPARING');
 });
 
+test('the team sees which email was not sent, sends it again, and decides whether the customer is told', async ({
+  page,
+}) => {
+  const placed = { type: 'STATUS' as const, by: 'CUSTOMER' as const, toStatus: 'NEW' as const };
+  const mail = { type: 'NOTIFICATION' as const, by: 'SYSTEM' as const };
+  const events = {
+    create: [placed, { ...mail, message: 'received', failed: true }, { ...mail, message: 'team' }],
+  };
+  const order = await given({ events });
+  await open(page, order);
+  const details = page.locator('.details');
+  const failed = `Email not sent: We have your order ${order.number}`;
+  await expect(details.getByRole('status').getByText(failed)).toBeVisible();
+  await expect(history(page).getByRole('listitem')).toHaveCount(3);
+  await expect(button(page, 'Send again')).toHaveCount(1); // not the one to the team, which has gone out
+  await button(page, 'Send again').click();
+  // Whether a mail server is there is not the question here: how it went stands in the history, under the name of the team
+  await expect(history(page).getByRole('listitem')).toHaveCount(4, { timeout: 15_000 });
+  const last = (await read(order)).events.sort((a, b) => +a.createdAt - +b.createdAt).at(-1);
+  expect(last).toMatchObject({ type: 'NOTIFICATION', by: 'TEAM', message: 'received' });
+
+  await button(page, 'Change status').click();
+  const question = page.getByRole('dialog');
+  const tell = question.getByRole('checkbox', { name: 'Tell the customer' });
+  await question.getByRole('radio', { name: 'Preparing' }).check();
+  await expect(tell).toHaveCount(0); // nobody writes to a customer that the kitchen has begun
+  await question.getByRole('radio', { name: 'Cancelled' }).check();
+  await expect(tell).toBeChecked();
+  await tell.uncheck();
+  await question.getByRole('button', { name: 'Change status' }).click();
+  await expect(question).toHaveCount(0);
+  const { status, events: after } = await read(order);
+  expect([status, after.filter(({ message }) => message === 'cancelled')]).toEqual(['CANCELLED', []]);
+});
+
 test('a pickup shows its branch instead of an address, in its own words', async ({ page }) => {
   const branch = await db.branch.findFirstOrThrow({ orderBy: { position: 'asc' } });
   const nobody = { emirate: null, area: null, addressLine: null, driverNote: null };
@@ -127,7 +162,7 @@ test('a pickup shows its branch instead of an address, in its own words', async 
 
 test('a note for the team stays with the team, and staff cannot give money back', async ({ page, browser }) => {
   const paid = { provider: 'demo', status: 'PAID' as const, amountFils: 31_800 };
-  const payments = { create: [1, 2].map((n) => ({ ...paid, providerRef: `desk-${Date.now()}-${n}` })) };
+  const payments = { create: [1, 2].map((n) => ({ ...paid, providerRef: `desk-${crypto.randomUUID()}-${n}` })) };
   const order = await given({ paymentMethod: 'CARD', paymentStatus: 'PAID', status: 'CANCELLED', payments });
   await open(page, order);
   await page.getByLabel('Note for the team').fill('Call her first');

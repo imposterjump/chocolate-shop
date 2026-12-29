@@ -14,12 +14,11 @@ import type { Translator } from '@/lib/types';
 import { whenText } from '@/lib/when';
 import { firstName } from '@/lib/words';
 import type { FullOrder } from '../queries/orders';
+import type { Message } from '../rules/messages';
 import { payWord } from '../rules/news';
 import { html, type Line, write } from './layout';
 import type { Mail } from './mail';
 
-/** About which orders are written: to the customer, and "team" to the shop. */
-export type Message = 'received' | 'way' | 'ready' | 'delivered' | 'pickedUp' | 'cancelled' | 'time' | 'team';
 type Shop = Pick<StoreSettings, 'nameEn' | 'nameAr' | 'phone'>;
 type Told = { shop: Shop; locale: Locale; now: Date };
 
@@ -29,10 +28,20 @@ const textsIn = async (locale: Locale): Promise<Translator> =>
 const phone = (number: string) => html`<bdi dir="ltr">${showPhone(number)}</bdi>`;
 const typed = (text: string) => html`<bdi>${text}</bdi>`;
 
+type Titled = Pick<FullOrder, 'number' | 'branchId' | 'totalFils' | 'dueFrom' | 'dueUntil'>;
+/** Also for the history of an order, which names each message by its subject. */
+export function subjectOf(t: Translator, message: Message, order: Titled, locale: Locale, now: Date) {
+  const { number, branchId, totalFils, dueFrom, dueUntil } = order;
+  if (message !== 'team') return t(`email.${message}.subject`, { number });
+  const when = whenText(t, locale, { from: dueFrom, until: dueUntil }, now);
+  const key = branchId ? 'email.team.subjectPickup' : 'email.team.subject';
+  return t(key, { number, when, total: moneyIn(t)(totalFils) });
+}
+
 /** The words of a message, the whole order, and one button. */
 export async function orderMail(message: Message, order: FullOrder, { shop, locale, now }: Told): Promise<Mail> {
   const t = await textsIn(locale);
-  const { number, token, branch } = order;
+  const { number, token } = order;
   const isForTeam = message === 'team';
   const total = moneyIn(t)(order.totalFils);
   const when = whenText(t, locale, { from: order.dueFrom, until: order.dueUntil }, now);
@@ -40,9 +49,7 @@ export async function orderMail(message: Message, order: FullOrder, { shop, loca
   return write({
     locale,
     shop: nameIn(locale, shop, ''),
-    subject: isForTeam
-      ? t(branch ? 'email.team.subjectPickup' : 'email.team.subject', { number, when, total })
-      : t(`email.${message}.subject`, { number }),
+    subject: subjectOf(t, message, order, locale, now),
     words: isForTeam
       ? [t('email.team.text')]
       : [

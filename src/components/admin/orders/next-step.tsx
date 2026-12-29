@@ -18,7 +18,7 @@ export function NextStep({ order, to, isPickup }: { order: Shown; to: Next; isPi
       <div role="alert" className="basis-full font-medium text-danger empty:hidden">
         {error}
       </div>
-      <Button busy={isMoving} onClick={() => move(to)}>
+      <Button busy={isMoving} onClick={() => move(to, { tell: true })}>
         {t(wordFor(to, isPickup))}
       </Button>
     </Bar>

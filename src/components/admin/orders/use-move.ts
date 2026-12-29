@@ -29,7 +29,7 @@ export function useMove({ id, status: expected }: Shown) {
   const [isMoving, setIsMoving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   const [error, setError] = useState<string>();
   const say = useSayFailure(setError);
-  const move = async (to: OrderStatus, more: { when?: When; note?: string } = {}) => {
+  const move = async (to: OrderStatus, more: { tell: boolean; when?: When; note?: string }) => {
     if (isMoving) return false;
     setIsMoving(true);
     setError(undefined);

@@ -318,7 +318,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | No orders | `admin.orders.empty` |
 | A new order arrives | It appears in its place with a short mark, the list does not jump, the number in the sidebar changes |
 | A colleague was faster | `errors.STATUS_CHANGED` and the current state |
-| Going back a step | "Tell the customer" is missing or not ticked. From "On the way" or "Delivered" (for a pickup "Ready for pickup" or "Picked up") it asks for the new time first |
+| Going back a step | "Tell the customer" is ticked wherever there is something to tell, and missing where there is nothing. From "On the way" or "Delivered" (for a pickup "Ready for pickup" or "Picked up") it asks for the new time first |
 | Bringing back a cancelled order | Takes the items out of stock again. If something is gone: `errors.OUT_OF_STOCK`. Code and time are used again even if they are full by now, and the page says so |
 | Taking on an order that waits for payment | `admin.change.unpaid` |
 | Cancelling | A dialog: the items go back into stock, the customer is told, a paid order must be given back |

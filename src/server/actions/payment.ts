@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { Token } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
 import { db } from '../db';
+import { tellLater } from '../notifications/later';
 import { isDemo } from '../payments/provider';
 import { getOrderByToken } from '../queries/orders';
 import { paymentStep } from '../rules/news';
@@ -38,4 +39,8 @@ export const finishPaying = shopAction('finishPaying', Token, async ({ token }, 
   return next ? ok(next) : fail({ code: 'UNKNOWN' });
 });
 
-export const payInCash = shopAction('payInCash', Token, ({ token }, { now }) => switchToCash(db, token, now));
+export const payInCash = shopAction('payInCash', Token, async ({ token }, { now }) => {
+  const answer = await switchToCash(db, token, now);
+  if (answer.ok) tellLater(answer.data.orderId, 'placed');
+  return answer;
+});

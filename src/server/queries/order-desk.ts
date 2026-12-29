@@ -8,7 +8,7 @@ import { TABS, type Where } from '@/lib/order-desk';
 import { isOver, whereOver } from '@/lib/status';
 import { db } from '../db';
 import { readSearch } from '../rules/search';
-import { everything } from './orders';
+import { everything } from './whole-order';
 
 const row = {
   id: true,

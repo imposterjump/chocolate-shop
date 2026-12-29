@@ -14,7 +14,13 @@ import { TimeChoice } from './time-choice';
 import { type Shown, useMove } from './use-move';
 
 /** One of the statuses it can get, and what that brings with it, as the server sees it (rules/status.ts). */
-export type Choice = { to: OrderStatus; hints: ('unpaid' | 'cancel' | 'cancelPaid' | 'back')[]; needsNewTime: boolean };
+export type Choice = {
+  to: OrderStatus;
+  hints: ('unpaid' | 'cancel' | 'cancelPaid' | 'back')[];
+  needsNewTime: boolean;
+  /** Whether there is something to tell the customer */
+  hasMessage: boolean;
+};
 
 type Props = {
   order: Shown;
@@ -34,19 +40,21 @@ export function ChangeStatus({ order, isPickup, choices, days, first, now }: Pro
   const [to, setTo] = useState<OrderStatus>();
   const [note, setNote] = useState('');
   const [when, setWhen] = useState(first);
+  const [tell, setTell] = useState(true);
   const chosen = choices.find((one) => one.to === to);
 
   const open = () => {
     setTo(undefined);
     setNote('');
     setWhen(first);
+    setTell(true);
     setError(undefined);
     setIsOpen(true);
   };
   const close = () => isMoving || setIsOpen(false);
   const change = async () => {
     if (!chosen) return;
-    const isDone = await move(chosen.to, { note, when: (chosen.needsNewTime && when) || undefined });
+    const isDone = await move(chosen.to, { note, tell, when: (chosen.needsNewTime && when) || undefined });
     if (isDone) setIsOpen(false);
   };
   return (
@@ -71,6 +79,17 @@ export function ChangeStatus({ order, isPickup, choices, days, first, now }: Pro
               ))}
             </Options>
             {chosen?.needsNewTime && when && <TimeChoice days={days} value={when} onChange={setWhen} now={now} />}
+            {chosen?.hasMessage && (
+              // Right below the statuses their last line is its first one too
+              <div className={chosen.needsNewTime ? undefined : '-mt-5.25'}>
+                <OptionRow
+                  type="checkbox"
+                  label={t('admin.change.tell')}
+                  checked={tell}
+                  onChange={({ target }) => setTell(target.checked)}
+                />
+              </div>
+            )}
             <Field
               label={t('admin.change.reason')}
               optional

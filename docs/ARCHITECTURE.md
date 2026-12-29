@@ -204,6 +204,7 @@ export const settle = async <T>(work: () => Promise<T>): Promise<Result<T>>   //
 8. **Server Components by default.** Add `'use client'` only to the smallest part that needs it.
 9. **Files stay short.** Above about 250 lines, split by responsibility.
 10. **No Route Handler where an action works.** Route Handlers exist only for sign-in, health, uploads, photos, the payment webhook and CSV export.
+11. **No file imports itself in a circle.** The build orders the parts differently from the tests, so only the build breaks. Biome refuses it (`noImportCycles`). That is why the whole order with everything in it is read in `queries/whole-order.ts`, and why `notifications/later.ts` loads what sends only when something is sent.
 
 ### How simple is simple enough
 
@@ -252,8 +253,8 @@ effectsOf(order: OrderFacts, to: OrderStatus): StatusEffects                    
 // services/ : change things
 quoteCart(db, lines: CartLine[], ctx: { isPickup: boolean; code?: string; customerId?: string; phone?: string; email?: string; now: Date }): Promise<Quote>
 placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string; isOld: boolean }>>
-changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; locale?: Locale; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[] }>>
-cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
+changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; locale?: Locale; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[]; message: Message | null }>>   // message: what the customer hears of it
+cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string; wasPlaced: boolean }>>   // wasPlaced: false for one that was never paid, nobody has heard of it
 editDetails(db, input: { orderId: string; updatedAt: Date; to: Address | { branchId: string }; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
 expireUnpaidOrders(db, now: Date, orderId?: string): Promise<void>                      // all that are over, or only this one
 closePayments(db, orderId: string, now: Date): Promise<'CLOSED' | 'PAID'>               // before an unpaid order is let go, see 11
@@ -317,7 +318,7 @@ type PlaceOrderInput = {
   contact: Contact; payment: 'CASH' | 'CARD'; locale: 'en' | 'ar';
 };
 type OrderFacts = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; isLate: boolean };
-type StatusEffects = { stock: 'GIVE_BACK' | 'TAKE' | null; payment: 'PAID' | 'UNPAID' | null; becomesCash: boolean; needsNewTime: boolean; tellByDefault: boolean };
+type StatusEffects = { stock: 'GIVE_BACK' | 'TAKE' | null; payment: 'PAID' | 'UNPAID' | null; becomesCash: boolean; needsNewTime: boolean };
 type PhotoRow = ProductImage;                                              // the row as Prisma returns it. In services/photos.ts, ItemInput in services/items.ts, all others in lib/types.ts
 type Translator = ReturnType<typeof createTranslator<Messages>>;           // of next-intl, works in pages and emails. Without <Messages> any key would compile
 ```
@@ -737,6 +738,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 | Moment | Customer email | Customer push | Team push | Shop email |
 |---|---|---|---|---|
 | Order received (or card paid) | yes, with full details | no | yes | yes |
+| Taken on by the team, although it was not paid or was cancelled | yes, as "received" | no | no | no |
 | Being prepared | no | no | no | no |
 | On the way, or ready at the branch | yes | yes | no | no |
 | Delivered, or picked up | yes, short | yes | no | no |

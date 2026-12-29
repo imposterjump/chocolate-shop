@@ -43,7 +43,8 @@
         }
       },
       "suspicious": {
-        "noConsole": "error"
+        "noConsole": "error",
+        "noImportCycles": "error"
       },
       "performance": {
         "noImgElement": "error"

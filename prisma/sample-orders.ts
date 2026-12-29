@@ -6,7 +6,7 @@ import type { Actor, PlaceOrderInput } from '@/lib/types';
 import { db } from '@/server/db';
 import { getWindows } from '@/server/queries/times';
 import { placeOrder } from '@/server/services/orders';
-import { recordPayment, startPayment } from '@/server/services/payments';
+import { record, startPayment } from '@/server/services/payments';
 import { quoteCart } from '@/server/services/quote';
 import { cancelByCustomer, changeStatus } from '@/server/services/status';
 import { CLIENTS, ITEMS } from './sample-data';
@@ -143,7 +143,7 @@ export async function addOrders(now: Date) {
     if (payment === 'CARD') {
       await startPayment(db, token, at);
       const { provider, providerRef: ref, amountFils } = await db.payment.findFirstOrThrow({ where: { orderId } });
-      await recordPayment(db, { provider, ref, amountFils, result: 'PAID', now: at });
+      await db.$transaction((tx) => record(tx, { provider, ref, amountFils, result: 'PAID', now: at }));
     }
     if (plan.by) return cancelByCustomer(db, token, new Date(at.getTime() + HOUR));
 

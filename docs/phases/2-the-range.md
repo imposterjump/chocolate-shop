@@ -98,6 +98,8 @@ Also: `maxOrders: 0` is always full · too soon **and** full says `TOO_SOON` · 
 
 **`effectsOf(order, to)`** with `OrderFacts = { status, paymentMethod, paymentStatus, isLate }`. `isLate` = `dueUntil <= now`, the service calculates it: an order for 4 to 7 pm is not late at 6:59, but at 7:00. Meaning of each effect: [ARCHITECTURE 7.5](../ARCHITECTURE.md#75-changing-a-status).
 
+`tellByDefault` is gone since P4C-02: "Tell the customer" is ticked wherever there is a message (`rules/messages.ts`).
+
 | From → to | stock | payment | becomesCash | needsNewTime | tellByDefault |
 |---|---|---|:-:|:-:|:-:|
 | NEW → PREPARING | | | | | no, there is no message |

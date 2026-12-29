@@ -7,7 +7,7 @@ import { whereOver } from '@/lib/status';
 import { db } from '../db';
 import { checkCode } from '../rules/codes';
 import { currentUser, isCustomer } from '../session';
-import { everything } from './orders';
+import { everything } from './whole-order';
 
 /** The customer who is signed in, for what a guest can do as well. Nobody: undefined. */
 export async function currentCustomerId() {

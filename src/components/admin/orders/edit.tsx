@@ -34,6 +34,7 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
   // Null: closed. It keeps the order as it was when it was opened, so that nobody overwrites what they have not seen
   const [open, setOpen] = useState<{ draft: Draft; updatedAt: Date } | null>(null);
   const [when, setWhen] = useState<When | null>(null);
+  const [tell, setTell] = useState(true);
   const [isTold, setIsTold] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -42,6 +43,7 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
   const begin = () => {
     setOpen({ draft: start, updatedAt: order.updatedAt });
     setWhen(null);
+    setTell(true);
     setIsTold(false);
     setError(undefined);
   };
@@ -63,7 +65,7 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
     setIsBusy(true);
     setError(undefined);
     const answer = await answerOf(
-      editOrder({ id: order.id, updatedAt, details: details.data, when: when ?? undefined }),
+      editOrder({ id: order.id, updatedAt, details: details.data, when: when ?? undefined, tell }),
     );
     setIsBusy(false);
     if (answer.ok) setOpen(null);
@@ -137,7 +139,17 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
               onChange={({ target }) => setWhen(target.checked ? first : null)}
             />
           )}
-          {when && <TimeChoice days={days} value={when} onChange={setWhen} now={now} />}
+          {when && (
+            <>
+              <TimeChoice days={days} value={when} onChange={setWhen} now={now} />
+              <OptionRow
+                type="checkbox"
+                label={t('admin.change.tell')}
+                checked={tell}
+                onChange={({ target }) => setTell(target.checked)}
+              />
+            </>
+          )}
           <p role="alert" className="font-medium text-danger empty:hidden">
             {error}
           </p>

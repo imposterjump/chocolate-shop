@@ -195,10 +195,13 @@ test('nobody chooses "waiting for payment", and an order that does not exist can
 
 test('a customer cancels until the team begins', async () => {
   const open = await givenOrder([line(box)]);
-  expect(await cancelByCustomer(db, open.token, NOW)).toEqual({ ok: true, data: { orderId: open.id } });
+  expect(await cancelByCustomer(db, open.token, NOW)).toEqual({
+    ok: true,
+    data: { orderId: open.id, wasPlaced: true },
+  });
   expect((await readOrder(open.id)).events.at(-1)).toMatchObject({ by: 'CUSTOMER', actorId: null });
   const waiting = await givenOrder([line(box)], { payment: 'CARD' });
-  expect(await cancelByCustomer(db, waiting.token, NOW)).toMatchObject({ ok: true });
+  expect(await cancelByCustomer(db, waiting.token, NOW)).toMatchObject({ ok: true, data: { wasPlaced: false } });
   expect(await stock()).toBe(10);
 
   const begun = await givenOrder([line(box)]);
@@ -215,7 +218,8 @@ test('changed in the last moment: paid can still be cancelled, begun cannot, and
   const event = { type: 'STATUS', by: 'SYSTEM', toStatus: 'NEW', createdAt: NOW } as const;
   const data = { status: 'NEW', paymentStatus: 'PAID', events: { create: event } } as const;
   const pay = () => db.order.update({ where: { id: paid.id }, data });
-  expect(await cancelByCustomer(late(pay), paid.token, NOW)).toMatchObject({ ok: true });
+  // It is an order now, so its customer has to hear that it is cancelled
+  expect(await cancelByCustomer(late(pay), paid.token, NOW)).toMatchObject({ ok: true, data: { wasPlaced: true } });
   expect((await readOrder(paid.id)).status).toBe('CANCELLED');
   expect(await stock()).toBe(10);
 

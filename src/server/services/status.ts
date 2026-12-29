@@ -6,6 +6,7 @@ import { type Failure, fail, ok, Refusal, type Result, settle } from '@/lib/resu
 import type { Actor, When } from '@/lib/types';
 import type { Database, Db } from '../db';
 import { getTimes } from '../queries/times';
+import { type Message, messageOf } from '../rules/messages';
 import { effectsOf } from '../rules/status';
 import { findTime, teamMayChoose } from '../rules/times';
 import { lockTime } from './places';
@@ -28,9 +29,12 @@ type Told = 'CODE_LIMIT' | 'SLOT_FULL';
 
 /**
  * Moves an order to another status, with everything that comes along (ARCHITECTURE 7.5). A full time and a code that is
- * used up do not stop the team, they are only told. Messages to the customer follow afterwards, in the action.
+ * used up do not stop the team, they are only told. "message" is what the customer may hear of it, sent by the action.
  */
-export async function changeStatus(db: Database, input: Input): Promise<Result<{ told: Told[] }>> {
+export async function changeStatus(
+  db: Database,
+  input: Input,
+): Promise<Result<{ told: Told[]; message: Message | null }>> {
   const { expected, to, when, now } = input;
   if (to === expected || to === 'AWAITING_PAYMENT') return fail({ code: 'VALIDATION', field: 'to' });
   const newTime = when && (await readTime(when, now));
@@ -94,7 +98,8 @@ async function change(tx: Db, input: Input, newTime: Awaited<ReturnType<typeof r
     if (missing) throw new Refusal(missing);
     if (order.discountCodeId && (await isOverused(tx, order.discountCodeId))) told.push('CODE_LIMIT');
   }
-  return { told };
+  const isPickup = order.branchId !== null;
+  return { told, message: messageOf({ from: order.status, to, isPickup, hasNewTime: Boolean(isMoved) }) };
 }
 
 /** Who changed the order while somebody else was looking at it. The timer and the payment have no name. */
@@ -122,16 +127,21 @@ const CUSTOMER_MAY_CANCEL: OrderStatus[] = ['NEW', 'AWAITING_PAYMENT'];
 
 /**
  * Until the team begins (BR-09). The customer never reads who of the team was faster, only that it is too late. An order
- * that is cancelled already is NOT_FOUND: there is nothing to cancel any more, and its page says so.
+ * that is cancelled already is NOT_FOUND: there is nothing to cancel any more, and its page says so. wasPlaced: it was an
+ * order until now. Of one that was never paid nobody has heard.
  */
-export async function cancelByCustomer(db: Database, token: string, now: Date): Promise<Result<{ orderId: string }>> {
+export async function cancelByCustomer(
+  db: Database,
+  token: string,
+  now: Date,
+): Promise<Result<{ orderId: string; wasPlaced: boolean }>> {
   for (;;) {
     const order = await db.order.findUnique({ where: { token }, select: { id: true, status: true } });
     if (!order || order.status === 'CANCELLED') return fail({ code: 'NOT_FOUND' });
     if (!CUSTOMER_MAY_CANCEL.includes(order.status)) return fail({ code: 'TOO_LATE' });
     const { id: orderId, status: expected } = order;
     const answer = await changeStatus(db, { orderId, expected, to: 'CANCELLED', by: { type: 'CUSTOMER' }, now });
-    if (answer.ok) return ok({ orderId });
+    if (answer.ok) return ok({ orderId, wasPlaced: expected !== 'AWAITING_PAYMENT' });
     // It was changed in this very moment, for example paid. Then it is read again
     if (answer.error.code !== 'STATUS_CHANGED') return answer;
   }

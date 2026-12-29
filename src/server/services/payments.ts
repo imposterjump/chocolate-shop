@@ -5,6 +5,7 @@ import { MAX_OPEN_CASH_ORDERS } from '@/lib/limits';
 import { fail, ok, type Result } from '@/lib/result';
 import type { Database, Db } from '../db';
 import { log, traceOf } from '../log';
+import { tellLater } from '../notifications/later';
 import { provider } from '../payments/provider';
 import { listRefunds } from '../queries/payments';
 import { mayTry } from './limits';
@@ -40,17 +41,22 @@ export async function openPayment(db: Db, { orderId, token }: { orderId: string;
 }
 
 type Report = { provider: string; ref: string; amountFils: number; result: 'PAID' | 'FAILED'; now: Date };
-type Recorded = { orderId: string; outcome: 'DONE' | 'KNOWN' | 'REFUND_NEEDED' };
+/** isNew: only now it is an order, and everybody is told */
+type Recorded = { orderId: string; outcome: 'DONE' | 'KNOWN' | 'REFUND_NEEDED'; isNew?: boolean };
 
 /**
  * A gateway reports a payment, maybe twice, late, or after the customer has changed their mind. The only place that makes
  * an order paid by card (ARCHITECTURE 7.8). What arrived is always kept: money that belongs to no order is given back.
- * Null: nobody knows this payment.
+ * Null: nobody knows this payment. Whoever finds a payment comes here, so this is also where its order is told about.
  */
-export const recordPayment = (db: Database, report: Report): Promise<Recorded | null> =>
-  db.$transaction((tx) => record(tx, report));
+export async function recordPayment(db: Database, report: Report): Promise<Recorded | null> {
+  const recorded = await db.$transaction((tx) => record(tx, report));
+  if (recorded?.isNew) tellLater(recorded.orderId, 'placed');
+  return recorded;
+}
 
-async function record(tx: Db, { provider, ref, amountFils, result, now }: Report): Promise<Recorded | null> {
+/** The same inside a transaction, and nobody is told: the sample orders are weeks old. */
+export async function record(tx: Db, { provider, ref, amountFils, result, now }: Report): Promise<Recorded | null> {
   const attempt = await tx.payment.findUnique({
     where: { provider_providerRef: { provider, providerRef: ref } },
     select: { id: true, orderId: true },
@@ -87,7 +93,7 @@ async function record(tx: Db, { provider, ref, amountFils, result, now }: Report
     if (isNew) {
       await tx.orderEvent.create({ data: { ...event, type: 'STATUS', fromStatus: order.status, toStatus: 'NEW' } });
     }
-    return { orderId, outcome: 'DONE' };
+    return { orderId, outcome: 'DONE', isNew };
   }
   return { orderId, outcome: 'REFUND_NEEDED' };
 }

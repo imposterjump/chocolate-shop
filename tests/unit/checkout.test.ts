@@ -25,6 +25,11 @@ test('everything is there: a delivery, a gift, a pickup', () => {
   }
 });
 
+test('an address for emails is one address, whatever comes with it', () => {
+  for (const email of ['a@b.example\nBcc: c@d.example', 'a@b.example\r\nSubject: x', 'a@b.example, c@d.example'])
+    expect(Details.safeParse(detailsOf({ ...SARA, email })).success, email).toBe(false);
+});
+
 test('what stands on the page: what was chosen, as far as it is offered', () => {
   const all = { emirates: ['DUBAI', 'SHARJAH'] as Emirate[], branches: [{ id: 'one' }, { id: 'two' }], hasCard: true };
   const shown = (draft: Partial<Draft>, offer: Partial<typeof all> = {}) =>

@@ -10,10 +10,12 @@ import { showPhone } from '@/lib/phone';
 import { isOver } from '@/lib/status';
 import type { When } from '@/lib/types';
 import { whenText } from '@/lib/when';
+import { subjectOf } from '@/server/notifications/messages';
 import type { TeamOrder } from '@/server/queries/order-desk';
 import { listRefunds } from '@/server/queries/payments';
 import { getBranches } from '@/server/queries/settings';
 import { getTimes } from '@/server/queries/times';
+import { messageOf, toSendAgain } from '@/server/rules/messages';
 import { effectsOf, nextStatus } from '@/server/rules/status';
 import { Reach } from '../reach';
 import { ChangeStatus, type Choice } from './change-status';
@@ -24,6 +26,7 @@ import { History } from './history';
 import { NextStep } from './next-step';
 import { AddNote } from './note';
 import { Place } from './place';
+import { SendAgain } from './send-again';
 import { Status } from './status';
 import { ToMake } from './to-make';
 import { ToTop } from './to-top';
@@ -115,7 +118,16 @@ export async function Details({ order, isOwner, back }: Props) {
       <AddNote id={id} />
       <div className="grid gap-3">
         <h2>{t('admin.one.history')}</h2>
-        <History order={order} />
+        {toSendAgain(order).map(({ message, failed }) => (
+          <SendAgain
+            key={message}
+            id={id}
+            message={message}
+            isMissing={failed}
+            subject={subjectOf(t, message, order, locale, now)}
+          />
+        ))}
+        <History order={order} now={now} />
       </div>
       {(next === 'PREPARING' || next === 'OUT_FOR_DELIVERY' || next === 'DELIVERED') && (
         <NextStep key={status} order={shown} to={next} isPickup={isPickup} />
@@ -135,7 +147,8 @@ function choicesOf(order: TeamOrder, isLate: boolean): Choice[] {
       if (becomesCash) hints.push('unpaid');
       if (stock === 'TAKE') hints.push('back');
       if (stock === 'GIVE_BACK') hints.push(isPaid ? 'cancelPaid' : 'cancel');
-      return { to, hints, needsNewTime };
+      const move = { from: order.status, to, isPickup: order.branchId !== null, hasNewTime: needsNewTime };
+      return { to, hints, needsNewTime, hasMessage: messageOf(move) !== null };
     });
 }
 
