@@ -33,6 +33,6 @@
     "places": "Every box holds {pieces} pieces. We pack it for you and bring it to your door in {places}.",
     "fee": "Delivery costs <price></price>. With {count} items or more it is free.",
     "free": "Delivery is free.",
-    "pickup": "You can also pick up your order at our branch, without a fee."
+    "pickup": "You can also pick up your order at a branch, without a fee."
   }
 }

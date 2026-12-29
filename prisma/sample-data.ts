@@ -142,8 +142,17 @@ export const CODES = [
   { code: 'EID15', type: 'PERCENT', value: 15, maxDiscountFils: 6000, isActive: false },
 ] as const;
 
-/** An invented address. A real shop offers pickup when its owner has typed the real one. */
-export const BRANCH = { en: 'Street 12, Al Quoz, Dubai', ar: 'شارع 12، القوز، دبي' } as const;
+/** Invented branches. A real shop offers pickup when its owner has typed the real ones. */
+export const BRANCHES = [
+  { nameEn: 'Al Quoz', nameAr: 'القوز', addressEn: 'Street 12, Al Quoz, Dubai', addressAr: 'شارع 12، القوز، دبي' },
+  {
+    nameEn: 'Al Majaz',
+    nameAr: 'المجاز',
+    addressEn: 'Street 5, Al Majaz, Sharjah',
+    addressAr: 'شارع 5، المجاز، الشارقة',
+  },
+  { nameEn: 'Al Jurf', nameAr: 'الجرف', addressEn: 'Street 8, Al Jurf, Ajman', addressAr: 'شارع 8، الجرف، عجمان' },
+] as const;
 
 /** Invented people. The addresses end with example.com, so nothing ever reaches a real person. */
 export const CLIENTS = [

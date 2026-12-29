@@ -136,7 +136,7 @@ test('what is in a box, where it goes and what that costs, in the language of th
   await page.goto('/en');
   await expect(page.getByText(/^Every box holds 15 pieces\..* in Dubai, Sharjah,? and Ajman\.$/)).toBeVisible();
   await expect(page.getByText(/^Delivery costs AED 30.*With 4 items or more it is free\.$/)).toBeVisible();
-  await expect(page.getByText('You can also pick up your order at our branch, without a fee.')).toBeVisible();
+  await expect(page.getByText('You can also pick up your order at a branch, without a fee.')).toBeVisible();
   await page.goto('/ar');
   await expect(page.getByText(/إلى بابك في دبي والشارقة وعجمان\.$/)).toBeVisible();
 });

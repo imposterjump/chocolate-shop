@@ -4,12 +4,17 @@ import { Emirate } from '@/generated/prisma/enums';
 import { Link } from '@/i18n/navigation';
 import { PIECES_PER_BOX } from '@/lib/limits';
 import { joinWords } from '@/lib/words';
-import { getSettings } from '@/server/queries/settings';
+import { getBranches, getSettings } from '@/server/queries/settings';
 
 /** What is in a box, where we bring it and what that costs, always as the owner has set it (FR-HOM-06). */
 export async function WhoWeAre() {
-  const [t, locale, settings] = await Promise.all([getTranslations(), getLocale(), getSettings()]);
-  const { emirates, deliveryFeeFils, freeDeliveryFromItems, offersPickup } = settings;
+  const [t, locale, settings, branches] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getSettings(),
+    getBranches(),
+  ]);
+  const { emirates, deliveryFeeFils, freeDeliveryFromItems } = settings;
   const places = Object.values(Emirate).filter((place) => emirates.includes(place));
   const isFree = deliveryFeeFils === 0 || freeDeliveryFromItems <= 1;
 
@@ -31,7 +36,7 @@ export async function WhoWeAre() {
             ? t('home.who.free')
             : t.rich('home.who.fee', { price: () => <Price fils={deliveryFeeFils} />, count: freeDeliveryFromItems })}
         </p>
-        {offersPickup && <p>{t('home.who.pickup')}</p>}
+        {branches.length > 0 && <p>{t('home.who.pickup')}</p>}
         <p>
           <Link href="/about" className="text-link">
             {t('common.nav.about')}

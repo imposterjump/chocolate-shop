@@ -67,14 +67,14 @@
 
 ### P4A-05 · The shop knows its customers
 
-1. **Checkout filled in:** name, mobile and email from the `Customer`, so that a change in the account counts. Delivery or pickup as in the last order that was not cancelled (pickup only while it is offered). The address from the last **delivery** that was not cancelled: emirate (only if still active), area, line. Never the recipient of a gift, never the note. What was typed before wins.
+1. **Checkout filled in:** name, mobile and email from the `Customer`, so that a change in the account counts. Delivery or pickup as in the last order that was not cancelled (pickup only while it is offered, and with the branch of that order if it is still active, otherwise none is chosen). The address from the last **delivery** that was not cancelled: emirate (only if still active), area, line. Never the recipient of a gift, never the note. What was typed before wins.
 2. **Codes of the account** as rows above the field, one tap applies. Those that do not fit say why with the text of their error code.
 3. **"Order it again"** (`orderAgain(orderId)` for the customer, `orderAgainByToken` for the `last_order` cookie): lines with today's prices, texts included, what is gone is named in `cart.leftOut`. Uses `whatIsWrong` from the quote. The cart is added to, not replaced.
 4. **Home stage state 3:** "Welcome back" once per visit (cookie `greeted`, session).
 5. **Order page of a guest:** the block `order.save.*` with the sign-in buttons.
 
 **Clock:** a returning customer orders in under 30 seconds and four taps.
-**Edge cases:** last order from an emirate that is closed now · last order a pickup, and pickup is switched off now · only pickups so far (no address yet) · everything in the last order is sold out ("See all chocolates" instead) · two browsers, two languages · a name for a box that has no plaque any more.
+**Edge cases:** last order from an emirate that is closed now · last order a pickup, and its branch or every branch is closed now · only pickups so far (no address yet) · everything in the last order is sold out ("See all chocolates" instead) · two browsers, two languages · a name for a box that has no plaque any more.
 **Commit:** `P4A-05 the shop knows its customers (FR-CHK-09, FR-DSC-02, FR-HOM-08, FR-ACC-02, FR-ORD-07)`
 
 ---
@@ -86,7 +86,7 @@
 **Read:** [PAGES 4.3](../PAGES.md#43-orders--adminorders--owner-and-staff). In the preview: `orders`. **Files:** `orders/{layout,page}.tsx`, `components/admin/orders/{list,tabs,arrivals}.tsx`, `queries/order-desk.ts`
 
 1. **Tab "All"** is one list, 50 per page: first the unfinished orders by `dueFrom`, then the finished ones by `placedAt`, newest first. Two queries: with `n` unfinished orders, page `p` takes the unfinished ones from `50 × (p − 1)` on and fills up with finished ones from `max(0, 50 × (p − 1) − n)` on. Other tabs: one status, 50 per page. Numbers next to the tabs from one `groupBy`, only for unfinished statuses.
-2. **Row:** due time with `whenText`, "late" once `dueUntil` is over (the **end** of the chosen time, not its start), what to make ("2 × The Evening Box"), number and name, "Pickup at the branch" or the emirate, total, status with the words of `wordFor` (P3B-05). Below 700 px a block.
+2. **Row:** due time with `whenText`, "late" once `dueUntil` is over (the **end** of the chosen time, not its start), what to make ("2 × The Evening Box"), number and name, "Pickup" with the name of the branch or the emirate, total, status with the words of `wordFor` (P3B-05). Below 700 px a block.
 3. **Search** by `?q=`: only digits up to 6 → number; phone → `readPhone`, `contains` on the digits; otherwise name and email with `contains`, not case-sensitive. At most 50, newest first.
 4. **New orders:** the `Refresh` part of Phase 2 with 15 seconds. No extra address, no socket. The scroll position stays by itself. New since the last look: a line at the start side that disappears after 10 s, `aria-live` "Order 1043".
 5. **Sound:** switch, remembered per device. One short tone made with Web Audio when an order has the status `NEW` that did not have it at the last look: compare the ids. A card order therefore rings when it is paid. Browsers want one tap first: the switch is that tap and plays the tone once.
@@ -101,7 +101,7 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 1. The page shows list and details side by side from 1280 px. Below that the list is hidden and "Back to orders" leads to it. Same parts, no second route.
 2. Order of the blocks as in PAGES: **need first**. Next step as one large button with the words `admin.next.*`, chosen by the status it leads to: "Send out" or "Mark as ready", "Mark as delivered" or "Mark as picked up".
 3. Name in chocolate large, `dir="auto"`, display font, so that it can be copied letter by letter. Card text the same, `admin.one.blankCard` when empty.
-4. Map link (`mapLink`, P2B-04) with emirate, area and line, `rel="noreferrer"`, new tab. A pickup shows "Pickup at the branch" instead, large and without a link: the team is there. Phone `tel:`, WhatsApp `https://wa.me/<digits>`.
+4. Map link (`mapLink`, P2B-04) with emirate, area and line, `rel="noreferrer"`, new tab. A pickup shows "Pickup" and the name of its branch instead, large, and its address without a link. `admin.one.pickup` still says "at the branch" and gets the name. Phone `tel:`, WhatsApp `https://wa.me/<digits>`.
 5. **Change status:** all statuses except "Waiting for payment" and the present one, note, new time when `effectsOf` asks for it. "Tell the customer" only for changes that have a message (on the way or ready, delivered or picked up, cancelled, a new time), ticked as `effectsOf` proposes. An order that waits for payment: `closePayments` first ([ARCHITECTURE 11](../ARCHITECTURE.md#11-payments)). `STATUS_CHANGED` shows who and when, and the new state.
 6. After the change the action sends the messages of 4C with `after()` (until then nothing).
 7. **Mark as given back** (owner), **one button per payment** that the query of [7.8](../ARCHITECTURE.md#78-a-payment-arrives) finds, with its amount: the action takes the id of the payment. The payment becomes `REFUNDED`, the order only if it is cancelled. Event of the type `PAYMENT`. Real money moves in the gateway's own page until Phase 7.
@@ -112,13 +112,13 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 
 ### P4B-03 · Edit the details
 
-`editDetails` as in the [contracts](../ARCHITECTURE.md#contracts): address, contact, recipient, time. A pickup has no address and no recipient to edit, and a delivery does not become a pickup: with `address` `null` for a delivery, or the other way round, the answer is `VALIDATION`. Compares `updatedAt`. Times by `teamMayChoose`: everything whose end is still ahead; too soon, full and closed are a hint. **The team may go below the 24 hours**, for example after a call. The time moved: `dueFrom`, `dueUntil`, `windowId`, `timeChangedAt`, event `EDIT`, message to the customer (ticked). Only while the order is not finished.
+`editDetails` as in the [contracts](../ARCHITECTURE.md#contracts): address, contact, recipient, time. A pickup has no address and no recipient to edit, but its branch can be changed, for example when one closes for good. A delivery does not become a pickup: with a `branchId` for a delivery, or an address for a pickup, the answer is `VALIDATION`. Compares `updatedAt`. Times by `teamMayChoose`: everything whose end is still ahead; too soon, full and closed are a hint. **The team may go below the 24 hours**, for example after a call. The time moved: `dueFrom`, `dueUntil`, `windowId`, `timeChangedAt`, event `EDIT`, message to the customer (ticked). Only while the order is not finished.
 **Edge cases:** the order was delivered meanwhile · emirate that is closed (allowed for the team) · moved to the past (refused) · only the phone changed (no message) · a pickup moved into a time that is full with deliveries (allowed without a hint).
 **Commit:** `P4B-03 edit the details (FR-AOR-09, FR-ORD-08)`
 
 ### P4B-04 · Slip and preparation list
 
-1. **Slip** `/admin/orders/[number]?print=1`: A6 to A4, black on white. No prices when someone else receives it. If they pay: `admin.one.collect` and the amount. A pickup: `admin.one.pickup` in large letters where the address would be.
+1. **Slip** `/admin/orders/[number]?print=1`: A6 to A4, black on white. No prices when someone else receives it. If they pay: `admin.one.collect` and the amount. A pickup: `admin.one.pickup` with the name of the branch in large letters where the address would be: the kitchen has to know where the box goes.
 2. **Preparation list** `/admin/orders/prepare?day=`: orders `NEW` and `PREPARING` due that day, deliveries and pickups, number per item, then all names in chocolate with order number, then the cards. Prints without cutting a row.
 
 **Commit:** `P4B-04 slip and preparation list (FR-AOR-06, 10)`
@@ -141,7 +141,7 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 2. One layout: a table of 560 px, `dir` and `lang` set, styles inline, system fonts, one button that is a link with padding. `escapeHtml` on **every** value. "AED" instead of the symbol, numbers in Arabic wrapped in `<bdi>`.
 3. The order inside: lines, extras, texts, amounts, address, time. No picture is needed to understand it, none is loaded from outside.
 4. `npm run mails` writes all messages in both languages to `shots/mails/`. Look at them narrow and wide.
-5. Ten messages: received, on the way, **ready for pickup**, delivered, **picked up**, cancelled, time changed · new order for the team, invitation, password. "Received" and "time changed" have their own sentence for a pickup (`textPickup`) and show the address of the branch with the map link.
+5. Ten messages: received, on the way, **ready for pickup**, delivered, **picked up**, cancelled, time changed · new order for the team, invitation, password. "Received" and "time changed" have their own sentence for a pickup (`textPickup`) and show name and address of the chosen branch with the map link. `email.ready.text` still says "at our branch" and gets its name.
 
 **Tests:** each message in both languages contains number, time and link · a name with `<b>` is shown as text · no amount in the subject except for the team.
 **Commit:** `P4C-01 emails in both languages (FR-NTF-01)`

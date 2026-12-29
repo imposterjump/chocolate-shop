@@ -80,12 +80,14 @@ test.describe('what the owner sets for the whole shop', () => {
   const set = (data: Prisma.StoreSettingsUpdateInput) => db.storeSettings.update({ where: { id: 1 }, data });
   let undo: () => Promise<unknown>;
   test.beforeAll(async () => {
-    const [{ id: _, ...settings }, windows] = await Promise.all([
+    const [{ id: _, ...settings }, windows, branches] = await Promise.all([
       db.storeSettings.findUniqueOrThrow({ where: { id: 1 } }),
       db.timeWindow.findMany(),
+      db.branch.findMany(),
     ]);
     undo = async () => {
       await set(settings);
+      for (const { id, isActive } of branches) await db.branch.update({ where: { id }, data: { isActive } });
       for (const { id, maxOrders } of windows) await db.timeWindow.update({ where: { id }, data: { maxOrders } });
     };
   });
@@ -107,13 +109,18 @@ test.describe('what the owner sets for the whole shop', () => {
     await expect(main).not.toContainText('These are ready');
 
     await page.goto('/en/shop/the-evening-box');
-    await set({ acceptingOrders: true, offersPickup: true });
+    await set({ acceptingOrders: true });
     await db.timeWindow.updateMany({ data: { maxOrders: 0 } });
     await page.reload();
-    await expect(main).toContainText('We cannot deliver at the moment, but you can pick it up at our branch.');
+    await expect(main).toContainText('We cannot deliver at the moment, but you can pick it up at a branch.');
     await expect(button).toBeVisible();
 
-    await set({ offersPickup: false });
+    const [first] = await db.branch.findMany({ orderBy: { position: 'asc' } });
+    await db.branch.updateMany({ where: { id: { not: first?.id } }, data: { isActive: false } });
+    await page.reload();
+    await expect(main).toContainText('you can pick it up at a branch.'); // one is enough
+
+    await db.branch.updateMany({ data: { isActive: false } });
     await page.reload();
     await expect(main).toContainText('We cannot offer a delivery time at the moment.');
     await expect(main.getByRole('link', { name: '+971 4 123 4567' })).toBeVisible();
@@ -123,11 +130,15 @@ test.describe('what the owner sets for the whole shop', () => {
   test('free delivery without waiting and without a branch: "About us" leaves out what there is not', async ({
     page,
   }) => {
-    await set({ deliveryFeeFils: 0, deliveryHoursAhead: 0, offersPickup: false });
+    await set({ deliveryFeeFils: 0, deliveryHoursAhead: 0 });
+    await db.branch.updateMany({ data: { isActive: false } });
     await page.goto('/en/about');
     await expect(page.locator('dt')).toHaveText(['We deliver to', 'Fee', 'Times']);
     await expect(page.locator('dd').nth(1)).toHaveText('Free');
     await expect(page.getByRole('link', { name: 'Open the map' })).toHaveCount(0);
+    await page.goto('/en');
+    await expect(page.getByRole('heading', { name: 'From our kitchen to your door' })).toBeVisible();
+    await expect(page.getByText('You can also pick up your order')).toHaveCount(0);
   });
 });
 

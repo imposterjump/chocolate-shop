@@ -9,7 +9,7 @@ import { Emirate } from '@/generated/prisma/enums';
 import { showClock } from '@/lib/dates';
 import { mapLink } from '@/lib/map';
 import { joinWords } from '@/lib/words';
-import { getSettings } from '@/server/queries/settings';
+import { getBranches, getSettings } from '@/server/queries/settings';
 import { getWindows } from '@/server/queries/times';
 import { openHours } from '@/server/rules/times';
 
@@ -20,16 +20,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function About() {
-  const [t, locale, settings, windows] = await Promise.all([
+  const [t, locale, settings, branches, windows] = await Promise.all([
     getTranslations(),
     getLocale(),
     getSettings(),
+    getBranches(),
     getWindows(),
   ]);
   const arabic = locale === 'ar';
   const { deliveryFeeFils: fee, freeDeliveryFromItems: freeFrom } = settings;
   const places = Object.values(Emirate).filter((place) => settings.emirates.includes(place));
-  const address = arabic ? settings.pickupAddressAr : settings.pickupAddressEn;
   const isFree = fee === 0 || freeFrom <= 1;
 
   return (
@@ -67,17 +67,27 @@ export default async function About() {
         <p className="mt-4">{t('info.about.cool')}</p>
       </section>
 
-      {settings.offersPickup && address && (
+      {branches.length > 0 && (
         <section>
           <h2 className="display">{t('info.about.pickup')}</h2>
           <p>{`${t('info.about.pickupFree')} ${t('common.when.aheadPickup', { hours: settings.pickupHoursAhead })}`}</p>
-          <p className="mt-3">
-            {address}
-            <br />
-            <a href={mapLink(address)} target="_blank" rel="noreferrer" className="text-link mt-2">
-              {t('common.do.map')}
-            </a>
-          </p>
+          <ul className="mt-4 grid gap-5">
+            {branches.map((branch) => {
+              const [name, address] = arabic ? [branch.nameAr, branch.addressAr] : [branch.nameEn, branch.addressEn];
+              return (
+                <li key={branch.id}>
+                  <b className="font-medium">{name}</b>
+                  <br />
+                  {address}
+                  <br />
+                  <a href={mapLink(address)} target="_blank" rel="noreferrer" className="text-link mt-2">
+                    {t('common.do.map')}
+                    <span className="sr-only"> {name}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 

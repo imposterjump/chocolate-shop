@@ -77,7 +77,8 @@
     "mobile": "Enter a UAE mobile, for example <ltr>050 123 4567</ltr>.",
     "phone": "Enter a phone number with its country code, for example <ltr>+44 7911 123456</ltr>.",
     "otherName": "Tell us who receives it.",
-    "time": "Choose a time."
+    "time": "Choose a time.",
+    "branch": "Choose a branch."
   },
   "pay": {
     "title": "Pay by card",

@@ -238,7 +238,7 @@ A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a
 
 ### Contracts
 
-Agreed in Phase 0 (`P0-07`, changed once in `P0-14` for pickup, 24 hours and one size), so that later phases fit together. Names and shapes are fixed; add a field when it is needed, do not rename.
+Agreed in Phase 0 (`P0-07`, changed in `P0-14` for pickup, 24 hours and one size, and in `P3A-00` for several branches), so that later phases fit together. Names and shapes are fixed; add a field when it is needed, do not rename.
 
 ```ts
 // rules/ : pure
@@ -254,7 +254,7 @@ quoteCart(db, lines: CartLine[], ctx: { isPickup: boolean; code?: string; custom
 placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string }>>
 changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[] }>>
 cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string }>>
-editDetails(db, input: { orderId: string; updatedAt: Date; address: Address | null; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
+editDetails(db, input: { orderId: string; updatedAt: Date; to: Address | { branchId: string }; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
 expireUnpaidOrders(db, now: Date, orderId?: string): Promise<void>                      // all that are over, or only this one
 closePayments(db, orderId: string, now: Date): Promise<'CLOSED' | 'PAID'>               // before an unpaid order is let go, see 11
 changeOrder(db, token: string, now: Date): Promise<'FREE' | 'ORDERED'>                  // "Change order": FREE = go on in the checkout, ORDERED = show the order
@@ -311,7 +311,7 @@ type Address = { emirate: Emirate; area: string; line: string; note?: string };
 type Contact = { name: string; email: string; phone: string; recipient?: { name: string; phone: string } };
 type PlaceOrderInput = {
   key: string; lines: CartLine[]; code?: string; totalSeenFils: number; when: When;
-  address: Address | null;                                                 // null: the customer picks it up at the branch
+  to: Address | { branchId: string };                                      // delivered there, or picked up at this branch
   contact: Contact; payment: 'CASH' | 'CARD'; locale: 'en' | 'ar';
 };
 type OrderFacts = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus; isLate: boolean };
@@ -324,7 +324,7 @@ type Translator = ReturnType<typeof createTranslator<Messages>>;           // of
 
 ## 6. Data model
 
-The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 20 tables, five of them belong to Better Auth. The migrations were applied to an empty database (**checked**). They hold a few statements that Prisma cannot express; they are listed at the top of the schema.
+The full schema is [prisma/schema.prisma](../prisma/schema.prisma): 21 tables, five of them belong to Better Auth. The migrations were applied to an empty database (**checked**). They hold a few statements that Prisma cannot express; they are listed at the top of the schema.
 
 ```mermaid
 erDiagram
@@ -340,6 +340,7 @@ erDiagram
   Order ||--o{ OrderEvent : logs
   Order ||--o{ Payment : "paid by"
   TimeWindow ||--o{ Order : "booked for"
+  Branch ||--o{ Order : "picked up at"
 ```
 
 | Decision | Reason |
@@ -359,13 +360,14 @@ erDiagram
 | **`timeChangedAt` on `Order`** | The order page can say openly that the time has moved |
 | **One device, several orders**: `(endpoint, orderId)` is unique in `PushSubscription` | Whoever has two orders gets news about both. Customers' devices always belong to an order, team devices to a person. PostgreSQL treats two empty `orderId` as different, so before saving a team device, delete its row without an order |
 | **`dueFrom` and `dueUntil` on `Order`** | The chosen time as two moments, copied, so that changing the times of the day never moves an order. `dueFrom` sorts the kitchen's work, **an order is late from `dueUntil` on** |
-| **`isPickup` on `Order`** | A pickup is an order like any other, without address and fee, not a second kind of order. The statuses stay the same; for a pickup `OUT_FOR_DELIVERY` means "ready at the branch" and `DELIVERED` "picked up", and one function chooses the words |
+| **`branchId` on `Order`** | Set: a pickup at this branch. A pickup is an order like any other, without address and fee, not a second kind of order. The address is read from the branch, not copied: who still has to come needs the one that is right today. So a branch is switched off, never deleted. The statuses stay the same; for a pickup `OUT_FOR_DELIVERY` means "ready at the branch" and `DELIVERED` "picked up", and one function chooses the words |
 | **`CHECK` on `Order`** | The database itself refuses a delivery without an address and a pickup with a fee |
 | **`CHECK` on `Product`: visible only with a price** | Nobody can put a box into the shop for 0 by mistake |
 | **`isCutout` on `ProductImage`** | Found out once at upload. Decides whether the photo stands on the moving ground and may be on the landing page |
 | **`ProductImage.productId` may be empty** | Photos are uploaded before the item is saved. What is not attached within 24 hours is removed |
 | **`CHECK (stock >= 0)`** | The database itself refuses to oversell, even if code is wrong |
-| **`StoreSettings` has exactly one row** | Everything the owner can change about the shop. `emirates` and `closedDays` are lists in that row, no tables. `offersPickup` cannot be switched on without the address of the branch in both languages. It is a switch of its own, so that the address stays there for pickups that are already ordered |
+| **`StoreSettings` has exactly one row** | Everything the owner can change about the shop. `emirates` and `closedDays` are lists in that row, no tables. |
+| **`Branch` is a table of its own**, without a switch for pickup as a whole | The owner adds and closes branches. Pickup is offered as long as one is active, so nothing can contradict that. Stock and times are the same for all of them (`BR-31`) |
 
 ---
 
@@ -456,7 +458,7 @@ sequenceDiagram
 1. **Same key, same answer.** If an order with this `idempotencyKey` exists, return it (`findByKey`). The action asks this directly after validating, **before the limits**, so that a retry is never refused as "too many". A double click, a retry or a lost connection can never create two orders. If two requests race, the unique index stops the second (Prisma error `P2002`); catch that error outside the transaction and return the first order.
    - **The browser** makes the key at the first press and keeps it with the `checkout` texts. **It keeps the key** when no answer came, and after `UNKNOWN` and `RATE_LIMITED`: the order may exist. It sends the same key again, also after a reload. **It throws the key away** after success and after every other refusal. `crypto.randomUUID` is missing on plain `http` addresses other than localhost: use `crypto.getRandomValues`.
    - **Before `placeOrder` returns any refusal, it looks for the key once more.** The first of two equal requests may have taken the last box, and the second must not tell the same person that it is sold out.
-2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`) or, without an address, pickup is offered (`PICKUP_CLOSED`), the time can be chosen (`checkTime`), for a delivery the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash).
+2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`) or the chosen branch is (`PICKUP_CLOSED`), the time can be chosen (`checkTime`), for a delivery the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash).
 3. **Quote again** from the database. A problem that blocks, or an error of the code, is returned. If the total differs from the one the customer saw, return `PRICE_CHANGED` with the new total.
 4. **Transaction**, default isolation, locks always taken in this order, everywhere, to avoid deadlocks: **order, time, items by id, customer, code.**
    1. A delivery whose time has a limit: `SELECT ... FROM "TimeWindow" WHERE id = $1 FOR NO KEY UPDATE`, count the deliveries for that day and time that are not cancelled, stop with `SLOT_FULL` if none is left.
@@ -973,7 +975,7 @@ Tests that must exist before launch, because these mistakes cost money. The numb
 | T13 | Two owners who remove each other at the same moment: one owner is left | P5B-01 |
 | T14 | Two lines with the same item and different names, together more than the stock: refused | P3A-02 |
 | T15 | A time that begins in 23 hours and 59 minutes: refused with `SLOT_TOO_SOON`, whatever the browser sent. In exactly 24 hours: accepted. The same for a pickup with its own hours | P2A-02, P3A-02 |
-| T16 | A pickup pays no delivery, with one item and with ten. When the shop does not offer pickup it is refused | P3A-02 |
+| T16 | A pickup pays no delivery, with one item and with ten. At a branch that is closed or that nobody knows it is refused | P3A-02 |
 
 Never replace the database with a fake one in these tests; the locking *is* what we test. Browser tests use Microsoft Edge, which is already on this PC, so nothing has to be downloaded. **WebKit, the engine of Safari on every iPhone, joins as soon as the client says yes to the download** (asked on 2026-12-28), at the latest in Phase 6 together with Firefox. WebKit on Windows is close to an iPhone but not the same: keyboard, home line and address bar can only be judged on a real one.
 
@@ -995,7 +997,7 @@ The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data
 | Pistachio and orange blossom | فستق وزهر البرتقال | 135, was 150 | 30 | Pistachio | on offer |
 
 **Codes:** `WELCOME10` 10% off, once per client. `EVENING25` 25 AED off from 150 AED, only on Omar's account. `EID15` 15%, at most 60 AED, switched off.
-**Extras, delivery times, settings:** created by `npm run owner:ensure`: gift ribbon 10, greeting card 8 with its question; four times from 10 am to 10 pm with 12 deliveries each; Dubai, Sharjah and Ajman; 30 AED, free from 4 items; 24 hours ahead. **Pickup and the address of the branch come from the samples only**, because the address is invented: a real shop begins without pickup, until the owner types the real one and switches it on.
+**Extras, delivery times, settings:** created by `npm run owner:ensure`: gift ribbon 10, greeting card 8 with its question; four times from 10 am to 10 pm with 12 deliveries each; Dubai, Sharjah and Ajman; 30 AED, free from 4 items; 24 hours ahead. **The three branches come from the samples only**, because they are invented: a real shop begins without pickup, until the owner types a real one.
 **People:** one owner from `.env`, six invented clients at `example.com`.
 **Orders:** the seed of Phase 3 adds about 40 orders of the last 30 days, so that the dashboard has something to show, among them one for today, one late, one with a changed time, one cancelled, two pickups and one with a payment to give back.
 

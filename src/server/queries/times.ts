@@ -4,21 +4,22 @@ import { DAYS_AHEAD } from '@/lib/limits';
 import type { Times } from '@/lib/types';
 import { db } from '../db';
 import { listTimes } from '../rules/times';
-import { getSettings } from './settings';
+import { getBranches, getSettings } from './settings';
 
 /** The times of a day at which somebody comes, as the owner has set them. */
 export const getWindows = () => db.timeWindow.findMany();
 
-/** Every time for an order that is placed now. Without `pickup` the shop does not offer it (BR-31). */
+/** Every time for an order that is placed now, the same at every branch. Without `pickup` no branch is open for it (BR-31). */
 export async function getTimes(now: Date): Promise<{ delivery: Times; pickup: Times | null }> {
   const today = dubaiDay(now);
-  const [settings, windows, orders] = await Promise.all([
+  const [settings, branches, windows, orders] = await Promise.all([
     getSettings(),
+    getBranches(),
     getWindows(),
     db.order.groupBy({
       by: ['windowId', 'dueFrom'],
       where: {
-        isPickup: false,
+        branchId: null,
         status: { not: 'CANCELLED' },
         dueFrom: { gte: atDubai(today, 0), lt: atDubai(addDays(today, DAYS_AHEAD + 1), 0) },
       },
@@ -32,10 +33,10 @@ export async function getTimes(now: Date): Promise<{ delivery: Times; pickup: Ti
   }
 
   const closedDays = settings.closedDays.map(dayFromDb);
-  const withoutLimit = windows.map((window) => ({ ...window, maxOrders: null })); // the branch is never full
+  const withoutLimit = windows.map((window) => ({ ...window, maxOrders: null })); // a branch is never full
   return {
     delivery: listTimes({ windows, closedDays, hoursAhead: settings.deliveryHoursAhead, booked, now }),
-    pickup: settings.offersPickup
+    pickup: branches.length
       ? listTimes({ windows: withoutLimit, closedDays, hoursAhead: settings.pickupHoursAhead, booked: {}, now })
       : null,
   };

@@ -20,10 +20,11 @@ test('"About us" says where, how long ahead, what it costs and when, as the owne
   await expect(page.getByRole('link', { name: '+971 4 123 4567' })).toHaveAttribute('href', 'tel:+97141234567');
 });
 
-test('who picks it up finds the branch, and reads that it costs no fee', async ({ page }) => {
+test('who picks it up finds every branch, and reads that it costs no fee', async ({ page }) => {
   await page.goto('/ar/about');
   await expect(page.getByText('الاستلام من الفرع بلا رسوم. نحتاج إلى 24 ساعة على الأقل')).toBeVisible();
-  const map = page.getByRole('link', { name: 'فتح الخريطة' });
+  await expect(page.getByRole('link', { name: 'فتح الخريطة' })).toHaveCount(3);
+  const map = page.getByRole('link', { name: 'فتح الخريطة القوز' });
   await expect(map).toHaveAttribute(
     'href',
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('شارع 12، القوز، دبي')}`,

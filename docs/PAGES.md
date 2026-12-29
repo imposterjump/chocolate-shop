@@ -105,7 +105,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 **Then on paper**, and nothing else:
 
 1. **Our chocolates.** The grid of all six, id `all`. Three columns, on phones two. Order by `BR-18`.
-2. **From our kitchen to your door.** "Every box holds 15 pieces. We pack it for you and bring it to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 items or more it is free." "You can also pick up your order at our branch, without a fee." The last sentence only when pickup is offered. Names, fee and number come from the settings, `home.who.*`. Link "About us".
+2. **From our kitchen to your door.** "Every box holds 15 pieces. We pack it for you and bring it to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 items or more it is free." "You can also pick up your order at a branch, without a fee." The last sentence only when pickup is offered. Names, fee and number come from the settings, `home.who.*`. Link "About us".
 
 | State | Shows |
 |---|---|
@@ -182,7 +182,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 |---|---|
 | **Delivery or pickup?** | Two options, on phones as cells side by side: "Delivery" with its fee or "Free", "Pickup" with "Free". Delivery is preselected. Missing when the shop does not offer pickup |
 | **When should it arrive?** For a pickup: **When will you pick it up?** | One sentence first: "Delivery takes at least 24 hours." (`common.when.ahead`, for a pickup `common.when.aheadPickup`). Then "The earliest time" with "tomorrow between 4 pm and 7 pm", preselected. "Choose a day and time" opens the days: the first five that come into question, "Another date" (calendar of one month), then the times. What cannot be chosen stays visible with one word: Full, Closed, Too soon |
-| **Where should it go?** For a pickup: **Where to find us** | Emirate as cells, **Area**, **Street, building and flat**. "Add a note for the driver" opens one more field. For a pickup no field at all: the address of the branch, "Open the map", and `checkout.where.bring` |
+| **Where should it go?** For a pickup: **Where to find us** | Emirate as cells, **Area**, **Street, building and flat**. "Add a note for the driver" opens one more field. For a pickup no field at all: the active branches as options, each with name, address and "Open the map", none preselected, and `checkout.where.bring`. With only one branch it stands there without a choice |
 | **Your details** | Name, Mobile, Email. "Someone else will receive it" opens their name and UAE mobile, not for a pickup |
 | **Payment** | Cash on delivery (for a pickup "Cash at the branch"), Card. For someone else: card preselected, and with cash the note `checkout.how.cashOther` |
 
@@ -205,7 +205,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 | No answer after pressing | `checkout.noAnswer`. The second press can never create a second order |
 | Orders paused | No form: `errors.ORDERS_PAUSED` |
 | Emirate switched off meanwhile | `errors.AREA_CLOSED` at the cells |
-| Pickup switched off meanwhile | `errors.PICKUP_CLOSED`, delivery is selected |
+| The chosen branch was closed meanwhile | `errors.PICKUP_CLOSED` above the branches that are left, none is chosen. None is left: delivery is selected and the first question is gone |
 | Three open cash orders | `errors.TOO_MANY_OPEN_ORDERS` at the payment |
 | Empty cart | Goes to `/cart` |
 
@@ -233,7 +233,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 
 Stage with the first chocolate of the order. On the slab: "Order 1042" · "Thank you, Sara" (the first time) or the current state in words · the expected time · the four steps as thin lines (Received, Being prepared, On the way, Delivered) · **Tell me when it leaves**. For a pickup: "You can pick it up tomorrow between 4 pm and 7 pm" · Received, Being prepared, Ready for you, Picked up · **Tell me when it is ready**.
 
-On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with the address of the branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
+On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with name and address of the chosen branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
 
 **The cart is emptied here**, not when "Place order" is pressed: when the page shows the order that was placed from this cart and it no longer waits for payment. Another, older order leaves the cart alone.
 
@@ -274,7 +274,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 | Signed out | Goes to `/sign-in?next=/account` |
 
 ### 3.11 About us and legal pages
-Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with five facts (places, order ahead, fee, free from, times) and "The box travels in a cool bag …", then, if it is offered, "Pickup" with the address of the branch and "Open the map", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
+Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with five facts (places, order ahead, fee, free from, times) and "The box travels in a cool bag …", then, if it is offered, "Pickup" with every active branch, its address and "Open the map", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
 
 ### 3.12 Not found and errors
 **Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again** (the thin line runs in it as long as it is trying); the title has the focus, because the page one was on is gone; WhatsApp stands in the footer right below. No technical words, only a short reference the team can look up in the logs.
@@ -306,10 +306,10 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 
 1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email), owner: "Export".
 2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what is still to do on top:** unfinished orders, the next due first. Below them the finished ones, the newest first.
-3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup at the branch" or the emirate stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
+3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
 4. From 1280 px the details open beside the list, below that on their own page with "Back to orders".
 
-**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button** · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup at the branch" · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
+**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button** · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
 
 | State | Shows |
 |---|---|
@@ -323,7 +323,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 
 **What to make** `/admin/orders/prepare?day=2026-12-28`: per item the total number, then all names in chocolate with their order number. Made for printing.
 
-**Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup at the branch" in large letters instead of an address.
+**Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup" and the name of the branch in large letters instead of an address: the kitchen has to know where to bring it.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
 **For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export" (P5A-04). `FR-AST-01` to `04`.
@@ -379,7 +379,7 @@ One page, one Save. `FR-ASE-01` to `07`.
 
 1. **Pause new orders** with the consequence in words.
 2. **Delivery:** the seven emirates as switches, fee, "Free from this many items", hours ahead.
-3. **Pickup:** a switch, the address of the branch in both languages, hours ahead. It cannot be switched on without both addresses (`admin.set.branchHint`). Switched off, pickups that are already ordered stay as they are.
+3. **Pickup:** the branches, each with name and address in both languages and a switch. "Add a branch". Hours ahead. A branch cannot be saved without its four texts (`admin.set.branchHint`). Switched off, pickups that are already ordered stay as they are.
 4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days.
 5. **Extras:** name, price, question for the customer, on or off.
 6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.

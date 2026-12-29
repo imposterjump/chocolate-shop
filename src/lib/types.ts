@@ -118,7 +118,7 @@ export type PlaceOrderInput = {
   code?: string;
   totalSeenFils: number;
   when: When;
-  address: Address | null; // null: picked up at the branch
+  to: Address | { branchId: string }; // delivered there, or picked up at this branch
   contact: Contact;
   payment: PaymentMethod;
   locale: Locale;

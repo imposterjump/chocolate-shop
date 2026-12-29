@@ -1,7 +1,7 @@
 {
   "box": "A box of {count} pieces",
   "early": "The earliest is {when}.",
-  "onlyPickup": "We cannot deliver at the moment, but you can pick it up at our branch.",
+  "onlyPickup": "We cannot deliver at the moment, but you can pick it up at a branch.",
   "noDelivery": "We cannot offer a delivery time at the moment. Please call us.",
   "gift": "Make it a gift",
   "plaque": {

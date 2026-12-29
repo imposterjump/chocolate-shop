@@ -6,12 +6,14 @@ import { db } from '@/server/db';
 
 const person = { name: 'Test', email: 'database@example.com' };
 const slug = 'database';
+const branch = { id: slug, nameEn: '-', nameAr: '-', addressEn: '-', addressAr: '-', position: 0 };
 let customerId: string;
 
 const clean = async () => {
   await db.order.deleteMany({ where: { contactEmail: person.email } });
   await db.customer.deleteMany({ where: { email: person.email } });
   await db.product.deleteMany({ where: { slug } });
+  await db.branch.deleteMany({ where: { id: branch.id } });
 };
 beforeAll(async () => {
   await clean();
@@ -38,7 +40,7 @@ test('an item without a price cannot be visible', async () => {
   await expect(change({ priceFils: 0 })).rejects.toThrow('Product_visible_with_price');
 });
 
-const place = (order: Pick<Prisma.OrderUncheckedCreateInput, 'isPickup' | 'deliveryFeeFils'> & Partial<Address>) =>
+const place = (order: Pick<Prisma.OrderUncheckedCreateInput, 'branchId' | 'deliveryFeeFils'> & Partial<Address>) =>
   db.order.create({
     data: {
       ...order,
@@ -63,7 +65,7 @@ type Address = Pick<Prisma.OrderUncheckedCreateInput, 'emirate' | 'area' | 'addr
 const address: Address = { emirate: 'DUBAI', area: 'Al Safa', addressLine: 'Street 12, Villa 3' };
 
 test('a delivery needs its whole address', async () => {
-  const delivery = { isPickup: false, deliveryFeeFils: 3000 };
+  const delivery = { deliveryFeeFils: 3000 };
   await place({ ...delivery, ...address });
   for (const missing of Object.keys(address))
     await expect(place({ ...delivery, ...address, [missing]: null }), missing).rejects.toThrow(
@@ -72,7 +74,10 @@ test('a delivery needs its whole address', async () => {
 });
 
 test('a pickup needs no address and never has a fee', async () => {
-  await place({ isPickup: true, deliveryFeeFils: 0 });
-  await expect(place({ isPickup: true, deliveryFeeFils: 3000 })).rejects.toThrow('Order_pickup_is_free');
-  await place({ ...address, isPickup: false, deliveryFeeFils: 0 }); // a delivery can be free too, BR-04
+  const branchId = branch.id;
+  await db.branch.create({ data: branch });
+  await place({ branchId, deliveryFeeFils: 0 });
+  await expect(place({ branchId, deliveryFeeFils: 3000 })).rejects.toThrow('Order_pickup_is_free');
+  await place({ ...address, deliveryFeeFils: 0 }); // a delivery can be free too, BR-04
+  await expect(db.branch.delete({ where: { id: branchId } })).rejects.toThrow('Order_branchId_fkey'); // it is switched off instead
 });

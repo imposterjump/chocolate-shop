@@ -8,7 +8,7 @@ Why this shop exists, who it is for, what the first release contains, and what s
 
 ## 1. The product in short
 
-An online shop for a luxury chocolate brand in the United Arab Emirates. **The whole range is six items, each a box of 15 pieces.** People choose one, add a name in chocolate, a ribbon or a card, in Arabic or English, as a guest or signed in with Google or Apple. **The order is delivered, or picked up at the branch without a fee, on a day and at a time at least 24 hours ahead.** They pay in cash or by card. The team runs everything from an admin side.
+An online shop for a luxury chocolate brand in the United Arab Emirates. **The whole range is six items, each a box of 15 pieces.** People choose one, add a name in chocolate, a ribbon or a card, in Arabic or English, as a guest or signed in with Google or Apple. **The order is delivered, or picked up at a branch without a fee, on a day and at a time at least 24 hours ahead.** They pay in cash or by card. The team runs everything from an admin side.
 
 **Most customers use a phone.** The client called the mobile layout the most important thing. Everything is designed, built and judged on a phone first.
 
@@ -134,9 +134,9 @@ Decided by us so that the work can go on. **They are not questions for the execu
 |---|---|---|---|---|
 | A-01 | "Message on the cake" became **a name in chocolate** on the boxes where the owner allows it (in the samples the four of the landing page), up to 20 characters, free | The same wish, in chocolate | One switch per item | Any time |
 | A-02 | **A box counts as one item** for free delivery, not as 15 | "More than 3 items" counts what is in the cart | See the note below | Any time |
-| A-03 | One discount code per order. It reduces chocolates and extras, **not the delivery fee**. **Ask.** The brief said "from the total order". Example: chocolates 202.50, delivery 30, code 10%. We take off 20.25. On everything it would be 23.25 | Usual practice, and delivery costs the shop money | One function | Phase 3 |
-| A-04 | Customers can cancel until preparation starts. **Ask** | Fair to both sides | One rule | Phase 3 |
-| A-05 | **Sending a gift before the card gateway works:** the person receiving it is asked to pay, and the checkout says so. **Ask** | Cash is the only way to pay until then | A sentence instead of the option | Phase 7 |
+| A-03 | One discount code per order. It reduces chocolates and extras, **not the delivery fee**. **Confirmed on 2026-12-29.** The brief said "from the total order". Example: chocolates 202.50, delivery 30, code 10%. We take off 20.25. On everything it would be 23.25 | Usual practice, and delivery costs the shop money | One function | Phase 3 |
+| A-04 | Customers can cancel until preparation starts. **Confirmed on 2026-12-29** | Fair to both sides | One rule | Phase 3 |
+| A-05 | **Sending a gift before the card gateway works:** the person receiving it is asked to pay, and the checkout says so. **Confirmed on 2026-12-29** | Cash is the only way to pay until then | A sentence instead of the option | Phase 7 |
 | A-06 | Prices include 5% VAT. "Tax Invoice" appears once a tax number is entered | Usual in the UAE for shop prices | A setting | Phase 6 |
 | A-07 | Times 10 am to 1 pm, 1 to 4, 4 to 7, 7 to 10 pm, at most 12 deliveries each, up to 30 days ahead | Placeholder | Settings in the admin | Any time |
 | A-08 | Active emirates: Dubai, Sharjah, Ajman | Placeholder | A switch in the admin | Any time |
@@ -147,8 +147,8 @@ Decided by us so that the work can go on. **They are not questions for the execu
 | A-13 | Each box turns after 6.5 seconds on the landing page | Long enough to read the name and to look | One value | Any time |
 | A-14 | Names, sentences, prices, allergens and shelf life of the six items are placeholders | We do not know the recipes | Entered in the admin | Phase 7 |
 | A-15 | All other rules marked **A** in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules) | | | |
-| A-16 | **There is one branch.** Its address stands in the settings, with a switch for pickup. **Ask** | They wrote "pickup from branch" | Several branches need a list and one more question at the checkout | Phase 3 |
-| A-17 | **A pickup needs 24 hours too**, and uses the same times of the day as a delivery. **Ask** | The kitchen needs its time either way | A number in the settings for the hours. Own opening hours would be more work | The hours any time |
+| A-16 | **There are several branches** (the client, 2026-12-29). They share one stock and the same times, and the kitchen brings each order to its branch. The samples have three invented ones | Said by the client, stock and times confirmed | Own stock per branch: the stock page, the editor and every sale would have to know the branch | Before P3A-02 |
+| A-17 | **A pickup needs 24 hours too**, and uses the same times of the day as a delivery. **Confirmed on 2026-12-29** | The kitchen needs its time either way | A number in the settings for the hours. Own opening hours would be more work | The hours any time |
 | A-18 | The 24 hours count until the **beginning** of the chosen time. Ordered at 2 pm, the earliest is 4 pm to 7 pm tomorrow | Otherwise the driver could be at the door after 21 hours | One function | Phase 3 |
 | A-19 | Whoever picks up needs the order number, nothing else. No time limit after which an uncollected order is given up | The team knows its customers better than a rule | A sentence | Any time |
 
@@ -162,14 +162,16 @@ Stated in the brief or answered on 2026-12-27 and 28. Where two answers differ, 
 
 | Topic | Decision |
 |---|---|
-| Business | Luxury chocolate, UAE, dirhams. Delivery, **and pickup at the branch without a fee** (2026-12-28). No reservations |
+| Business | Luxury chocolate, UAE, dirhams. Delivery, **and pickup without a fee** (2026-12-28), **at one of several branches** that share one stock and the same times (2026-12-29). No reservations |
 | **Range** | **Six items, all of them boxes of the same size: 15 pieces** (2026-12-28). Four of them stand on the landing page and take turns by themselves, with a timer and an animation for leaving and arriving |
 | **Cart** | Shows the items, not the amounts. All of them at a glance, one total |
 | Entry | Google, Apple or guest. Guests give email and phone at checkout, not before |
 | Items | One price and one stock each, a name in chocolate, paid extras |
 | **Delivery time** | **A day and a time, never earlier than 24 hours after ordering**, because it takes that long. The shop says so, and the forms check it (2026-12-28) |
 | Delivery fee | 30 AED in all active emirates, free with more than 3 items, **none for a pickup**. Quantities count, extras do not |
-| Discount codes | Listed on the account, or typed at checkout |
+| Discount codes | Listed on the account, or typed at checkout. They reduce chocolates and extras, not the delivery fee (2026-12-29) |
+| Cancelling | By the customer until preparation starts (2026-12-29) |
+| Gifts paid in cash | Allowed. The checkout says that the person receiving it pays (2026-12-29) |
 | Messages | Email and website push notifications |
 | Payment | Cash, at the door or at the branch, and card. The card page is a demonstration until the gateway's details arrive |
 | Team | Owners do everything. Staff handle orders and stock only |
@@ -190,8 +192,7 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 |---|---|---|
 | **WSL and Docker Desktop on this PC** (needs administrator rights and one restart, steps in [HANDOFF.md](HANDOFF.md)) | Start of Phase 0 | Nothing can be built |
 | One iPhone and one mid-range Android phone in the same Wi-Fi, for half an hour | End of Phase 1, then at every gate | Nobody has seen the moving ground on a real phone |
-| Answers to A-03 (what a code reduces), A-04 (until when customers can cancel), A-16 (one branch or several) and A-17 (pickup earlier than 24 hours) | Phase 3 | The rules as written |
-| **Address of the branch**, in both languages | Phase 4 | An invented address in the samples. Without one the shop offers delivery only |
+| **Names and addresses of the branches**, in both languages | Phase 7 | Three invented ones in the samples, on the client's word. Without a branch the shop offers delivery only |
 | Google sign-in details (a free Google Cloud project; I will describe the steps) | Phase 4 | A demo sign-in on this PC |
 | The six real items: names, prices, allergens, shelf life, in both languages | Useful from Phase 2, required for Phase 7 | Six sample items |
 | **Photos without background**, see the [photo guide](DESIGN.md#photo-guide-for-the-owner) | Useful from Phase 2, required for Phase 7 | Ten rendered pictures |

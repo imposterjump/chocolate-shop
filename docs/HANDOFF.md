@@ -36,13 +36,13 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."* · *"there should be a database that supports deploying on a server in case we wanted to switch"* · *"the most important users that will use the app is phone users, so make sure you handle that first and then all the other screens, this web app should work with all kind of devices and screens"*
 
-**Three rules came on 2026-12-28** and stand in all documents: every item is one box of 15 pieces (`BR-30`) · pickup at the branch without a fee (`BR-31`) · never earlier than 24 hours after ordering (`BR-11`). The approved preview is older: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
+**Three rules came on 2026-12-28** and stand in all documents: every item is one box of 15 pieces (`BR-30`) · pickup without a fee (`BR-31`), since 2026-12-29 at one of several branches · never earlier than 24 hours after ordering (`BR-11`). The approved preview is older: it shows sizes, "as soon as possible" and only delivery. Take its look, not these contents ([PAGES, Not in the preview](PAGES.md#not-in-the-preview)).
 
 ---
 
 ## Next step
 
-**Phase 3, beginning with [P3A-01](phases/3-ordering.md).** The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
+**Phase 3, next is [P3A-01](phases/3-ordering.md).** P3A-00, several branches, is done. The client said yes at gate 2 on 2026-12-29. They want the shop live on **15 January 2027**.
 
 **Phase 2 is still to be tried by hand by the client**, on their phone if possible. Nothing waits for it:
 
@@ -82,7 +82,7 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## GitHub
 
-**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Ask before the next one:** everything from Phase 2 on lies only on this PC. Once they have said that finished work may always be pushed, write it here.
+**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. Phase 2 is online. In the middle of a phase: ask.
 
 - **The ready-made skills are not part of it**, not even in old commits: other people wrote them, and most do not say that they may be published. They lie in this folder all the same, `.gitignore` names what is left out. Ours are `agents/code-reviewer.md`, `code-review` and `update-docs`.
 - The history was written anew for that. The old one with the skills is kept on this PC as `refs/backup/before-publishing`. So push only `git push origin main`, **never `--all`, `--mirror` or `--tags`**. The tag of a phase goes up by its name: `git push origin phase-1`.
@@ -97,6 +97,8 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 | 2026-12-28 | A git repository in this folder · `npm ci` · downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world` · adapting the skills `code-review` and `update-docs` |
 | 2026-12-29 | After Phase 1, when every automated test is green: a new public repository on GitHub and the push, or a branch on this PC. Then Phase 2 without waiting at gate 1. All other gates still wait |
 | 2026-12-29 | Gate 2: Phase 2 is approved without a test by hand, and Phase 3 may begin |
+| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phase 2 |
+| 2026-12-29 | Downloading WebKit for the browser tests. It is installed on this PC |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -106,7 +108,9 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 - The look in both modes. Pages can become simpler, not different.
 - Six items, each a box of 15 pieces. Four of them take turns on the landing page. No sizes, no categories, no search.
-- Delivery or pickup without a fee, never earlier than 24 hours after ordering.
+- Delivery or pickup without a fee, never earlier than 24 hours after ordering, a pickup neither.
+- **Several branches** with one shared stock and the same times. Three invented ones until the real addresses arrive.
+- A code reduces chocolates and extras, not the delivery. Customers cancel until preparation starts. A gift may be paid in cash by the person who receives it, and the checkout says so.
 - The cart: rows and one total.
 - The technology and its exact versions. The order of the tasks. The reviewer after every task, one or two rounds.
 - All rules in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), also those marked as assumptions.
@@ -116,19 +120,14 @@ DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm ru
 
 ## Open questions for the client
 
-None of them stopped Phase 2. The first two were asked on 2026-12-28. **Ask again when Phase 3 begins,** together with 3 to 5. No answer: build what stands in REQUIREMENTS.
+Those for Phase 3 were answered on 2026-12-29, see "Decided" above. None of the others stops the work. No answer: build what stands in REQUIREMENTS.
 
 | # | Question | Our suggestion | Needed before |
 |--:|---|---|---|
-| 1 | Is there one branch for pickup, or several? | One. Built for one, several would be more work | Phase 3 |
-| 2 | May a pickup be earlier than 24 hours after ordering? | 24 hours like a delivery, until they say otherwise. It is one number in the settings | Phase 3 |
-| 3 | A discount code reduces the chocolates, not the 30 AED for delivery. Good? | Yes | Phase 3 |
-| 4 | Customers can cancel by themselves until preparation starts. Good? | Yes | Phase 3 |
-| 5 | The address of the branch in both languages. Can people come at the same times as the deliveries, 10 am to 10 pm? | An invented address until then, and yes | Phase 4 |
-| 6 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
-| 7 | Before cards work, a gift can only be paid in cash by the person who receives it. Allow that? | Allow it and say so clearly | Phase 7 |
-| 8 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
-| 9 | May the test browser WebKit be downloaded (about 100 MB, free, only for tests)? It uses the engine of Safari on the iPhone. Asked on 2026-12-28 | Yes. Until then the tests run in Edge only | Phase 6 |
+| 1 | Names and addresses of the real branches, in both languages | Three invented ones until then | Phase 7 |
+| 2 | Google sign-in details (steps in [P4A-01](phases/4-people-and-messages.md#p4a-01--google-apple-and-the-demonstration-sign-in)) | | Phase 4 |
+| 3 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
+| 4 | Where will the shop run? For the form of the payment gateway we suggested a server at Microsoft Azure in Dubai, nobody has confirmed it | That one | Phase 7, better now: the gateway wants its address |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 

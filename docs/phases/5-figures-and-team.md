@@ -55,7 +55,7 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 **File:** `app/api/export/[type]/route.ts` with `orders`, `clients`, `stock`
 
 1. Owner only. `Content-Disposition: attachment; filename="orders-2026-12-28.csv"`, `Cache-Control: no-store`.
-2. Orders: one line per item, with the order's data repeated, so that Excel can filter: number, placed, due from, due until, delivery or pickup, status, name, phone, email, emirate, area, address, item, quantity, name in chocolate, extras, price, line total, subtotal, discount, code, delivery, total, VAT, payment, paid. Amounts as `216.00`, times as `2026-12-28 15:10` Dubai time.
+2. Orders: one line per item, with the order's data repeated, so that Excel can filter: number, placed, due from, due until, delivery or pickup, branch, status, name, phone, email, emirate, area, address, item, quantity, name in chocolate, extras, price, line total, subtotal, discount, code, delivery, total, VAT, payment, paid. Amounts as `216.00`, times as `2026-12-28 15:10` Dubai time.
 3. Read in steps of 1,000 by `id` and stream, so that 50,000 orders do not fill the memory. `toCsv` writes a whole file with its byte order mark: split it here, so that the mark comes once and every step ends with a line break.
 4. Names of the columns in the language of the page.
 5. The buttons stand on Orders, Clients and Stock.

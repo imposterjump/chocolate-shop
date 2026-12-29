@@ -188,7 +188,7 @@ Make the test pictures with sharp inside the test. No binary files in the reposi
    3. Photos through `savePhoto`, then `productId`, `position`, `altEn`, `altAr`. The same picture used by two items is saved twice, each item owns its photos.
    4. A photo whose row exists but whose files are missing (`uploads` was deleted): delete the row and save the photo again. No second way of writing files.
    5. Codes by `code`, clients by `email` (name in their language), `EVENING25` on Omar's account.
-   6. Pickup with an invented address of the branch, if the settings have none yet. It is not in `owner:ensure`: a real shop must never offer a pickup at an address that does not exist.
+   6. Three invented branches, if there is none yet (one address in the settings until P3A-00). They are not in `owner:ensure`: a real shop must never offer a pickup at an address that does not exist.
 3. Run it twice. The second run changes nothing and says so.
 4. **It works from an empty database:** create a second one (`docker compose exec db createdb -U shop shop_fresh`), run `db:deploy`, `owner:ensure` and `db:seed` with its `DATABASE_URL` and another `UPLOADS_DIR`, look at the counts, drop it again (`dropdb`, it is our own). Do not use `db:reset` for this: it deletes everything in the real one, and Prisma asks an agent for the client's yes each time.
 

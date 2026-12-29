@@ -6,7 +6,7 @@
   "SLOT_UNAVAILABLE": "This time is no longer available. Please choose another one.",
   "SLOT_TOO_SOON": "We need at least {hours, plural, one {# hour} other {# hours}}. Please choose a later time.",
   "AREA_CLOSED": "We do not deliver to {place} at the moment.",
-  "PICKUP_CLOSED": "Pickup is not possible at the moment. Please choose delivery.",
+  "PICKUP_CLOSED": "Pickup at this branch is not possible at the moment. Please choose again.",
   "CODE_UNKNOWN": "We don’t know this code. Check the spelling.",
   "CODE_EXPIRED": "This code ended on {date}.",
   "CODE_NOT_STARTED": "This code starts on {date}.",

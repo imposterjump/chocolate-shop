@@ -42,7 +42,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-02 | Line total = quantity × (price of the box + its extras) | A |
 | BR-03 | Number of items = sum of quantities. A box counts as 1, not as 15. Extras never count | C (box: A) |
 | BR-04 | Delivery costs 30 AED. With **more than 3 items**, that is from the 4th on, it is free. Both numbers can be changed in the settings. **Pickup never costs anything** (`BR-31`) | B, C |
-| BR-05 | One discount code per order. It reduces chocolates and extras, never delivery, and never below zero. Percentages are rounded to the nearest 25 fils, halves up | A |
+| BR-05 | One discount code per order. It reduces chocolates and extras, never delivery, and never below zero. Percentages are rounded to the nearest 25 fils, halves up | C (rounding: A) |
 | BR-06 | Total = items − discount + delivery. For a pickup, delivery is 0 | A |
 | BR-07 | With a tax number: prices include 5% VAT, the VAT part = total × 5 ÷ 105, rounded to the fils, and "Prices include VAT" and "Tax Invoice" appear. Without one: the VAT part is 0 and nothing about VAT is shown | A |
 | BR-08 | Stock is taken when the order is placed. A card order holds it for 30 minutes until paid | A |
@@ -68,7 +68,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-28 | An item can be shown in the shop when it has a name and a sentence in both languages and a price above 0. Without a photo it can be shown too, with a warning in the admin | A |
 | BR-29 | Amount to collect = the total, as long as the order is neither paid nor cancelled. A card order that was never paid and is taken on by the team anyway becomes a cash order | A |
 | BR-30 | **Every item is one box of 15 pieces**, with one price and one stock. Nobody chooses a size or a number of pieces | C |
-| BR-31 | **An order is delivered, or picked up at the branch without a fee.** The owner switches pickup on or off. It needs the address of the branch in both languages. It uses the same days and times as a delivery, without a limit per time, and has its own number of hours ahead, 24 as well | C (times, hours: A) |
+| BR-31 | **An order is delivered, or picked up at one of the branches without a fee.** The owner keeps the list of branches, each with name and address in both languages, and switches each one on or off. Without an active branch the shop only delivers. **All branches share one stock** and the same days and times as a delivery, without a limit per time. Pickup has its own number of hours ahead, 24 as well | C |
 
 **Worked examples.** These rows are unit tests (`P2A-01`), with a tax number set and the sample prices.
 
@@ -113,8 +113,8 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-HOM-03 | M | The visitor stays in charge of the boxes | A tap on a line (a name on wide screens) or a swipe shows that box at once and the clock starts anew. A pause button. The clock waits while the stage is out of view, the phone menu is open, the mouse rests on the shelf, a finger is down or the keyboard focus is in the shelf. With "Stop the movement" or reduced motion nothing turns by itself |
 | FR-HOM-04 | M | All chocolates in one calm grid | Under the stage, 3 columns, on phones 2. Photo, name, price, old price, one note by `BR-19`. "Chocolates" in the header leads here |
 | FR-HOM-05 | M | A tile comes alive | Its own chocolate starts to flow when the mouse or the keyboard reaches it, on touch screens in the row in the middle of the screen |
-| FR-HOM-06 | M | What is in a box, and what delivery costs | One block: 15 pieces in every box, where we deliver, the fee, from how many items it is free, and that one can pick it up at the branch without a fee, if that is offered. Always from the settings. A link to About us |
-| FR-HOM-07 | M | About us, Refunds, Privacy, Terms | Both languages, linked in the footer. About us also shows areas, fee, times, how long ahead to order and, if pickup is offered, the address of the branch, from the settings |
+| FR-HOM-06 | M | What is in a box, and what delivery costs | One block: 15 pieces in every box, where we deliver, the fee, from how many items it is free, and that one can pick it up at a branch without a fee, if that is offered. Always from the settings. A link to About us |
+| FR-HOM-07 | M | About us, Refunds, Privacy, Terms | Both languages, linked in the footer. About us also shows areas, fee, times, how long ahead to order and, if pickup is offered, every active branch with its address and the map |
 | FR-HOM-08 | S | A returning customer sees their last order with "Order it again" | What is available goes into the cart, what is missing is named |
 
 ### One chocolate
@@ -152,7 +152,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-CHK-16 | M | **Delivery or pickup** (`BR-31`) | The first question, two cells side by side: "Delivery" with its fee or "Free", "Pickup" with "Free". Delivery is preselected. Changing it changes the total at once and loses nothing that was typed. If the shop does not offer pickup, the question is missing and everything is delivered |
 | FR-CHK-01 | M | One page with four more questions: when, where, who, how to pay | The date comes before the address, so nobody types an address for a day that is not available. On wide screens the order stays visible beside the form |
 | FR-CHK-02 | M | **A day and a time, at least 24 hours ahead** (`BR-11`) | One sentence says "Delivery takes at least 24 hours." The earliest possible time is preselected and written out: "tomorrow between 4 pm and 7 pm". Days and times appear only after "Choose a day and time": the first five days that come into question, then "Another date". What cannot be chosen stays visible with one word: Full, Closed, Too soon. A time that has become too soon while the form was filled in is refused by the server, says why, and the next possible one is preselected |
-| FR-CHK-03 | M | Address in three fields: emirate, area, "Street, building and flat" | Only active emirates. The note for the driver appears after "Add a note for the driver". For a pickup the address of the branch with a link to the map stands here instead, and there is nothing to type |
+| FR-CHK-03 | M | Address in three fields: emirate, area, "Street, building and flat" | Only active emirates. The note for the driver appears after "Add a note for the driver". For a pickup the active branches stand here instead, each with its address and a link to the map, and there is nothing to type. With several branches one has to be chosen, none is preselected, except for a customer who comes back: the branch of their last pickup. With one it is simply shown |
 | FR-CHK-04 | M | Name, mobile, email | Guests need no account. The browser can fill them in |
 | FR-CHK-05 | M | "Someone else will receive it" | Asks for the recipient's name and UAE mobile. Card is then preselected. With cash it says: "The person receiving it will be asked to pay." For a pickup one sentence takes its place: "Your order number is enough. Somebody else can pick it up for you too." |
 | FR-CHK-06 | M | Cash or card | No extra charge for either. Cash is paid at the door, for a pickup at the branch |
@@ -192,7 +192,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ORD-01 | M | Status, expected time, items, texts, address and amounts behind a secret link | The status stands on the slab, beside the chocolate that was ordered. For a pickup the steps are Received, Being prepared, Ready for you, Picked up, and the address of the branch with a link to the map takes the place of the customer's |
+| FR-ORD-01 | M | Status, expected time, items, texts, address and amounts behind a secret link | The status stands on the slab, beside the chocolate that was ordered. For a pickup the steps are Received, Being prepared, Ready for you, Picked up, and the chosen branch, its address and a link to the map take the place of the customer's |
 | FR-ORD-02 | M | A clear moment of success after ordering | "Thank you, Sara", when it arrives or can be picked up. The cart is empty again |
 | FR-ORD-03 | M | The status updates by itself | Within 30 seconds |
 | FR-ORD-04 | M | Find an order with its number and email | Limited per address. A wrong pair gives one neutral answer |
@@ -253,14 +253,14 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
 | FR-AOR-01 | M | List sorted by when each order is due, with what to make, number and client, pickup or emirate, total, status | What is still to do stands on top, finished orders below it. Filter by status. "All" really shows all, page by page. Card orders that wait for payment appear only there, without a next step. Search by number, name, phone or email |
-| FR-AOR-02 | M | Everything about one order in one place | Items, extras and their texts, the name in chocolate in large letters, address with map link or "Pickup at the branch", phone, payment, amount to collect, history |
+| FR-AOR-02 | M | Everything about one order in one place | Items, extras and their texts, the name in chocolate in large letters, address with map link or "Pickup" with the name of the branch, phone, payment, amount to collect, history |
 | FR-AOR-03 | M | One button for the next step | "Start preparing", "Send out", "Mark as delivered". For a pickup "Mark as ready", "Mark as picked up" |
 | FR-AOR-04 | M | Change to any status | Optional note, checkbox "Tell the customer", rules from `BR-15`. Going back from "On the way" or "Delivered" asks for the new time |
 | FR-AOR-05 | M | New orders arrive by themselves | Within 15 seconds, without losing the place in the list. "Sound for new orders" can be switched on |
 | FR-AOR-06 | M | Print an order slip | Without any price when someone else receives the order. If that person pays, only "Collect in cash 353". The slip of a pickup says so in large letters |
 | FR-AOR-07 | M | Two people, one order | The second one sees what the first one changed instead of overwriting it |
 | FR-AOR-08 | M | Mark a payment as given back (owner) | Recorded in the history |
-| FR-AOR-09 | M | Edit address, phone, time | Recorded in the history. The customer sees the new time (`FR-ORD-08`). Items cannot be changed, and a delivery does not become a pickup or the other way round |
+| FR-AOR-09 | M | Edit address, phone, time, for a pickup the branch | Recorded in the history. The customer sees the new time (`FR-ORD-08`). Items cannot be changed, and a delivery does not become a pickup or the other way round |
 | FR-AOR-10 | S | Preparation list for a day | Every item with the total number to make, and all names in chocolate |
 | FR-AOR-11 | S | Note for the team | Never visible to the customer |
 
@@ -301,7 +301,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ASE-01 | M | Pause new orders with one switch | `BR-27`. Orders already placed continue |
 | FR-ASE-02 | M | Delivery: emirates, fee, free from this many items | Applies to the next quote |
 | FR-ASE-03 | M | Times of the day with an optional limit of deliveries, **hours ahead** (`BR-11`), closed days | The checkout follows at once |
-| FR-ASE-07 | M | Pickup on or off, address of the branch in both languages, its own hours ahead (`BR-31`) | On: the checkout offers it at once. It cannot be switched on without the address in both languages. Off: only delivery, and pickups that are already ordered stay as they are and still show where to go |
+| FR-ASE-07 | M | Branches: name and address in both languages, on or off, and the hours ahead for a pickup (`BR-31`) | On: the checkout offers it at once. A branch cannot be saved without its four texts. Off: nobody can choose it any more, and pickups that are already ordered stay as they are and still show where to go. No active branch: only delivery |
 | FR-ASE-04 | M | Extras: name, price, question for the customer, on or off | Offered with every item |
 | FR-ASE-05 | M | Shop name, phone, WhatsApp, email, language of the emails to the team, tax number, trade licence, About text | |
 | FR-ASE-06 | M | Team: invite, change role, switch off, send a new password link | The last owner cannot be switched off or become staff |
@@ -403,6 +403,6 @@ The client found the first design *"too crowded"*, because *"the items in the wh
 
 Shop page with categories and search · "On offer" and "New" bands on the home page · "You may also like" · quick "+" on tiles · announcement line · name tablet as a product of its own · items made to order and lead times · address book · location button · Instagram link · subtotal, delivery and VAT in the cart · pages of their own for delivery and for codes on the account · categories, extras per item, focal points, copy and preview of an item in the admin · opening hours besides the delivery times · custom date ranges on the dashboard.
 
-The client's message of 2026-12-28 about boxes, pickup and 24 hours removed more: a choice of sizes or numbers of pieces · "as soon as possible" and delivery on the same day · and it needs none of these: several branches · opening hours of the branch apart from the times of the day · changing a delivery into a pickup after ordering.
+The client's message of 2026-12-28 about boxes, pickup and 24 hours removed more: a choice of sizes or numbers of pieces · "as soon as possible" and delivery on the same day · and it needs none of these: opening hours of a branch apart from the times of the day · changing a delivery into a pickup after ordering.
 
 If the range grows beyond about 12 items, categories and a search come back first. Until then the grid is enough.

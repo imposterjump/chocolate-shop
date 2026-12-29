@@ -14,7 +14,7 @@ The owner and the team use the admin, on a phone or a tablet on the table. **The
 
 ## Product Purpose
 
-A shop for a luxury chocolate house with six items, each one box of 15 pieces with one price. An order is delivered, or picked up at the branch without a fee, never earlier than 24 hours after ordering. Success is a guest who orders a box in under 90 seconds, a returning customer in under 30, and an owner who needs no developer for the daily work.
+A shop for a luxury chocolate house with six items, each one box of 15 pieces with one price. An order is delivered, or picked up at a branch without a fee, never earlier than 24 hours after ordering. Success is a guest who orders a box in under 90 seconds, a returning customer in under 30, and an owner who needs no developer for the daily work.
 
 ## Brand Personality
 

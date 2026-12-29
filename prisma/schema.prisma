@@ -4,7 +4,7 @@
 //   Order.number begins at 1001
 //   Product_stock_not_negative      the stock never falls below 0
 //   Product_visible_with_price      an item is only visible with a price above 0
-//   Order_delivery_has_address      only a pickup may be without emirate, area and address
+//   Order_delivery_has_address      only an order with a branch may be without emirate, area and address
 //   Order_pickup_is_free            a pickup has no fee
 //
 // user, session, account, verification and rateLimit belong to Better Auth. After changing its plugins run
@@ -232,6 +232,19 @@ model TimeWindow {
   orders      Order[]
 }
 
+// ── Branches, where an order can be picked up ────────────────────────────────
+
+model Branch {
+  id        String  @id @default(cuid())
+  nameEn    String
+  nameAr    String
+  addressEn String
+  addressAr String
+  isActive  Boolean @default(true) // false = nobody can choose it any more. Orders that are placed still show it
+  position  Int
+  orders    Order[]
+}
+
 // ── Orders ───────────────────────────────────────────────────────────────────
 
 model Order {
@@ -248,7 +261,7 @@ model Order {
   contactPhone     String // any country; the driver needs at least one UAE mobile
   recipientName    String? // set = someone else receives the order
   recipientPhone   String?
-  isPickup         Boolean // picked up at the branch: no address, no fee
+  branchId         String? // set = picked up at this branch: no address, no fee. Where the branch is, is read from it, not copied
   emirate          Emirate?
   area             String?
   addressLine      String? // street, building and flat in one line
@@ -275,6 +288,7 @@ model Order {
   updatedAt        DateTime           @updatedAt
   customer         Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
   window           TimeWindow?        @relation(fields: [windowId], references: [id], onDelete: SetNull)
+  branch           Branch?            @relation(fields: [branchId], references: [id], onDelete: Restrict)
   items            OrderItem[]
   events           OrderEvent[]
   payments         Payment[]
@@ -391,10 +405,7 @@ model StoreSettings {
   deliveryFeeFils       Int        @default(3000)
   freeDeliveryFromItems Int        @default(4) // free with this many items or more
   deliveryHoursAhead    Int        @default(24) // no delivery begins earlier than this after ordering
-  offersPickup          Boolean    @default(false)
-  pickupHoursAhead      Int        @default(24)
-  pickupAddressEn       String? // the branch. Stays when pickup is switched off, for those that are already ordered
-  pickupAddressAr       String?
+  pickupHoursAhead      Int        @default(24) // pickup is offered as soon as one branch is active
   closedDays            DateTime[] @default([]) @db.Date
 }
 
