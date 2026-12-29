@@ -14,13 +14,14 @@ export async function AdminFrame({ children, ...who }: Who & { children: ReactNo
       <a href="#content" className="skip">
         {t('skip')}
       </a>
+      {/* First, so that it hears what a page says while it opens */}
+      <Toasts />
       <div className="admin">
         <Sidebar {...who}>
           <Wordmark className="text-ink [--fs:23px] rtl:[--fs:28px]" />
         </Sidebar>
         <main id="content">{children}</main>
       </div>
-      <Toasts />
     </NextIntlClientProvider>
   );
 }

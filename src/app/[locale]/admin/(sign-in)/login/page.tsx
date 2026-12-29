@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { SignIn } from '@/components/admin/sign-in';
+import { LanguageLink } from '@/components/ui/language-link';
 import { TextLink } from '@/components/ui/link-button';
 import { redirect } from '@/i18n/navigation';
 import { currentUser, may } from '@/server/session';
@@ -18,6 +19,7 @@ export default async function LoginPage() {
       {user && <p className="mt-4">{t('noAccess')}</p>}
       <SignIn />
       <TextLink href="/admin/forgot">{t('forgot')}</TextLink>
+      <LanguageLink className="text-link" />
     </>
   );
 }

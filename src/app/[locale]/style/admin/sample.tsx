@@ -49,6 +49,7 @@ export function Sample({ arabic }: { arabic: boolean }) {
   const reset = () => {
     setNotes(EMPTY);
     setIsRemoved(false);
+    return () => setNotes(notes);
   };
   const save = (event: FormEvent) => {
     event.preventDefault();

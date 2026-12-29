@@ -9,6 +9,10 @@ type Needed = (typeof NEEDED)[number];
 export const missingIn = (item: Record<Needed, string | number>): Needed[] =>
   NEEDED.filter((field) => ['', '0'].includes(String(item[field]).trim()));
 
+/** Its name in the language of the page. A draft may have none yet, then `none` stands there. */
+export const nameIn = (locale: string, item: { nameEn: string; nameAr: string } | null, none: string) =>
+  (locale === 'ar' ? item?.nameAr : item?.nameEn) || none;
+
 /** A price that somebody typed. Null if the shop cannot have it (BR-01). */
 export function readPrice(typed: string) {
   const fils = readMoney(typed);

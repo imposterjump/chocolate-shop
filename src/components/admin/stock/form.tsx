@@ -6,6 +6,7 @@ import { Step } from '@/components/ui/quantity';
 import { Thumb } from '@/components/ui/thumb';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
+import { hasConnection } from '@/lib/connection';
 import { readCount } from '@/lib/item';
 import { newKey } from '@/lib/key';
 import { STOCK_MAX } from '@/lib/limits';
@@ -15,17 +16,11 @@ import { listWords } from '@/lib/words';
 import { saveStock } from '@/server/actions/admin/stock';
 import { SaveBar } from '../save-bar';
 
-type Row = { id: string; name: string; photo?: PhotoInfo; stock: number; note?: 'low' | 'soldOut' };
+export type StockNote = 'low' | 'soldOut' | 'items.hidden';
+type Row = { id: string; name: string; photo?: PhotoInfo; stock: number; note?: StockNote };
 /** The number that was shown when somebody began to change it, and what stands in the field now */
 type Edit = { seen: number; typed: string };
 type News = { id: string; stock: number; sold: number };
-
-/** Asked before the page is read again: without a connection a refresh would lose it. */
-const hasConnection = () =>
-  fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(5_000) }).then(
-    ({ ok }) => ok,
-    () => false,
-  );
 
 /** The stock of all chocolates in one form (FR-AST-01). */
 export function StockForm({ rows }: { rows: Row[] }) {
@@ -58,7 +53,10 @@ export function StockForm({ rows }: { rows: Row[] }) {
 
   const discard = () => {
     if (isBusy) return; // too late
-    if (!lostKey) return reset();
+    if (!lostKey) {
+      reset();
+      return () => setEdits((now) => ({ ...edits, ...now }));
+    }
     // The numbers under what was typed may be old, and typing over old ones could count twice. So first the new ones
     start(async () => {
       if (!(await hasConnection())) return;
@@ -108,7 +106,6 @@ export function StockForm({ rows }: { rows: Row[] }) {
         <div className="sheet-head">
           <h1>{t('nav.stock')}</h1>
         </div>
-        <p className="text-muted">{t('stock.text')}</p>
         <ul className="stock">
           {rows.map(({ id, name, photo, stock, note }) => {
             const { seen, typed } = edits[id] ?? { seen: stock, typed: String(stock) };
@@ -128,7 +125,12 @@ export function StockForm({ rows }: { rows: Row[] }) {
                 <Thumb photo={photo} />
                 <div>
                   <b id={`${id}-name`}>{name}</b>
-                  {note && <small>{t(note)}</small>}
+                  {/* In the place of the note, so that no row moves under the thumb */}
+                  {count !== seen ? (
+                    <small className="text-muted">{t('stock.was', { count: seen })}</small>
+                  ) : (
+                    note && <small className={note === 'items.hidden' ? 'text-muted' : 'text-warn'}>{t(note)}</small>
+                  )}
                 </div>
                 <fieldset aria-labelledby={`${id}-name`}>
                   {step(-1)}
@@ -162,7 +164,13 @@ export function StockForm({ rows }: { rows: Row[] }) {
           })}
         </ul>
       </div>
-      <SaveBar count={changed.length} onDiscard={discard} isBusy={isBusy} refusal={refusal} />
+      <SaveBar
+        count={changed.length}
+        onDiscard={discard}
+        backSays={isBusy || lostKey ? undefined : t('stock.lost')}
+        isBusy={isBusy}
+        refusal={refusal}
+      />
     </form>
   );
 }

@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P2C-06.*
+*Last update: 2026-12-29, after P2-01.*
 
 ---
 
@@ -12,7 +12,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Everything of the phase is built: all rules without a screen (2A) · all pages of the shop up to the cart (2B). The welcome slab and the cart come with Phase 3 · **the admin for chocolates, photos and stock** (2C) |
+| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Everything of the phase is built: all rules without a screen (2A) · all pages of the shop up to the cart (2B). The welcome slab and the cart come with Phase 3 · **the admin for chocolates, photos and stock** (2C). The loops are done, the review of the whole phase is next |
 
 **To look at:** `npm run dev`, then
 
@@ -23,7 +23,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 | `/en/about`, `/en/refunds`, `/en/privacy`, `/en/terms` | About us, from the settings, and the legal pages, still drafts |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |
-| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. **The admin has 29 of 40 points, below our 34** ([UX-LOOPS](design/UX-LOOPS.md)): what is missing comes with its pages, so it is scored again in P2-01 and P4-01. The shop has 35 |
+| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 2 shop and admin had 34 of 40, our target ([UX-LOOPS](design/UX-LOOPS.md)). Both are scored again with their next pages |
 
 **`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Chocolates: the list and the page of each one with its photos. Stock: all numbers on one page. The other pages of the admin come with Phases 3 to 5 and are missing in the sidebar until then.
 
@@ -42,7 +42,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**[P2-01](phases/2-the-range.md#p2-01--loops-1-to-3)**, then the review of the whole phase and gate 2 (P2-02). What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
+**[P2-02](phases/2-the-range.md#p2-02--phase-review-gate-2-hand-over)**: the review of the whole phase, then gate 2. There one stops and waits for the client. What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
 
 **Without Docker** Phase 2 can be built to its end. Two things stay open until it is there: seeing the password email of P2C-01, because the mail catcher runs in Docker, and the proof that two people can save at the same moment (P2C-04, P2C-06), because the stand-in works off one question after the other. Write the tests all the same.
 
@@ -136,7 +136,8 @@ Is this what you approved, and what can we still take away? Nothing waits for th
 | 4 | An open phone menu lies over the box, which shines through the glass | Should the box step back too? | Leave it |
 | 5 | "Not found" is a plain page | Or a stage with a chocolate? | Plain. Hardly anybody sees it |
 | 6 | A shared link shows a chocolate on a calm ground in its colours, not the name of the shop | Fine? | Yes. WhatsApp writes the name beside it |
-| 7 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
+| 7 | Before anybody types, the plaque in "Make it a gift" shows a pale example, "Sara", as in the preview | Empty instead? | Leave it. The field beside it now says "For example Sara" |
+| 8 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
 
 **Different from the preview, on purpose:** single chocolates are drawn larger, so that they weigh as much as a box; the boxes have the approved size · the chocolate on its own page is a little smaller on phones, so that the 24 hours are seen without scrolling · darker lines below the boxes and a veil above the title, both so that one can read them · "Only 3 boxes left" instead of "Only 3 left", because 15 pieces are in a box · no sizes.
 

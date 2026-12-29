@@ -9,8 +9,14 @@ const manager = Toast.createToastManager();
 /** Takes the message away as soon as it is no longer true. */
 export const clearToast = () => manager.close('only');
 
-/** Says for six seconds what has just happened, with a way back if there is one. A new message replaces the last. */
+let last = 0;
+
+/**
+ * Says for six seconds what has just happened, with a way back if there is one. A new message replaces the last.
+ * The answer takes away this message, and no later one.
+ */
 export function toast(text: string, undo?: () => void) {
+  const mine = ++last;
   const actionProps = undo && {
     onClick: () => {
       clearToast(); // first: nobody can press twice, and the focus returns to where it was
@@ -18,6 +24,9 @@ export function toast(text: string, undo?: () => void) {
     },
   };
   manager.add({ id: 'only', title: text, actionProps });
+  return () => {
+    if (mine === last) clearToast();
+  };
 }
 
 /**

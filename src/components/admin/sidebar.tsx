@@ -61,10 +61,10 @@ export function Sidebar({ role, name, newOrders, at, children }: Who & { childre
           })}
       </nav>
       <div>
-        <span>{t('nav.me', { name, role: t(`role.${role}`) })}</span>
         <Link href="/">{t('nav.shop')}</Link>
         <LanguageLink />
         <ThemeSwitch />
+        <span>{t('nav.me', { name, role: t(`role.${role}`) })}</span>
         <button type="button" data-leaves onClick={signOut}>
           {t('nav.signOut')}
         </button>

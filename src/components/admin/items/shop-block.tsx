@@ -25,17 +25,20 @@ type Props = {
   missing: ReturnType<typeof missingIn>;
   /** Who stands on a place of the landing page now, by its number */
   places: Record<number, string>;
+  /** Where this one stands until it is saved */
+  placeNow: number | null;
   coverIsCutout: boolean;
   /** Links to the page of this chocolate may be around already */
   hasNewAddress: boolean;
 };
 
 /** Whether it is in the shop, where, and what customers read about it. */
-export function ShopBlock({ fields, wrong, onChange, missing, places, coverIsCutout, hasNewAddress }: Props) {
+export function ShopBlock({ fields, wrong, onChange, missing, places, placeNow, coverIsCutout, hasNewAddress }: Props) {
   const t = useTranslations('admin');
   const common = useTranslations('common');
   const locale = useLocale();
   const { isVisible, stagePosition, hasPlaque, allergens, photos } = fields;
+  const other = stagePosition !== placeNow && places[stagePosition ?? 0];
 
   return (
     <section>
@@ -75,6 +78,12 @@ export function ShopBlock({ fields, wrong, onChange, missing, places, coverIsCut
               onChange={() => onChange({ stagePosition: place })}
             />
           ))}
+          <p role="status" className="text-muted not-empty:py-3">
+            {other &&
+              (placeNow
+                ? t('edit.landingSwap', { name: other, number: placeNow })
+                : t('edit.landingOut', { name: other }))}
+          </p>
         </Options>
 
         <Switch

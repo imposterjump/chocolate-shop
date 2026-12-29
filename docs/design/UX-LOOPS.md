@@ -164,7 +164,62 @@ Kept on purpose: numbers in tables stand at the start, like their headings. An u
 
 **Score: 29 of 40**, no open P0, P1 or P2. **That is below the 34 we aim for, and a fourth loop cannot change it:** the points are missing for things that do not exist yet. Saving that answers, errors at the fields and a way out of an error come with the first pages (P2C-01 to 06), search with orders and clients (P4B-01, P4B-05), help with P6-08. So the frame is scored again in P2-01 and in P4-01.
 
+### Phase 2, shop and admin, loop 1 · 2026-12-29 · by the builder
+
+Question: clear
+
+Looked at: home, one chocolate, editor, stock, list and sign-in, 390 × 664 and 360 × 600, both languages and modes. Two walks with one thumb: a gift for tomorrow with a name on it, and the owner who changes one of five photos.
+
+- **P2** Five taps change one photo, but after the photo was selected "Replace" lay half behind the bar. *The buttons of a photo come into view, and nothing one reaches stands behind the bar.*
+
+Without a finding: the gift. Price, "tomorrow" and the button are seen at once.
+
+### Phase 2, shop and admin, loop 2 · 2026-12-29 · by the builder
+
+Question: holds
+
+Looked at: the same pages at 320 × 480, 844 × 390 and 1440 × 900, a shop on its first day without any chocolate, a phone without a connection, and two people of the team who sign in within the same browser.
+
+- **P2** On a phone lying on its side one photo of the editor filled the screen. *As many side by side as there is room for.* · The stock page without a chocolate was an empty list. *It says so.*
+
+### Phase 2, shop and admin, loop 3 · 2026-12-29 · by fresh eyes (an agent that built nothing, `/impeccable critique`)
+
+Question: calm, and once more clear
+
+Looked at: everything above as a gift buyer, as the owner and as staff, with mistakes made on purpose. **Shop 34 of 40, no P0 or P1. Admin 29 of 40, one P1**, so the admin gets a fourth loop.
+
+**Shop**
+- **P2** The example in the empty field looked like a name that is already set. *"For example Sara".* · "Make it a gift" began 9 px above the bar, so nobody saw that there is more. *At 390 × 664 its words begin above the bar for every chocolate, at 360 × 600 for those whose sentence fits into one line. For that the chocolate is 20 px smaller.* On a still lower screen (375 × 553) one has to scroll.
+- **P3** open: single chocolates show one dome and cost 140 for 15 pieces, that is clear only with the real photos of the box (P7) · small steps along the ribbons in light mode, to be looked at on a real phone first (P1-13).
+
+**Admin**
+- **P1** "Back" on the phone threw away everything that was typed, without a question. *It waits in the tab and is there again when one returns.*
+- **P2** "Discard" stands beside "Save" and took everything at once. *"Changes discarded. Undo".* · Without an answer the stock page said "something went wrong" and was locked. *It says what to do: press Save again, nothing is counted twice.* · After a few taps nobody knew which number it had been. *"was 14" beside it.* · "Turn on the landing page" sounded like a switch, and nobody said where the other box goes. *"Place on the landing page", "The Evening Box moves to place 4".* · "Forgot password" had no way back. *It has.* · What is missing for the shop was only listed at the switch. *The empty fields say it too, and one lands in the first.*
+- **P3** solved: the sign-in in the other language · "Replace" stays in its place while a photo is on its way · hidden chocolates are "not in the shop" on the stock page too · your own name stands beside "Sign out".
+
+### Phase 2, admin, loop 4 · 2026-12-29 · by the builder, then the same fresh eyes
+
+**33 of 40** after the second look, from 29, with small points only. Then, together with what the reviewer found in the code:
+
+- **P1**, by the reviewer: what came back after "Back" was wrong when something had been sold meanwhile, when the page had been loaded again, or when a photo was still on its way. *The editor knows which stock was shown when somebody began to type, compares with that one and takes off what was sold since. It brings things back once, when the page opens. Every photo has a key of its own.*
+- **P3** After "Back" nobody knew what had become of the changes. *The next page says it, with the name of the chocolate: they wait in the editor, or the numbers of the stock page were not saved.* · Without an answer the editor said "something went wrong on our side". *"No clear answer came. Press Save again, nothing is saved twice."* · A sentence on the stock page explained what one sees anyway. *Removed, so one row more fits.* · At 320 px "Save" fell alone into a second line, and «أضف إلى السلة» broke into two. *Both stay together.*
+- **Caused by this loop and found by measuring:** in the tighter space of the first loop the shine of the pistachio dome came behind the Arabic wordmark on narrow phones, contrast 3.65. *Below 380 px a chocolate without small photos stands 8 px lower.*
+
+**The third look: admin 34 of 40, shop 34 of 40**, target 34, no P0 or P1. The shop had 35 and lost one point to the 8 px: they put the small photos of other chocolates over the large one. What this look found was corrected afterwards and is covered by tests, but not scored again:
+
+- **P2** The answer to saving a new chocolate is lost, as in a lift. The bar says "Press Save again", and then it was there twice; with a photo it said "We cannot find this" although it was for sale. *Every save carries a key, as on the stock page: the shop recognises the second try and changes nothing. Until the answer is there nothing can be changed, also after "Back" or when one was signed out in between.*
+- **P2**, by the reviewer of the whole phase: after a lost answer "Discard" showed the old price although the new one was in the shop. *It asks the shop first, and offers no "Undo", because that could count twice.*
+- **P3** solved: the 8 px only where there are no small photos · after a save without an answer "Back" claims nothing, because nobody knows · a photo that was still on its way is named as not kept · the message names the chocolate that waits.
+
+Open, from this look: a few seconds later nothing in the list shows that a chocolate has unsaved changes (**P3**).
+
+Open, all **P3**: how one gets a photo without a background is written nowhere (with the real photos, P7) · the price stands far down the page of a chocolate · which chocolates can carry a name is only seen on their own page.
+
 ### Kept on purpose
+
+- **Unsaved numbers of the stock page are not kept for "Back".** They are differences. Kept for later they could count twice, and they are a few taps. The next page says that they were not saved.
+- "1 unsaved change" also when five photos have changed: it counts fields, and the photos are one.
+- An empty sign-in field is answered by the browser, in the language of the browser. Phase 6 looks at it with the screen readers.
 
 - **The boxes on the landing page change by themselves, because the client wants it.** It is the only place, and it can be stopped. Everything else waits for the visitor.
 - A chocolate that stands is never animated, not even a little on hover. It moves only when it leaves or arrives.

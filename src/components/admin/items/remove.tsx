@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
@@ -12,14 +12,12 @@ import { removeItem, restoreItem } from '@/server/actions/admin/items';
 import type { ItemToEdit } from '@/server/queries/items';
 
 /** Asks first, then leads back to the list, where it can be undone. */
-export function Remove({ item }: { item: ItemToEdit }) {
+export function Remove({ item, name, onRemoved }: { item: ItemToEdit; name: string; onRemoved: () => void }) {
   const t = useTranslations();
-  const locale = useLocale();
   const router = useRouter();
   const [asks, setAsks] = useState(false);
   const [isBusy, start] = useTransition();
   const { id, isVisible, stagePosition } = item;
-  const name = (locale === 'ar' ? item.nameAr : item.nameEn) || t('admin.edit.new');
 
   const isDone = async (action: Promise<Result>) => {
     const answer = await answerOf(action);
@@ -28,6 +26,7 @@ export function Remove({ item }: { item: ItemToEdit }) {
   };
   const remove = async () => {
     if (!(await isDone(removeItem({ id })))) return setAsks(false);
+    onRemoved();
     router.push('/admin/items');
     toast(t('admin.edit.gone', { name }), () => void isDone(restoreItem({ id, isVisible, stagePosition })));
   };

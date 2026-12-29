@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, backup, restore
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, backup, restore; stand-in-db until Docker is there
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -137,14 +137,14 @@ src/
   server/
     db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
     start.ts                  checks the environment, starts the minute timer
-    rules/                    pure functions: totals, times, codes, status, shop. No database, no clock
+    rules/                    pure functions: totals, times, codes, status, stock, shop. No database, no clock
     queries/                  read-only database functions, one file per area
-    services/                 change things: quote, orders, payments, stock, items, photos, codes, customers, settings, team, limits
+    services/                 change things: quote, orders, payments, stock, items, once (a save that comes twice), photos, codes, customers, settings, team, limits
     actions/                  Server Actions of the shop: cart, checkout, order, account
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, words, plaque, slug, csv, photo, env, result, types, limits, movement, session, idle, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, words, text, plaque, item, slug, csv, map, photo, env, key, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -511,9 +511,9 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 
 **Stock.** An order may arrive while someone is typing. The page sends, for each changed row, the number it showed (`seen`) and the number typed (`wanted`), and the server applies the difference, in one transaction: lock the rows (`SELECT id, stock FROM "Product" WHERE id IN (...) ORDER BY id FOR NO KEY UPDATE`), calculate `max(0, stock + wanted - seen)`, write. If 10 was shown, 30 was typed and 2 were sold meanwhile, the result is 28, not 30. The answer carries the new number and `sold = max(0, seen - stock before)`, and the row says what happened.
 
-- **No answer came:** nobody knows whether it was saved. What was typed stays, and the next try carries the same key as the first. The key is written in the same transaction as the numbers (a row of `RateLimitBucket`, `stock <key>`, kept for 30 days). If it is there already, nothing changes and the answer has the current numbers. So no difference counts twice and none is lost, whatever was sold in between. After "Discard" and "Back" the page reads the numbers again, because the browser would show the old ones from memory. Nothing is repeated by itself.
+- **No answer came:** nobody knows whether it was saved. What was typed stays, and the next try carries the same key as the first. The key is written in the same transaction as the numbers (a row of `RateLimitBucket`, `stock <key>` or `item <key>`, kept for 30 days, `services/once.ts`). If it is there already, nothing changes and the answer has the current numbers. So no difference counts twice and none is lost, whatever was sold in between. After "Discard" and "Back" the page reads the numbers again, because the browser would show the old ones from memory. Nothing is repeated by itself.
 
-**The item editor** saves the stock the same way. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; the page then holds the newer version below what was typed, and "Save anyway" sends its time. So only the fields one has touched replace what the other person saved. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
+**The item editor** saves the stock the same way, and when no answer came it does the same: the same key, and nothing can be changed until the answer is there. A new item keeps the key as its id, so that the second try can open it. For everything else it sends the `updatedAt` of the item it opened. If the item was saved since then, nothing is written and the answer is `CHANGED_MEANWHILE` with the time; the page then holds the newer version below what was typed, and "Save anyway" sends its time. So only the fields one has touched replace what the other person saved. Every save sets `updatedAt`, also when only a photo changed. **Orders and the stock page leave `updatedAt` alone:** they change the stock with raw SQL. Otherwise every sale would stop the owner from saving.
 
 **Locks in the item editor:** one save after the other (`pg_advisory_xact_lock`), so that two new items never take the same address or place. Then the item and the one whose place it takes, both in one statement and sorted by id, before anything else is read. An order takes its items in the same order, so one waits for the other and never both.
 
@@ -769,7 +769,7 @@ This is fast enough: each page needs a few indexed queries. Add caching only whe
 
 **Pages that do not exist.** Unknown addresses reach our 404 page only through `app/[locale]/(shop)/[...rest]/page.tsx`, which calls `notFound()`, once for the page and once for its title. Next.js then answers with the right status and title and an otherwise empty document, and the browser draws the page (**checked**: right language and direction). The same happens when a page breaks. So `curl` shows no text there, tests must wait for it, a browser without JavaScript shows a blank page, and scripts written into the layout do not run: `Providers` starts the movement once more. They also come without a stylesheet, so `colorScheme` in `viewport` keeps them from beginning with a white flash on a dark phone.
 
-**Without a connection** the page stays as it is, with a line at the top. Whoever presses a link then gets the page of the browser, so typed text only survives where a page stores it (checkout). `experimental.useOffline` of Next.js would keep the page, but it also repeats interrupted Server Actions, and a difference in stock (7.6) must never be applied twice.
+**Without a connection** the page stays as it is, with a line at the top. Whoever presses a link then gets the page of the browser, so typed text only survives where a page stores it (the editor of a chocolate, checkout). `experimental.useOffline` of Next.js would keep the page, but it also repeats interrupted Server Actions, and a difference in stock (7.6) must never be applied twice.
 
 ### Page weight
 
@@ -829,6 +829,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `theme`, `movement` | `localStorage` | until changed | Light or dark, movement stopped |
 | `turns` | `sessionStorage` | until the tab is closed | The boxes on the landing page were paused |
 | `choice <address>` | `sessionStorage` | until the tab is closed | Quantity, the name in chocolate, extras and the text of the card for one chocolate, so that they survive a change of the language |
+| `unsaved <id>` | `sessionStorage` | until it is saved, discarded or left on purpose | What the owner has typed in the editor of one chocolate, so that "Back" loses nothing |
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
 | `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was typed so far, and the key of a press that got no answer ([7.4](#74-placing-an-order)) |
 

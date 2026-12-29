@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { changed, type Fields, fieldsOf, read } from '@/components/admin/items/fields';
-import { readCount, readPrice } from '@/lib/item';
+import { atRest, changed, type Fields, fieldsOf, read } from '@/components/admin/items/fields';
+import { nameIn, readCount, readPrice } from '@/lib/item';
 import type { ItemToEdit } from '@/server/queries/items';
 
 const ROSE = {
@@ -67,6 +67,15 @@ test('photos that are still on their way wait, those that are there are sent in 
   expect(read({ ...rose, photos: [photo, lost] }).wrong).toEqual({ photos: true });
 });
 
+test('what is kept for later has no photo that is still on its way', () => {
+  const [photo] = rose.photos;
+  if (!photo) throw new Error('no photo');
+  const upload = { file: {} as File, percent: 40 };
+  const news = { ...photo, key: 'new-1', id: '', upload };
+  expect(atRest({ price: '156', photos: [{ ...photo, upload }, news] })).toEqual({ price: '156', photos: [photo] });
+  expect(atRest({ price: '156' })).toEqual({ price: '156' });
+});
+
 test('a change that is taken back is none', () => {
   expect(changed({ price: '156', nameEn: 'The Rose Box' }, rose)).toEqual({ price: '156' });
   expect(changed({ allergens: ['MILK'], photos: [] }, rose)).toEqual({ allergens: ['MILK'], photos: [] });
@@ -106,9 +115,16 @@ describe('what is typed', () => {
     [{ weeks: '0' }, { weeks: 'weeksBad' }],
     [{ weeks: '100' }, { weeks: 'weeksBad' }],
     [{ weeks: '' }, {}],
-    [{ price: '' }, { isVisible: 'missing' }], // BR-28
-    [{ nameAr: '' }, { isVisible: 'missing' }],
-    [{ nameAr: '  ' }, { isVisible: 'missing' }], // as on the server
+    [{ price: '' }, { isVisible: 'missing', price: 'needed' }], // BR-28
+    [{ nameAr: '' }, { isVisible: 'missing', nameAr: 'needed' }],
+    [{ nameAr: '  ' }, { isVisible: 'missing', nameAr: 'needed' }], // as on the server
     [{ nameAr: '', price: '', isVisible: false }, {}],
   ])('%o is answered with %o', (typed, wrong) => expect(wrongAfter(typed)).toEqual(wrong));
+});
+
+test('a draft without a name in the language of the page is called something all the same', () => {
+  const item = { nameEn: 'The Rose Box', nameAr: '' };
+  expect(nameIn('en', item, 'New')).toBe('The Rose Box');
+  expect(nameIn('ar', item, 'New')).toBe('New');
+  expect(nameIn('en', null, 'New')).toBe('New');
 });

@@ -4,9 +4,10 @@ import { Field } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
 import { TextLink } from '@/components/ui/link-button';
 import { Photo } from '@/components/ui/photo';
+import { newKey } from '@/lib/key';
 import { PHOTOS_MAX, TEXT } from '@/lib/limits';
 import { Refused } from '../refused';
-import { infoOf, type PhotoField } from './fields';
+import { giveUp, infoOf, type PhotoField } from './fields';
 import { FilePick } from './file-pick';
 import { useDrag } from './use-drag';
 import { useUploads } from './use-uploads';
@@ -17,8 +18,6 @@ type Props = {
   onChange: (news: (photos: PhotoField[]) => PhotoField[]) => void;
   onRemove: (photo: PhotoField) => void;
 };
-
-let chosen = 0; // every file gets a number, also the same one twice
 
 /** The photos in their order, the first is the cover. Each is changed on its own, and nothing is final before "Save". */
 export function Photos({ photos, onChange, onRemove }: Props) {
@@ -64,7 +63,7 @@ export function Photos({ photos, onChange, onRemove }: Props) {
     const some = files.slice(0, PHOTOS_MAX - photos.length);
     setRefused(some.length < files.length ? [t('photosMax', { max: PHOTOS_MAX })] : []);
     for (const file of some) {
-      const key = `new-${++chosen}`;
+      const key = newKey(); // also for the same file twice
       onChange((all) => [...all, { key, id: '', altEn: '', altAr: '' }]);
       send(key, file);
     }
@@ -74,17 +73,23 @@ export function Photos({ photos, onChange, onRemove }: Props) {
     if (file) send(selected, file);
   };
 
-  // The button that was pressed may be gone: the first photo cannot move ahead, one that is on its way is not replaced
+  // The button that was pressed may be gone or off: the first photo cannot move ahead, one on its way is not replaced
   const album = useRef<HTMLUListElement>(null);
   const buttons = `${at} ${photo?.upload !== undefined} ${lost.length}`;
   const was = useRef(buttons);
   useEffect(() => {
     if (was.current === buttons) return;
     was.current = buttons;
-    if (document.activeElement !== document.body) return;
+    if (!document.activeElement?.matches('body, :disabled')) return;
     const tile = album.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
     (tile ?? album.current)?.focus({ preventScroll: true });
   }, [buttons]);
+
+  // On a phone they would stand behind the bar or below the screen
+  const tools = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selected) tools.current?.scrollIntoView({ block: 'nearest' });
+  }, [selected]);
 
   const caption = ({ info, upload }: PhotoField, i: number) => {
     if (upload?.lost) return t('notSent');
@@ -182,8 +187,8 @@ export function Photos({ photos, onChange, onRemove }: Props) {
 
       {photo && (
         <>
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-5">
-            {!photo.upload && <FilePick label={t('replace')} className="btn" onPick={replace} />}
+          <div ref={tools} className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-5">
+            <FilePick label={t('replace')} className="btn" isOff={photo.upload !== undefined} onPick={replace} />
             {at > 0 && <TextLink onClick={() => move(selected, 0)}>{t('makeCover')}</TextLink>}
             {at > 0 && <TextLink onClick={() => move(selected, at - 1)}>{t('earlier')}</TextLink>}
             {at < photos.length - 1 && <TextLink onClick={() => move(selected, at + 1)}>{t('later')}</TextLink>}
@@ -207,6 +212,3 @@ export function Photos({ photos, onChange, onRemove }: Props) {
     </section>
   );
 }
-
-/** Without its upload: the old photo stays, a new one was never there. */
-const giveUp = (one: PhotoField): PhotoField[] => (one.id ? [{ ...one, upload: undefined }] : []);

@@ -169,6 +169,7 @@ test.each([
         .toBuffer(),
     'file',
   ],
+  ['a photo as an iPhone keeps it (HEIC, the same family as AVIF)', () => sharp(brown).avif().toBuffer(), 'file'],
   ['a file that is too large', () => Buffer.alloc(UPLOAD_MAX_BYTES + 1), 'size'],
 ])('%s is refused and leaves nothing behind', async (_name, file, field) => {
   const before = await everything();

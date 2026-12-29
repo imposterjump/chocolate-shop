@@ -30,7 +30,8 @@
     "title": "Forgot password",
     "text": "Enter your email and we send you a link.",
     "button": "Send the link",
-    "done": "If this email belongs to the team, the link is on its way."
+    "done": "If this email belongs to the team, the link is on its way.",
+    "back": "Back to sign-in"
   },
   "reset": {
     "title": "Choose a password",
@@ -41,6 +42,11 @@
   "save": {
     "count": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
     "saved": "Saved",
+    "discarded": "Changes discarded.",
+    "back": "What you had not saved is back.",
+    "kept": "“{name}” is not saved yet. Your changes wait there.",
+    "photoLost": "A photo that was still on its way is not kept.",
+    "noAnswer": "No clear answer came. Press Save again, nothing is saved twice.",
     "leave": "Leave without saving?",
     "leaveText": "Your changes on this page will be lost.",
     "stay": "Stay here",
@@ -183,7 +189,9 @@
     "empty": "Your first client appears with the first order."
   },
   "stock": {
-    "text": "Everything in one list. Change a number and press Save.",
+    "empty": "There are no chocolates yet.",
+    "was": "was {count}",
+    "lost": "The numbers in Stock were not saved.",
     "corrected": "{sold, plural, one {# was} other {# were}} sold meanwhile. Now {now}.",
     "changed": "Changed meanwhile. Now {now}.",
     "look": "Saved. Some numbers changed meanwhile, see the list.",
@@ -239,7 +247,9 @@
     "warnAt": "Warn at",
     "shop": "In the shop",
     "visible": "Visible in the shop",
-    "landing": "Turn on the landing page",
+    "landing": "Place on the landing page",
+    "landingSwap": "{name} moves to place {number}.",
+    "landingOut": "{name} leaves the landing page.",
     "landingNone": "Not there",
     "landingNeedsCut": "Only chocolates whose cover has no background can stand there.",
     "plaque": "A name can be written in chocolate",
@@ -248,6 +258,7 @@
     "address": "Web address",
     "addressHint": "Links that were shared before will stop working.",
     "figures": "{sold} sold in {orders, plural, one {# order} other {# orders}}",
+    "needed": "The shop needs this.",
     "missing": "To show it in the shop, it still needs: {list}.",
     "noPhoto": "No photo yet. The shop shows only its background.",
     "oldLower": "The old price must be higher than the price.",

@@ -8,7 +8,8 @@
     "short": "A name in chocolate",
     "label": "A name on a chocolate plaque",
     "hint": "Free. Up to 20 characters.",
-    "example": "Sara"
+    "example": "Sara",
+    "forExample": "For example Sara"
   },
   "contains": "Contains {list}.",
   "best": "Best within {weeks, plural, one {# week} other {# weeks}}, between 16 and 18 °C.",

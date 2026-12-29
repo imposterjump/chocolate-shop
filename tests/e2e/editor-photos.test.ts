@@ -67,6 +67,13 @@ test('five photos, one is replaced: the other four keep their place and their wo
   expect(before.map(({ altEn }) => altEn)).toEqual(['', '', '', 'Fifteen pieces with saffron', '']);
 
   await tiles(page).nth(2).click();
+  const replace = page.locator('label', { hasText: 'Replace' });
+  await expect(replace).toBeInViewport({ ratio: 1 });
+  const isFree = await replace.evaluate((button) => {
+    const { x, bottom } = button.getBoundingClientRect();
+    return button.contains(document.elementFromPoint(x + 9, bottom - 3)); // and not behind the bar
+  });
+  expect(isFree).toBe(true);
   await page.getByLabel('Replace').setInputFiles(await withBackground());
   await expect(tiles(page).nth(2)).toHaveText('Has its own background', { timeout: 15_000 });
   await save(page);
@@ -111,6 +118,59 @@ test('without a connection photos wait, and saving waits for them', async ({ pag
   await save(page);
 });
 
+test('a photo that came back after loading the page again is not mixed up with a new one', async ({ page }) => {
+  const photos = await open(page);
+  await add(page).setInputFiles(cutout('rose'));
+  await expect(tiles(page)).toHaveText(['Cover, no background'], { timeout: 15_000 });
+  page.once('dialog', (dialog) => dialog.accept()); // the question of the browser
+  await page.reload();
+  await expect(tiles(page)).toHaveCount(1);
+  await add(page).setInputFiles(await withBackground());
+  await expect(tiles(page)).toHaveText(['Cover, no background', 'Has its own background'], { timeout: 15_000 });
+  await tiles(page).first().click();
+  await expect(album(page).locator('[aria-pressed="true"]')).toHaveCount(1);
+  await save(page);
+  expect((await photos()).map(({ isCutout }) => isCutout)).toEqual([true, false]);
+});
+
+test('the page is read again while a photo is on its way: it still arrives', async ({ page }) => {
+  await open(page, 'A');
+  const { id, nameEn } = await chocolate();
+  made.push(id);
+  await page.getByRole('button', { name: 'Remove this chocolate' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+  await page.getByRole('link', { name: nameEn }).click();
+  let answer = () => {};
+  await page.route('/api/uploads', async (route) => {
+    await new Promise<void>((done) => {
+      answer = done;
+    });
+    await route.continue();
+  });
+  await page.getByLabel('Price', { exact: true }).fill('171');
+  await add(page).setInputFiles(cutout('rose'));
+  await expect(tiles(page)).toContainText(['Uploading']);
+  const isRead = page.waitForResponse((response) => response.request().method() === 'POST' && response.ok());
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await isRead;
+  await page.waitForTimeout(300);
+  answer();
+  await expect(tiles(page)).toHaveText(['Cover, no background'], { timeout: 15_000 });
+});
+
+test('"Back" while a photo is on its way: one is told that it is not kept', async ({ page }) => {
+  await page.goto('/en/admin/items');
+  await page.getByRole('link', { name: 'Add a chocolate' }).click();
+  await page.route('/api/uploads', () => {}); // never answers
+  await page.getByLabel('Name (English)').fill('On its way');
+  await add(page).setInputFiles(cutout('rose'));
+  await expect(tiles(page)).toContainText(['Uploading']);
+  await page.goBack();
+  await expect(page.locator('.toast')).toContainText(
+    '“New chocolate” is not saved yet. Your changes wait there. A photo that was still on its way is not kept.',
+  );
+});
+
 test('"Discard" also ends what is on its way, and a cover with a background says what that means', async ({ page }) => {
   await open(page, 'A', 'B');
   const hint = page.getByText('Only chocolates whose cover has no background');
@@ -131,12 +191,13 @@ test('"Discard" also ends what is on its way, and a cover with a background says
   await bar(page).getByRole('button', { name: 'Discard' }).click();
   answer();
   await page.waitForTimeout(500);
+  await expect(page.locator('.toast')).toHaveCount(0); // a file on its way does not come back, so nobody promises it
   await expect(tiles(page).first()).toHaveText('Cover, no background');
   await expect(bar(page)).toHaveCount(0);
 
   await tiles(page).first().click();
   await replace();
-  await expect(tiles(page).first()).toBeFocused(); // "Replace" is gone meanwhile
+  await expect(tiles(page).first()).toBeFocused(); // "Replace" is off meanwhile
   answer();
   await expect(tiles(page).first()).toHaveText('Cover, has its own background', { timeout: 15_000 });
   await expect(hint).toBeVisible();
@@ -250,11 +311,12 @@ test('a photo is held and moved to another place: a mouse takes it at once, a fi
     await touch('touchEnd');
     await expect(tiles(page).first()).toHaveAttribute('aria-pressed', 'true');
 
+    const before = await scrolled(); // its buttons came into view
     await slide(450, third);
     await expect.poll(order).toBe('BCAD');
-    expect(await scrolled()).toBe(0);
+    expect(await scrolled()).toBe(before);
     await slide(0, { x: first.x, y: first.y - 150 }); // it scrolls, as everywhere
-    await expect.poll(scrolled).toBeGreaterThan(50);
+    await expect.poll(scrolled).toBeGreaterThan(before + 50);
   } else {
     const pull = async (from: typeof first, to: typeof first) => {
       await page.mouse.move(from.x, from.y);

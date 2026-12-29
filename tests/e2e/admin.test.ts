@@ -239,6 +239,10 @@ test('a forgotten password: the same answer for everybody, and a link that no lo
   await expect(page.getByRole('main').getByRole('status')).toHaveText(
     'If this email belongs to the team, the link is on its way.',
   );
+  await page.getByRole('link', { name: 'Back to sign-in' }).click();
+  await expect(page).toHaveURL('/en/admin/login');
+  await page.getByRole('main').getByRole('link', { name: 'عربي' }).click();
+  await expect(page).toHaveURL('/ar/admin/login');
 
   await page.goto('/en/admin/reset?token=used-already');
   await expect(page).toHaveURL('/en/admin/reset'); // the secret does not stay in the history

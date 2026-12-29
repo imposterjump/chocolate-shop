@@ -71,6 +71,7 @@ test('set to 0 on the stock page: whoever looks at it is told, and sees what is 
   await staff.getByRole('group', { name: nameEn }).getByRole('textbox').fill('0');
   await staff.locator('.bar').getByRole('button', { name: 'Save' }).click();
   await expect(staff.locator('.toast')).toContainText('Saved');
+  await expect(staff.getByRole('listitem').filter({ hasText: nameEn })).toContainText('Sold out');
   await page.clock.fastForward(SOON);
   await expect(page.locator('main')).toContainText('Sold out today. These are ready:');
 });

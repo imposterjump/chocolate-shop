@@ -243,6 +243,7 @@ admin.edit.noPhoto    No photo yet. The shop shows only its background.   لا �
 
 ```ts
 type ItemInput = {
+  key: string;                                         // of this one save. A new one keeps it as its id
   saved: { id: string; updatedAt: Date } | null;       // the version that was open. null: a new one
   nameEn; nameAr; descriptionEn; descriptionAr: string;
   slug: string; ground: Ground; hasPlaque: boolean; isVisible: boolean; stagePosition: 1 | 2 | 3 | 4 | null;
@@ -267,7 +268,7 @@ type ItemInput = {
 
 4. **Moving background:** the only place in the admin where the ground moves, four small canvases, `role="radiogroup"`.
 5. **Landing page:** Not there, 1 to 4, each with the name of who has it now. `admin.edit.landingNeedsCut` when the cover has a background.
-6. **Leaving:** `LeaveGuard`. **Removing:** dialog, then back to the list with "Undo".
+6. **Leaving:** `LeaveGuard` asks. "Back" cannot be asked about, so what was typed waits in `sessionStorage` and is there again. **Removing:** dialog, then back to the list with "Undo".
 7. **What the server refuses** stands in the bar beside Save (`Refused`), with a way to do something about it: "Look at it" and "Sign in" open in a new tab, because this page is not saved.
 8. **What customers see of it** is tested once for all in `tests/e2e/changes.test.ts`: these tests change the shop for everybody, so they are a project of their own (`alone`) and run after all others.
 
@@ -343,7 +344,7 @@ Besides those of each task:
 
 ## Ready for many
 
-Home: settings, items, most ordered (remembered). Item page: settings, items, extras, times, one count of bookings. **At most six queries per page, whatever the size of the database**, two more for a chocolate that is sold out, because its page names three others. Turn on the query log once (`log: ['query']`) and count. The count of bookings uses the index `(windowId, dueFrom)`.
+Home: settings, items, most ordered (remembered). Item page: settings, items, extras, times, one count of bookings. **At most six queries per page, whatever the size of the database**, two more for a chocolate that is sold out, because its page names three others. **Counted on 2026-12-29:** home 4, about us 2, a legal page 1, list 5, editor 6, stock 5. One chocolate needs 8, because Next.js prepares its "not found" page, which names the others, with every request. Two short questions over six rows, so it stays. The count of bookings uses the index `(dueFrom)`, because it asks for all times of the coming days at once.
 
 ## Gate 2
 
@@ -355,5 +356,5 @@ On the client's phone: look around, find a gift for tomorrow, type a name. Then 
 - A layout does not run again on every navigation. The role is checked in the page.
 - After a change an action calls `refresh()` of `next/cache`: nothing is kept on the server, only the open page has to be read again. `revalidatePath` is not needed anywhere.
 - Stage places are unique in the database: empty first, then set.
-- `Intl.ListFormat` in Arabic writes the "و" itself. Do not build lists with commas.
+- `Intl.ListFormat` in Arabic writes the "و" itself. Do not build lists with commas: `joinWords` on the server. In the browser `listWords`, because some browsers join differently than the server and React then draws the page twice.
 - Server Actions accept 1 MB. Files go through the Route Handler.

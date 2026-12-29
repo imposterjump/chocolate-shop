@@ -50,6 +50,12 @@ export const fieldsOf = (item: ItemToEdit | null) => ({
   ),
 });
 export type Fields = ReturnType<typeof fieldsOf>;
+/** Without its upload: the old photo stays, a new one was never there. */
+export const giveUp = (one: PhotoField): PhotoField[] => (one.id ? [{ ...one, upload: undefined }] : []);
+/** What can be kept for later. A file that is on its way cannot. */
+export const atRest = ({ photos, ...others }: Partial<Fields>): Partial<Fields> =>
+  photos ? { ...others, photos: photos.flatMap(giveUp) } : others;
+
 export type Change = (news: Partial<Fields>) => void;
 
 /** Which of these fields differ from the others? */
@@ -61,7 +67,7 @@ export const changed = (some: Partial<Fields>, others: Fields): Partial<Fields> 
   );
 
 /** The names of the texts in admin.edit that say what to do */
-type Advice = 'priceStep' | 'oldLower' | 'countBad' | 'weeksBad' | 'missing';
+type Advice = 'priceStep' | 'oldLower' | 'countBad' | 'weeksBad' | 'missing' | 'needed';
 export type Wrong = Partial<Record<Exclude<keyof Fields, 'photos'>, Advice>> & { photos?: true };
 
 /** What is sent, and which fields are wrong. The server checks all of it again. */
@@ -83,7 +89,10 @@ export function read({ price, oldPrice, stock, lowStockAt, weeks, photos, ...oth
   const isOffer = input.compareAtFils !== null && !wrong.price && !wrong.oldPrice;
   if (isOffer && Number(input.compareAtFils) <= input.priceFils) wrong.oldPrice = 'oldLower';
   const missing = missingIn(input).filter((field) => field !== 'priceFils' || !wrong.price); // a wrong one is there
-  if (input.isVisible && missing.length > 0) wrong.isVisible = 'missing';
+  if (input.isVisible && missing.length > 0) {
+    wrong.isVisible = 'missing';
+    for (const field of missing) wrong[field === 'priceFils' ? 'price' : field] = 'needed';
+  }
   if (photos.some(({ upload }) => upload)) wrong.photos = true; // not there: sent again or given up before saving
   return { input, wrong, missing };
 }

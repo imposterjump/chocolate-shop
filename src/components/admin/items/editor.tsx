@@ -1,18 +1,22 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, useState, useTransition } from 'react';
+import { type FormEvent, useEffect, useRef, useState, useTransition } from 'react';
 import { Field } from '@/components/ui/field';
 import { TextLink } from '@/components/ui/link-button';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
+import { hasConnection } from '@/lib/connection';
+import { nameIn } from '@/lib/item';
+import { newKey } from '@/lib/key';
 import { PHOTOS_MAX, TEXT } from '@/lib/limits';
 import { answerOf, type Failure } from '@/lib/result';
+import { forget, recall, remember } from '@/lib/session';
 import { slugify } from '@/lib/slug';
 import { saveItem } from '@/server/actions/admin/items';
 import type { ItemToEdit } from '@/server/queries/items';
 import { SaveBar } from '../save-bar';
-import { type Change, changed, type Fields, fieldsOf, type PhotoField, read } from './fields';
+import { atRest, type Change, changed, type Fields, fieldsOf, type PhotoField, read } from './fields';
 import { GroundChoice } from './ground-choice';
 import { Photos } from './photos';
 import { Remove } from './remove';
@@ -40,7 +44,20 @@ export function Editor({ item, places }: Props) {
   const [round, setRound] = useState(0); // "Discard" also ends the uploads
   const [isSaving, start] = useTransition();
 
+  // Of a save that has no answer yet. Nobody knows whether it is in the shop, so exactly the same is sent again with the
+  // same key, and until then nothing can be changed
+  const [sentKey, setSentKey] = useState('');
+  const isFixed = sentKey !== '';
+
+  // The stock that was shown when somebody began to change it. The number typed is compared with that one, so what is
+  // sold meanwhile is taken off, not brought back: the page may show a newer number long before it is saved
+  const inShop = item?.stock ?? 0;
+  const [shown, setShown] = useState(inShop);
+  const isTold = refusal?.code === 'CHANGED_MEANWHILE'; // "The shop has 12 now." From here on it replaces that one
+  if (isTold && shown !== inShop) setShown(inShop);
+
   const saved = fieldsOf(item);
+  if (edits.stock !== undefined) saved.stock = String(shown);
   if (!item && edits.nameEn) saved.slug = slugify(edits.nameEn); // follows the name until somebody writes it
   const fields = { ...saved, ...edits };
   const count = Object.keys(changed(edits, saved)).length;
@@ -48,23 +65,67 @@ export function Editor({ item, places }: Props) {
   const marked = wasChecked ? wrong : {};
   const isBusy = isSaving || fields.photos.some(({ upload }) => upload && !upload.lost);
 
-  // A change that is taken back is forgotten. Otherwise it would count again as soon as somebody else has saved. While
-  // it is being saved nothing is forgotten, because then the old value is the change
-  const edit = (before: Partial<Fields>, news: Partial<Fields>) => {
-    const others = Object.fromEntries(Object.entries(before).filter(([field]) => !(field in news)));
-    return { ...others, ...(isSaving ? news : changed(news, saved)) };
-  };
-  const change: Change = (news) => setEdits((before) => edit(before, news));
-  const keep = (some: (now: Partial<Fields>) => Partial<Fields>) => {
-    setEdits(some);
+  // On a phone "Back" is the usual way out, and no page can ask before it. So what is not saved waits in this tab, until
+  // it is saved, discarded or left on purpose. If the chocolate was saved elsewhere meanwhile, it is out of date
+  const place = `unsaved ${item?.id ?? 'new'}`;
+  const version = item ? item.updatedAt.getTime() : 0;
+  const waiting = JSON.stringify(changed(atRest(edits), saved));
+  const isOpen = useRef(false);
+  useEffect(() => {
+    if (isOpen.current) return; // only when the page opens: later it would take away what is on its way
+    isOpen.current = true;
+    const kept = JSON.parse(recall(place) ?? '{}');
+    if (kept.version !== version) return;
+    setEdits(JSON.parse(kept.waiting));
+    setShown(kept.shown);
+    setSentKey(kept.sentKey);
+    if (kept.sentKey) setRefusal({ code: 'UNKNOWN' });
+    toast(t('admin.save.back'));
+  }, [place, version, t]);
+  useEffect(() => {
+    if (waiting === '{}') forget(place);
+    else remember(place, JSON.stringify({ version, shown, sentKey, waiting }));
+  }, [place, version, shown, sentKey, waiting]);
+
+  const reset = () => {
+    setEdits({});
+    setSentKey('');
     setRefusal(undefined);
     setGone(undefined);
     setWasChecked(false);
   };
+  // Nothing differs from the shop any more, so what one was told or was waiting for is over
+  if (count === 0 && !isSaving && (refusal || isFixed)) reset();
+
+  // A change that is taken back is forgotten. Otherwise it would count again as soon as somebody else has saved
+  const edit = (before: Partial<Fields>, news: Partial<Fields>) => {
+    const others = Object.fromEntries(Object.entries(before).filter(([field]) => !(field in news)));
+    return { ...others, ...changed(news, saved) };
+  };
+  const change: Change = (news) => {
+    if (news.stock !== undefined && edits.stock === undefined) setShown(inShop);
+    setEdits((before) => edit(before, news));
+  };
   const discard = () => {
     if (isSaving) return; // too late
-    keep(() => ({}));
-    setRound(round + 1);
+    const empty = () => {
+      reset();
+      setRound(round + 1);
+    };
+    if (isFixed) {
+      // First what the shop has. And no way back: under a new key it could count twice
+      start(async () => {
+        if (!(await hasConnection())) return;
+        start(() => {
+          router.refresh();
+          empty();
+        });
+      });
+      return;
+    }
+    empty();
+    if (waiting === '{}') return; // only files were on their way
+    return () => setEdits((now) => ({ ...JSON.parse(waiting), ...now }));
   };
 
   const changePhotos = (news: (photos: PhotoField[]) => PhotoField[]) =>
@@ -86,15 +147,28 @@ export function Editor({ item, places }: Props) {
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
     if (first) return (first as HTMLElement).focus();
 
+    const key = sentKey || newKey();
+    setSentKey(key);
     start(async () => {
-      const version = item && { id: item.id, updatedAt: item.updatedAt };
-      const answer = await answerOf(saveItem({ ...input, saved: version, seen: item?.stock ?? 0 }));
-      if (!answer.ok) return start(() => setRefusal(answer.error));
+      const opened = item && { id: item.id, updatedAt: item.updatedAt };
+      const answer = await answerOf(saveItem({ ...input, key, saved: opened, seen: Number(saved.stock) }));
+      if (!answer.ok) {
+        const { error } = answer;
+        return start(() => {
+          setRefusal(error);
+          // "Signed out" says nothing about the try before it. Every other answer says that nothing was saved
+          if (error.code !== 'UNKNOWN') setSentKey(error.code === 'NOT_ALLOWED' ? sentKey : '');
+        });
+      }
       const { id, sold, stock } = answer.data;
-      toast(sold > 0 ? t('admin.stock.corrected', { sold, now: stock }) : t('admin.save.saved'));
+      forget(place); // the page of a new one is gone before it could do that itself
+      const isOther = edits.stock !== undefined && stock !== input.wanted;
+      if (sold > 0) toast(t('admin.stock.corrected', { sold, now: stock }));
+      else toast(isOther ? t('admin.stock.changed', { now: stock }) : t('admin.save.saved'));
       start(() => {
-        keep((now) => changed(now, fields)); // what was typed meanwhile is not saved yet
-        if (!item) router.replace(`/admin/items/${id}`);
+        reset();
+        // After "Back" one is somewhere else already
+        if (!item && location.pathname.endsWith('/items/new')) router.replace(`/admin/items/${id}`);
       });
     });
   };
@@ -113,18 +187,21 @@ export function Editor({ item, places }: Props) {
         autoComplete="off"
         value={fields[name]}
         onChange={({ target }) => change({ [name]: target.value })}
+        error={marked[name] && t('admin.edit.needed')}
       />
     );
   };
+  const title = nameIn(locale, item, t('admin.edit.new'));
+  const hasUpload = fields.photos.some(({ upload }) => upload);
+  const backSays = [waiting !== '{}' && t('admin.save.kept', { name: title }), hasUpload && t('admin.save.photoLost')];
   // Whoever is about to save anyway should know what the number replaces
-  const stockNow = refusal?.code === 'CHANGED_MEANWHILE' && edits.stock ? item?.stock : undefined;
+  const stockNow = isTold && edits.stock ? inShop : undefined;
 
   return (
     <form onSubmit={save} noValidate>
-      {/* A new chocolate gets a page of its own: what one types until that is there would be lost */}
-      <div className="sheet" inert={!item && isSaving}>
+      <div className="sheet" inert={isFixed}>
         <div className="sheet-head">
-          <h1>{(locale === 'ar' ? item?.nameAr : item?.nameEn) || t('admin.edit.new')}</h1>
+          <h1>{title}</h1>
         </div>
         <Photos key={round} photos={fields.photos} onChange={changePhotos} onRemove={remove} />
         <GroundChoice value={fields.ground} onChange={(ground) => change({ ground })} />
@@ -144,13 +221,21 @@ export function Editor({ item, places }: Props) {
           onChange={change}
           missing={missing}
           places={places}
+          placeNow={saved.stagePosition}
           coverIsCutout={fields.photos[0]?.info?.isCutout ?? false}
           hasNewAddress={item !== null && item.publishedAt !== null && fields.slug !== item.slug}
         />
-        {item && <Remove item={item} />}
+        {item && <Remove item={item} name={title} onRemoved={reset} />}
       </div>
-      <SaveBar count={count} onDiscard={discard} isBusy={isBusy} refusal={refusal}>
-        {gone && fields.photos.length < PHOTOS_MAX && (
+      <SaveBar
+        count={count}
+        onDiscard={discard}
+        onLeave={() => forget(place)}
+        backSays={isFixed ? undefined : backSays.filter(Boolean).join(' ')}
+        isBusy={isBusy}
+        refusal={refusal}
+      >
+        {gone && !isFixed && fields.photos.length < PHOTOS_MAX && (
           <span role="status">
             {t('admin.edit.photoGone')} <TextLink onClick={undo}>{t('common.do.undo')}</TextLink>
           </span>

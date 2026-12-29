@@ -35,7 +35,9 @@ export async function watch(page: Page) {
     look();
     return seen;
   });
-  return () => seen.jsonValue();
+  // One picture later: what has just happened is written down with the next one
+  return () =>
+    seen.evaluate((all) => new Promise<typeof all>((done) => requestAnimationFrame(() => setTimeout(done, 0, all))));
 }
 
 /** No turn is running and the clock is on, though it may be waiting. */

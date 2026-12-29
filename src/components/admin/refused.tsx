@@ -16,7 +16,8 @@ export function Refused({ code, details }: Failure) {
   );
   return (
     <span role="alert">
-      {t(`errors.${code}`, { ...details, time })} {code === 'CHANGED_MEANWHILE' && link(here, t('admin.save.look'))}
+      {t(code === 'UNKNOWN' ? 'admin.save.noAnswer' : `errors.${code}`, { ...details, time })}{' '}
+      {code === 'CHANGED_MEANWHILE' && link(here, t('admin.save.look'))}
       {code === 'NOT_ALLOWED' && link('/admin/login', t('admin.login.button'))}
     </span>
   );

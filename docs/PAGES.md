@@ -286,7 +286,7 @@ Plain text on paper, at most 65 characters wide. **About us:** the owner's text,
 Quiet paper pages in the same type and colours, without glass and movement. **Every page checks the role on the server.** Every page works on a phone: tables become blocks, the main button stays reachable, nothing important scrolls sideways.
 
 ### 4.1 Sign in · `/admin/login`
-Email, password, **Sign in**, "Forgot password?". One neutral message for every failure. Staff land on Orders, owners on the Dashboard. A customer who is signed in sees `admin.login.noAccess`. `FR-ADM-01`.
+Email, password, **Sign in**, "Forgot password?", the other language. "Forgot password" has a way back. One neutral message for every failure. Staff land on Orders, owners on the Dashboard. A customer who is signed in sees `admin.login.noAccess`. `FR-ADM-01`.
 
 ### 4.2 Dashboard · `/admin` · owner
 **For:** knowing in ten seconds how things are. **IDs:** `FR-ADB-01` to `06`.
@@ -326,13 +326,14 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 **Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup at the branch" in large letters instead of an address.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
-**For:** all numbers on one page. Six rows: picture, name, "Low" or "Sold out", minus, number, plus. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export" (P5A-04). `FR-AST-01` to `04`.
+**For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export" (P5A-04). `FR-AST-01` to `04`.
 
 | State | Shows |
 |---|---|
 | Orders came in while typing | The number is corrected by the difference, not overwritten: `admin.stock.corrected` in the row |
-| No answer after saving | The reason in the bar. Everything typed is still there, but fixed until "Save" got an answer: the same is sent again and never counts twice. "Discard" shows what the shop has |
+| No answer after saving | `admin.save.noAnswer` in the bar. Everything typed is still there, but fixed until "Save" got an answer: the same is sent again and never counts twice. "Discard" shows what the shop has |
 | Removed by the owner meanwhile | `admin.stock.removed` names it, the other numbers are saved |
+| Left with "Back" | The next page says `admin.stock.lost`. The numbers are not kept |
 | Not a number | `admin.edit.countBad` in the row, nothing is saved |
 
 ### 4.5 Clients · `/admin/clients` · owner
@@ -349,21 +350,23 @@ Email, password, **Sign in**, "Forgot password?". One neutral message for every 
 | Moving background | Four moving pictures: Chocolate, Raspberry, Pistachio, Saffron |
 | Name and sentence | English and Arabic side by side, the Arabic field right-to-left |
 | Price and stock | Price, old price, in stock, warn at |
-| In the shop | Visible · turn on the landing page (Not there, 1, 2, 3, 4) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
+| In the shop | Visible · place on the landing page (Not there, 1, 2, 3, 4, and where the box goes that stands there) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
 | Figures | "84 sold in 61 orders" |
 
-At the end of the page: "Remove this chocolate". One bar at the lower edge, only when something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
+At the end of the page: "Remove this chocolate". One bar at the lower edge, only when something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. "Back" cannot be asked about: the next page says that the changes wait, and they are there again when one returns. "Discard" can be undone. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
 
 | State | Shows |
 |---|---|
-| Something is missing for the shop | `admin.edit.missing`. It can be saved hidden |
+| Something is missing for the shop | `admin.edit.missing` at the switch, `admin.edit.needed` at every empty field. It can be saved hidden |
 | Cover has its own background | `admin.edit.landingNeedsCut` at the place, not an error |
 | A file cannot be used | `admin.edit.photoBad` or `photoBig` below the photos. The others continue |
 | A photo is lost on its way | "Not uploaded" below it, `admin.edit.photosLost` with "Try again" and "Remove". Save waits for the decision |
 | Old price not above the price | `admin.edit.oldLower` |
 | Stock changed meanwhile | Corrected by the difference, as on the stock page |
 | Saved elsewhere meanwhile | `errors.CHANGED_MEANWHILE` with "Look at it" (opens the saved version in a new tab) and "Save anyway". Fields one has not touched show the newer version, beside the stock stands what the shop has now |
-| Signed out meanwhile, or no answer | The reason in the bar, with "Sign in" in a new tab. Everything typed is still there |
+| Signed out meanwhile | The reason in the bar, with "Sign in" in a new tab. Everything typed is still there |
+| No answer after saving | `admin.save.noAnswer` in the bar. Everything typed is still there. It is fixed until "Save" got an answer: the same is sent again and never counts twice, a new chocolate is then opened. "Discard" shows what the shop has, without "Undo" |
+| Left with "Back" | The next page says `admin.save.kept`, and `admin.save.photoLost` when a photo was still on its way. After a save without an answer it says nothing |
 | The address of a chocolate that was in the shop is changed | `admin.edit.addressHint`: shared links stop working |
 | Place is taken | The two items swap, the list says so |
 | Removing | A dialog: it leaves the shop, stays in old orders and can be restored |

@@ -164,12 +164,18 @@ export async function inspectPhone(inset) {
 
   const header = document.querySelector('.header');
   if (header && document.documentElement.scrollHeight > innerHeight + 500) {
-    scrollTo(0, 420);
-    await wait(500);
-    if (box(header).bottom > 1) found.push('header: does not leave while reading on');
-    scrollTo(0, 330);
-    await wait(500);
-    if (box(header).top < -1) found.push('header: does not come back');
+    // Step by step for up to three seconds: on a busy computer the header begins to listen late
+    const scrolls = async (from, by, isRight) => {
+      for (let i = 0; i < 30 && !isRight(); i++) {
+        scrollTo(0, from + by * i);
+        await wait(100);
+      }
+      return isRight();
+    };
+    const hasLeft = await scrolls(420, 4, () => box(header).bottom <= 1);
+    if (!hasLeft) found.push('header: does not leave while reading on');
+    const isBack = await scrolls(330, -1, () => box(header).top >= -1);
+    if (!isBack) found.push('header: does not come back');
   }
   scrollTo(0, 99999);
   await wait(100);

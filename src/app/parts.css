@@ -38,6 +38,12 @@
     @apply runs;
   }
 
+  /* Choosing a file while the last one is on its way */
+  &:has(:disabled) {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
   @media (hover: hover) {
     &::after {
       content: "";

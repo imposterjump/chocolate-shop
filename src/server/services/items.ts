@@ -10,8 +10,9 @@ import { slugify } from '@/lib/slug';
 import { text } from '@/lib/text';
 import type { Database, Db } from '../db';
 import { correct } from '../rules/stock';
+import { isFirst } from './once';
 
-export const itemId = z.string().max(40);
+export const itemId = z.string().regex(/^[\w-]{1,50}$/);
 export const stagePlace = z.int().min(1).max(STAGE_PLACES).nullable();
 const price = z.int().min(0).max(PRICE_MAX).refine(isCoin);
 export const count = z.int().min(0).max(STOCK_MAX);
@@ -19,6 +20,7 @@ export const count = z.int().min(0).max(STOCK_MAX);
 /** What the editor sends. The browser says earlier what is wrong, but only this decides. */
 export const ItemInput = z
   .object({
+    key: itemId, // of this one save, see once.ts. A new one keeps it as its id
     saved: z.object({ id: itemId, updatedAt: z.date() }).nullable(), // which version was open. Null: a new one
     nameEn: text(TEXT.itemName),
     nameAr: text(TEXT.itemName),
@@ -57,7 +59,11 @@ export const saveItem = (db: Database, input: ItemInput, now: Date) =>
     db.$transaction(async (tx) => {
       // One save after the other, so that two never take the same address or the same place
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('save an item'))`;
-      const { saved, photos, seen, wanted, slug, stagePosition, ...fields } = input;
+      const { key, saved, photos, seen, wanted, slug, stagePosition, ...fields } = input;
+      if (!(await isFirst(tx, `item ${key}`, now))) {
+        const { id, stock } = await tx.product.findUniqueOrThrow({ where: { id: saved?.id ?? key } });
+        return { id, stock, sold: 0 };
+      }
 
       // The item, and the one whose place it takes. Orders lock their items in the same order, see ARCHITECTURE 7.4
       const rows = await tx.$queryRaw<Row[]>`
@@ -79,7 +85,7 @@ export const saveItem = (db: Database, input: ItemInput, now: Date) =>
       };
       const { id } = before
         ? await tx.product.update({ where: { id: before.id }, data })
-        : await tx.product.create({ data: { ...data, slug: randomUUID() } });
+        : await tx.product.create({ data: { ...data, id: key, slug: randomUUID() } });
       await placePhotos(tx, id, photos);
 
       // Last, because these two lock the rows harder. A place is unique, so it is emptied before it is given

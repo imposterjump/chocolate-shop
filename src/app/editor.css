@@ -52,7 +52,7 @@
 /* The photos in their order. One of them can be held and moved */
 @utility album {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(27%, 148px), 1fr)); /* three on a phone */
   gap: 14px 10px;
   margin-top: 14px;
   user-select: none;
@@ -118,11 +118,6 @@
 
   &:has([data-held]) > :not([data-held]) {
     transition: translate 0.25s var(--ease);
-  }
-
-  @media (width >= 901px) {
-    grid-template-columns: repeat(auto-fill, 148px);
-    gap: 14px;
   }
 }
 

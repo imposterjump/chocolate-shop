@@ -6,6 +6,12 @@ export function remember(key: string, value: string) {
   } catch {}
 }
 
+export function forget(key: string) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
+}
+
 export function recall(key: string) {
   try {
     return sessionStorage.getItem(key);

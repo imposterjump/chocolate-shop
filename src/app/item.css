@@ -20,11 +20,11 @@
   /* The first screen of a phone: header, piece, and as much of the slab as its first question needs (--need).
      The piece gets the rest (--free) */
   --high: max(100svh, 430px);
-  --need: calc(max(46svh, 360px) + var(--safe));
+  --need: calc(max(46svh, 380px) + var(--safe));
   --free: max(var(--high) - var(--need) - var(--head), 132px);
 
   &:has(.option small) {
-    --need: calc(max(46svh, 384px) + var(--safe)); /* "Only 3 boxes left" is one line more */
+    --need: calc(max(46svh, 404px) + var(--safe)); /* "Only 3 boxes left" is one line more */
   }
 
   > .stage {
@@ -38,6 +38,12 @@
       height: min(var(--free), 96vw);
       margin: 0;
       translate: 0 -16px;
+    }
+  }
+
+  @media (width < 380px) {
+    &:not(:has(.shots)) .piece {
+      translate: 0 -8px; /* a dome alone is drawn larger, its shine would come behind the wordmark */
     }
   }
 
@@ -86,14 +92,21 @@
     padding-inline: 8px;
   }
 
-  @media (width < 380px) {
+  @media (width < 901px) {
     > :first-child {
       gap: 18px;
       padding-top: 20px;
     }
+  }
 
+  @media (width < 380px) {
     h1 {
       --fs: 1.75rem;
+    }
+
+    > .bar {
+      --bar-pad: 6px 8px;
+      gap: 0 6px;
     }
   }
 

@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, expect, test } from 'vitest';
+import { newKey } from '@/lib/key';
 import { db } from '@/server/db';
 import { ItemInput, saveItem } from '@/server/services/items';
 import { isStandIn } from './stand-in';
@@ -8,6 +9,7 @@ const NOW = new Date('2026-12-29T08:00:00Z');
 const LATER = new Date('2026-12-30T08:00:00Z');
 
 const ROSE = {
+  key: 'one',
   saved: null,
   nameEn: 'The Rose Box',
   nameAr: 'علبة الورد',
@@ -30,7 +32,7 @@ const ROSE = {
 
 /** Saves like the browser: what is typed goes through the same check. */
 async function save(typed: object, now = NOW) {
-  const result = await saveItem(db, ItemInput.parse({ ...ROSE, ...typed }), now);
+  const result = await saveItem(db, ItemInput.parse({ ...ROSE, key: newKey(), ...typed }), now);
   if (!result.ok) return result.error;
   return db.product.findUniqueOrThrow({
     where: { id: result.data.id },
@@ -57,7 +59,7 @@ afterAll(async () => {
 });
 
 test('a new chocolate is saved with everything, and "new" counts from the first time it is visible', async () => {
-  const { seen: _, wanted: __, photos: ___, saved: ____, ...typed } = ROSE;
+  const { seen: _, wanted: __, photos: ___, saved: ____, key: _____, ...typed } = ROSE;
   const { item, ...opened } = await open({ isVisible: false });
   expect(item).toMatchObject({ ...typed, isVisible: false, slug: 'the-rose-box', stock: 10, publishedAt: null });
 
@@ -112,6 +114,31 @@ test('the same address gets a number, and one keeps its own', async () => {
   expect(await save({ slug: long })).toMatchObject({ slug: `${'a'.repeat(56)}-2` });
   expect(await save({})).toMatchObject({ slug: 'the-rose-box-3' });
   expect(await save({ saved })).toMatchObject({ slug: 'the-rose-box' });
+});
+
+test('a save whose answer was lost comes again with the same key: nothing happens twice', async () => {
+  const key = newKey();
+  const sell = () => db.$executeRaw`UPDATE "Product" SET stock = stock - 2`;
+  const first = await save({ key });
+  expect(first).toMatchObject({ id: key, stock: 10 });
+  await sell();
+  expect(await save({ key })).toMatchObject({ id: key, stock: 8, slug: 'the-rose-box' });
+  expect(await db.product.count()).toBe(1);
+
+  const saved = { id: key, updatedAt: (first as { updatedAt: Date }).updatedAt };
+  const more = { key: newKey(), saved, seen: 8, wanted: 30 };
+  expect(await save(more)).toMatchObject({ stock: 30 });
+  await sell();
+  expect(await save(more)).toMatchObject({ stock: 28 }); // also when the page has the new version by now
+  expect(await save({ ...more, key: newKey() })).toMatchObject({ code: 'CHANGED_MEANWHILE' });
+});
+
+test('a save that was refused has not used up its key', async () => {
+  const { item, ...opened } = await open();
+  const key = newKey();
+  const old = { id: item.id, updatedAt: LATER };
+  expect(await save({ ...opened, key, saved: old, wanted: 30 })).toMatchObject({ code: 'CHANGED_MEANWHILE' });
+  expect(await save({ ...opened, key, wanted: 30 })).toMatchObject({ stock: 30 });
 });
 
 test('stock is saved as a difference: what was sold meanwhile stays sold', async () => {

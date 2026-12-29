@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, expect, test } from 'vitest';
+import { newKey } from '@/lib/key';
 import { db } from '@/server/db';
 import { listStock } from '@/server/queries/items';
 import { ItemInput, saveItem } from '@/server/services/items';
@@ -112,6 +113,6 @@ test('whoever has the editor open can still save afterwards, and nothing is coun
     photos: [],
   } as const;
   const numbers = { shelfLifeWeeks: null, priceFils: 16000, compareAtFils: null, seen: 10, wanted: 10, lowStockAt: 5 };
-  const input = ItemInput.parse({ saved: { id, updatedAt }, ...fields, ...rest, ...numbers });
+  const input = ItemInput.parse({ key: newKey(), saved: { id, updatedAt }, ...fields, ...rest, ...numbers });
   expect(await saveItem(db, input, new Date())).toMatchObject({ ok: true, data: { stock: 30, sold: 0 } });
 });

@@ -46,7 +46,25 @@ test('several numbers are changed, and one "Save" is enough', async ({ page }) =
   await says(page, 'Saved');
   await expect(bar(page)).toHaveCount(0);
   expect([await rose.now(), await evening.now(), await garden.now()]).toEqual([16, 0, 7]);
-  await expect(page.getByRole('listitem').filter({ hasText: evening.name })).toContainText('Sold out');
+  await expect(page.getByRole('listitem').filter({ hasText: evening.name })).toContainText('not in the shop');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Low' })).not.toHaveCount(0);
+});
+
+test('nothing moves under the thumb: not the page, not the row', async ({ page }) => {
+  await page.goto('/en/admin/stock');
+  const more = page.locator('.stock > li').getByRole('button', { name: 'One more' });
+  await more.first().click(); // now the bar is there
+  const edge = (await bar(page).boundingBox())?.y ?? 0;
+  const seen = [];
+  for (const button of await more.all()) {
+    const box = await button.boundingBox();
+    if (box && box.y + box.height <= edge) seen.push({ button, box });
+  }
+  expect(seen.length).toBeGreaterThan(2);
+  for (const { button, box } of seen) {
+    await page.mouse.click(box.x + 20, box.y + 20); // click() of the button would scroll by itself
+    expect(await button.boundingBox()).toEqual(box);
+  }
 });
 
 test('what was sold while somebody typed is told beside the number', async ({ page }) => {
@@ -58,6 +76,42 @@ test('what was sold while somebody typed is told beside the number', async ({ pa
   await expect(rose.field).toHaveValue('28');
   await expect(rose.field).toHaveAccessibleDescription('2 were sold meanwhile. Now 28.');
   expect(await rose.now()).toBe(28);
+});
+
+test('"Discard" can be undone, and what was sold in between stays sold', async ({ page }) => {
+  const [rose] = (await open(page, 10)) as [Row];
+  await rose.field.fill('30');
+  await bar(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(rose.field).toHaveValue('10');
+  await rose.set({ stock: 8 });
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  await expect(rose.field).toHaveValue('30');
+  await save(page);
+  await says(page, 'Some numbers changed meanwhile');
+  expect(await rose.now()).toBe(28);
+});
+
+test.describe('from page to page', () => {
+  test.use({ storageState: stateOf('owner') }); // staff have only this one so far
+
+  test('whoever goes back without saving is told, and what is over is not said on the next page', async ({ page }) => {
+    await page.goto('/en/admin/items');
+    const stock = page.getByRole('link', { name: 'Stock', exact: true });
+    const more = page.getByRole('button', { name: 'One more' }).first();
+    await stock.click();
+    await more.click();
+    await page.goBack();
+    await expect(page).toHaveURL('/en/admin/items');
+    await says(page, 'The numbers in Stock were not saved.');
+
+    await stock.click();
+    await more.click();
+    await bar(page).getByRole('button', { name: 'Discard' }).click();
+    await says(page, 'Changes discarded.');
+    await page.getByRole('link', { name: 'Chocolates' }).click();
+    await expect(page).toHaveURL('/en/admin/items');
+    await expect(page.locator('.toast')).toHaveCount(0);
+  });
 });
 
 test('what is no number is refused beside its field', async ({ page }) => {
@@ -82,8 +136,9 @@ test('the answer is lost on its way: pressed again, nothing is counted twice', a
     await route.abort();
   });
   await rose.field.fill('30');
+  await expect(page.getByRole('listitem').filter({ hasText: rose.name })).toContainText('was 10');
   await save(page);
-  await expect(bar(page)).toContainText('Please try again');
+  await expect(bar(page)).toContainText('No clear answer came. Press Save again, nothing is saved twice.');
   await expect(rose.field).toHaveValue('30');
   await expect(rose.field).toHaveAttribute('readonly'); // the same is sent again, nothing else
   expect(await rose.now()).toBe(30);
@@ -115,7 +170,7 @@ test('no answer, and then away and back: the page shows what the shop has', asyn
   });
   await rose.field.fill('30');
   await save(page);
-  await expect(bar(page)).toContainText('Please try again');
+  await expect(bar(page)).toContainText('No clear answer came');
   await page.getByRole('link', { name: 'Open the shop' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL('/en');
@@ -133,7 +188,7 @@ test('no answer, and then "Discard": the page shows what the shop has', async ({
   });
   await rose.field.fill('30');
   await save(page);
-  await expect(bar(page)).toContainText('Please try again');
+  await expect(bar(page)).toContainText('No clear answer came');
   await rose.set({ stock: 28 }); // it had arrived, and two were sold
 
   const discard = bar(page).getByRole('button', { name: 'Discard' });

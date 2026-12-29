@@ -67,8 +67,12 @@
       gap: 0 22px;
     }
 
+    /* Both buttons, so that they stay side by side where the bar is too narrow */
     > :last-child {
+      display: flex;
       flex: none;
+      gap: 10px;
+      margin-inline-start: auto;
     }
 
     b {
@@ -81,7 +85,8 @@
       > p:has([role="alert"]) {
         flex-basis: 100%;
 
-        ~ .btn {
+        ~ div,
+        ~ div > .btn {
           flex: 1;
         }
       }

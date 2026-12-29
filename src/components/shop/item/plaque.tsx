@@ -20,7 +20,7 @@ export function Plaque({ value, onChange }: Props) {
           id={id}
           className="input"
           aria-describedby={`${id}-hint`}
-          placeholder={t('example')}
+          placeholder={t('forExample')}
           autoComplete="off"
           enterKeyHint="done"
           value={value}

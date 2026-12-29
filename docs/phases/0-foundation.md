@@ -70,6 +70,8 @@ Notifications (`VAPID_*`), Google and Apple stay empty until Phase 4.
 5. `npm run test:e2e`: all browser tests pass. It builds and starts the app by itself.
 6. `npm run dev`: `localhost:3000` leads to `/en`, `/ar` is right-to-left.
 
+7. The stand-in is no longer needed: delete `scripts/stand-in-db.mjs`, `tests/integration/stand-in.ts` and the three `skip` lines that ask `isStandIn`, then "Without Docker" in HANDOFF. The three tests of parallel saving run for the first time.
+
 If the tests were green with the rehearsal database but are red here, compare the version of PostgreSQL first (`select version()` must say 18).
 
 **Commit:** `P0-05 runs against PostgreSQL in Docker`

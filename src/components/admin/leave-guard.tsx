@@ -17,9 +17,9 @@ function wayOut(event: MouseEvent) {
 
 /**
  * Rendered as long as something is not saved. Links and "Sign out" ask our question, closing the tab asks the browser's.
- * The Back button cannot be stopped reliably, so it is not: see the decisions in PROGRESS.
+ * The Back button cannot be stopped reliably, so it is not. The page where it leads says what became of it.
  */
-export function LeaveGuard() {
+export function LeaveGuard({ onLeave }: { onLeave: () => void }) {
   const t = useTranslations('admin.save');
   const [pressed, setPressed] = useState<HTMLElement | null>(null);
   const leaves = useRef(false);
@@ -45,6 +45,7 @@ export function LeaveGuard() {
   if (!pressed) return null;
   const leave = () => {
     leaves.current = true;
+    onLeave();
     setPressed(null);
     pressed.click();
   };

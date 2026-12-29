@@ -79,7 +79,7 @@ Run the file 20 times in a row. If one run fails, there is a mistake, not bad lu
 4. **`closePayments`**, and who calls it: the table in [ARCHITECTURE 11](../ARCHITECTURE.md#11-payments). Then `switchToCash`, and `changeOrder(db, token, now)`: unknown or cancelled → `FREE`. Waiting → `closePayments`, then `changeStatus` to `CANCELLED` by `CUSTOMER` (**not `SYSTEM`**: 7.8 brings back what the system cancelled) → `FREE`, without a message. Everything else, also paid in this moment → `ORDERED`.
 5. **Timer:** one `setTimeout` that starts itself again 60 s after the end of a run. Jobs, each in its own `try`:
    - `expireUnpaidOrders(db, now)` as in [ARCHITECTURE 14](../ARCHITECTURE.md#14-background-work), at most 100 per run,
-   - photos without an item older than 24 hours, except keys in `OrderItem.imageKey`,
+   - photos without an item older than 24 hours, except keys in `OrderItem.imageKey`. A tab that was open longer can still bring one back (P2-01): saving then has to say which photo is gone, and keep the others,
    - rows of `RateLimitBucket` and `rateLimit` that are over,
    - push devices 30 days after their order was finished.
    Not started in tests, scripts and while building.

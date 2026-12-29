@@ -8,7 +8,9 @@ import { LinkButton } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import { Thumb } from '@/components/ui/thumb';
 import { Link } from '@/i18n/navigation';
+import { nameIn } from '@/lib/item';
 import { listItems } from '@/server/queries/items';
+import { oldPriceOf } from '@/server/rules/shop';
 import { requireRole } from '@/server/session';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ItemsPage() {
   await requireRole('owner');
   const [t, locale, all] = await Promise.all([getTranslations('admin'), getLocale(), listItems()]);
-  const items = all.map((item) => ({ ...item, name: (locale === 'ar' ? item.nameAr : item.nameEn) || t('edit.new') }));
+  const items = all.map((item) => ({ ...item, name: nameIn(locale, item, t('edit.new')) }));
   const kept = items.filter((item) => !item.archivedAt);
   const removed = items.filter((item) => item.archivedAt);
   const add = <LinkButton href="/admin/items/new">{t('items.add')}</LinkButton>;
@@ -45,7 +47,7 @@ export default async function ItemsPage() {
                     </span>
                   </Link>
                 </td>
-                <td>{item.priceFils > 0 && <Price fils={item.priceFils} was={item.compareAtFils} />}</td>
+                <td>{item.priceFils > 0 && <Price fils={item.priceFils} was={oldPriceOf(item)} />}</td>
                 <td data-label={columns[2]}>{item.stock}</td>
                 {item.stagePosition ? (
                   <td data-label={columns[3]}>{t('items.place', { number: item.stagePosition })}</td>
