@@ -16,11 +16,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** One order, on a wide screen beside the list it was opened from. */
 export default async function OrderPage({ params, searchParams }: Props) {
-  const { role } = await requireRole('staff');
+  const user = await requireRole('staff');
   const { number } = await params;
   const order = /^\d{1,9}$/.test(number) ? await getOrderForTeam(Number(number)) : null;
   if (!order) notFound();
   const query = await searchParams;
   if (query.print) return <Slip order={order} />;
-  return <Desk where={readWhere(query)} order={order} isOwner={role === 'owner'} />;
+  return <Desk where={readWhere(query)} order={order} user={user} />;
 }

@@ -1,14 +1,18 @@
+import { headers } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { LinkButton } from '@/components/ui/link-button';
 import { clientTexts } from '@/i18n/client-texts';
+import { isInAppBrowser } from '@/lib/in-app-browser';
 import { STEPS, stepOf, wordFor } from '@/lib/status';
 import { firstName } from '@/lib/words';
+import { pushKey } from '@/server/notifications/push';
 import type { FullOrder } from '@/server/queries/orders';
 import { newsOf } from '@/server/rules/news';
 import { Contact } from './contact';
 import { Finish } from './finish';
 import { newsWords } from './news-words';
+import { Notify } from './notify';
 
 /** The slab: how the order stands, in words and as four steps, and the one thing there is to do now. */
 export async function State({ order }: { order: FullOrder }) {
@@ -19,6 +23,8 @@ export async function State({ order }: { order: FullOrder }) {
   const at = stepOf(status);
   const news = newsOf(order, now);
   const words = await newsWords(order, news, now);
+  const agent = (await headers()).get('user-agent') ?? '';
+  const first = isInAppBrowser(agent) ? null : /iPhone|iPad/.test(agent) ? 'iphone' : 'ask';
   return (
     <div className="slab slab-side">
       <div role="status">
@@ -38,6 +44,11 @@ export async function State({ order }: { order: FullOrder }) {
             </li>
           ))}
         </ol>
+      )}
+      {pushKey && (status === 'NEW' || status === 'PREPARING') && news !== 'late' && (
+        <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'order')}>
+          <Notify token={order.token} number={order.number} pushKey={pushKey} isPickup={isPickup} first={first} />
+        </NextIntlClientProvider>
       )}
       {news === 'late' && (
         <div className="mt-5">

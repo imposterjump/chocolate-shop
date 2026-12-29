@@ -5,12 +5,13 @@ import { db } from '../db';
 import { log, traceOf } from '../log';
 import { getSettings } from '../queries/settings';
 import { everything } from '../queries/whole-order';
-import { isTrue, type Message } from '../rules/messages';
+import { type ForCustomer, isTrue, type Message } from '../rules/messages';
 import { sendMail } from './mail';
 import { orderMail } from './messages';
+import { tellCustomer, tellTeam } from './push';
 
-/** What is to be told. "placed": the order is there or paid, which the shop hears as well. */
-export type News = 'placed' | Message;
+/** What is to be told. "placed": the order is there or paid. "withdrawn": the customer has cancelled it. The team hears both. */
+export type News = 'placed' | 'withdrawn' | ForCustomer;
 
 const whole = { ...everything, customer: { select: { userId: true, locale: true } } } satisfies Prisma.OrderInclude;
 type Order = Prisma.OrderGetPayload<{ include: typeof whole }>;
@@ -24,10 +25,16 @@ export async function tellAbout(orderId: string, news: News) {
   try {
     const order = await read(orderId);
     if (!order) return;
-    const messages: Message[] = news === 'placed' ? ['received', 'team'] : [news];
-    await Promise.all(
-      messages.filter((message) => isTrue(message, order)).map((message) => send(order, message, { type: 'SYSTEM' })),
-    );
+    const message = news === 'placed' ? 'received' : news === 'withdrawn' ? 'cancelled' : news;
+    if (!isTrue(message, order)) return;
+    const now = new Date();
+    await Promise.all([
+      send(order, message, { type: 'SYSTEM' }),
+      message !== 'received' && tellCustomer(order, message, now),
+      news === 'placed' && send(order, 'team', { type: 'SYSTEM' }),
+      news === 'placed' && tellTeam(order, 'new', now),
+      news === 'withdrawn' && tellTeam(order, 'cancelled', now),
+    ]);
   } catch (error) {
     log.error({ orderId, news, ...traceOf(error) }, 'nobody was told');
   }

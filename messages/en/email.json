@@ -46,8 +46,7 @@
     "subject": "New order {number}, {when}, {total}",
     "subjectPickup": "New order {number} for pickup, {when}, {total}",
     "text": "A new order has arrived.",
-    "button": "Open the order",
-    "cancelled": "Order {number} was cancelled by the customer"
+    "button": "Open the order"
   },
   "invite": {
     "subject": "You are now part of the {shop} team",

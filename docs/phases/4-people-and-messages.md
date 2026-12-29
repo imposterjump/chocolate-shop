@@ -164,10 +164,10 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 
 1. Keys once with `npx web-push generate-vapid-keys`, written straight into `.env`. Without keys the buttons do not exist.
 2. **`sw.js`** only shows notifications and opens the address inside them (only our own origin). **It does not cache anything:** a shop with old prices is worse than one that needs the internet. In `proxy.ts` add `worker-src 'self'`.
-3. **Customer:** "Tell me when it leaves", for a pickup "Tell me when it is ready", asks for permission **after** the tap. Always saved with this order, for guests and customers alike. Then "On the way" or "Ready for you", "Delivered" or "Picked up", "Cancelled", "New time".
+3. **Customer:** "Tell me when it leaves", for a pickup "Tell me when it is ready", asks for permission **after** the tap. Always saved with this order, for guests and customers alike. Then "On the way" or "Ready for you", "Delivered" or "Picked up", "Cancelled", "New time". The team also hears when a customer has cancelled.
 4. **Team:** "Notify this device" at the top of the orders. Only for active team accounts. New order: number, time, no amount and no name.
 5. **iPhone:** without `Notification` on iPhone or iPad show `order.notify.iphone`. Denied: `order.notify.denied`.
-6. Saving a device: endpoint must be `https`, keys of the right length. A team device: delete the old row of the same endpoint without an order first ([ARCHITECTURE 6](../ARCHITECTURE.md#6-data-model)). Answers 404 and 410 remove it.
+6. Saving a device: the endpoint must be `https` at one of the services in `rules/devices.ts`, keys of the right length, at most 10 devices for one order or person. A team device: delete the old row of the same endpoint without an order first ([ARCHITECTURE 6](../ARCHITECTURE.md#6-data-model)). Answers 404 and 410 remove it.
 7. Signing out of the admin removes the device of that person.
 
 **Edge cases:** two orders on one device · permission withdrawn in the browser · same device for team and customer · somebody switched off keeps the app open (no more messages).
@@ -213,7 +213,7 @@ Reviewer (up to two rounds), `/security-review`, gate, `git tag phase-4`, `HANDO
 | HTML in emails | `escapeHtml` on every value | P4C-01 |
 | Header injection in subject or address | nodemailer encodes, zod refuses line breaks | Test |
 | Private things on a locked screen | No amount, no address in notifications | P4C-03 |
-| The server is made to call internal addresses through a push address | Only `https`, no private addresses, answers are not shown | Test |
+| The server is made to call internal addresses through a push address | Only `https` at the services of the known browsers (`rules/devices.ts`), answers are not shown | Test |
 | Staff reading clients or sales | Owner only, 404 | P2C-02 |
 
 ## Ready for many
@@ -230,6 +230,7 @@ One full day with the client: a guest orders on a phone, the owner's computer re
 
 - The redirect address at Google must match to the letter, including `http` and the port.
 - `after()` has no access to cookies. Read the user before.
+- Never ask the browser which notifications it shows (`getNotifications`) while one is on its way: Chrome forgets that one. A test lost one in ten like this.
 - A service worker stays in the browser. When testing, remove it in the developer tools between tries.
 - `Notification.requestPermission` must be called directly in the tap, not after an `await`.
 - Sound does not play before the first tap on the page.

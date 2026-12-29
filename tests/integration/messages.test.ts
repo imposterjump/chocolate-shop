@@ -204,7 +204,7 @@ test('cancelled by the customer', async () => {
   const { id, token } = await givenOrder([line(box)]);
   await cancelOrder({ token });
   await cancelOrder({ token }); // it is gone already
-  expect(told()).toEqual([[id, 'cancelled']]);
+  expect(told()).toEqual([[id, 'withdrawn']]);
 });
 
 test('the team decides whether the customer is told', async () => {

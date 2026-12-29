@@ -7,10 +7,11 @@ import { TextLink } from '@/components/ui/link-button';
 import { type LoadedDialog, loadDialog } from '@/components/ui/load-dialog';
 import { authClient } from '@/lib/auth-client';
 import { dropDraft } from '@/lib/checkout';
+import { forgetDevice } from '@/lib/device';
 import { answerOf, type ErrorCode } from '@/lib/result';
 import { deleteAccount } from '@/server/actions/account';
 
-/** "Sign out" and "Delete my account" (FR-ACC-05). Both take along what this tab knows about the checkout. */
+/** "Sign out" and "Delete my account" (FR-ACC-05). Both take along what this browser knows about the person. */
 export function Leave({ isRunning }: { isRunning: boolean }) {
   const t = useTranslations();
   const home = `/${useLocale()}`;
@@ -26,6 +27,7 @@ export function Leave({ isRunning }: { isRunning: boolean }) {
     const { error } = await authClient.signOut();
     if (error) return setError('UNKNOWN');
     dropDraft();
+    await forgetDevice();
     leave();
   };
   const open = async () => {
@@ -36,11 +38,13 @@ export function Leave({ isRunning }: { isRunning: boolean }) {
   const remove = async () => {
     setIsBusy(true);
     const answer = await answerOf(deleteAccount({}));
-    setIsBusy(false);
     if (answer.ok) {
       dropDraft();
-      return setIsGone(true);
+      await forgetDevice();
+      setIsGone(true);
     }
+    setIsBusy(false);
+    if (answer.ok) return;
     setDialog(undefined);
     setError(answer.error.code);
   };

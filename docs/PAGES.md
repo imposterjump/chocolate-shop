@@ -250,7 +250,7 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 | Cancelled | `order.status.CANCELLED`, and what happens with the money if it was paid. No "Delivering to" any more |
 | Paid after the time was over and sold out since | `order.paidTooLate`. The team sees it under "Needs attention" |
 | Too late to cancel | `errors.TOO_LATE` with the number |
-| Notifications refused, or an iPhone | `order.notify.denied`, `order.notify.iphone` |
+| Notifications refused, or an iPhone | `order.notify.denied`, `order.notify.iphone`. Inside Instagram and similar apps nothing is asked or explained |
 | Unknown link | `order.unknownTitle` with "Find my order". Answer code 404 |
 
 **Receipt:** `/orders/[token]?print=1`. One page, black on white, in both modes. "Tax Invoice" with tax number and VAT when the tax number is set, otherwise "Receipt" and no word about VAT, also for an older order that had some. **An order that waits for its payment or was cancelled has no receipt**, nobody shall hand in a sheet for something that never took place.
@@ -409,7 +409,7 @@ When they are sent: [ARCHITECTURE 12](ARCHITECTURE.md#12-notifications). Texts: 
 | Team: invitation | You are now part of the LAYL team | أهلًا بك في فريق ليل | Choose a password |
 | Team: password | Choose a new password | اختر كلمة مرور جديدة | Choose a password |
 
-An unpaid card order that ran out sends nothing. **Browser notifications** use the subject and the first sentence, without any amount: a locked phone shows them to everyone.
+An unpaid card order that ran out sends nothing. **Browser notifications** use the subject alone, for a new time the first sentence as well, without any amount: a locked phone shows them to everyone. The team reads "New order 481042" or "Order 481042 was cancelled by the customer" and when it is due.
 
 ---
 

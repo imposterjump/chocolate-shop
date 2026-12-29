@@ -7,6 +7,9 @@ import { ThemeSwitch } from '@/components/ui/theme-switch';
 import { toast } from '@/components/ui/toast';
 import { Link, usePathname } from '@/i18n/navigation';
 import { authClient } from '@/lib/auth-client';
+import { forgetDevice, notifiesFor, rememberNotifies, thisEndpoint } from '@/lib/device';
+import { answerOf } from '@/lib/result';
+import { removeDevice } from '@/server/actions/admin/devices';
 
 const PAGES = ['dashboard', 'orders', 'clients', 'stock', 'items', 'codes', 'settings'] as const;
 const FOR_STAFF: readonly string[] = ['orders', 'stock'];
@@ -38,6 +41,15 @@ export function Sidebar({ role, name, newOrders, at, children }: Who & { childre
   const home = `/${useLocale()}/admin/login`;
 
   async function signOut() {
+    // Nobody reads about orders here who is not signed in
+    const endpoint = notifiesFor() ? await thisEndpoint() : undefined;
+    if (endpoint) {
+      const answer = await answerOf(removeDevice({ endpoint }));
+      if (answer.ok) rememberNotifies(null);
+      else if (answer.error.code === 'NOT_ALLOWED')
+        await forgetDevice(); // signed out already, so the browser has to end it
+      else return toast(problem);
+    }
     const { error } = await authClient.signOut();
     if (error) return toast(problem); // still signed in, so it must not look like signed out
     location.assign(home); // the whole document: nothing of the admin stays in the memory of the browser

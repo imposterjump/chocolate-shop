@@ -137,14 +137,14 @@ src/
   server/
     db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
     start.ts                  checks the environment, starts the minute timer
-    rules/                    pure functions: totals, times, codes, status, news, stock, shop. No database, no clock
+    rules/                    pure functions: totals, times, codes, status, news, messages, devices, stock, shop. No database, no clock
     queries/                  read-only database functions, one file per area
-    services/                 change things: quote, orders, places, status, payments, stock, items, once (a save that comes twice), photos, codes, customers, settings, team, limits, cleanup
+    services/                 change things: quote, orders, places, status, payments, stock, items, once (a save that comes twice), photos, codes, customers, devices, settings, team, limits, cleanup
     actions/                  Server Actions of the shop: cart, checkout, payment, order, account
-    actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
+    actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, devices, settings, team
     payments/                 provider.ts (interface), demo.ts
-    notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, times, when, words, status, contents, text, plaque, item, slug, csv, map, photo, env, key, keyboard, changed, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, checkout, order-schema, code, settings, in-app-browser; ground/
+    notifications/            messages.ts (what an email says), layout.ts (how it looks), mail.ts, push.ts, send.ts (who hears what), later.ts
+  lib/                        small helpers: money, phone, digits, dates, times, when, words, status, contents, text, plaque, item, slug, csv, map, photo, env, key, keyboard, device, changed, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, checkout, order-schema, code, settings, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -751,7 +751,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 - Language: a customer with a login gets the one chosen in the account (`Customer.locale`), a guest the one used when ordering. Emails to the shop and invitations use `teamLocale` from the settings. Emails are plain functions returning `{ subject, html, text }`, one layout for both directions. Write "AED" in emails, because mail apps cannot show the new symbol.
 - **Push** needs the visitor's permission. Ask only after they press "Tell me when it leaves" (for a pickup "Tell me when it is ready") on the order page, never on arrival. The device is tied to that one order, for guests and signed-in customers alike. The team switches it on at the top of the Orders page; only devices of people whose account is active get a message.
 - **iPhone and iPad** receive push only if the site was added to the Home Screen (iOS 16.4 or newer). Email is therefore the channel that reaches everyone. Show the Home Screen hint only on those devices.
-- Push needs a service worker (`public/sw.js`), a web manifest and VAPID keys. Pass the public key from the server, not through `NEXT_PUBLIC_`. Remove subscriptions that answer 404 or 410.
+- Push needs a service worker (`public/sw.js`), a web manifest and VAPID keys. Pass the public key from the server, not through `NEXT_PUBLIC_`. Remove subscriptions that answer 404 or 410. On a locked screen anybody reads along: only number and time, never a name, an address or an amount. The language is the one of the page where it was switched on. At most 10 devices for one order or one person, the newest stay. **When it ends:** a customer's device with the order, or when the customer signs out of the account or deletes it, because the message leads to a page with name and address. That ends all notifications of this browser, also for orders placed there as a guest; the emails go on; a device of the team when its person switches it off, signs out there or is switched off, not when only the session runs out. New VAPID keys end all of them, everybody has to be asked again.
 - The orders page of the admin also refreshes itself every 15 seconds and plays a short sound when an order has the status `NEW` that did not have it at the last look, if the sound is on. So a card order rings when it is paid, not before. No socket, no extra address.
 
 ---
@@ -798,7 +798,7 @@ The limit is 200 KB of compressed script (`NFR-PRF-03`). An empty page of ours a
 - deletes expired rate-limit rows,
 - deletes the push devices of an order 30 days after it was finished.
 
-Reading an expired order also expires it, so nothing depends on the timer being exact. The timer never throws: every job has its own `try`, an error is logged and the next job runs. It waits for a run to end before it starts the next one, and runs only in the server, never in scripts or tests. There is no `after()` here: what has to be sent is awaited.
+Reading an expired order also expires it, so nothing depends on the timer being exact. The timer never throws: every job has its own `try`, an error is logged and the next job runs. It waits for a run to end before it starts the next one, and runs only in the server, never in scripts or tests. There is no `after()` here: what has to be told is sent at once, and the timer does not wait for it.
 
 ---
 
@@ -811,6 +811,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Guessing order links | 128-bit random token. Tracking by number needs the matching email too, and the numbers are drawn, not counted (`BR-23`) |
 | Password guessing | Rate limits in the database, at least 12 characters, sessions end when the password changes |
 | Code guessing, order spam | Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. Per email 10 searches, per order 20 tries to pay in the demonstration. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
+| Our server calls an address that a browser has sent (notifications) | Only `https` at the services of the known browsers (`rules/devices.ts`), never a port or an address of our own network. At most 10 devices for each order or person, 60 new ones in 10 minutes per address |
 | Harmful uploads | Decoded and re-encoded, own file names, served with the right type and `nosniff` |
 | Injected scripts | React escapes output. Content-Security-Policy with a nonce. No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
 | Formula injection in exports | Cells starting with `= + - @` get a leading apostrophe |
@@ -843,6 +844,8 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `choice <address or line>` | `sessionStorage` | until the tab is closed, for a line until the cart is seen again | Quantity, the name in chocolate, extras and the text of the card for one chocolate or one line of the cart, so that they survive a change of the language |
 | `unsaved <id>` | `sessionStorage` | until it is saved, discarded or left on purpose | What the owner has typed in the editor of one chocolate, so that "Back" loses nothing |
 | `sound` | `localStorage`, only in the admin | until changed | Sound for new orders |
+| `follows` | `localStorage` | until one signs out | The numbers of the last 20 orders that this device wants to hear about |
+| `notifies` | `localStorage`, only in the admin | until it is switched off or one signs out | For whom of the team this device is notified (an id) |
 | `checkout` | `sessionStorage` | until the order is placed or the tab is closed | What was chosen and typed so far |
 | `left out` | `sessionStorage` | until the cart has opened | What "Order it again" could not put into the cart |
 | `order key` | `sessionStorage` | until the shop has answered, or the tab is closed | The key of a press that got no answer, and what was sent with it ([7.4](#74-placing-an-order)) |
@@ -898,7 +901,7 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | empty at first | Needs a public HTTPS address |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | `localhost`, `1025`, empty, empty | Mailpit locally |
 | `MAIL_FROM` | `LAYL <hello@example.com>` | |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | generated once | `npx web-push generate-vapid-keys` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | generated once | `npx web-push generate-vapid-keys`. The subject begins with `mailto:` or `https://`, checked at the start |
 | `PAYMENT_PROVIDER` | `demo` | |
 | `STORAGE_DRIVER`, `UPLOADS_DIR` | `local`, `./uploads` | |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, `NEXT_DEPLOYMENT_ID` | 32 random bytes in base64, the commit | **For building the image, not for running it.** From Phase 7 on (P7-01), so that forms opened before an update still work after it |

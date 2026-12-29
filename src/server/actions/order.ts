@@ -6,11 +6,14 @@ import { z } from 'zod';
 import { ID } from '@/lib/key';
 import { Finding, Token } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
+import { isOver } from '@/lib/status';
 import { addressOfVisitor } from '../address';
 import { db } from '../db';
 import { tellLater } from '../notifications/later';
 import { getOrderByToken } from '../queries/orders';
+import { Device } from '../rules/devices';
 import { orderAgain } from '../services/again';
+import { saveDevice } from '../services/devices';
 import { mayTry } from '../services/limits';
 import { closePayments } from '../services/payments';
 import { cancelByCustomer } from '../services/status';
@@ -22,9 +25,22 @@ export const cancelOrder = shopAction('cancelOrder', Token, async ({ token }, { 
   if (order?.status === 'AWAITING_PAYMENT') await closePayments(db, order.id, now);
   const answer = await cancelByCustomer(db, token, now);
   if (!answer.ok) return answer;
-  if (answer.data.wasPlaced) tellLater(answer.data.orderId, 'cancelled');
+  if (answer.data.wasPlaced) tellLater(answer.data.orderId, 'withdrawn');
   return ok(undefined);
 });
+
+/** "Tell me when it leaves": this device, for this order alone, in the language of the page. */
+export const followOrder = shopAction(
+  'followOrder',
+  Token.extend({ device: Device }),
+  async ({ token, device }, { now }) => {
+    const order = await getOrderByToken(token, now);
+    if (!order || isOver(order.status)) return fail({ code: 'NOT_FOUND' });
+    if (!(await mayTry(db, 'device', await addressOfVisitor(), now))) return fail({ code: 'RATE_LIMITED' });
+    await saveDevice(db, device, { orderId: order.id }, await getLocale());
+    return ok(undefined);
+  },
+);
 
 /** "Find my order": its secret, for whoever knows number and email. Which of the two was wrong is never said. */
 export const findOrder = shopAction('findOrder', Finding, async ({ number, email }, { now }) => {

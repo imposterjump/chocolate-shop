@@ -10,6 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The next thing to do (PAGES 4.3). */
 export default async function OrdersPage({ searchParams }: PageProps<'/[locale]/admin/orders'>) {
-  const { role } = await requireRole('staff');
-  return <Desk where={readWhere(await searchParams)} isOwner={role === 'owner'} />;
+  const user = await requireRole('staff');
+  return <Desk where={readWhere(await searchParams)} user={user} />;
 }

@@ -116,7 +116,8 @@
     "status": "Status",
     "sound": "Sound for new orders",
     "notify": "Notify this device",
-    "notifyOn": "This device is notified",
+    "notifyDenied": "This browser does not allow notifications. You can change that in its settings.",
+    "notifyIphone": "On an iPhone, tap Share, then “Add to Home Screen”, open the shop from there and sign in.",
     "empty": "No orders here yet.",
     "back": "Back to orders",
     "late": "late",
@@ -182,6 +183,11 @@
     "mailFailed": "Email not sent: {subject}",
     "customer": "The customer",
     "system": "The shop"
+  },
+  "push": {
+    "new": "New order {number}",
+    "cancelled": "Order {number} was cancelled by the customer",
+    "due": "Due {when}"
   },
   "clients": {
     "sentence": "{count, plural, one {# client} other {# clients}}, {fresh} of them new in the last 30 days.",

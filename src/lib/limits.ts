@@ -37,6 +37,7 @@ export const IN_TEN_MINUTES = {
   find: 10,
   findAddress: 60,
   pay: 20,
+  device: 60, // that wants to hear about an order
 } as const;
 
 /** Longest texts that zod accepts. */

@@ -5,8 +5,9 @@ import { isOver, stepOf } from '@/lib/status';
 /** Every email about an order: to the customer, and "team" to the shop. Their texts have the same names. */
 export const MESSAGES = ['received', 'way', 'ready', 'delivered', 'pickedUp', 'cancelled', 'time', 'team'] as const;
 export type Message = (typeof MESSAGES)[number];
+export type ForCustomer = Exclude<Message, 'team'>;
 
-const messageFor = (status: OrderStatus, isPickup: boolean): Message | null => {
+const messageFor = (status: OrderStatus, isPickup: boolean): ForCustomer | null => {
   if (status === 'OUT_FOR_DELIVERY') return isPickup ? 'ready' : 'way';
   if (status === 'DELIVERED') return isPickup ? 'pickedUp' : 'delivered';
   return status === 'CANCELLED' ? 'cancelled' : null;
@@ -17,7 +18,7 @@ type Move = { from: OrderStatus; to: OrderStatus; isPickup: boolean; hasNewTime:
  * What the customer hears when an order goes from one status to another. One that was cancelled or never paid is confirmed
  * like a new one when the team takes it on. Null: nothing, as for "being prepared".
  */
-export const messageOf = ({ from, to, isPickup, hasNewTime }: Move): Message | null =>
+export const messageOf = ({ from, to, isPickup, hasNewTime }: Move): ForCustomer | null =>
   messageFor(to, isPickup) ?? (stepOf(from) < 0 ? 'received' : hasNewTime ? 'time' : null);
 
 type Order = { status: OrderStatus; branchId: string | null };

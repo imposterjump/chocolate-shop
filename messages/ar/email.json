@@ -46,8 +46,7 @@
     "subject": "طلب جديد رقم {number}، {when}، {total}",
     "subjectPickup": "طلب استلام جديد رقم {number}، {when}، {total}",
     "text": "وصل طلب جديد.",
-    "button": "فتح الطلب",
-    "cancelled": "ألغى العميل الطلب رقم {number}"
+    "button": "فتح الطلب"
   },
   "invite": {
     "subject": "أهلًا بك في فريق {shop}",

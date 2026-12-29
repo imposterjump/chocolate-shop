@@ -6,7 +6,7 @@ import { type Failure, fail, ok, Refusal, type Result, settle } from '@/lib/resu
 import type { Actor, When } from '@/lib/types';
 import type { Database, Db } from '../db';
 import { getTimes } from '../queries/times';
-import { type Message, messageOf } from '../rules/messages';
+import { type ForCustomer, messageOf } from '../rules/messages';
 import { effectsOf } from '../rules/status';
 import { findTime, teamMayChoose } from '../rules/times';
 import { lockTime } from './places';
@@ -34,7 +34,7 @@ type Told = 'CODE_LIMIT' | 'SLOT_FULL';
 export async function changeStatus(
   db: Database,
   input: Input,
-): Promise<Result<{ told: Told[]; message: Message | null }>> {
+): Promise<Result<{ told: Told[]; message: ForCustomer | null }>> {
   const { expected, to, when, now } = input;
   if (to === expected || to === 'AWAITING_PAYMENT') return fail({ code: 'VALIDATION', field: 'to' });
   const newTime = when && (await readTime(when, now));

@@ -37,7 +37,10 @@ const schema = z
     APPLE_PRIVATE_KEY: z.string().refine(isAppleKey, 'Not a whole key. Put the .p8 file into double quotes').optional(),
     VAPID_PUBLIC_KEY: optional,
     VAPID_PRIVATE_KEY: optional,
-    VAPID_SUBJECT: optional,
+    VAPID_SUBJECT: z
+      .string()
+      .regex(/^(mailto:|https:\/\/)/, 'Has to begin with mailto: or https://')
+      .optional(),
     OWNER_EMAIL: optional,
     OWNER_PASSWORD: optional,
   })
