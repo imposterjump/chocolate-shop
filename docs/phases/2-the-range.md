@@ -15,8 +15,8 @@ Parts of earlier tasks that the tasks below connect. Use them, do not build them
 
 | For | There is | Connected by |
 |---|---|---|
-| Notes and offers | `noteFor`, `isRare`, `oldPriceOf` in `rules/shop.ts` · `getMostOrderedId()` in `queries/shop.ts` · `components/ui/note.tsx`. **No page calls `noteFor` or `getMostOrderedId` yet** | P2B-02 |
-| Liquid in a tile | `Ground` with `always={false}` · `setLive(canvas, live)` of the engine, reached with `withEngine` from `lib/ground/load.ts`. Nobody calls `setLive` yet | P2B-02 |
+| Notes and offers | `noteFor`, `isRare`, `oldPriceOf` in `rules/shop.ts` · `getMostOrderedId()` in `queries/shop.ts` · `components/ui/note.tsx`. | P2B-02 |
+| Liquid in a tile | `Ground` with `live`, used by `components/shop/tile.tsx` | |
 | An open page stays true | `components/shop/refresh.tsx`, stands on home and item page | |
 | Times | `listTimes`, `checkTime`, `teamMayChoose` in `rules/times.ts` · `whenText` in `lib/when.ts` · `dubaiDay`, `atDubai`, `dayFromDb` in `lib/dates.ts` | P2B-03 |
 | The form of an item | `item/choose.tsx` (quantity, button, its limit) · `Fold`, `Field`, `OptionRow`, `Quantity` in `components/ui` · `PLAQUE_MAX`, `CARD_TEXT_MAX`, `MAX_QUANTITY` in `lib/limits.ts` | P2B-03 |
@@ -134,13 +134,13 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 ### P2B-02 · Grid and "From our kitchen to your door"
 
-**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,live-tiles,who-we-are}.tsx`, `app/tile.css` (imported in `globals.css`), `app/[locale]/(shop)/page.tsx`
+**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,who-we-are}.tsx`, `lib/words.ts`, `app/tile.css` (imported in `globals.css`), `app/[locale]/(shop)/page.tsx`
 
 1. It replaces the plain list that P1-08 put there. Section `id="all"`, three columns, phones two, running to both edges. The list gets its distance to the header from the padding of `.page`; a grid without `.page` needs `scroll-margin-top: var(--head)` or the same padding. The state "Nothing for sale at all" with `Empty` and `WhatsApp` is there already, keep it.
 2. **The page asks for the notes:** `getMostOrderedId()` beside `getShop()` in the same `Promise.all`, one `now` for the whole page, then `noteFor(item, now, mostOrderedId)` for each item. This function alone decides what a tile says; the page's own question `stock === 0` stays for the price on the stage.
-3. **Tile** (server): `Ground` with `always={false}` and the `pitch` as in `Stage`, piece, `h3` with a link over the whole tile, price, note. Where the note stands: `NEW` and `MOST_ORDERED` at the top start, `LEFT` under the price, `SOLD_OUT` instead of the price.
-4. **`LiveTiles`** (client, one for the whole grid) calls `setLive`: with a mouse and the keyboard when a tile is reached or left, on touch one `IntersectionObserver` with `rootMargin: '-45% 0px'` marks the row in the middle. Only marked tiles are painted. A sold-out tile is never live.
-5. **Who we are,** a section of its own **outside `#all`**: two browser tests (`item`, `refresh`) take the last link in `#all` for the last chocolate. Places in the order of the enum joined with `Intl.ListFormat` in the page's language, fee, number. `home.who.free` when nothing costs anything. `home.who.pickup` when the shop offers it. Its link "About us" comes with P2B-04.
+3. **Grid** (server) gives every tile its price and note. `NEW` and `MOST_ORDERED` stand at the top start, `LEFT` under the price, `SOLD_OUT` instead of the price.
+4. **`Tile`** (client): `Ground`, piece, `h3` with a link over the whole tile. It knows itself when it is reached: by the mouse, by the focus, and on touch by an `IntersectionObserver` with `rootMargin: '-50% 0px'`, which marks the row in the middle. Only then its ground is painted (`Ground` with `live`). An element of its own for the whole grid, as planned, would have to look for its tiles in the page. A sold-out tile is never live.
+5. **Who we are,** a section of its own **outside `#all`**: two browser tests (`item`, `refresh`) take the last link in `#all` for the last chocolate. Places in the order of the enum joined with `joinWords` (`Intl.ListFormat`) in the page's language, fee, number. `home.who.free` when nothing costs anything. `home.who.pickup` when the shop offers it. Its link "About us" comes with P2B-04.
 6. The states of the table in PAGES 3.1.
 
 **Edge cases:** five items (the empty place stays plain) · one item · all sold out · names of two lines (tiles of a row stay equally high) · an item without photo between others · seven emirates in one sentence.

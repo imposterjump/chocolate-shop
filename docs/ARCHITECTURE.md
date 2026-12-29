@@ -144,7 +144,7 @@ src/
     actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, settings, team
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (texts), mail.ts, push.ts
-  lib/                        small helpers: money, phone, digits, dates, when, slug, csv, photo, env, result, types, limits, movement, session, idle, cart, in-app-browser; ground/
+  lib/                        small helpers: money, phone, digits, dates, when, words, slug, csv, photo, env, result, types, limits, movement, session, idle, cart, in-app-browser; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -924,7 +924,7 @@ Traps:
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
 | `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
-| `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, on phone and desktop |
+| `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, in four widths from 360 to 1440 px |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 
 `shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.

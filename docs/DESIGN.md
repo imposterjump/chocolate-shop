@@ -193,7 +193,7 @@ Hero (home)                     Item, welcome, order            Cart
 
 - In Arabic everything is mirrored: slab on the left, piece on the right.
 - The piece stands in the middle of the space the slab leaves free. The ring in the liquid starts exactly where it stands.
-- The hero title sits on the calm upper part, where the liquid is out of sight, so it needs no box behind it.
+- The hero title sits on the calm upper part, where the liquid is out of sight, so it needs no box behind it, only a veil of `air` that nobody notices.
 - The cart is as high as its content and hangs under the header. It grows downwards, at most to the lower edge of the window; then its list scrolls.
 
 ### Screen sizes
@@ -319,9 +319,9 @@ A new ground needs all of these values, and `npm run test:glass` must stay green
 | danger on paper | 7.3 | 9.0 |
 | field border on paper | 4.2 | 4.9 |
 | chart on paper | 7.5 | 6.8 |
-| **text on the moving stage and glass, worst moment** | 4.56 | 4.85 |
+| **text on the moving stage, glass and tiles, worst moment** | 4.54 | 4.65 |
 
-The last row was measured in rendered pixels, over many moments of the movement, both languages, phone and desktop. It has **little room**: whoever changes a ground, the glass or the place of a text runs `npm run test:glass`.
+The last row was measured in rendered pixels, over many moments of the movement, in both languages, four widths and with the longest name a chocolate can have. It has **little room**: whoever changes a ground, the glass or the place of a text runs `npm run test:glass`.
 
 ### Named rules
 - **The Borrowed Colour Rule.** No coloured buttons, links, badges or backgrounds. If a page looks too plain, it needs a better photo, not a colour.
@@ -478,12 +478,12 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - It is not a navigation. There is no row of icons at the bottom.
 
 ### Tile
-- 1 : 1.08, on phones 5 : 7.2, tile colour, 3 px gaps, running to both edges. Piece in the upper part, name and price at the bottom. No border, no shadow, no box around the text.
+- 1 : 1.08, on phones 5 : 7.2, higher only where a very long name or very large letters need it: words begin below 84% of the width, where the chocolate and its shadow end. Tile colour, 3 px gaps, running to both edges. Piece in the upper part, name and price at the bottom. No border, no shadow, no box around the text.
 - At most one note: at the top start "New", "Most ordered" in ink, or "Only 3 boxes left" in `warn` under the price, or "Sold out" instead of the price.
 - The name is a link that covers the whole tile.
-- **Live:** the ground fades in, and a veil of `air` behind the words keeps them readable on any fold.
+- **Live:** the ground fades in, and a veil of `air` behind the words keeps them readable on any fold, at the bottom, and at the top where a note stands. It goes by the width of the tile and is complete before the highest word can begin.
 - Sold out: piece at 42% strength, muted words, never live.
-- No photo yet: the item's own ground as a still gradient with the words on it. Never a grey box with a camera icon.
+- No photo yet: the item's own ground as a still gradient with the words on it, in ink also when it is sold out. Never a grey box with a camera icon.
 
 ### Buttons
 - 54 px high in the shop, 44 px in the admin, square corners, weight 500.

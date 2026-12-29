@@ -44,7 +44,7 @@ export function Stage({ ground, hasPlaque, onSwipe, ref, children }: Props) {
       onTouchEnd={onSwipe && end}
       className="stage ground-gradient"
     >
-      <Ground ground={ground} pitch={hasPlaque ? 0.6 : 0.45} always />
+      <Ground ground={ground} pitch={hasPlaque ? 0.6 : 0.45} />
       {children}
     </section>
   );

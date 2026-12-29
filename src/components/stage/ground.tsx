@@ -4,9 +4,15 @@ import { useEffect, useRef } from 'react';
 import type { Look } from '@/lib/ground/engine';
 import { withEngine } from '@/lib/ground/load';
 
+type Props = Pick<Look, 'ground' | 'pitch'> & {
+  /** Only for a tile, which is painted while this is true. A stage flows whenever it is in view */
+  live?: boolean;
+};
+
 /** The moving chocolate behind a piece. Until it is painted, and wherever it cannot be, the gradient of [data-g] is seen. */
-export function Ground({ ground, pitch, always }: Look) {
+export function Ground({ ground, pitch, live }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const always = live === undefined;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -23,6 +29,11 @@ export function Ground({ ground, pitch, always }: Look) {
     });
     return () => stay.abort();
   }, [ground, pitch, always]);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (canvas && live !== undefined) withEngine(({ setLive }) => setLive(canvas, live));
+  }, [live]);
 
   // biome-ignore lint/a11y/noAriaHiddenOnFocusable: a canvas without tabindex cannot be focused
   return <canvas ref={ref} aria-hidden="true" className="ground" />;

@@ -125,12 +125,17 @@
     }
   }
 
-  /* The server frames boxes and single chocolates to one size, a little smaller than the boxes of the approved design.
-     On a stage the photo grows back, from the line it stands on. Not .piece itself: the liquid is measured by it */
+  /* Not .piece itself: the liquid is measured by it */
   img {
-    transform-origin: 50% 77%;
-    scale: 1.13;
+    @apply grows-back;
   }
+}
+
+/* The server frames boxes and single chocolates to one size, a little smaller than the boxes of the approved design.
+   In the shop the photo grows back, from the line it stands on */
+@utility grows-back {
+  transform-origin: 50% 77%;
+  scale: 1.13;
 }
 
 /* It fills what the slab leaves free, so that nothing important is behind it, and dissolves behind the glass */

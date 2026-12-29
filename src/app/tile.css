@@ -1,0 +1,183 @@
+/* What stands on paper below the stage: the grid of all chocolates, and what delivery costs */
+
+@utility part {
+  padding: clamp(64px, 9vw, 132px) var(--gut) 0;
+
+  > .display {
+    --fs: clamp(2rem, 1.4rem + 1.7vw, 3rem);
+  }
+}
+
+/* From one edge of the screen to the other */
+@utility tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  place-items: stretch; /* the tiles of a row are equally high, and one that has grown is not wider too */
+  gap: 3px;
+  margin: 20px calc(max(3px, var(--side)) - var(--gut)) 0;
+
+  @media (width >= 901px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 28px;
+  }
+}
+
+/* Its ground and the veil that keeps the words readable come when somebody reaches it. Name and price stand at the bottom,
+   so a long name grows upwards, but never over the chocolate: the space above is kept free for it, and the tile becomes
+   higher if a very long name or very large letters need it. The veil begins above that space and is complete before the
+   highest word, so it goes by the width of the tile too, not by its height */
+@utility tile {
+  position: relative;
+  container-type: inline-size; /* 1cqi is 1% of its width */
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  aspect-ratio: 5 / 7.2;
+  overflow: clip;
+  padding: 84% clamp(14px, 1.6vw, 24px) clamp(14px, 1.5vw, 22px);
+  background-color: var(--tile);
+  font-size: min(0.9375rem, 6vw); /* so that very large letters do not cut a price off */
+
+  @media (width >= 901px) {
+    aspect-ratio: 1 / 1.08;
+  }
+
+  .ground {
+    @apply ground-gradient; /* as long as nothing is painted on it */
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(rgb(var(--air) / var(--above, 0)), transparent 34%),
+      linear-gradient(transparent 52cqi, rgb(var(--air) / 0.76) 78cqi, rgb(var(--air) / 0.84));
+    transition: opacity 0.7s;
+  }
+
+  &:has(.tile-tag) {
+    --above: 0.6;
+  }
+
+  &[data-live] .ground {
+    opacity: 1;
+  }
+
+  &:not([data-live]) .ground,
+  &:not([data-live])::before {
+    opacity: 0;
+  }
+
+  &[data-live],
+  &.ground-gradient {
+    --warn: var(--ink);
+  }
+
+  /* On the gradient that stands for a photo pale words could not be read */
+  &[data-sold-out]:not(.ground-gradient) {
+    color: var(--muted);
+  }
+
+  &[data-sold-out] {
+    .tile-piece,
+    .tile-photo {
+      opacity: 0.42;
+    }
+  }
+
+  .display {
+    --fs: min(1.14rem, 8.6vw);
+    line-height: 1.2;
+    overflow-wrap: break-word;
+
+    @media (width >= 901px) {
+      --fs: 1.42rem;
+    }
+
+    [dir="rtl"] & {
+      line-height: 1.4;
+    }
+  }
+
+  /* The link reaches over the whole tile, and so does the line that runs while the next page is on its way */
+  a {
+    position: static;
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1; /* also over the note and the old price */
+    }
+
+    &:focus-visible::after {
+      outline: 2px solid currentColor;
+      outline-offset: -6px;
+    }
+  }
+}
+
+@utility tile-piece {
+  position: absolute;
+  inset: 0 3% auto;
+  z-index: -1;
+  aspect-ratio: 1;
+  margin-top: 4.8%; /* of the width: the chocolate stays where it is when its tile becomes higher */
+
+  @media (width >= 901px) {
+    margin-top: -0.5%;
+  }
+
+  img {
+    @apply grows-back;
+  }
+}
+
+/* A photo with its own background ends above the words */
+@utility tile-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  aspect-ratio: 100 / 84;
+}
+
+@utility tile-price {
+  min-height: 1.625rem;
+  margin-top: 5px;
+
+  @media (width >= 901px) {
+    font-size: 1rem;
+  }
+}
+
+@utility tile-tag {
+  position: absolute;
+  inset-block-start: clamp(12px, 1.3vw, 20px);
+  inset-inline-start: clamp(14px, 1.6vw, 24px);
+}
+
+@utility who {
+  display: grid;
+  gap: 14px clamp(28px, 6vw, 100px);
+
+  p {
+    max-width: 52ch;
+    font-size: 1.0625rem;
+
+    + p {
+      margin-top: 8px;
+    }
+
+    &:last-child {
+      margin-top: 18px;
+    }
+  }
+
+  @media (width >= 901px) {
+    grid-template-columns: 5fr 7fr;
+  }
+}

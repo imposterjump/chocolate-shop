@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Grid } from '@/components/shop/grid';
 import { Refresh } from '@/components/shop/refresh';
 import { WhatsApp } from '@/components/shop/whatsapp';
+import { WhoWeAre } from '@/components/shop/who-we-are';
 import { Boxes } from '@/components/stage/boxes';
 import { Empty } from '@/components/ui/empty';
 import { Note } from '@/components/ui/note';
 import { Price } from '@/components/ui/price';
-import { Link } from '@/i18n/navigation';
-import { getShopName } from '@/server/queries/settings';
+import { getSettings, getShopName } from '@/server/queries/settings';
 import { getShop } from '@/server/queries/shop';
 import { oldPriceOf, pickBoxes } from '@/server/rules/shop';
 
@@ -23,10 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [t, title, locale, shop] = await Promise.all([getTranslations('home'), getTitle(), getLocale(), getShop()]);
+  const [t, title, locale, shop, { acceptingOrders }] = await Promise.all([
+    getTranslations('home'),
+    getTitle(),
+    getLocale(),
+    getShop(),
+    getSettings(),
+  ]);
   const arabic = locale === 'ar';
-  const priceOf = (item: (typeof shop)[number]) =>
-    item.stock === 0 ? <Note note={{ code: 'SOLD_OUT' }} /> : <Price fils={item.priceFils} was={oldPriceOf(item)} />;
 
   const [first, ...others] = pickBoxes(shop).map((item) => {
     const [cover] = item.images;
@@ -40,7 +45,12 @@ export default async function Home() {
       hasPlaque: item.hasPlaque,
       photo,
       alt: (arabic ? photo?.altAr : photo?.altEn) || name,
-      price: priceOf(item),
+      price:
+        item.stock === 0 ? (
+          <Note note={{ code: 'SOLD_OUT' }} />
+        ) : (
+          <Price fils={item.priceFils} was={oldPriceOf(item)} />
+        ),
     };
   });
 
@@ -53,25 +63,20 @@ export default async function Home() {
           texts={{ see: t('see'), label: t('turns.label'), stop: t('turns.stop'), start: t('turns.start') }}
         />
       )}
-      {/* Only until P2B-02 builds the grid */}
-      <section id="all" className="page">
-        <h2 className="display mb-6 [--fs:2.3rem]">{t('title')}</h2>
-        {shop.length === 0 && (
-          <Empty title={t('empty')}>
-            <WhatsApp className="text-link" />
-          </Empty>
+      <section id="all" className={first ? 'part scroll-mt-(--roof)' : 'part mt-(--head)'}>
+        {!acceptingOrders && <p className="mb-6 font-medium">{t('paused')}</p>}
+        <h2 className="display">{t('title')}</h2>
+        {shop.length > 0 ? (
+          <Grid />
+        ) : (
+          <div className="mt-6">
+            <Empty title={t('empty')}>
+              <WhatsApp className="text-link" />
+            </Empty>
+          </div>
         )}
-        <ul>
-          {shop.map((item) => (
-            <li key={item.id} className="flex items-center border-line border-t py-1">
-              <Link href={`/shop/${item.slug}`} className="me-auto min-h-11 content-center">
-                {arabic ? item.nameAr : item.nameEn}
-              </Link>
-              <p>{priceOf(item)}</p>
-            </li>
-          ))}
-        </ul>
       </section>
+      <WhoWeAre />
       <Refresh />
     </>
   );

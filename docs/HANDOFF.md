@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-29, after P2B-01 and a check of the plan for the rest of Phase 2.*
+*Last update: 2026-12-29, after P2B-02.*
 
 ---
 
@@ -12,13 +12,13 @@ The state right now, for whoever continues. **Brought up to date with every task
 |---|---|
 | 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** **4 of 16 tasks are done:** all rules without a screen (2A) · an open page keeps its prices and stock true (P2B-01). The notes of P2B-01 are calculated but not shown yet, P2B-02 puts them on the tiles |
+| **2 The range** | **Begun on 2026-12-29, before gate 1, on the client's word.** Done: all rules without a screen (2A) · **the home page is complete** except for the welcome slab of Phase 3: the grid of all chocolates and "From our kitchen to your door" (P2B-01, 02) |
 
 **To look at:** `npm run dev`, then
 
 | Address | What |
 |---|---|
-| `localhost:3000/en`, `/ar` | The stage with the four boxes that take turns. The plain list below it is replaced by P2B-02 |
+| `localhost:3000/en`, `/ar` | The stage with the four boxes that take turns, below it all six chocolates and what delivery costs |
 | `/en/shop/the-rose-box` | One chocolate: photos, price, the 24 hours. "Add to cart" does nothing yet, the cart comes with P3B-01 |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |
@@ -41,7 +41,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**[P2B-02](phases/2-the-range.md#p2b-02--grid-and-from-our-kitchen-to-your-door)**, then the rest of Phase 2 in order: 2B the complete shop, 2C the admin for items, photos and stock. What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
+**[P2B-03](phases/2-the-range.md#p2b-03--one-chocolate-complete)**, then the rest of Phase 2 in order: 2B the complete shop, 2C the admin for items, photos and stock. What the finished parts offer to these tasks stands in ["Already there"](phases/2-the-range.md#already-there).
 
 **Without Docker** Phase 2 can be built to its end. Two things stay open until it is there: seeing the password email of P2C-01, because the mail catcher runs in Docker, and the proof that two people can save at the same moment (P2C-04, P2C-06), because the stand-in works off one question after the other. Write the tests all the same.
 

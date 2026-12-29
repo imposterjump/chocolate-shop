@@ -10,9 +10,12 @@ import { onEveryPage, open, PAGES, settled } from './pages.mjs';
 const MOMENTS = [3, 21, 44, 68, 97, 131, 172, 215, 268, 333]; // seconds
 const LIMIT = 4.5;
 const SCREENS = [
+  { width: 360, height: 600 },
   { width: 390, height: 664 },
+  { width: 901, height: 600 },
   { width: 1440, height: 900 },
 ];
+const LONG = 'Raspberry, rose and pistachio with saffron from the old town'; // the longest name there can be
 // All pages, and what differs only by its ground: the other boxes and chocolates
 const VIEWS = [
   ...PAGES,
@@ -27,10 +30,12 @@ const VIEWS = [
     path: `/shop/${slug}`,
   })),
 ];
-const INSIDE = '.stage, .slab, .header, .menu';
+const INSIDE = '.stage, .slab, .header, .menu, .tile[data-live]';
+// What nobody reads, or cannot be used
+const NOT = '.sr-only, option, :disabled, [aria-disabled="true"], :has(> :disabled)';
 
 /** Runs inside the page: every text in these parts that can be seen right now, its place and its colour. */
-function textsIn(inside) {
+function textsIn({ inside, not }) {
   const pixel = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
   const canBeSeen = (el, { left, right, top, bottom }) => {
     if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return false;
@@ -38,9 +43,9 @@ function textsIn(inside) {
     return inFront !== null && (el.contains(inFront) || inFront.contains(el));
   };
   return [...document.querySelectorAll('body *')].flatMap((el) => {
-    if (!el.closest(inside) || el.closest('.sr-only, option, :disabled, [aria-disabled="true"], :has(> :disabled)'))
-      return [];
-    if (getComputedStyle(el).visibility === 'hidden') return [];
+    // What is inside a closed <details> has a place too, and so have words for screen readers, which are 1 px large
+    if (!el.closest(inside) || el.closest(not) || el.offsetWidth <= 1) return [];
+    if (!el.checkVisibility({ visibilityProperty: true })) return [];
 
     let strength = 1;
     for (let at = el; at; at = at.parentElement) strength *= Number(getComputedStyle(at).opacity);
@@ -106,6 +111,12 @@ async function scrollThere(y) {
   await new Promise((done) => setTimeout(done, 500));
 }
 
+/** Runs inside the page: the tile of this link is reached, and all its words can be seen. */
+const reach = (link) => {
+  link.focus({ preventScroll: true });
+  link.closest('.tile').scrollIntoView({ block: 'center', behavior: 'instant' });
+};
+
 /** Runs inside the page. */
 const freeze = (second) => {
   document.documentElement.dataset.at = second;
@@ -119,17 +130,27 @@ async function measure(tab, { page, width: wide, height: high, lang, theme }) {
   if ((await tab.locator('.stage').count()) === 0) return; // on paper check-layout.mjs measures
   await tab.addStyleTag({
     content: `[data-blank] body * { color: transparent !important }
-      [data-blank] svg { visibility: hidden !important }`,
+      [data-blank] svg { visibility: hidden !important }
+      .tile a::after { pointer-events: none } /* it lies over the price and the notes, and they would count as hidden */`,
   });
   const hideLetters = (hide) =>
     tab.evaluate((hide) => document.documentElement.toggleAttribute('data-blank', hide), hide);
   let worst = { ratio: 99 };
   let count = 0;
   const end = await tab.evaluate(endOfStage);
+  const places = [];
   for (let y = 0; y < end + high / 2; y += high / 2) {
-    await tab.evaluate(scrollThere, Math.min(y, end));
+    places.push([`scrolled ${y} px`, () => tab.evaluate(scrollThere, Math.min(y, end))]);
+  }
+  // The liquid of a tile flows only while somebody is there
+  const tiles = page.name === 'home' ? await tab.locator('.tile:has(canvas) a').all() : [];
+  await tiles[0]?.evaluate((link, name) => (link.textContent = name), LONG);
+  places.push(...tiles.map((link, n) => [`tile ${n + 1}`, () => link.evaluate(reach)]));
+
+  for (const [place, goThere] of places) {
+    await goThere();
     await tab.evaluate(settled);
-    const texts = await tab.evaluate(textsIn, INSIDE);
+    const texts = await tab.evaluate(textsIn, { inside: INSIDE, not: NOT });
     count += texts.length;
 
     const edge = (side) => texts.map(({ box }) => side(box));
@@ -143,7 +164,7 @@ async function measure(tab, { page, width: wide, height: high, lang, theme }) {
       await tab.evaluate(freeze, moment);
       const picture = (await tab.screenshot({ clip })).toString('base64');
       for (const result of await tab.evaluate(compare, { picture, texts, clip })) {
-        if (result.ratio < worst.ratio) worst = { ...result, moment, y };
+        if (result.ratio < worst.ratio) worst = { ...result, moment, place };
       }
     }
     await hideLetters(false);
@@ -153,13 +174,8 @@ async function measure(tab, { page, width: wide, height: high, lang, theme }) {
 
 await onEveryPage(measure, { pages: VIEWS, screens: SCREENS, options: { hasTouch: true } });
 results.sort((a, b) => a.ratio - b.ratio);
-for (const { ratio, name, where, text, moment, y } of results.slice(0, 8)) {
-  console.log(
-    ratio.toFixed(2).padStart(6),
-    name.padEnd(34),
-    where.padEnd(14),
-    `"${text}" at ${moment} s, scrolled ${y} px`,
-  );
+for (const { ratio, name, where, text, moment, place } of results.slice(0, 8)) {
+  console.log(ratio.toFixed(2).padStart(6), name.padEnd(34), where.padEnd(14), `"${text}" at ${moment} s, ${place}`);
 }
 const failed = results.filter(({ ratio }) => ratio < LIMIT);
 const count = results.reduce((sum, result) => sum + result.count, 0);

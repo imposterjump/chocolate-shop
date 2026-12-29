@@ -5,6 +5,7 @@
   display: grid;
   grid-area: words;
   padding: 2svh var(--gut) 0;
+  background: radial-gradient(closest-side, rgb(var(--air) / 0.4), transparent); /* a ribbon may run behind them */
   text-align: center;
 
   h2 {

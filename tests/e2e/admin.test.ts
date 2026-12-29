@@ -126,7 +126,8 @@ test('one question is enough, also when the whole document changes', async ({ pa
   await expect(page).toHaveURL('/ar/style/admin');
   expect(asked).toBe(0);
 
-  // Closing or reloading: here only the browser can ask
+  // Closing or reloading: here only the browser can ask. What is typed before the page listens does not count
+  await page.waitForLoadState('networkidle');
   await page.locator('.sheet input').first().fill('بدون مكسرات');
   await page.reload();
   expect(asked).toBe(1);
@@ -135,6 +136,7 @@ test('one question is enough, also when the whole document changes', async ({ pa
 
   // "Leave" did not lead away, because this row belongs to the same page: from the next click on it is asked again
   const field = page.locator('.sheet input').first();
+  await page.waitForLoadState('networkidle');
   await field.fill('بدون مكسرات');
   await page.locator('.rows a').first().click();
   await page.getByRole('dialog').getByRole('button').last().click();

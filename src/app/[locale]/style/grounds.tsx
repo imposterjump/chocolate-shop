@@ -15,7 +15,7 @@ export function Grounds({ photo }: { photo: PhotoInfo }) {
       <div className="grid w-full grid-cols-2 gap-1 md:grid-cols-4">
         {GROUNDS.map((ground) => (
           <div key={ground} data-g={ground} className="ground-gradient relative isolate aspect-3/4 overflow-hidden">
-            <Ground ground={ground} pitch={0.6} always />
+            <Ground ground={ground} pitch={0.6} />
             <div data-piece className="absolute inset-x-0 top-1/5 aspect-square">
               <Photo photo={photo} alt="" sizes="(width < 901px) 50vw, 25vw" />
             </div>
@@ -23,7 +23,7 @@ export function Grounds({ photo }: { photo: PhotoInfo }) {
         ))}
         {GROUNDS.map((ground) => (
           <div key={ground} data-g={ground} className="ground-gradient relative isolate aspect-video overflow-hidden">
-            <Ground ground={ground} pitch={0.45} always={false} />
+            <Ground ground={ground} pitch={0.45} live={false} />
           </div>
         ))}
       </div>
