@@ -18,12 +18,12 @@ export async function Footer({ all }: { all?: boolean }) {
     <footer className="footer">
       <Wordmark className="text-ink [--fs:23px] max-md:basis-full rtl:[--fs:28px]" />
       <nav className="words md:ms-auto">
-        {all && <Link href="/about">{nav('about')}</Link>}
+        <Link href="/about">{nav('about')}</Link>
         {all && <Link href="/track">{nav('find')}</Link>}
         <WhatsApp />
-        {all && <Link href="/refunds">{t('refunds')}</Link>}
-        {all && <Link href="/privacy">{t('privacy')}</Link>}
-        {all && <Link href="/terms">{t('terms')}</Link>}
+        <Link href="/refunds">{t('refunds')}</Link>
+        <Link href="/privacy">{t('privacy')}</Link>
+        <Link href="/terms">{t('terms')}</Link>
       </nav>
       <div className="words basis-full">
         <LanguageLink />

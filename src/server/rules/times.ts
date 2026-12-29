@@ -49,3 +49,14 @@ export const teamMayChoose = (times: Times, when: When, now: Date): boolean => {
   const time = find(times, when);
   return time !== undefined && time.until > now;
 };
+
+/** The hours in which somebody comes, without the borders between the times: 10-13, 13-16 and 18-22 is 10-16 and 18-22. */
+export function openHours(windows: Pick<TimesInput['windows'][number], 'startMinute' | 'endMinute'>[]) {
+  const hours: { from: number; until: number }[] = [];
+  for (const { startMinute, endMinute } of windows.toSorted((a, b) => a.startMinute - b.startMinute)) {
+    const last = hours.at(-1);
+    if (last?.until === startMinute) last.until = endMinute;
+    else hours.push({ from: startMinute, until: endMinute });
+  }
+  return hours;
+}

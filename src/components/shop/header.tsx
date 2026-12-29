@@ -27,11 +27,9 @@ export async function Header({ back, all }: Props) {
             <Link href="/#all" className="nav-link max-md:hidden">
               {t('chocolates')}
             </Link>
-            {all && (
-              <Link href="/about" className="nav-link max-md:hidden">
-                {t('about')}
-              </Link>
-            )}
+            <Link href="/about" className="nav-link max-md:hidden">
+              {t('about')}
+            </Link>
           </>
         )}
       </nav>

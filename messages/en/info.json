@@ -11,6 +11,7 @@
     "times": "Times",
     "every": "{from} to {to}, every day",
     "pickup": "Pickup",
+    "pickupFree": "There is no fee for pickup.",
     "cool": "The box travels in a cool bag and reaches you at 18 °C.",
     "talk": "Talk to us"
   },

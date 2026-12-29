@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { atDubai, dubaiDay, dubaiMinute } from '@/lib/dates';
 import type { TimesInput } from '@/lib/types';
-import { checkTime, listTimes, teamMayChoose } from '@/server/rules/times';
+import { checkTime, listTimes, openHours, teamMayChoose } from '@/server/rules/times';
 
 const TODAY = '2026-12-28';
 const TOMORROW = '2026-12-29';
@@ -136,4 +136,15 @@ describe('whether a chosen time is still possible', () => {
     expect(teamMayChoose(list, { day: TODAY, windowId: 'nothing' }, now)).toBe(false);
     expect(teamMayChoose(list, { day: '2027-01-28', windowId: '16-19' }, now)).toBe(false);
   });
+});
+
+test('the hours on "About us": times that follow each other are one, a break stays a break', () => {
+  const hours = (windows: ReturnType<typeof time>[]) =>
+    openHours(windows).map(({ from, until }) => [from / 60, until / 60]);
+  expect(hours(DAY)).toEqual([[10, 22]]);
+  expect(hours([time(18, 22), time(10, 13), time(13, 16)])).toEqual([
+    [10, 16],
+    [18, 22],
+  ]);
+  expect(hours([])).toEqual([]);
 });

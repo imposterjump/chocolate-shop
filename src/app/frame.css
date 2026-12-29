@@ -28,6 +28,38 @@
   }
 }
 
+/* A page to read, such as About us */
+@utility text-page {
+  @apply page;
+
+  max-width: calc(620px + 2 * var(--gut));
+
+  > h1 {
+    --fs: clamp(2.5rem, 1.6rem + 2.2vw, 3.7rem);
+    margin-bottom: 18px;
+  }
+
+  h2 {
+    --fs: 1.75rem;
+    margin: 44px 0 10px;
+  }
+}
+
+/* Name and value in lines */
+@utility facts {
+  > div {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 1fr) 2fr;
+    gap: 16px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--muted);
+  }
+}
+
 /* A short word is as easy to hit as a long one */
 @utility wide-touch {
   position: relative;

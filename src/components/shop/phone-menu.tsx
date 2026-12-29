@@ -44,7 +44,7 @@ export default function PhoneMenu({ all, onClose }: { all?: boolean; onClose: ()
             <div className="menu-words">
               <nav className="mt-auto grid justify-items-start gap-1">
                 {link('/#all', t('chocolates'))}
-                {all && link('/about', t('about'))}
+                {link('/about', t('about'))}
                 {all && link('/track', t('find'))}
                 {all && link('/sign-in', t('signIn'))}
               </nav>

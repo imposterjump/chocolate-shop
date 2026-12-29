@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Price } from '@/components/ui/price';
 import { Emirate } from '@/generated/prisma/enums';
+import { Link } from '@/i18n/navigation';
 import { PIECES_PER_BOX } from '@/lib/limits';
 import { joinWords } from '@/lib/words';
 import { getSettings } from '@/server/queries/settings';
@@ -31,6 +32,11 @@ export async function WhoWeAre() {
             : t.rich('home.who.fee', { price: () => <Price fils={deliveryFeeFils} />, count: freeDeliveryFromItems })}
         </p>
         {offersPickup && <p>{t('home.who.pickup')}</p>}
+        <p>
+          <Link href="/about" className="text-link">
+            {t('common.nav.about')}
+          </Link>
+        </p>
       </div>
     </section>
   );

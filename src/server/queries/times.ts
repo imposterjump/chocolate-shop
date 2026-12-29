@@ -7,7 +7,7 @@ import { listTimes } from '../rules/times';
 import { getSettings } from './settings';
 
 /** The times of a day at which somebody comes, as the owner has set them. */
-const getWindows = () => db.timeWindow.findMany();
+export const getWindows = () => db.timeWindow.findMany();
 
 /** Every time for an order that is placed now. Without `pickup` the shop does not offer it (BR-31). */
 export async function getTimes(now: Date): Promise<{ delivery: Times; pickup: Times | null }> {
