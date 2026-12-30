@@ -332,6 +332,26 @@ What held: loading the page again anywhere, Back, a declined card, cancelling, t
 Open: whoever is signed in sees nothing of it at the top of a phone (P3), the name stands in the menu and the header has no room left · the menu still covers two thirds of the screen, eight rows that a thumb can hit need that · from box to box it takes 5.8 s: it stands for 4 s, as the client wished, and the approved turn comes on top · in Safari's engine, Back in the very moment in which the checkout appears makes the arrow of the cart forget the chocolate one came from, it leads to all of them then: a program is that fast, a person hardly.
 **Not looked at:** a real phone, a screen reader, the keyboard alone, a phone on its side, a bad line, a shop that is sold out or paused, Google and Apple, the emails. The repairs have not been scored yet.
 
+### Phase 5C, admin after the first feedback, loop 1 · 2026-12-30 · by the builder
+Question: clear
+Looked at: every page when its step was built, 390 × 664 and 360 × 600 first, then 1280 and 1440, both languages and modes, with letters up to twice as large. The dashboard on a first day without orders, for a time in which nothing was sold, and with one order of more than a million dirhams beside small ones. The lists with 50,142 orders.
+
+- **Somebody calls and wants to cancel**, on a phone: the name, the order, "Cancel order", "Cancel order" once more: one field and three taps. Before the feedback cancelling was one of the choices behind "Change status".
+- **P1** Search and filters did nothing on iPhones that stayed on iOS 16. *They do, and a test takes the function away that those phones do not know.* · After a "Save" with a mistake further up, the header of the phone covered the field, so nothing seemed to happen. *Every form leads to its mistake, into the middle of the screen.*
+- **P2** With letters twice as large the list of orders was wider than the page. *It looks at the room it really has.* · Of two choices made before the page had started only the second counted. *Both.* · Safari's engine let the list jump to its top when an order was opened. *It stays.* · "What to make" was printed on black paper in dark mode. *On white.*
+
+### Phase 5C, admin after the first feedback, loop 2 · 2026-12-30 · by fresh eyes (an agent that built nothing)
+Question: calm
+Looked at: the owner in the morning, somebody at the phone, somebody in the kitchen, and staff who may see only orders and stock. With counted taps: the figures of another time 1, from a number to its list 1, cancelling 7 on a phone and 5 on a laptop, from new to delivered 5, what goes to Sharjah 7 and 5, a code for the best client 8 and 6, a price 5 and 4, the stock 3, a pause 4, an invitation 7. Then every point of the client once more. **26 of 40**, no P0, two P1, nine P2, some P3. Target 34, so everything it named was changed unless it stands under "Open":
+
+- **P1** An Arabic name in another spelling was not found: «ساره احمد» found nothing, although سارة أحمد had seven orders. *One spelling for all of them, in the database too, and José is also jose.* · The search stayed inside the tab that was open, so "omar" found nothing among the new ones. *New words look among all orders.*
+- **P2** The number of a friend brought up the orders of somebody else, and the row did not say why. *"for Lina Haddad" stands in it.* · Beside the list an open order could not be closed. *A cross and Escape, and the row stays where it was.* · "Next due first" was not true, because the list goes by status first. *It says "those to make first".* · What is due tomorrow counted cancelled and unpaid orders. *It does not any more.* · No filter by delivery. *Delivered today, in 7 and in 30 days, and "late".* · An empty bar stood at the lower edge of stock, codes, chocolates and settings. *It is only there when it has something to say, and something new has "Save" from the beginning.* · A note for the team stood below "Tell the customer". *"Note for the team".* · A code that was given could not be taken back, and its page did not say who has it. *Both.* · Arabic headings touched the line below. *They have room.*
+- **P3** "Waiting for payment" on the dashboard led nowhere. *It has a tab while an order waits.* · On a slow line the old figures stood there as if they were the new ones. *They step back until the new ones come.* · The price of a chocolate stood two screens down on a phone. *It comes right after the photos.*
+
+What held: dark mode added nothing, staff had orders, stock and their own settings and never came to a wall, and of the client's points the look of the shop, cancelling for a caller and the settings were solved.
+
+**Not looked at:** a real iPhone, the keyboard alone, printing. The repairs have not been scored yet.
+
 ### Kept on purpose
 
 - **The first page shows the boxes, whatever is on its way** (`FR-HOM-01`). An order is one quiet word on the glass of a phone, the client had disliked it as the first thing after loading the page again.
