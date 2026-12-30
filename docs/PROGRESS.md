@@ -21,6 +21,7 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | 3 Ordering | **Finished on 2026-12-30**, tag `phase-3`. The engine (3A), cart, checkout, card page and order page (3B), codes and settings (3C), three loops, the review of the whole phase and of its security. The proof with many buyers at once (P3A-03) followed the same day, on the real PostgreSQL | **Allowed by the client in advance on 2026-12-29:** two rounds of review, commit, go on. Tested automatically, **not tested by hand** |
 | 4 People and messages | **Finished on 2026-12-30**, tag `phase-4`. Sign-in and account (4A), order desk and clients (4B), emails and notifications (4C), three loops, the review of the whole phase and of its security | **Approved by the client on 2026-12-30.** Tested automatically and reviewed, **not tested by hand** |
 | 5 Figures and team | **Begun on 2026-12-30** | |
+| 5C The first feedback | Decided by the client on 2026-12-30, begins as soon as Phase 5 is finished | |
 | 6 Hardening | Not started | |
 | 7 Go-live | Not started. Waits for things from the client | |
 
@@ -160,6 +161,8 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-30 | **Client, on the report about their first feedback:** the question about signing in leaves the first page, "Sign in" stands at the top instead, whoever does not press it is a guest · the dashboard in cream cards, against the advice · "Shop" as the word in the menu · invented contact data until the real ones come · everything else as the independent agent recommends | [Their words](FEEDBACK.md#the-verdict) | [Phase 5C](phases/5c-first-feedback.md), REQUIREMENTS |
+| 2026-12-30 | The feedback becomes a phase of its own, between 5 and 6, with its own tag | Twelve tasks that change pages of four phases. Each stays small enough for one review, and the state before it stays findable | PHASES |
 | 2026-12-30 | **Only an owner with a password counts as "somebody is left"** | With a slip in the address of an invitation the last owner could have switched themselves off, and nobody could enter any more | `services/team.ts`, ARCHITECTURE 8 |
 | 2026-12-30 | Whoever is switched off keeps their registered devices, against the first plan | It is asked each time who belongs to the team, so they stay silent. A removed device would leave a switch in that browser that says "on" while nothing comes | `tellTeam`, ARCHITECTURE 12 |
 | 2026-12-30 | An invitation changes nobody who is in the team already | The form begins with "Staff": an owner who only wanted to send the link once more would have made an owner staff, without a word | `invite` in `services/team.ts` |

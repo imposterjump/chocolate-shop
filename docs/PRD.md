@@ -180,7 +180,8 @@ Stated in the brief or answered on 2026-12-27 and 28. Where two answers differ, 
 | **Light and dark** | **Approved on 2026-12-28.** Light mode: bright white chocolate with ribbons of milk chocolate flowing through it. Dark mode: dark chocolate |
 | Look | Still items on a moving background, inspired by Cartier's site. Simple, not crowded, elegant, a glassy look of its own. No pills around numbers, nothing that looks machine-made |
 | Technology | Production level with the simplest and cleanest architecture. In Docker, local database first, movable later. Very secure, edge cases covered, ready for many people at once |
-| Way of working | An executor agent builds phase by phase. A reviewer agent checks each task, one or two rounds |
+| Way of working | An executor agent builds phase by phase. A reviewer agent checks each task, one or two rounds. Feedback goes through an independent agent first |
+| **First feedback** (2026-12-30) | Nobody is asked to sign in on arrival, "Sign in" stands at the top · the boxes always stay · light mode first · a way back on every page · a page "Shop" with plus and minus · "My orders" for guests too · an admin in the look of the shop, its dashboard in cream cards · orders can be found, sorted, filtered and cancelled for a caller. All of it: [FEEDBACK](FEEDBACK.md) |
 
 ---
 
@@ -196,7 +197,7 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 | The six real items: names, prices, allergens, shelf life, in both languages | Useful from Phase 2, required for Phase 7 | Six sample items |
 | **Photos without background**, see the [photo guide](DESIGN.md#photo-guide-for-the-owner) | Useful from Phase 2, required for Phase 7 | Ten rendered pictures |
 | Emirates, delivery times, orders per time, who drives | Useful from Phase 3 | A-07, A-08 |
-| Phone, WhatsApp, email | Useful from Phase 4 | Placeholders |
+| **Phone, WhatsApp, email**, and who answers them when | **Before opening, without exception** | +971 4 000 0000 and `hello@example.com`, on the client's word of 2026-12-30: "put anything rn" |
 | Final name and logo | Phase 7, earlier is better | LAYL / ليل |
 | Domain, server or hosting, email sending service | Phase 7 | This PC |
 | Apple Developer membership (paid, yearly) | Phase 7 | The Apple button stays hidden |

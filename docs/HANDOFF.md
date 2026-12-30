@@ -36,7 +36,8 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
 | **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), the export to Excel (P5A-04), the team (P5B-01), and two repairs found while testing (P5-01). Open: the loops and the review of the whole phase |
-| 6 Hardening | Not started |
+| **5C The first feedback** | **Decided by the client, not begun.** Twelve tasks, [all of them written down](phases/5c-first-feedback.md): a way back, a page "Shop" with plus and minus, "My orders", an admin that belongs to the shop |
+| 6 Hardening | Not started, waits for the client's yes |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
 | Address | What |
@@ -71,15 +72,15 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 **[P5-01](phases/5-figures-and-team.md#p5-01--loops-1-to-3), the loops over the pages of Phase 5, then [P5-02](phases/5-figures-and-team.md#p5-02--phase-review-gate-5-hand-over), its review in two rounds.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
 
-**Then [their first feedback](FEEDBACK.md).** They wrote it on 2026-12-30 and decided the order themselves: first finish the phase, then apply it. It needs no further yes. An independent agent compares it with the shop first, as they asked, and says what is right and what would be better. Phase 6 begins only when they say so.
+**Then [Phase 5C, their first feedback](phases/5c-first-feedback.md), without asking again.** They wrote it on 2026-12-30 and decided the order themselves: first finish and push Phase 5, then apply it. [An independent agent](feedback/2026-12-30.md) compared it with the shop, as they had asked, and they agreed to everything it recommends, with two changes of their own: "Sign in" at the top of the first page, and cream cards on the dashboard. **REQUIREMENTS says already what they want now,** a task in brackets behind a row means that it is not built yet.
 
-**When their feedback is built,** open the copy for their phone again with `npm run phone` and send them the new addresses. They had it closed on 2026-12-30 to free the PC "until we … apply new changes and make a new one". What they say works leaves the list above.
+**After P5C-05, and again when 5C is finished,** open the copy for their phone with `npm run phone` and send them the addresses with name and password, also as a message to their phone. They had it closed on 2026-12-30 to free the PC "until we … apply new changes and make a new one". What they say works leaves the list above. **Phase 6 begins only when they say so.**
 
 **They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
 1. **The payment gateway** is the largest risk, its approval can take weeks. Has the store sent the form? Which provider is it? If it comes late, the shop opens with cash, and cards are switched on afterwards.
 2. A yes to the server (question 5 below) and the domain.
-3. The real name, logo, photos, prices, branches and legal texts.
+3. The real name, logo, photos, prices, branches and legal texts, **and the phone number, WhatsApp and email that customers reach**. Until then the shop shows invented ones, on their word.
 4. Half an hour with one iPhone and one Android phone (P1-13, and again in Phase 6).
 5. Somebody who grew up with Arabic and reads all texts aloud (P6-07).
 6. A yes to downloading the screen reader NVDA (P6-04).
@@ -195,6 +196,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 | 2026-12-30 | This hand-over: finish the Docker tests, bring all documents up to date, commit. **Another agent goes on** |
 | 2026-12-30 | **Gates 0 and 4:** the foundation with Docker and Phase 4 are approved, both "not manual", tested only by programs and the reviewer. Phase 5 may begin |
 | 2026-12-30 | A public address for this PC, with a sign-in as owner and as customer, so that they can try everything on their phone while they are away. For that `cloudflare/cloudflared:2026.12.2` was downloaded |
+| 2026-12-30 | **Their first feedback, as the independent agent recommends it,** with their four answers ([FEEDBACK](FEEDBACK.md#what-was-decided)): build it as soon as Phase 5 is finished and pushed |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -203,7 +205,8 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 ## Decided. Do not ask, do not change
 
 - The look in both modes. Pages can become simpler, not different.
-- Six items, each a box of 15 pieces. Four of them take turns on the landing page. No sizes, no categories, no search.
+- Six items, each a box of 15 pieces. Four of them take turns on the landing page, and nothing covers them any more. No sizes, no categories, no search in the shop.
+- Everything in [Phase 5C](phases/5c-first-feedback.md#decided-by-the-client), also what it leaves as it is.
 - Delivery or pickup without a fee, never earlier than 24 hours after ordering, a pickup neither.
 - **Several branches** with one shared stock and the same times. Three invented ones until the real addresses arrive.
 - A code reduces chocolates and extras, not the delivery. Customers cancel until preparation starts. A gift may be paid in cash by the person who receives it, and the checkout says so.

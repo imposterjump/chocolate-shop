@@ -18,10 +18,11 @@ The order of work. This file holds the overview, the way of working and the list
 | **3 Ordering** | The whole way from the cart to the order page, delivered or picked up. Codes and settings | [phases/3-ordering.md](phases/3-ordering.md) | Answers to the [open questions](HANDOFF.md#open-questions-for-the-client) |
 | **4 People and messages** | Google sign-in, account, the order desk, emails, notifications | [phases/4-people-and-messages.md](phases/4-people-and-messages.md) | Google sign-in details, by Phase 7 |
 | **5 Figures and team** | Dashboard, exports, team | [phases/5-figures-and-team.md](phases/5-figures-and-team.md) | |
+| **5C The first feedback** | What the client disliked when they tried it is gone: a way back, a shop page with plus and minus, "My orders", an admin that belongs to the shop | [phases/5c-first-feedback.md](phases/5c-first-feedback.md) | Trying it on their phone |
 | **6 Hardening** | Proof that it is fast, safe and usable by everyone. A guide for the owner | [phases/6-hardening.md](phases/6-hardening.md) | Someone who reads the Arabic aloud |
 | **7 Go-live** | The real shop, online | [phases/7-go-live.md](phases/7-go-live.md) | Domain, server, gateway, Apple, photos, legal texts |
 
-After Phase 3 the shop can be shown from beginning to end. After Phase 5 everything exists. Phases 6 and 7 make it safe to sell with.
+After Phase 3 the shop can be shown from beginning to end. After Phase 5 everything exists, after 5C as the client wants it. Phases 6 and 7 make it safe to sell with.
 
 ---
 
@@ -109,7 +110,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 ## All tasks
 
-**[x] means: built, tested by programs, read by the reviewer. It does not mean that a person has tried it.** Nobody has, for the whole project ([HANDOFF, Not tested by hand](HANDOFF.md#not-tested-by-hand)).
+**[x] means: built, tested by programs, read by the reviewer. It does not mean that a person has tried it.** The client did once, on 2026-12-30, and that became Phase 5C. Of nothing have they said that it works ([HANDOFF, Not tested by hand](HANDOFF.md#not-tested-by-hand)).
 
 **Size:** S, M, L compare the tasks with each other. **Review:** how many rounds at least. "–" means nothing to review.
 
@@ -229,6 +230,25 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P5B-01 | Team · 2026-12-30 | FR-ASE-06 | M | 2× |
 | [ ] | P5-01 | Loops 1 to 3 | NFR-UX-03, 04, 05 | S | 1× |
 | [ ] | P5-02 | Phase review, gate 5, hand over | | S | phase |
+
+### Phase 5C: The first feedback
+
+Came in on 2026-12-30, after the client had used the shop for the first time ([FEEDBACK](FEEDBACK.md)). It needs no gate of its own to begin: they want it built as soon as Phase 5 is finished. **Phase 6 waits for their yes.**
+
+| | ID | Task | Covers | Size | Review |
+|:-:|---|---|---|:-:|:-:|
+| [ ] | P5C-01 | Light first, four seconds, a clearer line | FR-LNG-04, FR-HOM-02 | S | 1× |
+| [ ] | P5C-02 | Header: arrow, bag, "Sign in" | FR-LNG-08, FR-CRT-11, FR-ENT-01 | M | 1× |
+| [ ] | P5C-03 | The menu, the words, somebody to call | FR-LNG-06, 07, FR-ORD-05, 09 | M | 1× |
+| [ ] | P5C-04 | Shop page with plus and minus, first page, "Continue shopping" | FR-LST-01 to 03, FR-HOM-04, FR-CRT-01, 10 | L | 1× |
+| [ ] | P5C-05 | My orders, and the boxes always stay. **Then the copy for their phone** | FR-HOM-01, 08, FR-ENT-01, 02, FR-ORD-04, FR-ACC-01 | L | 2× |
+| [ ] | P5C-06 | One order: cancel for a caller, all orders of this client, dates | FR-AOR-02, 04, 12, 13 | M | 2× |
+| [ ] | P5C-07 | List of orders: find, sort, filter | FR-AOR-01 | L | 1× |
+| [ ] | P5C-08 | The admin in the look of the shop, "You and this device" | NFR-UX-02, FR-ADM-02, 06 | L | 2× |
+| [ ] | P5C-09 | Dashboard in cream cards | FR-ADB-01 to 06 | L | 1× |
+| [ ] | P5C-10 | Clients: sorting, both contacts | FR-ACL-01 | S | 1× |
+| [ ] | P5C-11 | Loops, and the three walks again | NFR-UX-03, 04, 06 | M | 1× |
+| [ ] | P5C-12 | Review, the copy for their phone, gate 5C, hand over | | S | phase |
 
 ### Phase 6: Hardening
 

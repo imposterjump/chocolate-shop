@@ -2,6 +2,8 @@
 
 What the client said after using the shop by hand, word for word, and what became of each point. Newest first. The wording stays as it is: later nobody remembers whether something was meant or only understood.
 
+**How it goes, on their wish:** they try it and write what they think · an independent agent, who is not biased by their words, compares every point with the shop and says what is right, what is not, and what would be better · the client decides · it is built as [a phase of its own](phases/5c-first-feedback.md).
+
 **Contents:** [30 December 2026](#30-december-2026)
 
 ---
@@ -26,29 +28,69 @@ And:
 
 > also make the timer between boxes switching 40 percent less or half the duration. since no desc or anything to read it doesnt have to take all that, and on the phone there is no like timer or indicator when it will switch to the others like the web so also fix that.
 
+Later they asked for the verdict of the independent agent as a list:
+
+> also i want a list of what the judge agree on what he doesnt and what he wants to take another appraoch like he sees whats wrong but doesnt like what i wanna do
+
+### The verdict
+
+[The report of the independent agent](feedback/2026-12-30.md), with drawings: 24 of the 28 points are right as they say, 3 need another way, 1 is better left. It found 11 gaps of the same kind on its own (21 to 31 below). The client got the list as a page and answered:
+
+> okay now answering the 4 questions from the judge: 1 yes it should leave the home screen should be a sign in button up that load themn when i wanna sign in or else count me as a guest, 2. cream cards i loved it in the design, 3 yes 4 put anything rn until we have the actual email and mobile number. anything else the judge said agree to it and apply all the agent's foundings and recommendations i like it
+
+> update the docs and plans and handoffs and everything accordingly and then start the execution if phase 5 is ready and ppushed and documented
+
+### What was decided
+
+| The question | Their answer |
+|---|---|
+| May "Google, Apple or guest" leave the first screen? | **Yes.** "Sign in" stands at the top and opens the choice, whoever does not press it is a guest |
+| The dashboard as open areas, which the agent advised, or as cards? | **Cream cards** |
+| "Shop" «تسوّق» as the word in the menu? | **Yes** |
+| Which phone number, WhatsApp and email? | **Something invented for now.** The real ones have to come before opening ([PRD 8](PRD.md#8-what-we-need-from-the-client)) |
+| Everything else | **As the agent recommends.** So these go another way than their first words: no search in short lists (2), "Shop" instead of "the menu" (15), the two chocolates that are not among the four boxes instead of the most ordered ones (18), 4 seconds instead of half (20) |
+
+It is built in [Phase 5C](phases/5c-first-feedback.md), after Phase 5, without another question.
+
 ### What they ask for
 
-Built after Phase 5, as they wrote. **None of it is begun.** An independent agent compares every point with the shop first, then the last column names the task.
+The last column names the task. **Whether a task is done says [PHASES](PHASES.md#phase-5c-the-first-feedback).**
 
 | # | Where | What | Task |
 |--:|---|---|---|
-| 1 | Admin | Opens on a dashboard that is clean, simple and visual: orders in total, delivered, cancelled, clients, stock that is out, as charts. Interactive, with today, last week, last month, and calm movement when something changes or loads | |
-| 2 | Admin | Every table can be sorted, searched and filtered | |
-| 3 | Shop | A way back from a chocolate to the page somebody came from | |
-| 4 | Shop | After "Add to cart" not only the checkout, also "Continue shopping" | |
-| 5 | Shop, phone | The menu is far too large and its words stand at the bottom. A list from the top, one below the other, and light or dark as a switch | |
-| 6 | Shop | Light mode when the shop opens for the first time | |
-| 7 | Admin | The colours and the feeling of the shop, not only black and white | |
-| 8 | Admin | Orders show when they were placed, are due and were delivered, and can be sorted and filtered by it | |
-| 9 | Admin | The team can cancel an order for somebody who calls | |
-| 10 | Everywhere | Gaps of the same kind that they have not named: something that should be shown, searched or filtered | |
-| 11 | Everywhere | Nothing that looks machine-made, and no pills with words in them | |
-| 12 | Shop | "Cart 2" reads like a second cart. It must say that two things are in it | |
-| 13 | Admin | The sidebar holds only what belongs to the admin. "Open the shop", the language and the like move to the settings | |
-| 14 | Shop, first screen | The boxes stay as they are, also when somebody has an order. "We have your order" does not take their place, a button leads to the orders instead. Checked: it happens on the phone and on the laptop, by our own rule `FR-HOM-01` | |
-| 15 | Shop, menu | "Chocolates" says too little. Something like "the menu" or "available items" | |
-| 16 | Shop, menu | "My orders" instead of "Find my order": a list, the running ones on top, the finished ones below. After it "About us", then the settings | |
-| 17 | Shop, all chocolates | Plus and minus on each chocolate, so that somebody who orders often fills the cart without opening one. Classy and clean, and **only if it fits into the look** | |
-| 18 | Shop, first page | It shows all six, and "Chocolates" shows the same again. Their idea: the four boxes, then what is ordered most, then "see more", which opens a page with all of them | |
-| 19 | Shop | The whole way of a customer through the shop is looked at again, by the independent agent | |
-| 20 | Shop, first screen | The boxes change after about half the time, today 6.5 seconds. On the phone one sees when the next one comes, as on the laptop. Checked: the lines are there on the phone too, but not while an order or the welcome stands in front of the boxes (see 14) | |
+| 1 | Admin | Opens on a dashboard that is clean, simple and visual: orders in total, delivered, cancelled, clients, stock that is out, as charts. Interactive, with today, last week, last month, and calm movement when something changes or loads | P5C-09. The first version came with P5A-02 |
+| 2 | Admin | Every table can be sorted, searched and filtered | P5C-07, P5C-10. Short lists stay as they are |
+| 3 | Shop | A way back from a chocolate to the page somebody came from | P5C-02 |
+| 4 | Shop | After "Add to cart" not only the checkout, also "Continue shopping" | P5C-04 |
+| 5 | Shop, phone | The menu is far too large and its words stand at the bottom. A list from the top, one below the other, and light or dark as a switch | P5C-03 |
+| 6 | Shop | Light mode when the shop opens for the first time | P5C-01 |
+| 7 | Admin | The colours and the feeling of the shop, not only black and white | P5C-08 |
+| 8 | Admin | Orders show when they were placed, are due and were delivered, and can be sorted and filtered by it | P5C-07 |
+| 9 | Admin | The team can cancel an order for somebody who calls | P5C-06 |
+| 10 | Everywhere | Gaps of the same kind that they have not named: something that should be shown, searched or filtered | 21 to 31 |
+| 11 | Everywhere | Nothing that looks machine-made, and no pills with words in them | Every task, looked at again in P5C-11 |
+| 12 | Shop | "Cart 2" reads like a second cart. It must say that two things are in it | P5C-02 |
+| 13 | Admin | The sidebar holds only what belongs to the admin. "Open the shop", the language and the like move to the settings | P5C-08 |
+| 14 | Shop, first screen | The boxes stay as they are, also when somebody has an order. "We have your order" does not take their place, a button leads to the orders instead. Checked: it happens on the phone and on the laptop, by our own rule `FR-HOM-01` | P5C-05 |
+| 15 | Shop, menu | "Chocolates" says too little. Something like "the menu" or "available items" | P5C-03, as "Shop" |
+| 16 | Shop, menu | "My orders" instead of "Find my order": a list, the running ones on top, the finished ones below. After it "About us", then the settings | P5C-05, the word in P5C-03 |
+| 17 | Shop, all chocolates | Plus and minus on each chocolate, so that somebody who orders often fills the cart without opening one. Classy and clean, and **only if it fits into the look** | P5C-04 |
+| 18 | Shop, first page | It shows all six, and "Chocolates" shows the same again. Their idea: the four boxes, then what is ordered most, then "see more", which opens a page with all of them | P5C-04 |
+| 19 | Shop | The whole way of a customer through the shop is looked at again, by the independent agent | In the report, walked once more in P5C-11 |
+| 20 | Shop, first screen | The boxes change after about half the time, today 6.5 seconds. On the phone one sees when the next one comes, as on the laptop. Checked: the lines are there on the phone too, but not while an order or the welcome stands in front of the boxes (see 14) | P5C-01, P5C-05 |
+
+**Found by the independent agent, and wanted by the client too:**
+
+| # | Where | What | Task |
+|--:|---|---|---|
+| 21 | Shop, first screen | The question about signing in stands in front of the boxes at the first visit | P5C-02, P5C-05 |
+| 22 | Shop | Whoever has a problem with an order finds nobody to call | P5C-03 |
+| 23 | Shop | Milk, soy and nuts stand only on the page of a chocolate, which many will not open any more | P5C-04 |
+| 24 | Admin | The search misses people: "Khalil Omar", an area, more than 50 results | P5C-07 |
+| 25 | Admin | Nobody notices an order that the team forgot to close | P5C-09 |
+| 26 | Admin | From one order there is no way to the others of the same client | P5C-06 |
+| 27 | Shop | The phone of a guest knows one order, and shows it only from the day before | P5C-05 |
+| 28 | Admin | Date, email and what was changed stand too deep in an order | P5C-06 |
+| 29 | Admin | The list of clients cannot be sorted | P5C-10 |
+| 30 | Admin | The team cannot add boxes to an order. **Stays so:** price, stock, fee and card payment would have to be settled again. Cancel and order anew | – |
+| 31 | Shop | A guest types name and address again. **Stays so:** whoever holds the phone next could read them. Signing in fills them in | – |

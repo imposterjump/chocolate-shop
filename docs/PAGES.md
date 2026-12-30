@@ -10,6 +10,8 @@ What every page contains, in which order, and how it behaves when something is m
 
 > **State of the design.** The client approved the look on 2026-12-28: the bright version is light mode, the earlier one is dark mode. All pages below **will be developed**. The client also said that *"there is still some things that will need to be removed"*. So: when in doubt between showing and leaving out, leave out, and never add a block that is not in this file.
 
+> **Being changed.** On 2026-12-30 the client used the shop for the first time. First page, header, menu, all chocolates, cart, "Find my order", the account and most of the admin change in [Phase 5C](phases/5c-first-feedback.md). This file describes what is built: each of those tasks brings its page up to date here. The preview no longer shows the target for them, [the drawings of the report](feedback/2026-12-30.md#i-pictures) do.
+
 ---
 
 ## 1. Rules for every page
