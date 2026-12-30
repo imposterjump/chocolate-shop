@@ -7,29 +7,28 @@ import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { OptionRow } from '@/components/ui/option-row';
 import { Select } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
 import { Emirate } from '@/generated/prisma/enums';
 import type { Draft } from '@/lib/checkout';
 import { TEXT } from '@/lib/limits';
 import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { answerOf } from '@/lib/result';
-import type { Times, When } from '@/lib/types';
+import type { When } from '@/lib/types';
 import { editOrder } from '@/server/actions/admin/orders';
-import { TimeChoice } from './time-choice';
+import { TimeChoice, type TimesFor } from './time-choice';
 import { useSayFailure } from './use-move';
 
-type Props = {
+type Props = TimesFor & {
   order: { id: string; number: number; updatedAt: Date };
   /** The order in the shape of the checkout, so that both check the same */
   draft: Draft;
   branches: { id: string; name: string }[];
-  days: Times['days'];
-  first: When | null;
   now: Date;
 };
 type Typed = 'area' | 'line' | 'note' | 'name' | 'phone' | 'email' | 'otherName' | 'otherPhone';
 
 /** "Edit details": where it goes, who gets it, and when (FR-AOR-09). What is in the boxes cannot be changed. */
-export function EditDetails({ order, draft: start, branches, days, first, now }: Props) {
+export function EditDetails({ order, draft: start, branches, days, first, present, now }: Props) {
   const t = useTranslations();
   // Null: closed. It keeps the order as it was when it was opened, so that nobody overwrites what they have not seen
   const [open, setOpen] = useState<{ draft: Draft; updatedAt: Date } | null>(null);
@@ -57,10 +56,15 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
   const { draft, updatedAt } = open;
   const change = (news: Partial<Draft>) => setOpen({ updatedAt, draft: { ...draft, ...news } });
   const missing = missingIn(draft);
-  const save = async (event: FormEvent) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const details = Details.safeParse(detailsOf(draft));
     setIsTold(true);
+    const wrong = [...event.currentTarget.elements].find((one) => (one.getAttribute('name') ?? '') in missing);
+    if (wrong) {
+      (wrong as HTMLElement).focus({ preventScroll: true });
+      return wrong.scrollIntoView({ block: 'center' }); // Safari would cut it off
+    }
     if (isBusy || !details.success) return;
     setIsBusy(true);
     setError(undefined);
@@ -68,8 +72,10 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
       editOrder({ id: order.id, updatedAt, details: details.data, when: when ?? undefined, tell }),
     );
     setIsBusy(false);
-    if (answer.ok) setOpen(null);
-    else {
+    if (answer.ok) {
+      setOpen(null);
+      toast(t('admin.save.saved'));
+    } else {
       say(answer.error);
       if (answer.error.code === 'CHANGED_MEANWHILE') setError((said) => `${said} ${t('admin.one.openAgain')}`);
     }
@@ -79,10 +85,12 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
     return (
       <Field
         label={label}
+        name={name}
         value={draft[name]}
         onChange={({ target }) => change({ [name]: target.value })}
         error={what && t.rich(`checkout.missing.${what}`, { ltr: (words) => <bdi dir="ltr">{words}</bdi> })}
         maxLength={TEXT.name}
+        dir={draft[name] ? 'auto' : undefined} // an address in the other script begins on its own side
         autoComplete="off"
         {...more}
       />
@@ -140,20 +148,19 @@ export function EditDetails({ order, draft: start, branches, days, first, now }:
             />
           )}
           {when && (
-            <>
-              <TimeChoice days={days} value={when} onChange={setWhen} now={now} />
-              <OptionRow
-                type="checkbox"
-                label={t('admin.change.tell')}
-                checked={tell}
-                onChange={({ target }) => setTell(target.checked)}
-              />
-            </>
+            <TimeChoice
+              days={days}
+              present={present}
+              value={when}
+              onChange={setWhen}
+              now={now}
+              tell={{ isOn: tell, onChange: setTell }}
+            />
           )}
-          <p role="alert" className="font-medium text-danger empty:hidden">
-            {error}
-          </p>
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="dialog-end">
+            <p role="alert" className="font-medium text-danger empty:hidden">
+              {error}
+            </p>
             <Button kind="quiet" onClick={close}>
               {t('admin.change.keep')}
             </Button>

@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import { getQuote } from '@/server/actions/cart';
 import { sendOrder } from '@/server/actions/checkout';
-import { repeatLast, repeatOrder } from '@/server/actions/order';
+import { repeatOrder } from '@/server/actions/order';
 import { db } from '@/server/db';
 import { getKnown } from '@/server/queries/account';
 import { getLastOrder, getRunningOrder } from '@/server/queries/orders';
@@ -138,32 +138,24 @@ test('a code of one customer counts for them alone, in the cart and in the order
   expect(await send({ code: 'FORSARA', totalSeenFils: totalFils - 1650 })).toMatchObject({ discountFils: 1650 });
 });
 
-const repeat = async (id: string) => {
-  const answer = await repeatOrder({ id });
+const repeat = async (token: string) => {
+  const answer = await repeatOrder({ token });
   return answer.ok ? answer.data : answer.error.code;
 };
 
 test('order it again: with every word that was typed and the price of today', async () => {
-  const sara = await customer('sara');
   const wish = {
     inscription: 'Lina',
     extras: [{ extraId: extras.ribbon }, { extraId: extras.card, text: 'With love' }],
   };
-  const { id, token } = await givenOrder([line(box, 2, wish)], { contact: contact('sara') });
+  const { token } = await givenOrder([line(box, 2, wish)], { contact: contact('sara') });
   await db.product.update({ where: { id: box.id }, data: { priceFils: 20_000 } });
   const same = { productId: box.id, quantity: 2, ...wish, seenFils: 21_800 };
 
-  expect(await repeat(id)).toBe('NOT_ALLOWED'); // nobody is signed in
-  browser.cookie = (await customer('omar')).cookie;
-  expect(await repeat(id)).toBe('NOT_FOUND'); // it belongs to somebody else
-  browser.cookie = sara.cookie;
-  const answer = await repeat(id);
+  // Whoever has the secret of an order sees all of it on its page, signed in or not
+  const answer = await repeat(token);
   expect(answer).toMatchObject({ lines: [same], last: { slug: box.slug, hasPlaque: true }, gone: '' });
-
-  browser.cookie = '';
-  expect(await repeatLast({})).toMatchObject({ ok: false, error: { code: 'NOT_FOUND' } });
-  browser.kept.set('last_order', token);
-  expect(await repeatLast({})).toMatchObject({ ok: true, data: { lines: [same] } });
+  expect(await repeat(`${token.slice(0, -1)}_`)).toBe('NOT_FOUND');
 });
 
 test('order it again: what is gone is named, and the rest comes along', async () => {
@@ -171,13 +163,13 @@ test('order it again: what is gone is named, and the rest comes along', async ()
   browser.cookie = sara.cookie;
   const [old, plain] = [await givenItem(100, { nameEn: 'Old Box' }), await givenItem(50, { nameEn: 'Plain Box' })];
   const all = [{ extraId: extras.ribbon }, { extraId: extras.card, text: 'Hi' }];
-  const { id } = await givenOrder([line(old), line(plain, 1, { inscription: 'Omar', extras: all })], {
+  const { token } = await givenOrder([line(old), line(plain, 1, { inscription: 'Omar', extras: all })], {
     contact: contact('sara'),
   });
   await db.product.delete({ where: { id: old.id } });
   await db.product.update({ where: { id: plain.id }, data: { hasPlaque: false } });
   await db.extra.update({ where: { id: extras.card }, data: { isAvailable: false } });
-  const answer = await repeat(id);
+  const answer = await repeat(token);
   if (typeof answer === 'string') throw new Error(answer);
   expect(answer.lines).toHaveLength(1);
   expect(answer.lines[0]).toMatchObject({ productId: plain.id, extras: [{ extraId: extras.ribbon }], seenFils: 6000 });
@@ -185,7 +177,7 @@ test('order it again: what is gone is named, and the rest comes along', async ()
   expect(answer.gone).toBe('Old Box, Card, “Omar”');
 
   await db.product.update({ where: { id: plain.id }, data: { stock: 0 } });
-  expect(await repeat(id)).toEqual({ lines: [], last: undefined, gone: 'Old Box, Plain Box' });
+  expect(await repeat(token)).toEqual({ lines: [], last: undefined, gone: 'Old Box, Plain Box' });
 });
 
 test('the landing page: of all their orders the one that is due next, and otherwise the last that arrived', async () => {
@@ -205,7 +197,7 @@ test('the landing page: of all their orders the one that is due next, and otherw
 
   await db.order.update({ where: { id: next.id }, data: { status: 'DELIVERED' } });
   expect(await running({ userId: sara.id })).toBe(later.id);
-  expect(await getLastOrder({ userId: sara.id })).toMatchObject({ id: next.id, contactName: 'sara' });
+  expect(await getLastOrder({ userId: sara.id })).toMatchObject({ token: next.token, contactName: 'sara' });
   await db.order.update({ where: { id: later.id }, data: { dueFrom: new Date(+NOW + 80 * HOUR) } });
   expect(await running({ userId: sara.id })).toBeUndefined(); // too early to talk about
 });

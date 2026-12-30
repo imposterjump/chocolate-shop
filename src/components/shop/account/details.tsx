@@ -21,6 +21,7 @@ export function Details({ name, phone, email, locale, children }: Props) {
   const [typed, setTyped] = useState<{ name: string; phone: string; locale: Locale }>();
   const [wasChecked, setWasChecked] = useState(false);
   const [error, setError] = useState<ErrorCode>();
+  const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   const [isEnding, start] = useTransition();
   const back = useRef<HTMLParagraphElement>(null);
@@ -36,7 +37,10 @@ export function Details({ name, phone, email, locale, children }: Props) {
     setError(undefined);
   };
   if (!typed) {
-    const open = () => setTyped({ name, phone: phone ? showPhone(phone) : '', locale });
+    const open = () => {
+      setIsSaved(false);
+      setTyped({ name, phone: phone ? showPhone(phone) : '', locale });
+    };
     return (
       <>
         <p>
@@ -51,6 +55,9 @@ export function Details({ name, phone, email, locale, children }: Props) {
           <bdi dir="ltr">{email}</bdi>
         </p>
         <p>{`${t('account.details.language')}: ${t(`account.details.languages.${locale}`)}`}</p>
+        <p role="status" className="mt-3 font-medium empty:hidden">
+          {isSaved && t('account.details.saved')}
+        </p>
         <p className="mt-3 text-muted">{t('account.details.hint')}</p>
         <p ref={back} className="mt-5 flex flex-wrap gap-x-7 gap-y-4">
           <TextLink onClick={open}>{t('account.details.change')}</TextLink>
@@ -76,9 +83,9 @@ export function Details({ name, phone, email, locale, children }: Props) {
     setError(undefined);
     const answer = await answerOf(saveDetails(typed));
     setIsSaving(false);
-    if (answer.ok)
-      start(close); // together with what the server has now
-    else setError(answer.error.code);
+    if (!answer.ok) return setError(answer.error.code);
+    setIsSaved(true);
+    start(close); // together with what the server has now
   };
   return (
     <form method="post" noValidate onSubmit={save} className="grid max-w-105 gap-5">

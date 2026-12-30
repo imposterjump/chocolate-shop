@@ -24,7 +24,7 @@ export async function WelcomeBack({ order, user }: Props) {
       <p className="mt-2 max-w-[36ch] md:mt-3.5">{t('text', { items: sayItems(order.items, locale) })}</p>
       <div className="mt-5 md:mt-7">
         <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'home', 'item', 'cart')}>
-          <Again id={user && order.id} isMain />
+          <Again token={order.token} isMain />
         </NextIntlClientProvider>
       </div>
       <Greeted />

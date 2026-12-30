@@ -3,11 +3,15 @@
 import Form from 'next/form';
 import { useLocale, useTranslations } from 'next-intl';
 
-/** The search of a list. What was looked for stands in the address, so that "Back" and a reload keep it. */
-export function Find({ path, q }: { path: string; q: string }) {
+/** The search of a list, which says what it can look for. What was looked for stands in the address, so that "Back" and a reload keep it. */
+export function Find({ path, q, hint }: { path: string; q: string; hint: string }) {
   const t = useTranslations('admin');
   return (
-    <Form action={`/${useLocale()}${path}`} role="search" className="w-full min-[900px]:w-65">
+    <Form
+      action={`/${useLocale()}${path}`}
+      role="search"
+      className="w-full min-[900px]:w-auto min-[900px]:max-w-65 min-[900px]:flex-[1_1_11rem]"
+    >
       {/* key: an empty search shows an empty field again */}
       <input
         key={q}
@@ -15,11 +19,11 @@ export function Find({ path, q }: { path: string; q: string }) {
         name="q"
         defaultValue={q}
         maxLength={100}
-        placeholder={t('search')}
+        placeholder={hint}
         aria-label={t('search')}
         autoComplete="off"
         enterKeyHint="search"
-        className="input"
+        className="input text-ellipsis min-[900px]:px-2"
       />
     </Form>
   );

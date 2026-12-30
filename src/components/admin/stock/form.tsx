@@ -14,6 +14,7 @@ import { STOCK_MAX } from '@/lib/limits';
 import type { PhotoInfo } from '@/lib/photo';
 import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
+import { typedEarly } from '@/lib/typed-early';
 import { listWords } from '@/lib/words';
 import { saveStock } from '@/server/actions/admin/stock';
 import { SaveBar } from '../save-bar';
@@ -149,16 +150,15 @@ export function StockForm({ rows }: { rows: Row[] }) {
                 <Thumb photo={photo} />
                 <div>
                   <b id={`${id}-name`}>{name}</b>
-                  {/* In the place of the note, so that no row moves under the thumb */}
-                  {count !== seen ? (
-                    <small className="text-muted">{t('stock.was', { count: seen })}</small>
-                  ) : (
-                    note && <small className={note === 'items.hidden' ? 'text-muted' : 'text-warn'}>{t(note)}</small>
-                  )}
+                  {/* Always there and in the place of the note, so that no row moves under the thumb */}
+                  <small className={count !== seen || note === 'items.hidden' ? 'text-muted' : 'text-warn'}>
+                    {count !== seen ? t('stock.was', { count: seen }) : note && t(note)}
+                  </small>
                 </div>
                 <fieldset aria-labelledby={`${id}-name`}>
                   {step(-1)}
                   <input
+                    ref={typedEarly}
                     name={id}
                     className="input"
                     aria-labelledby={`${id}-name`}

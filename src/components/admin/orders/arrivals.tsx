@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Refresh } from '@/components/shop/refresh';
+import { OptionRow } from '@/components/ui/option-row';
 import { play, wake } from '@/lib/tone';
 
 const KEY = 'sound';
@@ -63,9 +64,6 @@ export function Sound() {
     if (on) void play();
   };
   return (
-    <label className="flex min-h-11 items-center gap-2">
-      <input type="checkbox" autoComplete="off" checked={on} onChange={({ target }) => change(target.checked)} />
-      {t('sound')}
-    </label>
+    <OptionRow type="checkbox" label={t('sound')} checked={on} onChange={({ target }) => change(target.checked)} />
   );
 }

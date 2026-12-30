@@ -16,7 +16,7 @@ import { Stage } from '@/components/stage/stage';
 import { TextLink } from '@/components/ui/link-button';
 import { Thumb } from '@/components/ui/thumb';
 import { contentsOf } from '@/lib/contents';
-import { isOver, stepOf } from '@/lib/status';
+import { goalTitle, isOver, stepOf } from '@/lib/status';
 import { getOrderByToken, getPhotosOf } from '@/server/queries/orders';
 import { payWord } from '@/server/rules/news';
 
@@ -39,7 +39,12 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const hasReceipt = stepOf(order.status) >= 0; // never for what was cancelled, or is not paid for yet
   if (print && hasReceipt) return <Receipt order={order} />;
 
-  const [t, locale, photos] = await Promise.all([getTranslations('order'), getLocale(), getPhotosOf(order)]);
+  const [t, all, locale, photos] = await Promise.all([
+    getTranslations('order'),
+    getTranslations(),
+    getLocale(),
+    getPhotosOf(order),
+  ]);
   const [first] = order.items;
   const photo = photos[first?.imageKey ?? ''];
   const { status } = order;
@@ -74,7 +79,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <div>
           {status !== 'CANCELLED' && (
             <section>
-              <h2 className="display">{t(order.branchId ? 'toPickup' : 'to')}</h2>
+              <h2 className="display">{all(goalTitle(order.branchId !== null, status === 'DELIVERED'))}</h2>
               <Goal order={order} hasMap />
               {pays && <p className="text-muted">{t(`pay.${pays}`)}</p>}
             </section>

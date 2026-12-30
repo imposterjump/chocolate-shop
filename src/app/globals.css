@@ -173,7 +173,7 @@
   }
 
   /* What has the focus never stands behind the bar. As high as the bar: more would move the page under the thumb */
-  :root:has(.admin) {
+  :root:has(.admin .bar) {
     scroll-padding-bottom: calc(71px + var(--safe));
   }
   :root:has(.checkout) {

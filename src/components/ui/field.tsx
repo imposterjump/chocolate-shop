@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { type ComponentProps, type ReactNode, useId } from 'react';
+import { typedEarly } from '@/lib/typed-early';
 import { Icon } from './icon';
 
 type Props = Omit<ComponentProps<'input'>, 'id' | 'className'> & {
@@ -29,7 +30,11 @@ export function Field({ label, lines, optional, hint, error, ...rest }: Props) {
         {label}
         {optional && <small className="text-muted text-sm font-normal">{` (${t('optional')})`}</small>}
       </label>
-      {lines ? <textarea {...(input as ComponentProps<'textarea'>)} rows={lines} /> : <input {...input} />}
+      {lines ? (
+        <textarea ref={typedEarly} {...(input as ComponentProps<'textarea'>)} rows={lines} />
+      ) : (
+        <input ref={typedEarly} {...input} />
+      )}
       {hint && (
         <p id={`${id}-hint`} className="text-muted">
           {hint}

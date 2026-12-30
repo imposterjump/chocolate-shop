@@ -81,6 +81,14 @@ test('allowed once, and taken away again in the settings of the browser: the ema
   await page.evaluate(() => sessionStorage.setItem('permission', 'granted'));
   await page.reload({ waitUntil: 'networkidle' });
   await expect(ask(page)).toBeVisible();
+
+  // Another order is followed with a new address. What was promised to the old one is not promised any more
+  const other = await given();
+  await page.goto(`/en/orders/${other.token}`, { waitUntil: 'networkidle' });
+  await ask(page).click();
+  await expect(page.getByText('We will tell you on this device.')).toBeVisible();
+  await page.goto(`/en/orders/${order.token}`, { waitUntil: 'networkidle' });
+  await expect(ask(page)).toBeVisible();
 });
 
 test('allowed, but the browser gives no device: the email is named, and nothing is saved', async ({ page }) => {

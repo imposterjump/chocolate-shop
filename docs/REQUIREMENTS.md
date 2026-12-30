@@ -252,7 +252,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-AOR-01 | M | List sorted by when each order is due, with what to make, number and client, pickup or emirate, total, status | What is still to do stands on top, finished orders below it. Filter by status. "All" really shows all, page by page. Card orders that wait for payment appear only there, without a next step. Search by number, name, phone or email |
+| FR-AOR-01 | M | List sorted by when each order is due, with what to make, number and client, pickup or emirate, total, status | What has to be made stands on top, then what is on its way or waits for its payment, finished orders at the end. Filter by status. "All" really shows all, page by page. Card orders that wait for payment appear only there, without a next step. Search by number, name, phone or email |
 | FR-AOR-02 | M | Everything about one order in one place | Items, extras and their texts, the name in chocolate in large letters, address with map link or "Pickup" with the name of the branch, phone, payment, amount to collect, history |
 | FR-AOR-03 | M | One button for the next step | "Start preparing", "Send out", "Mark as delivered". For a pickup "Mark as ready", "Mark as picked up" |
 | FR-AOR-04 | M | Change to any status | Optional note, checkbox "Tell the customer", rules from `BR-15`. Going back from "On the way" or "Delivered" asks for the new time |

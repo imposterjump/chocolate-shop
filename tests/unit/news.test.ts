@@ -57,7 +57,7 @@ test('cancelled: by whom, and what becomes of the money', () => {
   const [byShop, byTime] = [[by('TEAM', 1)], [by('CUSTOMER', 40), by('SYSTEM', 1)]];
   const paid = [{ status: 'FAILED' as const }, { status: 'PAID' as const }];
   const back = [{ status: 'REFUNDED' as const }];
-  expect(news('CANCELLED', { events: byShop })).toBeNull();
+  expect(news('CANCELLED', { events: byShop })).toBe('nothingToPay');
   expect(news('CANCELLED', { events: byTime })).toBe('over');
   expect(news('CANCELLED', { events: byShop, payments: paid })).toBe('cancelledPaid');
   expect(news('CANCELLED', { events: byTime, payments: paid })).toBe('paidTooLate');

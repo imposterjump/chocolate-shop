@@ -100,6 +100,7 @@ test('another day and another time, also with the calendar and only with the key
   const calendar = page.getByRole('dialog', { name: 'Another date' });
   await expect(calendar.locator('[aria-current=true]')).toBeFocused();
   await page.keyboard.press('ArrowDown');
+  await expect(calendar.locator('[aria-current=true]')).not.toBeFocused();
   const wanted = await calendar.locator('button:focus').textContent();
   await page.keyboard.press('Enter');
   await expect(calendar).toBeHidden();

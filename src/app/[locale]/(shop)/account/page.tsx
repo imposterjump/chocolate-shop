@@ -62,7 +62,7 @@ export default async function Account({ searchParams }: PageProps<'/[locale]/acc
                     {sayItems(items, locale)}
                   </Link>
                   <Price fils={totalFils} />
-                  <Again id={id} />
+                  <Again token={token} />
                 </li>
               ))}
             </ul>

@@ -57,7 +57,7 @@ export async function getLastOrder(known: Known) {
     where: { ...where, status: 'DELIVERED', customer: isThere }, // this browser may still know one of a deleted account
     orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
     select: {
-      id: true,
+      token: true,
       contactName: true,
       items: { orderBy: { id: 'asc' }, select: { quantity: true, nameEn: true, nameAr: true } },
     },

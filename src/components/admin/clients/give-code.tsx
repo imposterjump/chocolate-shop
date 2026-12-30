@@ -14,15 +14,16 @@ export function GiveCode({ clientId, codes, children }: Props) {
   const t = useTranslations();
   const [chosen, setChosen] = useState('');
   const [isGiving, setIsGiving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
-  const [error, setError] = useState<ErrorCode>();
+  const [error, setError] = useState<`errors.${ErrorCode}` | 'admin.clients.missing'>();
   const codeId = codes.some(({ id }) => id === chosen) ? chosen : ''; // what was given is no choice any more
   const give = async () => {
     if (isGiving) return;
+    if (!codeId) return setError('admin.clients.missing');
     setIsGiving(true);
     setError(undefined);
     const answer = await answerOf(giveCode({ clientId, codeId }));
     setIsGiving(false);
-    if (!answer.ok) setError(answer.error.code);
+    if (!answer.ok) setError(`errors.${answer.error.code}`);
   };
   return (
     <div className="mt-5 grid max-w-105 gap-2.5">
@@ -34,9 +35,9 @@ export function GiveCode({ clientId, codes, children }: Props) {
       />
       {children}
       <p role="alert" className="font-medium text-danger empty:hidden">
-        {error && t(`errors.${error}`)}
+        {error && t(error)}
       </p>
-      <Button kind="quiet" busy={isGiving} disabled={!codeId} onClick={give}>
+      <Button kind="quiet" busy={isGiving} onClick={give}>
         {t('admin.clients.give')}
       </Button>
     </div>

@@ -45,7 +45,7 @@ test('several numbers are changed, and one "Save" is enough', async ({ page }) =
   await expect(bar(page)).toContainText('2 unsaved changes');
   await save(page);
   await says(page, 'Saved');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   expect([await rose.now(), await evening.now(), await garden.now()]).toEqual([16, 0, 7]);
   await expect(page.getByRole('listitem').filter({ hasText: evening.name })).toContainText('not in the shop');
   await expect(page.getByRole('listitem').filter({ hasText: 'Low' })).not.toHaveCount(0);
@@ -67,6 +67,22 @@ test('nothing moves under the thumb: not the page, not the row', async ({ page }
     expect(await button.boundingBox()).toEqual(box);
   }
 });
+
+for (const language of ['en', 'ar']) {
+  test(`the bar comes up where nothing could be tapped before (${language})`, async ({ page }) => {
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 600 });
+      await page.goto(`/${language}/admin/stock`);
+      const free = await bar(page).boundingBox();
+      expect(free && Math.round(free.y + free.height)).toBe(600);
+      await page.locator('.stock > li').first().getByRole('button').last().click();
+      await expect(bar(page).getByRole('button')).toHaveCount(2);
+      const full = await bar(page).boundingBox();
+      expect(full?.y).toBeGreaterThanOrEqual((free?.y ?? 0) - 1);
+      page.once('dialog', (dialog) => dialog.accept()); // leaving with a change
+    }
+  });
+}
 
 test('what was sold while somebody typed is told beside the number', async ({ page }) => {
   const [rose] = (await open(page, 10)) as [Row];
@@ -125,7 +141,7 @@ test('what is no number is refused beside its field', async ({ page }) => {
   expect(await evening.now()).toBe(5); // all of them or none
   await bar(page).getByRole('button', { name: 'Discard' }).click();
   await expect(rose.field).toHaveValue('10');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 });
 
 test('the answer is lost on its way: pressed again, nothing is counted twice', async ({ page, context }) => {
@@ -158,7 +174,7 @@ test('the answer is lost on its way: pressed again, nothing is counted twice', a
   expect(await rose.now()).toBe(10);
   await rose.more.click(); // and on it goes
   await save(page);
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   expect(await rose.now()).toBe(11);
 });
 
@@ -196,7 +212,7 @@ test.describe('"Back" and "Forward" while it is being saved', () => {
     await expect(field).toHaveAttribute('readonly');
     letGo();
     await says(page, 'Saved');
-    await expect(bar(page)).toHaveCount(0);
+    await expect(bar(page)).toBeEmpty();
     await expect(field).toHaveValue('30');
     expect(await now()).toBe(30);
   });
@@ -215,7 +231,7 @@ test.describe('"Back" and "Forward" while it is being saved', () => {
     await expect(field).toHaveAttribute('readonly');
     await expect(bar(page)).toContainText('No clear answer came');
     await save(page);
-    await expect(bar(page)).toHaveCount(0);
+    await expect(bar(page)).toBeEmpty();
     await expect(field).toHaveValue('30');
     expect(await now()).toBe(30);
   });
@@ -236,7 +252,7 @@ test.describe('"Back" and "Forward" while it is being saved', () => {
     await expect(field).toHaveValue('30');
     await page.unrouteAll();
     await save(page);
-    await expect(bar(page)).toHaveCount(0);
+    await expect(bar(page)).toBeEmpty();
     expect(await now()).toBe(30);
   });
 });
@@ -259,7 +275,7 @@ test('no answer, and then away and back: the same is still waiting', async ({ pa
   await expect(rose.field).toHaveValue('30');
   await expect(bar(page)).toContainText('No clear answer came');
   await save(page);
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(rose.field).toHaveValue('30');
   expect(await rose.now()).toBe(30);
 });
@@ -279,7 +295,7 @@ test('it never arrived, and a sale makes the number right by chance: the differe
   await expect(bar(page)).toContainText('No clear answer came');
   await expect(rose.field).toHaveAttribute('readonly');
   await save(page);
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(rose.field).toHaveValue('8');
   expect(await rose.now()).toBe(8);
 });
@@ -300,7 +316,7 @@ test('what was sent is forgotten after a day, before the shop forgets its key', 
   await page.reload();
   await expect(rose.field).toHaveValue('10');
   await expect(rose.field).not.toHaveAttribute('readonly');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 });
 
 test('no answer, and then "Discard": the page shows what the shop has', async ({ page }) => {
@@ -324,7 +340,7 @@ test('no answer, and then "Discard": the page shows what the shop has', async ({
 
   await page.unroute('/api/health');
   await discard.click();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(rose.field).toHaveValue('28');
   await expect(rose.field).not.toHaveAttribute('readonly');
 });
@@ -348,7 +364,7 @@ test('the save hangs: the page says so, and "Discard" does not wait for it', asy
   await waitInVain(page, async () => (await rose.now()) === 30);
   await rose.set({ stock: 28 }); // two are sold meanwhile
   await bar(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(rose.field).toHaveValue('28');
   await rose.more.click();
   await save(page);

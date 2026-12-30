@@ -169,14 +169,22 @@
   position: fixed;
   inset: auto 0 0;
   z-index: 50;
+  --pad: 22px;
+  --end: calc(22px + var(--safe));
   max-height: calc(100svh - 24px);
-  padding: 28px 22px calc(22px + var(--safe));
+  padding: 28px var(--pad) var(--end);
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
+  scroll-padding-bottom: var(--foot, 0);
   border: 1px solid var(--line); /* dark paper on a dark page has no edge of its own */
   background: var(--paper);
   transition: transform 0.4s var(--ease);
+
+  &:has(.dialog-end) {
+    --foot: 90px;
+    padding-bottom: 0; /* browsers would keep it free below the buttons too */
+  }
 
   &[data-starting-style] {
     transform: translateY(100%);
@@ -187,11 +195,35 @@
     width: 460px;
     height: fit-content;
     margin: auto;
-    padding: 32px;
+    --pad: 32px;
+    --end: 32px;
+    padding-top: 32px;
 
     &[data-starting-style] {
       transform: translateY(24px);
     }
+  }
+}
+
+/* The buttons of a long dialog: always in sight, whatever is scrolled above them */
+@utility dialog-end {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); /* very large text gets one below the other */
+  gap: 10px;
+  padding: 14px var(--pad) var(--end);
+  margin-inline: calc(-1 * var(--pad));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+
+  > p {
+    grid-column: 1 / -1;
+  }
+
+  @media (height < 400px) {
+    position: relative;
   }
 }
 
@@ -246,8 +278,12 @@
   bottom: calc(max(var(--keyboard, 0px), var(--safe)) + 16px);
   z-index: 35;
 
+  /* Above the bar, or in its place while it is empty */
   :root:has(.bar) & {
     bottom: calc(max(var(--keyboard, 0px), 80px + var(--safe)) + 16px);
+  }
+  :root:has(.bar:empty) & {
+    bottom: calc(max(var(--keyboard, 0px), var(--safe)) + 6px);
   }
 
   @media (width >= 600px) {

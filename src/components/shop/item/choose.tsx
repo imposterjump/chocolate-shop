@@ -45,6 +45,11 @@ const choiceOf = ({ quantity, inscription = '', extras }: CartLine): Choice => (
   name: inscription,
   extras: Object.fromEntries(extras.map(({ extraId, text = '' }) => [extraId, text])),
 });
+/** What waits in this tab, on top of the line of the cart that is changed */
+function readChoice(key: string, lineId: string | null, id: string): Choice {
+  const line = readCart().lines.find((line) => line.id === lineId && line.productId === id);
+  return { ...(line ? choiceOf(line) : NOTHING), ...JSON.parse(recall(key) ?? '{}') };
+}
 
 /** The slab beside a chocolate: what the page says about it, what can be chosen, and the button with the exact price. */
 export function Choose({ id, stage, fils, max, isRare, extras, giftHint, contents, children }: Props) {
@@ -64,15 +69,19 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
 
   // The other language is another document, so what was chosen waits in the browser
   const key = `choice ${lineId ?? slug}`;
+  const newest = useRef<Choice>(undefined); // the same as `choice`, without waiting until React has drawn
   useEffect(() => {
-    const line = readCart().lines.find((line) => line.id === lineId && line.productId === id);
-    const kept: Choice = { ...(line ? choiceOf(line) : NOTHING), ...JSON.parse(recall(key) ?? '{}') };
+    const kept = readChoice(key, lineId, id);
+    newest.current = kept;
     setChoice(kept);
     setWasGift(kept.name !== '' || Object.keys(kept.extras).length > 0);
   }, [key, lineId, id]);
-  const change = (news: Partial<Choice>) => {
+  /** `how` says what changes, seen from before: several fields may tell something before React has drawn once */
+  const change = (how: (before: Choice) => Partial<Choice>) => {
     if (isLeaving) return; // it is in the cart already
-    const next = { ...choice, ...news };
+    const before = newest.current ?? readChoice(key, lineId, id); // typed before the effect above
+    const next = { ...before, ...how(before) };
+    newest.current = next;
     setChoice(next);
     remember(key, JSON.stringify(next));
   };
@@ -126,7 +135,7 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
               ? t('full')
               : quantity === max && (max < MAX_QUANTITY ? <Note note={{ code: 'LEFT', count: max }} /> : t('limit'))}
           </p>
-          <Quantity value={quantity} max={max} onChange={(quantity) => change({ quantity })} />
+          <Quantity value={quantity} max={max} onChange={(quantity) => change(() => ({ quantity }))} />
           <Button type="submit" busy={isLeaving}>
             {t(isChange ? 'save' : 'add')}
             <span>

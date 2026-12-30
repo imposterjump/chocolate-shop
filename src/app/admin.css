@@ -60,6 +60,11 @@
     flex-wrap: wrap;
     gap: 10px;
 
+    /* As high as it will be with its buttons */
+    &:empty {
+      min-height: calc(71px + var(--safe));
+    }
+
     > p {
       display: flex;
       flex: 1;
@@ -78,6 +83,11 @@
     b {
       font-weight: 500;
       white-space: nowrap;
+
+      @media (width < 360px) {
+        line-height: 1.3; /* two lines, as high as the buttons beside them */
+        white-space: normal;
+      }
     }
 
     /* On a phone the reason of a refusal stands above the buttons */
@@ -103,6 +113,10 @@
     .bar {
       --bar-pad: clamp(20px, 3vw, 44px);
       padding-bottom: 12px;
+
+      &:empty {
+        min-height: 69px;
+      }
     }
   }
 }
@@ -163,6 +177,8 @@
   }
 
   @media (width < 901px) {
+    @apply fades;
+
     scroll-padding-inline: 48px;
     scrollbar-width: none;
 
@@ -171,19 +187,9 @@
     }
 
     + main {
-      border-top: 1px solid var(--line);
-    }
-
-    /* The row fades where it goes on. A browser that cannot do that cuts it off at the edge */
-    @supports (animation-timeline: scroll()) {
-      mask: linear-gradient(
-        calc(var(--way) * 90deg),
-        transparent,
-        #000 var(--before) calc(100% - var(--after)),
-        transparent
-      );
-      animation: more linear both;
-      animation-timeline: scroll(self inline);
+      @media screen {
+        border-top: 1px solid var(--line);
+      }
     }
   }
 
@@ -219,6 +225,20 @@
       padding-top: 12px;
       border-top: 1px solid var(--line);
     }
+  }
+}
+
+/* A row that scrolls sideways fades where it goes on. A browser that cannot do that cuts it off at the edge */
+@utility fades {
+  @supports (animation-timeline: scroll()) {
+    mask: linear-gradient(
+      calc(var(--way) * 90deg),
+      transparent,
+      #000 var(--before) calc(100% - var(--after)),
+      transparent
+    );
+    animation: more linear both;
+    animation-timeline: scroll(self inline);
   }
 }
 
@@ -280,6 +300,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+
+  @media (width < 901px) {
+    margin-bottom: -20px; /* on a phone the first row counts more than the air above it */
+  }
 
   > :is(h1, .sheet-title) {
     margin-inline-end: auto;

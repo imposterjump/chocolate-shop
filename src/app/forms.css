@@ -24,10 +24,41 @@
     border-color: var(--danger);
   }
 
+  /* The browser draws its cross in blue */
+  &::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+
   &:is(textarea) {
     min-height: 74px;
     padding-block: 10px;
     resize: vertical;
+  }
+}
+
+/* The arrow of a list, drawn by us: the browser's own sticks to the frame */
+@utility select {
+  position: relative;
+  display: block;
+
+  > .input {
+    padding-inline-end: 38px;
+    overflow: hidden;
+    appearance: none;
+    text-overflow: ellipsis;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(50% - 7px);
+    inset-inline-end: 17px;
+    width: 9px;
+    height: 9px;
+    border: solid;
+    border-width: 0 1px 1px 0;
+    transform: rotate(45deg);
+    pointer-events: none;
   }
 }
 

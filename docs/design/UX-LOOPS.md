@@ -242,6 +242,34 @@ Open, all **P3**: without a connection the page says so on top, and the bar says
 
 For the client, not scored: Dubai is chosen already at the checkout. With none chosen nobody sends a box to the wrong emirate, but everybody has one tap more · the boxes behind a running order go on taking turns, although another one was ordered.
 
+### Phase 4, welcome, account, order desk, clients, emails, loop 1 · 2026-12-30 · by the builder
+Question: clear
+Looked at: every page when its task was built, then all together, 390 × 664 and 360 × 600 first. The order desk as the kitchen with full hands.
+
+- **P1** On a slow phone somebody types and ticks before the page has started, and that was lost without a word. *It counts now, everywhere.*
+- **P2** The page of an order jumped to its beginning whenever it was loaded again. *Only after a link.* · A device whose address had changed would have got no message any more, and nobody would have known. *The old one is forgotten, the new one takes its place.*
+
+### Phase 4, loop 2 · 2026-12-30 · by fresh eyes (an agent that built nothing)
+Question: calm
+Looked at: somebody who comes back, a gift in Arabic, the kitchen with full hands, the owner in the evening. **Shop 32 of 40, admin 27**, no P0, four P1, eleven P2. All repaired:
+
+- **P1** Two quick taps sent an order out, and that email nobody can take back. *The next step rests for a moment, also when a colleague made the last one, and a delivery that would leave a day early asks first.* · "Tell the customer" was offered where nothing is sent. *Only where there is something to tell.* · "Order it again" was missing on the page of a delivered order. *It is the main action there, for guests too.* · A refused "Save" did not show where. *It goes to the field.*
+- **P2** Grey buttons that did not say why. *They answer.* · The note of the team far below. *Under the status.* · Names in the other script turned sentences around, in the list, the history and on paper. *They stand for themselves.* · The buttons of a long dialog lay out of sight. *They stay at its lower edge.* · A cancelled order had no way on, its email still named the time. *"See all chocolates", and no time.* · An old gift was ordered again without a look at its card. *The cart shows the words.*
+
+### Phase 4, loop 3 · 2026-12-30 · by the builder, the reviewer, then the same fresh eyes
+Question: holds
+Looked at: names of 57 letters, Arabic and English in one text, 320 px, an open keyboard, text at 200%, a second document in the same tab, two devices at one order.
+
+- **P1** A double tap answered "Send it out today?" by itself. *The question rests as well.* · Something ticked early in "Make it a gift" took away the name before it, and what waited in the tab. *Found by the reviewer, it only adds now.*
+- **P2** What was on its way stood above what has to be prepared. *What has to be made comes first, also in a search.* · "The customer hears nothing" was untrue when the owner had moved the time of day. · A row of the stock grew under the thumb when its name takes two lines.
+- **P3** Tabs were cut off at the edge, now they fade · the bar with "Save" came up under a thumb that was still tapping on the plus of the stock, *now its place is free from the start, and messages like "Saved" stand in it* · a blue cross in the search · "Saved" was missing after a dialog that closes · names and times were torn in two beside an open order · very large text lost its end in the list.
+
+**The second look: shop 34 of 40, admin 31. The third: shop 36, admin 33. A short fourth, at the admin only: 34.** Target 34. What the fourth found (a second tap after one second still hit "Save") was repaired after it and not scored again.
+
+Open, all **P3**: after a step no link leads to the next order, the list begins with it · the time that was agreed is not on the page of an order that is late · a message about a wrong field speaks to the customer, also in the dialog of the team · the history says that details were changed, but not that it was the time · the totals of one client jump sideways on a phone · two switches of the same row of settings pressed before the page has started: the first one springs back, visibly · the email to the team does not name the buyer of a gift.
+
+**The clock**, measured by a program on a phone with a slow connection (150 ms, 1.6 Mbit/s, processor four times slower), twice each: somebody who comes back needs **4 taps, no typing and 6.8 seconds of waiting**, a guest **10 taps, 62 letters and 7.0 seconds**. That fits into 30 and 90 seconds. With a hand and a watch nobody has done it yet (P1-13).
+
 ### Kept on purpose
 
 - **An order appears on the landing page only from the day before it is due**, as `FR-HOM-01` says.

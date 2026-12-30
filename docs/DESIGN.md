@@ -442,6 +442,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - **Safari gives a button that is pressed no focus, and draws a frame around whatever a script focuses then.** So nothing is focused by hand after a press, and the phone menu takes the focus itself, not its first button (`initialFocus`). With a frame inside it the header would stay on the page while reading on. For the keyboard nothing changes. Imitated in Edge, an iPhone has to confirm it (P1-13).
 - **Something with `aspect-ratio` and `overflow: clip` never becomes higher in Safari**, its content runs over instead. The tiles of the grid are cut with `clip-path: inset(0)`.
 - **Safari loads a photo again only when its address changes.** Whoever asks once more empties `srcset` first (`use-turn.ts`).
+- **`sticky` at the lower edge of something with padding keeps that padding free below it.** Fields then shine through under the buttons of a dialog. The dialog gives its lower padding to the row of buttons (`dialog-end`).
 - Hover rules only inside `@media (hover: hover)`. On a touch screen they stick after a tap.
 - **The browser puts back what was chosen** when somebody returns from another address, and React does not know of it: the third photo was marked, the first one stood on the stage. Radio buttons and checkboxes say `autoComplete="off"` (in `option-row`, `choice-cell`, `switch` and `photos`).
 - **Swiping:** `touch-action: pan-y pinch-zoom` on the stage (without `pinch-zoom` nobody could enlarge the picture with two fingers), at least 44 px and clearly sideways (1.4 times more than up or down), mirrored in Arabic. Leave the first 24 px at both edges to the browser's own "back" gesture.
@@ -569,7 +570,7 @@ Days, times, emirates.
 - Tables with thin lines, whole row clickable, details open beside the list from 1280 px and replace it below.
 - **Numbers are plain text with a word above.** No tiles, no boxes, no arrows in circles. "Sales today" is large, the rest is normal size.
 - On phones a table row becomes a block: what it is on top, numbers below, the action at the end side.
-- **One Save per page.** A bar at the lower edge shows "2 unsaved changes", Discard and Save, only when something has changed.
+- **One Save per page.** A bar at the lower edge shows "2 unsaved changes", Discard and Save, only when something has changed. Before that it is empty, with its line: coming up over a switch that was just pressed, "Save" would get the second tap. "Saved" and "Changes discarded. Undo" stand in its place and cover nothing.
 
 ### Charts
 - Load the `dataviz` skill first. One series in `chart`, bars up to 24 px with 4 px rounded tops, thin grid, value label only on the highest day, tooltip on hover and focus, and a "Show as table" switch. Time runs from the start side in both languages.

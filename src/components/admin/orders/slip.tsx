@@ -3,6 +3,7 @@ import { Print } from '@/components/shop/order/print';
 import { TextLink } from '@/components/ui/link-button';
 import { dubaiDay, dubaiMinute, showClock, showDay, showWeekday } from '@/lib/dates';
 import { showPhone } from '@/lib/phone';
+import { listWords } from '@/lib/words';
 import type { TeamOrder } from '@/server/queries/order-desk';
 import { Collect } from './collect';
 import { Place } from './place';
@@ -24,7 +25,7 @@ export async function Slip({ order }: { order: TeamOrder }) {
       </p>
       <h1>{t('order.number', { number })}</h1>
       <p>
-        <b>{`${showWeekday(day, locale)}, ${showDay(day, locale, dueFrom)}`}</b>
+        <b>{listWords([showWeekday(day, locale), showDay(day, locale, dueFrom)], locale)}</b>
         <br />
         {t('common.when.range', {
           from: showClock(dubaiMinute(dueFrom), locale),

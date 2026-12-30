@@ -89,7 +89,7 @@ test('the customer hears when it leaves and when it has arrived, in the language
   await tellAbout(order.id, 'delivered');
   expect(service.told.map(({ note }) => note)).toEqual([
     {
-      title: `طلبك رقم ${order.number} في الطريق إليك`,
+      title: `طلبك رقم ${order.number} في الطريق`,
       url: `/ar/orders/${order.token}`,
       tag: `order ${order.number}`,
       lang: 'ar',

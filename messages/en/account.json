@@ -8,6 +8,7 @@
     "title": "Your codes",
     "use": "Use it",
     "using": "It is ready in your checkout.",
+    "waiting": "It is ready. Choose your chocolates.",
     "percent": "{value}% off",
     "fixed": "<price></price> off",
     "max": "at most <price></price>",
@@ -19,6 +20,7 @@
     "change": "Change your details",
     "language": "Language of our emails",
     "hint": "Your address is taken from your last delivery.",
+    "saved": "Saved.",
     "languages": {
       "en": "English",
       "ar": "Arabic"

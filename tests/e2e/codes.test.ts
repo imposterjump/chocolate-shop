@@ -47,7 +47,7 @@ test('a new code: the sentence on top says what it does, and it stands in the li
   const { id } = await db.discountCode.findUniqueOrThrow({ where: { code } });
   await expect(page).toHaveURL(`/en/admin/codes/${id}`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(code);
-  await expect(page.locator('.bar')).toHaveCount(0);
+  await expect(page.locator('.bar')).toBeEmpty();
 
   await field(page, 'Switched on').uncheck();
   await save(page);
@@ -155,7 +155,7 @@ test('no answer, then Discard: the page shows what the shop has', async ({ page 
   await loseAnswer(page, () => db.discountCode.findFirst({ where: { code, value: 50 } }));
   await expect(page.locator('.sheet')).toHaveAttribute('inert');
   await discard(page);
-  await expect(page.locator('.bar')).toHaveCount(0);
+  await expect(page.locator('.bar')).toBeEmpty();
   await expect(field(page, 'Percent off')).toHaveValue('50');
   await field(page, 'Percent off').fill('20'); // and it can be changed again
   await save(page);
@@ -184,7 +184,7 @@ test('the save hangs: the page says so, and Discard does not wait for it', async
   await save(page);
   await waitInVain(page, () => db.discountCode.findFirst({ where: { code, value: 50 } }));
   await discard(page);
-  await expect(page.locator('.bar')).toHaveCount(0);
+  await expect(page.locator('.bar')).toBeEmpty();
   await expect(field(page, 'Percent off')).toHaveValue('50');
   await field(page, 'Percent off').fill('20');
   await save(page);
@@ -217,5 +217,5 @@ test('Discard on a slow connection, and then Back: nobody is brought back to the
   await expect(page).toHaveURL('/en/admin/codes');
   await expect(row).toBeVisible();
   await page.goto(`/en/admin/codes/${id}`, { waitUntil: 'networkidle' });
-  await expect(page.locator('.bar')).toHaveCount(0); // and it was thrown away all the same
+  await expect(page.locator('.bar')).toBeEmpty(); // and it was thrown away all the same
 });

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { plaqueText } from '@/lib/plaque';
+import { typedEarly } from '@/lib/typed-early';
 
 type Props = { value: string; onChange: (value: string) => void };
 
@@ -17,6 +18,7 @@ export function Plaque({ value, onChange }: Props) {
           {t('label')}
         </label>
         <input
+          ref={typedEarly}
           id={id}
           className="input"
           aria-describedby={`${id}-hint`}

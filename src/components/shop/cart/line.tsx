@@ -7,7 +7,7 @@ import { Thumb } from '@/components/ui/thumb';
 import { Link } from '@/i18n/navigation';
 import { MAX_QUANTITY } from '@/lib/limits';
 import type { CartLine, Problem, QuoteLine, Text } from '@/lib/types';
-import { listWords } from '@/lib/words';
+import { listWords, quoted } from '@/lib/words';
 import { LineProblem } from './problem';
 
 /** The exact place of a line whose name is still on its way. */
@@ -49,10 +49,15 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
   const locale = useLocale();
   const name = known.name[locale];
   const most = Math.min(MAX_QUANTITY, known.left);
-  const chosen = known.extraNames.filter(({ extraId }) => line.extras.some((extra) => extra.extraId === extraId));
+  // With every word that was typed: whoever orders an old gift again reads here what would be written on the card
+  const extras = known.extraNames.flatMap(({ extraId, name }) => {
+    const chosen = line.extras.find((extra) => extra.extraId === extraId);
+    return chosen ? [{ name: name[locale], text: chosen.text }] : [];
+  });
   const details = [
-    ...chosen.map((extra) => extra.name[locale]),
-    ...(known.inscription ? [locale === 'ar' ? `«${known.inscription}»` : `“${known.inscription}”`] : []),
+    ...(known.inscription ? [quoted(known.inscription, locale)] : []),
+    ...extras.flatMap(({ name, text }) => (text ? [`${name} ${quoted(text, locale)}`] : [])),
+    ...extras.flatMap(({ name, text }) => (text ? [] : [name])),
   ];
 
   return (
@@ -63,7 +68,7 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
       </Link>
       {/* What is sold out is not in the total either */}
       <span className="price">{known.left > 0 && <Price fils={line.quantity * known.unitFils} />}</span>
-      <p className="line-clamp-2">{listWords(details, locale)}</p>
+      <p className={extras.some(({ text }) => text) ? 'line-clamp-3' : 'line-clamp-2'}>{listWords(details, locale)}</p>
       <Quantity value={line.quantity} min={0} max={most} onChange={(n) => (n > 0 ? onQuantity(n) : onRemove())} />
       {problem && (
         <LineProblem problem={problem} line={known} onSettle={onSettle} onRemove={onRemove} onWithout={onWithout} />

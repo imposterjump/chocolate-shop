@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { dubaiDay, dubaiMinute, showClock, showShortDay } from '@/lib/dates';
 import { wordFor } from '@/lib/status';
+import { apart, listWords } from '@/lib/words';
 import { subjectOf } from '@/server/notifications/messages';
 import type { TeamOrder } from '@/server/queries/order-desk';
 import type { Message } from '@/server/rules/messages';
@@ -13,8 +14,8 @@ export function History({ order, now }: { order: TeamOrder; now: Date }) {
   const isPickup = order.branchId !== null;
 
   const say = ({ type, by, failed, fromStatus, toStatus, message, actor }: TeamOrder['events'][number]) => {
-    const who = by === 'CUSTOMER' ? t('log.customer') : (actor?.name ?? t('log.system'));
-    if (type === 'NOTE') return t('log.note', { who, text: message ?? '' });
+    const who = by === 'CUSTOMER' ? t('log.customer') : actor ? apart(actor.name) : t('log.system');
+    if (type === 'NOTE') return t('log.note', { who, text: apart(message ?? '') });
     if (type === 'EDIT') return t('log.edit', { who });
     if (type === 'PAYMENT') {
       if (by === 'TEAM') return t('log.refunded', { who });
@@ -38,10 +39,13 @@ export function History({ order, now }: { order: TeamOrder; now: Date }) {
           words && (
             <li key={id} className="wrap-anywhere">
               <time dateTime={createdAt.toISOString()} className="text-muted block text-sm">
-                {`${showShortDay(dubaiDay(createdAt), locale)}, ${showClock(dubaiMinute(createdAt), locale)}`}
+                {listWords(
+                  [showShortDay(dubaiDay(createdAt), locale), showClock(dubaiMinute(createdAt), locale)],
+                  locale,
+                )}
               </time>
-              <bdi>{words}</bdi>
-              {type === 'STATUS' && message && <bdi className="text-muted block">{message}</bdi>}
+              <span className="block">{words}</span>
+              {type === 'STATUS' && message && <span className="text-muted block">{apart(message)}</span>}
             </li>
           )
         );

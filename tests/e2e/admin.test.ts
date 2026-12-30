@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { account, anotherAddress, stateOf, visitor } from './team';
 
 // The sample page: a table of four clients, two notes, and a button that counts as a change
@@ -45,9 +45,13 @@ test('a whole row leads to its page, and a button in it still does its own work'
   await bar(page).getByRole('button', { name: 'Discard' }).click();
 
   // forced: the link of the first cell lies over the others
-  await row('Layla Haddad').getByRole('cell').last().click({ force: true });
+  const press = async (cell: Locator) => {
+    await cell.evaluate((el) => el.scrollIntoView({ block: 'center' })); // not behind the bar
+    await cell.click({ force: true });
+  };
+  await press(row('Layla Haddad').getByRole('cell').last());
   await expect(page).toHaveURL(/client=0$/);
-  await row('Sara Khan').getByRole('cell').nth(2).click({ force: true });
+  await press(row('Sara Khan').getByRole('cell').nth(2));
   await expect(page).toHaveURL(/client=3$/);
 });
 
@@ -68,7 +72,7 @@ test('a very long email address pushes nothing out of the table', async ({ page 
 
 test('the bar is there as long as something is not saved', async ({ page }) => {
   await page.goto(SAMPLE);
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await note(page).fill('No nuts');
   await expect(bar(page)).toContainText('1 unsaved change');
   await page.getByRole('button', { name: 'Remove photo' }).click();
@@ -80,7 +84,7 @@ test('the bar is there as long as something is not saved', async ({ page }) => {
 
   await bar(page).getByRole('button', { name: 'Discard' }).click();
   await expect(note(page)).toHaveValue('');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(title(page)).toBeFocused();
 });
 

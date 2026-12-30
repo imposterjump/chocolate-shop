@@ -118,6 +118,7 @@
     "notify": "Notify this device",
     "notifyDenied": "This browser does not allow notifications. You can change that in its settings.",
     "notifyIphone": "On an iPhone, tap Share, then “Add to Home Screen”, open the shop from there and sign in.",
+    "search": "Number, name, phone",
     "empty": "No orders here yet.",
     "back": "Back to orders",
     "late": "late",
@@ -130,7 +131,10 @@
     "OUT_FOR_DELIVERY": "Send out",
     "READY": "Mark as ready",
     "DELIVERED": "Mark as delivered",
-    "PICKED_UP": "Mark as picked up"
+    "PICKED_UP": "Mark as picked up",
+    "early": "Send it out today?",
+    "earlyText": "It is due {when}.",
+    "wait": "Not yet"
   },
   "one": {
     "plaque": "On the plaque",
@@ -149,6 +153,7 @@
     "internal": "Note for the team",
     "addNote": "Add note",
     "resend": "Send again",
+    "mail": "Email: “{subject}”",
     "refunded": "Mark as given back",
     "totals": "Amounts",
     "refundedTitle": "Was the money given back?",
@@ -158,8 +163,10 @@
   },
   "change": {
     "to": "New status",
+    "choose": "Choose the new status first.",
     "reason": "Note",
     "tell": "Tell the customer",
+    "sameTime": "The customer hears nothing, the time stays the same.",
     "newTime": "New time",
     "unpaid": "The customer has not paid. If you take it on, it becomes a cash order.",
     "cancel": "The chocolates go back into stock.",
@@ -203,9 +210,11 @@
     "back": "Back to clients",
     "empty": "Your first client appears with the first order.",
     "choose": "Choose a code",
+    "missing": "Choose a code first.",
     "guestHint": "They see it as soon as they sign in with this email.",
     "noOrders": "No orders yet.",
-    "boxes": "Boxes"
+    "boxes": "Boxes",
+    "search": "Name, email or phone"
   },
   "stock": {
     "empty": "There are no chocolates yet.",

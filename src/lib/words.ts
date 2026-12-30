@@ -18,5 +18,9 @@ export function shorten(text: string, max: number) {
   return letters.length > max ? `${letters.slice(0, max).join('')}…` : text;
 }
 
+/** Somebody's own words, or a name, inside a sentence of ours: a Latin name leaves an Arabic sentence as it is. */
+export const apart = (words: string) => `\u2068${words}\u2069`;
+export const quoted = (words: string, locale: Locale) => (locale === 'ar' ? `«${apart(words)}»` : `“${words}”`);
+
 /** "Name, Price", the same in every browser. */
 export const listWords = (words: string[], locale: Locale) => words.join(locale === 'ar' ? '، ' : ', ');

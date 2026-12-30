@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { typedEarly } from '@/lib/typed-early';
 
 type Props = Omit<ComponentProps<'input'>, 'type' | 'className'> & { label: string; hint?: string };
 
@@ -10,7 +11,7 @@ export function Switch({ label, hint, ...input }: Props) {
         {label}
         {hint && <small className="text-muted block text-[.9375rem]">{hint}</small>}
       </span>
-      <input type="checkbox" autoComplete="off" {...input} />
+      <input ref={typedEarly} type="checkbox" autoComplete="off" {...input} />
     </label>
   );
 }

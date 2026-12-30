@@ -21,7 +21,7 @@ const press = (page: Page, name: string) => page.getByRole('button', { name, exa
 async function save(page: Page) {
   await page.locator('.bar').getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.toast')).toContainText('Saved');
-  await expect(page.locator('.bar')).toHaveCount(0);
+  await expect(page.locator('.bar')).toBeEmpty();
 }
 
 test('pause, fee and emirates', async ({ page }) => {

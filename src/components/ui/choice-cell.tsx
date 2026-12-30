@@ -1,4 +1,5 @@
 import type { ComponentProps, MouseEvent } from 'react';
+import { typedEarly } from '@/lib/typed-early';
 
 type Props = Omit<ComponentProps<'input'>, 'type' | 'className'> & {
   label: string;
@@ -16,6 +17,7 @@ export function ChoiceCell({ label, above, reason, onChange, ...input }: Props) 
   return (
     <label className={above ? 'cell [--cell-h:72px]' : 'cell'}>
       <input
+        ref={typedEarly}
         type="radio"
         autoComplete="off" // see OptionRow
         {...input}

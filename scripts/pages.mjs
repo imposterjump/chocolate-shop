@@ -129,7 +129,12 @@ export const PAGES = [
   { name: 'editor', path: '/admin/items', isTeam: true, press: 'tbody a', shows: '.fields' },
   { name: 'orders', path: '/admin/orders', isTeam: true, first: ['tbody tr:first-child a', '.tabs a'] },
   { name: 'one-order', path: '/admin/orders/[desk]', isTeam: true, first: ['.details .bar .btn', 'h1'] },
-  { name: 'prepare', path: '/admin/orders/prepare', isTeam: true, first: ['h1', 'td'] },
+  {
+    name: 'prepare',
+    path: '/admin/orders/prepare',
+    isTeam: true,
+    first: ['h1', 'section:first-of-type tr:first-child td'],
+  },
   { name: 'slip', path: '/admin/orders/[desk]?print=1', isTeam: true, first: ['h1'] },
   { name: 'clients', path: '/admin/clients', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'client', path: '/admin/clients/[client]', isTeam: true, first: ['h1', 'tbody tr:first-child a'] },

@@ -13,6 +13,7 @@ const inHeader = (page: Page, name: string) => page.locator('.header').getByRole
 const button = (page: Page, name: string) => page.locator('.cart').getByRole('button', { name, exact: true });
 
 test('added, the cart opens. The same box adds up, and Back and "Close" return', async ({ page }) => {
+  await page.context().clearCookies({ name: 'entry' }); // all other tests know the shop already
   await page.goto(`/en/shop/${ROSE}`);
   // A phone has room for one of the two: on the first visit the language, until something is in the cart
   const isPhone = (page.viewportSize()?.width ?? 0) < 901;
@@ -69,7 +70,7 @@ test('as a gift: the line says so, and it can be changed on the page of its choc
   await page.getByRole('checkbox', { name: /^Greeting card/ }).check();
   await page.getByRole('textbox', { name: 'What should the card say?' }).fill('Happy birthday!');
   await page.getByRole('button', { name: /^Add to cart/ }).click();
-  await expect(line(page, 'The Evening Box')).toContainText('Gift ribbon, Greeting card, “Sara”');
+  await expect(line(page, 'The Evening Box')).toContainText('“Sara”, Greeting card “Happy birthday!”, Gift ribbon');
   await expect(line(page, 'The Evening Box')).toContainText('183');
 
   await page.getByRole('link', { name: 'Change The Evening Box' }).click();
@@ -81,7 +82,7 @@ test('as a gift: the line says so, and it can be changed on the page of its choc
   await page.getByRole('button', { name: 'Save changes AED 350' }).click();
   await expect(page).toHaveURL('/en/cart');
   await expect(lines(page)).toHaveCount(1);
-  await expect(line(page, 'The Evening Box')).toContainText('Gift ribbon, “Omar”');
+  await expect(line(page, 'The Evening Box')).toContainText('“Omar”, Gift ribbon');
   await expect(line(page, 'The Evening Box').locator('output')).toHaveText('2');
 
   // The page of the chocolate begins anew for the next one
@@ -158,7 +159,7 @@ test('it survives a reload and the other language', async ({ page }) => {
   await page.reload();
   await expect(line(page, 'The Rose Box')).toContainText('“سارة”');
   await page.goto('/ar/cart');
-  await expect(line(page, 'علبة الورد')).toContainText('«سارة»');
+  await expect(line(page, 'علبة الورد')).toContainText(/«.?سارة.?»/); // it keeps its own direction, with signs that nobody sees
   await expect(total(page)).toContainText('الإجمالي مع التوصيل');
   await expect(inHeader(page, 'السلة 1')).toBeVisible();
 });

@@ -75,7 +75,7 @@ test('a new chocolate: what is wrong stands beside its field, and saved it has i
   await says(page, 'Saved');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
   await expect(field(page, 'Price')).toHaveValue('155.50');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 });
 
 test('a new chocolate, and its answer is lost: saved again it is opened, not there twice', async ({
@@ -132,7 +132,7 @@ test('a new chocolate, its answer is lost, and then "Discard": the next one is a
   await expect(bar(page)).toContainText('No clear answer came');
   await page.unroute('**/admin/items/new', loseAnswer);
   await bar(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(page.locator('.toast')).toHaveCount(0); // no "Undo": it is in the shop, and would be there twice
   await field(page, 'Name (English)').fill(`${name} B`);
   await save(page);
@@ -154,14 +154,14 @@ test('no answer, but it was saved: "Save" says so, and "Discard" shows what the 
   await lost('171');
   await save(page);
   await says(page, 'Saved');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await field(page, 'Price').fill('172');
   await expect(bar(page).getByRole('alert')).toHaveCount(0); // what one was told before is over
   await field(page, 'Price').fill('171');
 
   await lost('173');
   await bar(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(field(page, 'Price')).toHaveValue('173');
   expect(await now()).toMatchObject({ priceFils: 17300 });
 });
@@ -173,7 +173,7 @@ test('the save hangs: the page says so, and "Discard" does not wait for it', asy
   await save(page);
   await waitInVain(page, async () => (await now()).priceFils === 17_100);
   await bar(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(field(page, 'Price')).toHaveValue('171');
   await field(page, 'Price').fill('172');
   await save(page);
@@ -192,7 +192,7 @@ test('no answer, it was saved, and two were sold before the next try: they stay 
   await save(page);
   await says(page, 'Changed meanwhile. Now 28.');
   await expect(field(page, 'In stock')).toHaveValue('28');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   expect(await now()).toMatchObject({ stock: 28 });
 });
 
@@ -219,7 +219,7 @@ test('"Back" and "Forward" while it is being saved: it counts once', async ({ pa
   await expect(field(page, 'In stock')).toHaveValue('30');
   await expect(bar(page)).toContainText('No clear answer came'); // this page is a new one and knows nothing yet
   answer?.();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await expect(field(page, 'In stock')).toHaveValue('30');
   expect(await now()).toMatchObject({ stock: 30 });
 });
@@ -295,7 +295,7 @@ test('pressed twice it is saved once, and until the answer is there nothing can 
   await expect(page.locator('.sheet[inert]')).toHaveCount(0);
   expect(sent).toHaveLength(1);
   expect(await now()).toMatchObject({ priceFils: 16000, compareAtFils: null });
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 
   await field(page, 'Old price').fill('180');
   await bar(page).getByRole('button', { name: 'Discard' }).click();
@@ -332,14 +332,14 @@ test('"Back" asks nothing and loses nothing, "Leave" and "Save" forget', async (
   await expect(page.locator('.toast')).toHaveCount(0); // was asked, and answered
   await page.goBack();
   await expect(field(page, 'Price')).not.toHaveValue('171');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 
   await field(page, 'Price').fill('172');
   await save(page);
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await page.reload();
   await expect(field(page, 'Price')).toHaveValue('172');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   expect((await now()).priceFils).toBe(17200);
 });
 
@@ -351,7 +351,7 @@ test('what waits is out of date when somebody else has saved meanwhile', async (
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Saved elsewhere');
   await expect(field(page, 'Price')).not.toHaveValue('171');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 });
 
 test('a place that is taken: the page says where the other box goes', async ({ page }) => {
@@ -415,7 +415,7 @@ test('once told, the number typed replaces the one of the shop, whatever comes i
 
   await told(33, 26);
   await field(page, 'In stock').fill('26'); // taken back, so what one was told is over
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
   await field(page, 'Price').fill('172');
   await expect(bar(page).getByRole('alert')).toHaveCount(0);
   await field(page, 'Price').fill('155');
@@ -491,7 +491,7 @@ test('signed out or without a connection: nothing that was typed is lost', async
   await context.addCookies(cookies); // signed in again in the other tab
   await save(page);
   await says(page, 'Saved');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 });
 
 test('removing asks first, leads to the list, and can be undone there', async ({ page }) => {

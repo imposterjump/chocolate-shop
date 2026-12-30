@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { openSlowly } from './slow';
 import { drag, swipe } from './swipe';
 
 // Of the samples: the Rose Box costs 155 and has 3 photos. Of Raspberry and Rose, 140, only 3 are left. Of the Evening
@@ -20,6 +21,35 @@ test('a box has one price, and the button says what everything costs', async ({ 
   await expect(add(page)).toHaveAccessibleName('Add to cart AED 155');
   await more(page).click();
   await expect(add(page)).toHaveAccessibleName('Add to cart AED 310');
+});
+
+test('what was typed and ticked before the page had started counts', async ({ page }) => {
+  const start = await openSlowly(page, EVENING);
+  await page.locator('details summary').click();
+  await page.getByLabel('A name on a chocolate plaque').fill('Sara');
+  await page.getByRole('checkbox', { name: /^Gift ribbon/ }).check();
+  await start();
+  await expect(page.locator('.plaque')).toHaveText('Sara');
+  await expect(page.getByRole('checkbox', { name: /^Gift ribbon/ })).toBeChecked();
+  await expect(add(page)).toHaveAccessibleName('Add to cart AED 175');
+});
+
+test('something ticked early takes nothing away from what waits in this tab', async ({ page }) => {
+  await page.goto(EVENING);
+  await page.locator('details summary').click();
+  await page.getByLabel('A name on a chocolate plaque').fill('Lina');
+  await page.getByRole('checkbox', { name: /^Greeting card/ }).check();
+  await page.getByRole('textbox', { name: 'What should the card say?' }).fill('With love');
+  await more(page).click();
+  const start = await openSlowly(page, EVENING); // a new document, as in the other language. It knows nothing yet
+  await page.locator('details summary').click();
+  await page.getByRole('checkbox', { name: /^Gift ribbon/ }).check();
+  await page.getByRole('checkbox', { name: /^Greeting card/ }).check();
+  await start();
+  await expect(page.locator('.plaque')).toHaveText('Lina');
+  await expect(page.getByRole('checkbox', { name: /^Gift ribbon/ })).toBeChecked();
+  await expect(page.getByRole('textbox', { name: 'What should the card say?' })).toHaveValue('With love');
+  await expect(add(page)).toHaveAccessibleName('Add to cart AED 366'); // twice 165, a ribbon and a card
 });
 
 test('an offer shows the old price too', async ({ page }) => {

@@ -29,7 +29,7 @@ export function SendAgain({ id, message, isMissing, subject }: Props) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
       <p role="status" className={isMissing ? 'font-medium text-danger' : 'text-muted'}>
-        {isMissing ? t('admin.log.mailFailed', { subject }) : subject}
+        {t(isMissing ? 'admin.log.mailFailed' : 'admin.one.mail', { subject })}
       </p>
       <Button kind="quiet" busy={isBusy} onClick={send}>
         {t('admin.one.resend')}

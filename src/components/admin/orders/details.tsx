@@ -8,7 +8,6 @@ import { dubaiDay } from '@/lib/dates';
 import { nameIn } from '@/lib/item';
 import { showPhone } from '@/lib/phone';
 import { isOver } from '@/lib/status';
-import type { When } from '@/lib/types';
 import { whenText } from '@/lib/when';
 import { subjectOf } from '@/server/notifications/messages';
 import type { TeamOrder } from '@/server/queries/order-desk';
@@ -28,6 +27,7 @@ import { AddNote } from './note';
 import { Place } from './place';
 import { SendAgain } from './send-again';
 import { Status } from './status';
+import type { TimesFor } from './time-choice';
 import { ToMake } from './to-make';
 import { ToTop } from './to-top';
 
@@ -40,6 +40,7 @@ export async function Details({ order, isOwner, back }: Props) {
   const isPickup = order.branchId !== null;
   const isLate = dueUntil <= now;
   const shown = { id, number, status };
+  const note = order.events.findLast(({ type }) => type === 'NOTE')?.message;
   const next = nextStatus(status);
   const choices = choicesOf(order, isLate);
   const [t, locale, refunds, branches, times] = await Promise.all([
@@ -49,6 +50,7 @@ export async function Details({ order, isOwner, back }: Props) {
     getBranches(),
     timesFor(order, now),
   ]);
+  const when = whenText(t, locale, { from: dueFrom, until: dueUntil }, now);
   return (
     <section className="details" aria-labelledby="order">
       <ToTop key={number} />
@@ -62,10 +64,17 @@ export async function Details({ order, isOwner, back }: Props) {
         </p>
         <Reach phone={contactPhone} />
         <p className="mt-2 font-medium first-letter:uppercase">
-          {whenText(t, locale, { from: dueFrom, until: dueUntil }, now)}{' '}
-          {isLate && !isOver(status) && <b className="text-danger">{t('admin.orders.late')}</b>}
+          {when} {isLate && !isOver(status) && <b className="text-danger">{t('admin.orders.late')}</b>}
         </p>
         <Status status={status} isPickup={isPickup} />
+        {note && (
+          <div className="mt-3">
+            <p className="text-muted text-sm">{t('admin.one.internal')}</p>
+            <p className="line-clamp-4">
+              <bdi>{note}</bdi>
+            </p>
+          </div>
+        )}
       </div>
       <ToMake order={order} />
       <Place order={order} />
@@ -130,7 +139,13 @@ export async function Details({ order, isOwner, back }: Props) {
         <History order={order} now={now} />
       </div>
       {(next === 'PREPARING' || next === 'OUT_FOR_DELIVERY' || next === 'DELIVERED') && (
-        <NextStep key={status} order={shown} to={next} isPickup={isPickup} />
+        <NextStep
+          key={number}
+          order={shown}
+          to={next}
+          isPickup={isPickup}
+          early={next === 'OUT_FOR_DELIVERY' && !isPickup && dubaiDay(dueFrom) > dubaiDay(now) ? when : undefined}
+        />
       )}
     </section>
   );
@@ -147,8 +162,9 @@ function choicesOf(order: TeamOrder, isLate: boolean): Choice[] {
       if (becomesCash) hints.push('unpaid');
       if (stock === 'TAKE') hints.push('back');
       if (stock === 'GIVE_BACK') hints.push(isPaid ? 'cancelPaid' : 'cancel');
-      const move = { from: order.status, to, isPickup: order.branchId !== null, hasNewTime: needsNewTime };
-      return { to, hints, needsNewTime, hasMessage: messageOf(move) !== null };
+      const move = { from: order.status, to, isPickup: order.branchId !== null };
+      const isNews = (hasNewTime: boolean) => messageOf({ ...move, hasNewTime }) !== null;
+      return { to, hints, needsNewTime, news: isNews(false) ? 'always' : isNews(needsNewTime) ? 'newTime' : null };
     });
 }
 
@@ -170,20 +186,16 @@ const draftOf = (order: TeamOrder) => ({
 });
 
 /** The times that are not over yet. The one that the order has stands there first, if it can still be had. */
-async function timesFor({ dueFrom, windowId, branchId }: TeamOrder, now: Date) {
+async function timesFor({ dueFrom, dueUntil, windowId, branchId }: TeamOrder, now: Date): Promise<TimesFor> {
   const { delivery, pickup } = await getTimes(now);
-  const { days: all } = (branchId && pickup) || delivery;
-  const days = all
+  const days = ((branchId && pickup) || delivery).days
     .map((day) => ({ ...day, windows: day.windows.filter(({ until }) => until > now) }))
     .filter(({ windows }) => windows.length > 0);
-  const present = days.find(({ day }) => day === dubaiDay(dueFrom));
-  const window = present?.windows.find(({ id }) => id === windowId);
-  const earliest = days[0]?.windows[0];
-  const first: When | null =
-    present && window
-      ? { day: present.day, windowId: window.id }
-      : days[0] && earliest
-        ? { day: days[0].day, windowId: earliest.id }
-        : null;
-  return { days, first };
+  const all = days.flatMap(({ day, windows }) =>
+    windows.map(({ id, from, until }) => ({ when: { day, windowId: id }, from, until })),
+  );
+  const its = all.find(({ when }) => when.day === dubaiDay(dueFrom) && when.windowId === windowId);
+  // The owner may have moved it since. Then it is a new time for this order
+  const isStill = its && +its.from === +dueFrom && +its.until === +dueUntil;
+  return { days, first: (its ?? all[0])?.when ?? null, present: isStill ? its.when : null };
 }

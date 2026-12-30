@@ -17,7 +17,7 @@ type Props = {
   /** What is inside, in one line */
   hint: string;
   wishes: Wishes;
-  onChange: (wishes: Wishes) => void;
+  onChange: (how: (before: Wishes) => Partial<Wishes>) => void;
   isOpen: boolean;
 };
 
@@ -26,15 +26,14 @@ export function Gift({ hasPlaque, extras, hint, wishes, onChange, isOpen }: Prop
   const t = useTranslations('item');
   if (!hasPlaque && extras.length === 0) return null;
 
-  const write = (id: string, text: string) => onChange({ ...wishes, extras: { ...wishes.extras, [id]: text } });
-  const leaveOut = (id: string) => {
-    const { [id]: _, ...others } = wishes.extras;
-    onChange({ ...wishes, extras: others });
-  };
+  const write = (id: string, text: string) => onChange(({ extras }) => ({ extras: { ...extras, [id]: text } }));
+  /** Ticked before the page knew what waits in this tab, it keeps its text */
+  const take = (id: string) => onChange(({ extras }) => ({ extras: { [id]: '', ...extras } }));
+  const leaveOut = (id: string) => onChange(({ extras: { [id]: _, ...others } }) => ({ extras: others }));
 
   return (
     <Fold title={t('gift')} hint={hint} isOpen={isOpen}>
-      {hasPlaque && <Plaque value={wishes.name} onChange={(name) => onChange({ ...wishes, name })} />}
+      {hasPlaque && <Plaque value={wishes.name} onChange={(name) => onChange(() => ({ name }))} />}
       {extras.map(({ id, name, priceFils, question }) => {
         const text = wishes.extras[id];
         return (
@@ -44,7 +43,7 @@ export function Gift({ hasPlaque, extras, hint, wishes, onChange, isOpen }: Prop
               label={name}
               end={<Price fils={priceFils} />}
               checked={text !== undefined}
-              onChange={({ target }) => (target.checked ? write(id, '') : leaveOut(id))}
+              onChange={({ target }) => (target.checked ? take(id) : leaveOut(id))}
             />
             {question && text !== undefined && (
               <div className="pt-0.5 pb-4">

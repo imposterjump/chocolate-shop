@@ -10,6 +10,7 @@ import { nameIn } from '@/lib/item';
 import { mapLink } from '@/lib/map';
 import { showMoney } from '@/lib/money';
 import { showPhone } from '@/lib/phone';
+import { goalTitle } from '@/lib/status';
 import type { Translator } from '@/lib/types';
 import { whenText } from '@/lib/when';
 import { firstName } from '@/lib/words';
@@ -57,7 +58,7 @@ export async function orderMail(message: Message, order: FullOrder, { shop, loca
           ...sentences(t, message, order, { locale, when, total }),
         ],
     rows: rowsOf(t, locale, order),
-    facts: factsOf(t, locale, order, now),
+    facts: factsOf(t, locale, order, now, message),
     button: { text: t(`email.${message}.button`), href: `${env.APP_URL}/${locale}/${path}` },
     end: isForTeam ? undefined : html`${t('email.contact')} ${phone(shop.phone)}`,
   });
@@ -130,8 +131,13 @@ function rowsOf(t: Translator, locale: Locale, order: FullOrder) {
   ];
 }
 
-/** Number and time, the day by its date: "tomorrow" is wrong as soon as somebody reads it the day after. */
-function factsOf(t: Translator, locale: Locale, order: FullOrder, now: Date) {
+/**
+ * When and where, the day by its date: "tomorrow" is wrong as soon as somebody reads it the day after. What has arrived
+ * has no time any more, and what is cancelled goes nowhere.
+ */
+function factsOf(t: Translator, locale: Locale, order: FullOrder, now: Date, message: Message) {
+  if (message === 'cancelled') return [];
+  const isDone = message === 'delivered' || message === 'pickedUp';
   const { branch, emirate, recipientName, contactName, dueFrom, dueUntil } = order;
   const time = t('common.when.between', {
     day: showDay(dubaiDay(dueFrom), locale, now),
@@ -152,8 +158,8 @@ function factsOf(t: Translator, locale: Locale, order: FullOrder, now: Date) {
         phone(order.recipientPhone ?? order.contactPhone),
       ];
   return [
-    { title: t('order.number', { number: order.number }), lines: [time] },
-    { title: t(branch ? 'order.toPickup' : 'order.to'), lines: place },
+    ...(isDone ? [] : [{ title: t('order.number', { number: order.number }), lines: [time] }]),
+    { title: t(goalTitle(order.branchId !== null, isDone)), lines: place },
   ];
 }
 

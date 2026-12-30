@@ -155,7 +155,7 @@ Nothing below the stage except the footer. The browser's title and the picture f
 Stage with the chocolate added last. The slab is as high as its content. On phones it stands at the lower edge, on wide screens it hangs under the header at the end side and is at most as high as the window.
 
 1. "Your cart", "Close", which returns to where one came from, but never into the checkout. Under it one line: "2 more items and delivery is free", with a thin line that fills up.
-2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: extras and the name in chocolate, separated by commas, nothing if there are none. They may take two lines, never more. The name is a link that opens the item for changing.
+2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: the name in chocolate, a card with its words, the other extras, separated by commas, nothing if there are none. They may take two lines, a card with words three, never more. The name is a link that opens the item for changing.
 3. At the lower edge: **the total** and **Checkout**. The small words say what is in it: "Total with delivery", "Total with discount", "Total with delivery and discount". Only "Total" when delivery is free or pickup was chosen at the checkout.
 
 | State | Shows |
@@ -246,8 +246,8 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 | The team moved the time | `order.timeChanged` |
 | The time has passed (the **end** of the chosen time) and it is not delivered | `order.late` with WhatsApp and "Call us". Never the old time as if it were still coming |
 | On the way, or ready for pickup | "Tell me when it leaves" disappears. A pickup that is ready is never called late: "Your chocolates are ready for you" stays |
-| Delivered or picked up | "Enjoy them", "Order it again" |
-| Cancelled | `order.status.CANCELLED`, and what happens with the money if it was paid. No "Delivering to" any more |
+| Delivered or picked up | "Enjoy them", **Order it again**, also for a guest. The same chocolates and words go into the cart, and the cart names what was left out |
+| Cancelled | `order.status.CANCELLED`, and what happens with the money, or `order.nothingToPay`. **See all chocolates**. No "Delivering to" any more |
 | Paid after the time was over and sold out since | `order.paidTooLate`. The team sees it under "Needs attention" |
 | Too late to cancel | `errors.TOO_LATE` with the number |
 | Notifications refused, or an iPhone | `order.notify.denied`, `order.notify.iphone`. Inside Instagram and similar apps nothing is asked or explained |
@@ -256,7 +256,7 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 **Receipt:** `/orders/[token]?print=1`. One page, black on white, in both modes. "Tax Invoice" with tax number and VAT when the tax number is set, otherwise "Receipt" and no word about VAT, also for an older order that had some. **An order that waits for its payment or was cancelled has no receipt**, nobody shall hand in a sheet for something that never took place.
 
 ### 3.8 Find my order · `/track`
-Order number and email, **Find my order**. One neutral answer for every wrong pair (`order.find.none`), and `order.find.missing` when one of the two is no order number or no email. `FR-ORD-04`.
+Order number and email, **Find my order**. One neutral answer for every wrong pair (`order.find.none`), and `order.find.missing` when one of the two is no order number or no email. Somebody who is signed in also gets a link to their own orders. `FR-ORD-04`.
 
 ### 3.9 Sign in · `/sign-in`
 The welcome slab as its own page, for "Sign in" in the header and at checkout. Google, Apple, and "Continue as guest", which returns to where the visitor came from (`?next=/checkout`, only addresses of our own). After a cancelled attempt: `home.welcome.cancelled`. Inside Instagram and similar apps the order turns round. `FR-ENT-03` to `08`.
@@ -266,7 +266,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 
 1. **Your orders.** The running order large, with its chocolate, status and "See order". Several running orders stand below each other.
 2. **Earlier orders** as rows: date, items, total, "Order it again". 10 at a time, "Show older orders".
-3. **Your codes**, only if there are any that still work: code, what it does, until when, "Use it".
+3. **Your codes**, only if there are any that still work: code, what it does, until when, "Use it". Afterwards the page says that it is ready in the checkout, with a link there, or to the chocolates if the cart is empty.
 4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last delivery." (the last one to themselves, never that of a gift) "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
 
 | State | Shows |
@@ -306,26 +306,29 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 ### 4.3 Orders · `/admin/orders` · owner and staff
 **For:** the next thing to do. **IDs:** `FR-AOR-01` to `11`.
 
-1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email), owner: "Export".
-2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what is still to do on top:** unfinished orders, the next due first. Below them the finished ones, the newest first.
+1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email; the empty field says so), owner: "Export".
+2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. A search answers in the same order.
 3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
 4. From 1280 px the details open beside the list, below that on their own page with "Back to orders".
 
-**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button**, always in reach at the lower edge · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
+**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button**, always in reach at the lower edge · the last note for the team · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
 
 | State | Shows |
 |---|---|
 | No orders | `admin.orders.empty` |
 | A new order arrives | It appears in its place with a short mark, the list does not jump, the number in the sidebar changes |
 | A colleague was faster | `errors.STATUS_CHANGED` and the current state |
-| Going back a step | "Tell the customer" is ticked wherever there is something to tell, and missing where there is nothing. From "On the way" or "Delivered" (for a pickup "Ready for pickup" or "Picked up") it asks for the new time first |
+| A step was just made | The button for the next one rests for a moment, so that a second tap with a full hand does not send the order out as well. Also when a colleague made it, or the phone was asleep meanwhile. An order that was just opened never rests |
+| A delivery is sent out on a day before it is due | One question, `admin.next.early`, with the time it is due, "Not yet" and "Send out", which rests for a moment too. A pickup may be ready early without a question |
+| Going back a step | "Tell the customer" is ticked wherever there is something to tell, and missing where there is nothing. From "On the way" or "Delivered" (for a pickup "Ready for pickup" or "Picked up") it asks for the new time first. If the time stays the same, the page says that the customer hears nothing |
 | Bringing back a cancelled order | Takes the items out of stock again. If something is gone: `errors.OUT_OF_STOCK`. Code and time are used again even if they are full by now, and the page says so |
 | Taking on an order that waits for payment | `admin.change.unpaid` |
+| "Change status" or "Edit details" with something missing | The button is never grey. It says what is missing, and goes to the first field that is wrong. The buttons of a long dialog stay in reach at its lower edge |
 | Cancelling | A dialog: the items go back into stock, the customer is told, a paid order must be given back |
 
 **What to make** `/admin/orders/prepare?day=2026-12-28`: per item the total number, then all names in chocolate with their order number. Made for printing.
 
-**Slip** (print): number, due time, items, texts, recipient, address, note. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup" and the name of the branch in large letters instead of an address: the kitchen has to know where to bring it.
+**Slip** (print): number, due time, items, texts, recipient, address, note for the driver. Never the note of the team: the slip may lie beside a gift. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup" and the name of the branch in large letters instead of an address: the kitchen has to know where to bring it.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
 **For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export" (P5A-04). `FR-AST-01` to `04`.
@@ -356,7 +359,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | In the shop | Visible · place on the landing page (Not there, 1, 2, 3, 4, and where the box goes that stands there) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
 | Figures | "84 sold in 61 orders" |
 
-At the end of the page: "Remove this chocolate". One bar at the lower edge, only when something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. "Back" cannot be asked about: the next page says that the changes wait, and they are there again when one returns. "Discard" can be undone. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
+At the end of the page: "Remove this chocolate". One bar at the lower edge, empty until something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. "Back" cannot be asked about: the next page says that the changes wait, and they are there again when one returns. "Discard" can be undone. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
 
 | State | Shows |
 |---|---|
@@ -398,7 +401,7 @@ When they are sent: [ARCHITECTURE 12](ARCHITECTURE.md#12-notifications). Texts: 
 | Message | Subject, English | Subject, Arabic | Button |
 |---|---|---|---|
 | Received | We have your order 481042 | استلمنا طلبك رقم 481042 | See your order |
-| On the way | Your order 481042 is on its way | طلبك رقم 481042 في الطريق إليك | See your order |
+| On the way | Your order 481042 is on its way | طلبك رقم 481042 في الطريق | See your order |
 | Ready, for a pickup | Your order 481042 is ready | طلبك رقم 481042 جاهز للاستلام | See your order |
 | Delivered | Your order 481042 was delivered | تم توصيل طلبك رقم 481042 | Order it again |
 | Picked up | Your order 481042 was picked up | تم استلام طلبك رقم 481042 | Order it again |
@@ -440,7 +443,7 @@ One thing has one name, everywhere.
 | Cash on delivery, Cash at the branch, Card | نقدًا عند الاستلام، نقدًا في الفرع، بطاقة | COD |
 | Mobile | رقم الهاتف المتحرك | Phone number |
 | Order 481042 | طلب رقم 481042 | #481042 |
-| Received, Being prepared, On the way, Delivered, Cancelled | استلمنا الطلب، قيد التحضير، في الطريق إليك، تم التوصيل، ملغى | Processing, Shipped |
+| Received, Being prepared, On the way, Delivered, Cancelled | استلمنا الطلب، قيد التحضير، في الطريق، تم التوصيل، ملغى | Processing, Shipped |
 | Ready for you, Picked up | جاهز للاستلام، تم الاستلام | Collected |
 | Waiting for payment | بانتظار الدفع | Pending |
 | Order it again | اطلبها مجددًا | Reorder |

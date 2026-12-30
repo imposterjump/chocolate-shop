@@ -24,7 +24,7 @@
 @utility current {
   display: flex;
   flex-wrap: wrap; /* only very large text needs the whole width */
-  gap: 22px;
+  gap: 18px;
   align-items: center;
 
   & + & {
@@ -32,7 +32,7 @@
   }
 
   > .thumb {
-    flex: 0 0 120px;
+    flex: 0 0 clamp(96px, 26vw, 120px);
   }
 
   > div {
@@ -41,7 +41,7 @@
   }
 
   h2 {
-    --fs: 1.4rem;
+    --fs: 1.3rem;
     margin: 0;
   }
 
@@ -67,9 +67,9 @@
   > li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 24px;
+    gap: 0 24px;
     align-items: center;
-    padding-block: 8px 14px;
+    padding-block: 8px 6px;
     border-top: 1px solid var(--line);
 
     > :nth-child(2) {
@@ -80,7 +80,7 @@
 
     > a {
       display: flex;
-      align-items: center;
+      align-items: flex-end; /* close to the date below it */
       min-height: 44px;
     }
 
@@ -97,6 +97,10 @@
     > li {
       grid-template-columns: 170px minmax(0, 1fr) auto;
       min-height: 68px;
+
+      > a {
+        align-items: center;
+      }
 
       > :nth-child(2) {
         grid-column: auto;

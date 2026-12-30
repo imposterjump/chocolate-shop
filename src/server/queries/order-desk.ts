@@ -5,7 +5,6 @@ import type { OrderStatus } from '@/generated/prisma/enums';
 import { addDays, atDubai, dubaiDay } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
 import { TABS, type Where } from '@/lib/order-desk';
-import { isOver, whereOver } from '@/lib/status';
 import { db } from '../db';
 import { readSearch } from '../rules/search';
 import { everything } from './whole-order';
@@ -28,28 +27,39 @@ export type OrderRow = Prisma.OrderGetPayload<{ select: typeof row }>;
 const nextDue = [{ dueFrom: 'asc' }, { id: 'asc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
 const newest = [{ placedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
 
+const TO_MAKE: OrderStatus[] = ['NEW', 'PREPARING'];
+/** What has to be made, what the team waits for, what is over */
+const GROUPS: { status: OrderStatus[]; orderBy: typeof nextDue | typeof newest }[] = [
+  { status: TO_MAKE, orderBy: nextDue },
+  { status: ['AWAITING_PAYMENT', 'OUT_FOR_DELIVERY'], orderBy: nextDue },
+  { status: ['DELIVERED', 'CANCELLED'], orderBy: newest },
+];
+
 /**
- * One page of the orders. All of them: first what is still to do, the next due on top, then what is over, the newest on
- * top. They are two questions, and a page can hold the end of one and the beginning of the other.
+ * One page of the orders, or what a search has found. First what has to be made, the next due on top, at the end what is
+ * over, the newest on top. Each group is a question of its own, and a page can hold the end of one and the beginning of the
+ * next.
  */
 export async function listOrders({ tab, page, q }: Where) {
   const counts = await countOrders();
-  const sum = (counted: (status: OrderStatus) => boolean) =>
-    counts.reduce((all, { status, _count }) => all + (counted(status) ? _count : 0), 0);
-  const skip = (page - 1) * PAGE_SIZE;
-  const find = (where: Prisma.OrderWhereInput, orderBy: typeof nextDue | typeof newest, skip: number, take: number) =>
-    take > 0 ? db.order.findMany({ where, orderBy, skip, take, select: row }) : [];
-
-  if (q) return { orders: await find(matching(q), newest, 0, PAGE_SIZE), pages: 1 };
-  const status = tab && TABS[tab];
-  if (status) {
-    const orders = await find({ status }, isOver(status) ? newest : nextDue, skip, PAGE_SIZE);
-    return { orders, pages: pagesOf(sum((one) => one === status)) };
+  const groups = GROUPS.map(({ status, orderBy }) => ({
+    status: status.filter((one) => q || !tab || TABS[tab] === one),
+    orderBy,
+  })).filter(({ status }) => status.length > 0);
+  const orders: OrderRow[] = [];
+  let all = 0;
+  let skip = q ? 0 : (page - 1) * PAGE_SIZE;
+  for (const { status, orderBy } of groups) {
+    const size = counts.reduce((sum, one) => sum + (status.includes(one.status) ? one._count : 0), 0);
+    const take = PAGE_SIZE - orders.length;
+    if (skip < size && take > 0) {
+      const where = { status: { in: status }, ...(q && matching(q)) };
+      orders.push(...(await db.order.findMany({ where, orderBy, skip, take, select: row })));
+    }
+    skip = Math.max(0, skip - size);
+    all += size;
   }
-  const open = sum((one) => !isOver(one));
-  const first = await find({ status: whereOver(false) }, nextDue, skip, open > skip ? PAGE_SIZE : 0);
-  const rest = await find({ status: whereOver(true) }, newest, Math.max(0, skip - open), PAGE_SIZE - first.length);
-  return { orders: [...first, ...rest], pages: pagesOf(sum(() => true)) };
+  return { orders, pages: q ? 1 : pagesOf(all) };
 }
 export const pagesOf = (count: number) => Math.max(1, Math.ceil(count / PAGE_SIZE));
 
@@ -102,18 +112,20 @@ export const getOrderForTeam = cache((number: number) =>
 );
 export type TeamOrder = NonNullable<Awaited<ReturnType<typeof getOrderForTeam>>>;
 
-const TO_MAKE = { in: ['NEW', 'PREPARING'] } satisfies Prisma.OrderWhereInput['status'];
-
 /** The days on which something has to be made, also those that are over and were forgotten. */
 export async function getDaysToMake() {
-  const moments = await db.order.groupBy({ by: ['dueFrom'], where: { status: TO_MAKE }, orderBy: { dueFrom: 'asc' } });
+  const moments = await db.order.groupBy({
+    by: ['dueFrom'],
+    where: { status: { in: TO_MAKE } },
+    orderBy: { dueFrom: 'asc' },
+  });
   return [...new Set(moments.map(({ dueFrom }) => dubaiDay(dueFrom)))];
 }
 
 /** What has to be made on a day, the next due first. */
 export const getToMake = (day: string) =>
   db.order.findMany({
-    where: { status: TO_MAKE, dueFrom: { gte: atDubai(day, 0), lt: atDubai(addDays(day, 1), 0) } },
+    where: { status: { in: TO_MAKE }, dueFrom: { gte: atDubai(day, 0), lt: atDubai(addDays(day, 1), 0) } },
     orderBy: nextDue,
     select: { number: true, items: { orderBy: { id: 'asc' }, include: { extras: { orderBy: { id: 'asc' } } } } },
   });

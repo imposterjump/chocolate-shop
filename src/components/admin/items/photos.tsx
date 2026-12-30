@@ -6,6 +6,7 @@ import { TextLink } from '@/components/ui/link-button';
 import { Photo } from '@/components/ui/photo';
 import { newKey } from '@/lib/key';
 import { PHOTOS_MAX, TEXT } from '@/lib/limits';
+import { apart } from '@/lib/words';
 import { Refused } from '../refused';
 import { giveUp, infoOf, type PhotoField } from './fields';
 import { FilePick } from './file-pick';
@@ -54,7 +55,7 @@ export function Photos({ photos, onChange, onRemove }: Props) {
         if (code !== 'VALIDATION') return is({ file, percent: 0, lost: code });
         change(key, giveUp); // this file will never do
         // Kept apart by two invisible signs: a name of digits would be turned round in an Arabic sentence
-        const why = t(field === 'size' ? 'photoBig' : 'photoBad', { file: `\u2068${file.name}\u2069` });
+        const why = t(field === 'size' ? 'photoBig' : 'photoBad', { file: apart(file.name) });
         setRefused((before) => [...before.filter((one) => one !== why), why]);
       },
     });

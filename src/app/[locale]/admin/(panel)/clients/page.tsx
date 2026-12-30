@@ -35,7 +35,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/[locale]
         <h1>{t('nav.clients')}</h1>
         {count.all > 0 && (
           <>
-            <Find path="/admin/clients" q={q} />
+            <Find path="/admin/clients" q={q} hint={t('clients.search')} />
             <p className="basis-full text-muted">{t('clients.sentence', { count: count.all, fresh: count.fresh })}</p>
           </>
         )}

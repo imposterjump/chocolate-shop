@@ -212,7 +212,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P4C-01 | The emails · 2026-12-30 | FR-NTF-01 | L | 1× |
 | [x] | P4C-02 | Sending, results, "Send again" · 2026-12-30 | FR-NTF-04, NFR-REL-02 | M | 1× |
 | [x] | P4C-03 | Browser notifications for customers and team · 2026-12-30 | FR-NTF-02, 03, 05 | M | 2× |
-| [ ] | P4-01 | Loops 1 to 3, the clock | NFR-UX-03, 04, 06 | M | 1× |
+| [x] | P4-01 | Loops 1 to 3, the clock · 2026-12-30 | NFR-UX-03, 04, 06 | M | 1× |
 | [ ] | P4-02 | Phase review, security review, gate 4, hand over | NFR-SEC-03 | M | phase |
 
 ### Phase 5: Figures and team

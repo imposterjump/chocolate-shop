@@ -1,3 +1,5 @@
+import { typedEarly } from '@/lib/typed-early';
+
 type Props<Value extends string> = {
   label: string;
   value: Value | '';
@@ -10,13 +12,20 @@ export function Select<Value extends string>({ label, value, options, onChange }
   return (
     <label className="grid gap-1.5 text-[.9375rem]">
       <span className="font-medium">{label}</span>
-      <select className="input" value={value} onChange={({ target }) => onChange(target.value as Value)}>
-        {options.map(([value, name]) => (
-          <option key={value} value={value}>
-            {name}
-          </option>
-        ))}
-      </select>
+      <span className="select">
+        <select
+          ref={typedEarly}
+          className="input"
+          value={value}
+          onChange={({ target }) => onChange(target.value as Value)}
+        >
+          {options.map(([value, name]) => (
+            <option key={value} value={value}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </span>
     </label>
   );
 }

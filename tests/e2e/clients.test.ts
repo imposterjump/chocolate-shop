@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { arrived, forgetCustomers, signedIn } from './customer';
 import { db } from './database';
+import { openSlowly } from './slow';
 import { stateOf } from './team';
 
 // The owner looks somebody up, and gives them a code
@@ -31,12 +32,16 @@ test('found, opened, given a code, and it stands in their account at once', asyn
   await expect(desk.getByRole('link', { name: `Order ${order.number}` })).toBeVisible();
 
   const give = desk.getByRole('button', { name: 'Give a code' });
-  await expect(give).toBeDisabled();
+  await give.click();
+  await expect(desk.locator('main').getByRole('alert')).toHaveText('Choose a code first.');
+  const start = await openSlowly(desk, desk.url()); // chosen before the page has started, it counts too
   await desk
     .getByLabel('Give a code')
     .selectOption({ label: `${code}: 10% off, once per client, chosen clients only` });
+  await start();
   await give.click();
   await expect(desk.locator('main li').getByText(code)).toBeVisible();
+  await expect(desk.locator('main').getByRole('alert')).toHaveCount(0);
   await expect(desk.locator('option', { hasText: code })).toHaveCount(0);
   await context.close();
 

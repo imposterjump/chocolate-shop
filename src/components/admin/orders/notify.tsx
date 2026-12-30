@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { OptionRow } from '@/components/ui/option-row';
 import { toast } from '@/components/ui/toast';
 import { canNotify, isApplePhone, notifiesFor, rememberNotifies, thisDevice, thisEndpoint } from '@/lib/device';
 import { answerOf } from '@/lib/result';
@@ -44,9 +45,12 @@ export function Notify({ pushKey, userId }: { pushKey: string; userId: string })
     setIsBusy(false);
   };
   return (
-    <label className="flex min-h-11 items-center gap-2">
-      <input type="checkbox" autoComplete="off" checked={isOn} aria-busy={isBusy || undefined} onChange={change} />
-      {t('admin.orders.notify')}
-    </label>
+    <OptionRow
+      type="checkbox"
+      label={t('admin.orders.notify')}
+      checked={isOn}
+      aria-busy={isBusy || undefined}
+      onChange={change}
+    />
   );
 }

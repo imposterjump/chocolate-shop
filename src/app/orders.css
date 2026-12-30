@@ -1,8 +1,10 @@
 /* The order desk: tabs, and a table whose rows become blocks on a phone */
 @utility tabs {
+  @apply fades;
+
   display: flex;
   gap: 20px;
-  margin-bottom: 6px;
+  margin-bottom: -1px; /* its line is the first line of the table */
   overflow-x: auto;
   scrollbar-width: none;
   border-bottom: 1px solid var(--line);
@@ -101,36 +103,40 @@
     vertical-align: top;
   }
 
+  tr > :first-child {
+    text-wrap: balance;
+  }
+
+  /* Beside an open order there is no room for number and name in one line */
+  @media (width >= 1280px) {
+    [data-open] > .desk > & .wrap-anywhere {
+      display: block;
+    }
+  }
+
   /* An order that has just come: a line at the side where one begins to read, for ten seconds */
   tr[data-fresh] {
     animation: arrived 10s linear both;
   }
 
-  /* When it is due and how it stands, what to make, then who and how much */
+  /* When it is due and how it stands, what to make, then who and how much. Very large text: one below the other */
   @media (width < 700px) {
     tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      display: flex;
+      flex-wrap: wrap;
       gap: 4px 14px;
     }
 
+    td:is(:nth-child(1), :nth-child(3)) {
+      flex: 1 1 9em;
+    }
+
     td:nth-child(2) {
-      grid-row: 2;
-      grid-column: 1 / -1;
+      flex-basis: 100%;
     }
 
-    td:nth-child(3) {
-      grid-row: 3;
-    }
-
-    td:nth-child(4) {
-      grid-row: 3;
-      justify-self: end;
-    }
-
-    td:nth-child(5) {
-      grid-row: 1;
-      grid-column: 2;
+    td:is(:nth-child(1), :nth-child(5)) {
+      order: -1;
     }
   }
 }
@@ -138,11 +144,11 @@
 @keyframes arrived {
   0%,
   90% {
-    box-shadow: inset calc(var(--way) * 3px) 0 var(--ink);
+    box-shadow: calc(var(--way) * -3px) 0 var(--ink); /* beside the words, in the room for the ring */
   }
 
   100% {
-    box-shadow: inset 0 0 var(--ink);
+    box-shadow: 0 0 var(--ink);
   }
 }
 

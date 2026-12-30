@@ -47,7 +47,7 @@ export function Find() {
         {error && say(error)}
       </p>
       <Button type="submit" busy={isBusy}>
-        {t('order.find.title')}
+        {t('order.find.do')}
       </Button>
     </form>
   );

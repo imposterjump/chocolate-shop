@@ -5,8 +5,10 @@ import { z } from 'zod';
 import { PrintButton } from '@/components/shop/order/print';
 import { TextLink } from '@/components/ui/link-button';
 import { Link } from '@/i18n/navigation';
-import { dubaiDay, showDay, showShortDay, showWeekday } from '@/lib/dates';
+import { dubaiDay, showDay, showWeekday } from '@/lib/dates';
 import { nameIn } from '@/lib/item';
+import { dayTitle } from '@/lib/when';
+import { listWords } from '@/lib/words';
 import { getDaysToMake, getToMake } from '@/server/queries/order-desk';
 import { listWork, type Work } from '@/server/rules/prepare';
 import { requireRole } from '@/server/session';
@@ -18,8 +20,9 @@ export async function generateMetadata(): Promise<Metadata> {
 /** What the kitchen has to make on a day, for a screen and for paper (FR-AOR-10). */
 export default async function PreparePage({ searchParams }: PageProps<'/[locale]/admin/orders/prepare'>) {
   await requireRole('staff');
-  const [t, locale, { day }, open] = await Promise.all([
+  const [t, all, locale, { day }, open] = await Promise.all([
     getTranslations('admin'),
+    getTranslations(),
     getLocale(),
     searchParams,
     getDaysToMake(),
@@ -40,20 +43,24 @@ export default async function PreparePage({ searchParams }: PageProps<'/[locale]
     </tr>
   );
   const words = (text: string) => (
-    <span dir="auto" className="large block whitespace-pre-wrap">
-      {text}
+    <span className="large block whitespace-pre-wrap">
+      <bdi>{text}</bdi>
     </span>
   );
   const numbered = (name: string, number: number) => (
     <>
-      {`${name}, `}
+      {listWords([name, ''], locale)}
       <bdi dir="ltr">{number}</bdi>
     </>
   );
   return (
     <div className="sheet work">
       <div className="sheet-head">
-        <h1>{t('orders.prepare', { day: `${showWeekday(chosen, locale)}, ${showDay(chosen, locale, now)}` })}</h1>
+        <h1>
+          {t('orders.prepare', {
+            day: listWords([showWeekday(chosen, locale), showDay(chosen, locale, now)], locale),
+          })}
+        </h1>
         <span className="print:hidden">
           <TextLink href="/admin/orders">{t('orders.back')}</TextLink>
         </span>
@@ -67,7 +74,7 @@ export default async function PreparePage({ searchParams }: PageProps<'/[locale]
               href={`/admin/orders/prepare?day=${day}`}
               aria-current={day === chosen ? 'page' : undefined}
             >
-              {`${showWeekday(day, locale)}, ${showShortDay(day, locale)}`}
+              {dayTitle(all, locale, day, now)}
             </Link>
           ))}
         </nav>

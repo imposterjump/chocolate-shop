@@ -10,6 +10,7 @@ import { Photo } from '@/components/ui/photo';
 import type { Ground } from '@/generated/prisma/enums';
 import { whenIdle } from '@/lib/idle';
 import type { PhotoInfo } from '@/lib/photo';
+import { typedEarly } from '@/lib/typed-early';
 
 type ItemPhoto = PhotoInfo & { alt: string };
 type Props = { slug: string; name: string; ground: Ground; hasPlaque: boolean; photos: ItemPhoto[] };
@@ -64,6 +65,7 @@ export function Photos({ slug, name, ground, hasPlaque, photos }: Props) {
           {photos.map((photo, i) => (
             <label key={photo.key}>
               <input
+                ref={typedEarly}
                 type="radio"
                 name="photo"
                 value={photo.key}

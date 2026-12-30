@@ -16,3 +16,9 @@ const PICKUP = { OUT_FOR_DELIVERY: 'READY', DELIVERED: 'PICKED_UP' } as const;
 /** Under which name the texts know a status. The only place that knows that a pickup has other words for two of them. */
 export const wordFor = <Status extends OrderStatus>(status: Status, isPickup: boolean) =>
   isPickup && status in PICKUP ? PICKUP[status as keyof typeof PICKUP] : status;
+
+/** The title above the address: where an order goes, or where it went. */
+export function goalTitle(isPickup: boolean, isDone: boolean) {
+  if (isPickup) return isDone ? 'order.wasPickup' : 'order.toPickup';
+  return isDone ? 'order.went' : 'order.to';
+}

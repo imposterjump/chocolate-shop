@@ -24,11 +24,13 @@ export async function thisDevice(key: string) {
 async function subscribe(key: string) {
   await navigator.serviceWorker.register('/sw.js');
   const { pushManager } = await navigator.serviceWorker.ready;
+  const before = await pushManager.getSubscription();
   const ask = () => pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const found = await ask().catch(async () => {
-    await (await pushManager.getSubscription())?.unsubscribe(); // it was made with an earlier key of the shop
+    await before?.unsubscribe(); // it was made with an earlier key of the shop
     return ask();
   });
+  if (found.endpoint !== before?.endpoint) forgetAll(); // what we remember was promised to an address that is gone
   const { endpoint = '', keys } = found.toJSON();
   return { endpoint, p256dh: keys?.p256dh ?? '', auth: keys?.auth ?? '' };
 }
@@ -67,13 +69,17 @@ const TEAM = 'notifies';
 export const notifiesFor = () => read(TEAM);
 export const rememberNotifies = (userId: string | null) => write(TEAM, userId);
 
+function forgetAll() {
+  write(FOLLOWS, null);
+  write(TEAM, null);
+}
+
 /**
  * Whoever uses this browser next hears nothing about our orders. Its service forgets the device at once, and the shop does
  * when it wants to tell it something the next time.
  */
 export async function forgetDevice() {
-  write(FOLLOWS, null);
-  write(TEAM, null);
+  forgetAll();
   const silence = new Promise((end) => setTimeout(end, 3000));
   await Promise.race([saved().then((device) => device?.unsubscribe()), silence]).catch(() => {});
 }

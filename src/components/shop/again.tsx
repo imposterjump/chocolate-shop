@@ -9,18 +9,18 @@ import { addLine } from '@/lib/cart';
 import { answerOf, type ErrorCode } from '@/lib/result';
 import { remember } from '@/lib/session';
 import type { CartLine } from '@/lib/types';
-import { repeatLast, repeatOrder } from '@/server/actions/order';
+import { repeatOrder } from '@/server/actions/order';
 import { changeCart, readCart } from './cart/use-cart';
 
 type Props = {
-  /** An order of the account. Without it: the last one of this browser */
-  id?: string;
+  /** The secret of the order: whoever has it sees all of it anyway */
+  token: string;
   /** As the one thing to do on a stage */
   isMain?: boolean;
 };
 
 /** "Order it again": what is still there joins the cart, and the cart names what is not (FR-HOM-08, FR-ACC-02). */
-export function Again({ id, isMain }: Props) {
+export function Again({ token, isMain }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
@@ -32,7 +32,7 @@ export function Again({ id, isMain }: Props) {
     setIsBusy(true);
     setError(undefined);
     setIsFull(false);
-    const answer = await answerOf(id ? repeatOrder({ id }) : repeatLast({}));
+    const answer = await answerOf(repeatOrder({ token }));
     if (!answer.ok) {
       setIsBusy(false);
       return setError(answer.error.code);

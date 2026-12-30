@@ -11,7 +11,7 @@ import { LeaveGuard } from './leave-guard';
 import { Refused } from './refused';
 
 type Props = {
-  /** How many things are not saved. With 0 there is no bar */
+  /** How many things are not saved. With 0 the bar is empty */
   count: number;
   /** Answers with the way back, if there is one */
   onDiscard: () => (() => void) | undefined;
@@ -26,7 +26,10 @@ type Props = {
   children?: ReactNode;
 };
 
-/** The last child of the form that it saves. One per page. */
+/**
+ * The last child of the form that it saves. One per page. Its place is kept free while there is nothing to save: coming up
+ * over a switch that was just pressed, "Save" would get the second tap.
+ */
 export function SaveBar({ count, onDiscard, onLeave, backSays, isBusy, refusal, children }: Props) {
   const t = useTranslations();
   // Undo, Discard and Save take away the button that was pressed, and the focus with it: the title gets it
@@ -58,7 +61,7 @@ export function SaveBar({ count, onDiscard, onLeave, backSays, isBusy, refusal, 
     if (undo) takeAway.current = toast(t('admin.save.discarded'), undo);
   };
 
-  if (count === 0) return null;
+  if (count === 0) return <Bar />;
   return (
     <>
       <LeaveGuard onLeave={leave} />

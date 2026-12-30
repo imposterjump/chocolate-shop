@@ -9,8 +9,8 @@ export function ToMake({ order }: { order: TeamOrder }) {
   const words = (label: string, text: string) => (
     <div className="mt-2.5">
       <p className="text-muted text-sm">{label}</p>
-      <p dir="auto" className="large whitespace-pre-wrap">
-        {text}
+      <p className="large whitespace-pre-wrap">
+        <bdi>{text}</bdi>
       </p>
     </div>
   );

@@ -99,13 +99,16 @@ test.each(LOCALES)('every message about an order has its number, time and link (
     const mail = await orderMail(message, order, { shop: SHOP, locale, now: NOW });
     keep(`${name}-${locale}`, mail);
     const link = message === 'team' ? `/${locale}/admin/orders/481042` : `/${locale}/orders/secret`;
+    const isOver = message === 'delivered' || message === 'pickedUp' || message === 'cancelled';
     const time = locale === 'ar' ? '31 ديسمبر بين 4\u00a0م و7\u00a0م' : '31 December between 4\u00a0pm and 7\u00a0pm';
     for (const body of [mail.html, mail.text]) {
       expect(body, name).toContain('481042');
-      expect(body, name).toContain(time);
+      // Not what has arrived or was cancelled: there is nothing to wait for any more
+      expect(body.includes(time), name).toBe(!isOver);
       expect(body, name).toContain(link);
       expect(body, name).not.toMatch(/undefined|null|\[object|\{\w+\}/);
     }
+    if (message === 'cancelled') expect(mail.text).not.toContain('Street'); // and it goes nowhere
     expect(mail.subject).toContain('481042');
     expect(/\d (AED|درهم)/.test(mail.subject), name).toBe(message === 'team'); // a locked phone shows it to everybody
     expect(mail.html).toContain(`<html lang="${locale}" dir="${locale === 'ar' ? 'rtl' : 'ltr'}">`);

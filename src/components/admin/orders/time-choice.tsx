@@ -1,66 +1,60 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { useId } from 'react';
-import { addDays, dubaiDay, dubaiMinute, showClock, showDay, showWeekday } from '@/lib/dates';
+import { Select } from '@/components/ui/select';
+import { dubaiMinute, showClock } from '@/lib/dates';
 import type { Times, When } from '@/lib/types';
+import { dayTitle } from '@/lib/when';
+import { TellRow } from './tell-row';
 
-type Props = { days: Times['days']; value: When; onChange: (when: When) => void; now: Date };
+/** Every time that the team may choose, the one that stands there first, and the one that the order has if it is still to come */
+export type TimesFor = { days: Times['days']; first: When | null; present: When | null };
+type Props = Pick<TimesFor, 'days' | 'present'> & {
+  value: When;
+  onChange: (when: When) => void;
+  now: Date;
+  /** What is sent to the customer about a new time. Without it somebody else asks whether to tell them */
+  tell?: { isOn: boolean; onChange: (isOn: boolean) => void };
+};
 
 /** Every time that is not over yet. That one is full, closed or very soon stands beside it, and stops nobody (P4B-03). */
-export function TimeChoice({ days, value, onChange, now }: Props) {
+export function TimeChoice({ days, present, value, onChange, now, tell }: Props) {
   const t = useTranslations();
   const locale = useLocale();
-  const id = useId();
-  const today = dubaiDay(now);
-  const nameOf = (day: string) => {
-    const name =
-      day === today
-        ? t('common.when.todayTitle')
-        : day === addDays(today, 1)
-          ? t('common.when.tomorrowTitle')
-          : showWeekday(day, locale);
-    return `${name}, ${showDay(day, locale, now)}`;
-  };
   const withWhy = (text: string, why?: string | false) => (why ? `${text} (${why})` : text);
   const windows = days.find(({ day }) => day === value.day)?.windows ?? [];
+  const isSame = present?.day === value.day && present.windowId === value.windowId;
   return (
-    <fieldset className="grid grid-cols-2 gap-2.5">
-      <legend className="mb-1.5 font-medium text-[.9375rem]">{t('admin.change.newTime')}</legend>
-      <select
-        aria-label={t('checkout.when.day')}
-        id={`${id}-day`}
-        className="input"
-        value={value.day}
-        onChange={({ target }) => {
-          const next = days.find(({ day }) => day === target.value);
-          const same = next?.windows.find((one) => one.id === value.windowId) ?? next?.windows[0];
-          if (next && same) onChange({ day: next.day, windowId: same.id });
-        }}
-      >
-        {days.map(({ day, closed }) => (
-          <option key={day} value={day}>
-            {withWhy(nameOf(day), closed && t('checkout.when.closed'))}
-          </option>
-        ))}
-      </select>
-      <select
-        aria-label={t('checkout.when.time')}
-        id={`${id}-time`}
-        className="input"
-        value={value.windowId}
-        onChange={({ target }) => onChange({ day: value.day, windowId: target.value })}
-      >
-        {windows.map(({ id, from, until, reason }) => (
-          <option key={id} value={id}>
-            {withWhy(
+    <>
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-2.5">
+        <Select
+          label={t('checkout.when.day')}
+          value={value.day}
+          options={days.map(({ day, closed }) => [
+            day,
+            withWhy(dayTitle(t, locale, day, now), closed && t('checkout.when.closed')),
+          ])}
+          onChange={(day) => {
+            const next = days.find((one) => one.day === day);
+            const same = next?.windows.find(({ id }) => id === value.windowId) ?? next?.windows[0];
+            if (same) onChange({ day, windowId: same.id });
+          }}
+        />
+        <Select
+          label={t('checkout.when.time')}
+          value={value.windowId}
+          options={windows.map(({ id, from, until, reason }) => [
+            id,
+            withWhy(
               t('common.when.range', {
                 from: showClock(dubaiMinute(from), locale),
                 to: showClock(dubaiMinute(until), locale),
               }),
               reason && t(reason === 'FULL' ? 'checkout.when.full' : 'checkout.when.tooSoon'),
-            )}
-          </option>
-        ))}
-      </select>
-    </fieldset>
+            ),
+          ])}
+          onChange={(windowId) => onChange({ day: value.day, windowId })}
+        />
+      </div>
+      {tell && (isSame ? <p className="text-muted">{t('admin.change.sameTime')}</p> : <TellRow {...tell} />)}
+    </>
   );
 }

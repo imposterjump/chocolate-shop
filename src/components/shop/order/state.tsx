@@ -9,6 +9,7 @@ import { firstName } from '@/lib/words';
 import { pushKey } from '@/server/notifications/push';
 import type { FullOrder } from '@/server/queries/orders';
 import { newsOf } from '@/server/rules/news';
+import { Again } from '../again';
 import { Contact } from './contact';
 import { Finish } from './finish';
 import { newsWords } from './news-words';
@@ -58,6 +59,18 @@ export async function State({ order }: { order: FullOrder }) {
       {news === 'over' && (
         <div className="mt-5 grid">
           <LinkButton href="/cart">{t('checkout.back')}</LinkButton>
+        </div>
+      )}
+      {status === 'DELIVERED' && (
+        <div className="mt-5">
+          <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'home', 'item', 'cart')}>
+            <Again token={order.token} isMain />
+          </NextIntlClientProvider>
+        </div>
+      )}
+      {status === 'CANCELLED' && news !== 'over' && (
+        <div className="mt-5 grid">
+          <LinkButton href="/#all">{t('common.do.seeAll')}</LinkButton>
         </div>
       )}
       {news === 'finishUntil' && (

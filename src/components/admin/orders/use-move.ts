@@ -23,23 +23,22 @@ export function useSayFailure(setError: (text: string) => void) {
   };
 }
 
-/** Changes the status of the order as this page has shown it. If somebody was faster, nothing is changed. */
+/**
+ * Changes the status of the order as this page has shown it, and answers with what the team should know of it. If somebody
+ * was faster, nothing is changed.
+ */
 export function useMove({ id, status: expected }: Shown) {
-  const t = useTranslations('admin.change');
   const [isMoving, setIsMoving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   const [error, setError] = useState<string>();
   const say = useSayFailure(setError);
   const move = async (to: OrderStatus, more: { tell: boolean; when?: When; note?: string }) => {
-    if (isMoving) return false;
+    if (isMoving) return;
     setIsMoving(true);
     setError(undefined);
     const answer = await answerOf(moveOrder({ id, expected, to, ...more }));
     setIsMoving(false);
-    if (!answer.ok) say(answer.error);
-    else if (answer.data.told.length > 0) {
-      toast([t('done'), ...answer.data.told.map((what) => t(what === 'CODE_LIMIT' ? 'code' : 'full'))].join(' '));
-    }
-    return answer.ok;
+    if (answer.ok) return answer.data.told;
+    say(answer.error);
   };
   return { isMoving, error, setError, move };
 }

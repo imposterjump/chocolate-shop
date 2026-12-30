@@ -116,7 +116,7 @@ test('two boxes with a name and a card, in cash. Found again on another phone, a
   await phone.goto(`/${t.language}/track`, { waitUntil: 'networkidle' });
   await field(phone, t.order.find.number).fill(String(order.number));
   await field(phone, t.checkout.who.email).fill(email);
-  await button(phone, t.common.nav.find).last().click();
+  await button(phone, t.order.find.do).click();
   await expect(phone).toHaveURL(`/${t.language}/orders/${order.token}`);
   await button(phone, t.order.change.cancel).click();
   await phone.getByRole('dialog').getByRole('button', { name: t.order.change.cancel, exact: true }).click();

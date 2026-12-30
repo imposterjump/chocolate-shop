@@ -118,8 +118,8 @@
   }
 
   @media (hover: hover) {
-    tr:has(td:first-child > a:hover) {
-      background: var(--tile);
+    tr:not([data-open]):has(td:first-child > a:hover) {
+      background: color-mix(in srgb, var(--tile) 50%, transparent); /* weaker than the row that is open */
     }
   }
 }
@@ -149,7 +149,10 @@
   }
 
   small {
+    display: block;
+    min-height: 1.5em;
     font-size: 0.875rem;
+    line-height: 1.5;
   }
 
   fieldset {

@@ -56,6 +56,21 @@ test('all: what is still to do by the time it is due, then what is over, across 
   expect(pages.flatMap(({ all }) => all)).toEqual([...upwards(1000, 60), ...delivered]);
 });
 
+test('all: what has to be made stands before what is on its way, also in a search', async () => {
+  await given('OUT_FOR_DELIVERY', 3, 1000);
+  await given('PREPARING', 30, 2000);
+  await given('NEW', 30, 3000, { dueFrom: new Date(+NOW + 100 * HOUR) });
+  await given('AWAITING_PAYMENT', 1, 4000, { dueFrom: new Date(+NOW + 200 * HOUR) });
+  await given('CANCELLED', 1, 5000);
+  const [first, second] = [await numbers(), await numbers({ page: '2' })];
+  const made = [...first.all, ...second.all];
+  expect(made.slice(0, 30)).toEqual(upwards(2000, 30));
+  expect(made.slice(30, 60).toSorted()).toEqual(upwards(3000, 30)); // due at the same moment
+  expect(made.slice(60)).toEqual([1000, 1001, 1002, 4000, 5000]);
+  const found = await numbers({ q: sample.contactName });
+  expect(found).toEqual({ all: first.all, pages: 1 });
+});
+
 test('all: exactly one page still to do, and none at all', async () => {
   await given('PREPARING', PAGE_SIZE, 1000);
   await given('CANCELLED', 3, 2000);
@@ -74,7 +89,7 @@ test('a tab shows one status, and an address that makes no sense shows the begin
   expect((await numbers({ tab: 'new' })).all).toEqual([1000, 1001]);
   expect((await numbers({ tab: 'out' })).all).toEqual([2000]);
   expect((await numbers({ tab: 'done' })).all).toEqual([]);
-  expect((await numbers()).all[0]).toBe(3000); // it waits for its payment, the team can take it on
+  expect((await numbers()).all).toEqual([1000, 1001, 3000, 2000]); // 3000 waits for its payment, the team can take it on
   for (const wrong of [{ tab: 'toString' }, { page: '-1' }, { page: '1e9' }, { tab: ['new', 'out'] }]) {
     expect((await numbers(wrong)).all).toHaveLength(4);
   }

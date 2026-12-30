@@ -104,6 +104,13 @@ test('a code of the account counts with one tap', async ({ page }) => {
   try {
     await page.goto('/en/account');
     await expect(main(page)).toContainText('10% off');
+    await main(page)
+      .getByRole('listitem')
+      .filter({ hasText: names[0] })
+      .getByRole('button', { name: 'Use it' })
+      .click();
+    await expect(main(page).getByRole('link', { name: 'It is ready. Choose your chocolates.' })).toBeVisible();
+    await page.evaluate(() => sessionStorage.clear());
     await kept(page, [{ slug: 'the-rose-box' }]);
     await page.goto('/en/checkout');
     const rows = page.locator('.sums .option');
@@ -134,8 +141,12 @@ test('the details: one line each, and changed they stand everywhere', async ({ p
   await button(page, 'Save').click();
   await expect(button(page, 'Change your details')).toBeFocused();
   await expect(main(page)).toContainText('+971 55 765 4321');
+  await expect(main(page).getByRole('status').getByText('Saved.')).toBeVisible();
   if (isMobile) await page.locator('.menu-button').click();
-  await expect(page.locator(isMobile ? '.menu' : 'header').getByRole('link', { name: 'Layla' })).toBeVisible();
+  const mine = isMobile
+    ? page.locator('.menu').getByRole('link', { name: 'Your orders' })
+    : page.locator('header').getByRole('link', { name: 'Layla' });
+  await expect(mine).toBeVisible();
   expect(await db.customer.findUnique({ where: { id: lina.id } })).toMatchObject({ phone: '+971557654321' });
 });
 

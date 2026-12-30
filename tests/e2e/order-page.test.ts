@@ -209,6 +209,25 @@ test('finish paying, or read that the time is over', async ({ page }) => {
   expect(await read(late)).toMatchObject({ status: 'CANCELLED' });
 });
 
+test('delivered: a guest too has it again with one tap, with every word on the card', async ({ page }) => {
+  const { id } = await db.product.findUniqueOrThrow({ where: { slug: 'the-rose-box' } });
+  const extra = await db.extra.findFirstOrThrow({ where: { promptEn: { not: null }, isAvailable: true } });
+  const { nameEn, nameAr, priceFils } = extra;
+  const card = { extraId: extra.id, nameEn, nameAr, unitPriceFils: priceFils, text: 'Happy birthday, Lina!' };
+  const items = { create: [{ ...ROSE, productId: id, extras: { create: [card] } }] };
+  await open(page, { status: 'DELIVERED', deliveredAt: hours(0), items });
+  await expect(page.getByRole('main')).toContainText('Delivered to');
+  await slab(page).getByRole('button', { name: 'Order it again' }).click();
+  await expect(page).toHaveURL('/en/cart');
+  await expect(page.locator('.line')).toContainText(`${nameEn} “Happy birthday, Lina!”`); // nobody sends it on unseen
+});
+
+test('cancelled in cash: there is nothing to pay, and the way leads on', async ({ page }) => {
+  await open(page, { status: 'CANCELLED', events: event('CUSTOMER', 'CANCELLED') });
+  await expect(news(page)).toContainText('There is nothing to pay.');
+  await expect(slab(page).getByRole('link', { name: 'See all chocolates' })).toHaveAttribute('href', '/en#all');
+});
+
 test('cancel: asks once, and says what becomes of the money', async ({ page }) => {
   const payments = {
     create: { provider: 'demo', providerRef: randomUUID(), amountFils: 18_500, status: 'PAID' as const },

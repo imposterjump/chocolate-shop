@@ -19,7 +19,7 @@ export function newsOf(order: Facts, now: Date) {
     const isBySystem = last?.by === 'SYSTEM';
     if (order.payments.some(({ status }) => status === 'PAID')) return isBySystem ? 'paidTooLate' : 'cancelledPaid';
     if (order.payments.some(({ status }) => status === 'REFUNDED')) return 'refunded';
-    return isBySystem ? 'over' : null;
+    return isBySystem ? 'over' : 'nothingToPay';
   }
   // Never a time that has passed as if it were still coming (FR-ORD-08). What waits in the branch is not late
   if (dueUntil <= now) return branchId && status === 'OUT_FOR_DELIVERY' ? null : 'late';

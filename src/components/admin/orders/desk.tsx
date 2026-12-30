@@ -24,11 +24,11 @@ export async function Desk({ where, order, user }: Props) {
         <div className="sheet-head">
           <Title className="sheet-title">{t('nav.orders')}</Title>
           <TextLink href="/admin/orders/prepare">{t('orders.list')}</TextLink>
-          <div className="flex flex-wrap gap-x-3.5 lg:mx-4 lg:gap-x-6">
+          <div className="flex flex-wrap gap-x-4 *:min-h-11 *:gap-2 *:border-t-0">
             <Sound />
             {pushKey && <Notify pushKey={pushKey} userId={user.id} />}
           </div>
-          <Find path="/admin/orders" q={where.q} />
+          <Find path="/admin/orders" q={where.q} hint={t('orders.search')} />
         </div>
         <div className="desk">
           <OrderList where={where} open={order?.number} />

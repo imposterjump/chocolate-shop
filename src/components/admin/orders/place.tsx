@@ -47,8 +47,8 @@ export function Place({ order }: { order: TeamOrder }) {
       {driverNote && (
         <>
           <p className="text-muted mt-3 text-sm">{t('admin.one.note')}</p>
-          <p dir="auto" className="whitespace-pre-wrap">
-            {driverNote}
+          <p className="whitespace-pre-wrap">
+            <bdi>{driverNote}</bdi>
           </p>
         </>
       )}

@@ -206,6 +206,8 @@ export const settle = async <T>(work: () => Promise<T>): Promise<Result<T>>   //
 10. **No Route Handler where an action works.** Route Handlers exist only for sign-in, health, uploads, photos, the payment webhook and CSV export.
 11. **No file imports itself in a circle.** The build orders the parts differently from the tests, so only the build breaks. Biome refuses it (`noImportCycles`). That is why the whole order with everything in it is read in `queries/whole-order.ts`, and why `notifications/later.ts` loads what sends only when something is sent.
 
+12. **A page can be used before it has started.** Between the first picture and the start of React somebody already types, ticks and scrolls, on a slow phone for seconds. A field that keeps its value in React takes over what already stands in it (`lib/typed-early.ts`), and nothing scrolls or focuses on arrival unless a link was pressed. `tests/e2e/slow.ts` holds the scripts back, so that a test can type in between.
+
 ### How simple is simple enough
 
 The reviewer asks these questions about every task:

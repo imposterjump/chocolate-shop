@@ -19,7 +19,7 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
   const columns = (['due', 'make', 'order', 'total', 'status'] as const).map((name) => t(`admin.orders.${name}`));
   return (
     <div className="orders">
-      <Tabs tab={tab} isSearch={q !== ''} />
+      <Tabs tab={tab} />
       {orders.length > 0 ? (
         <Table columns={columns}>
           {orders.map((order) => {

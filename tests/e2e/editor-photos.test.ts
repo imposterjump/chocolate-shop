@@ -15,7 +15,7 @@ const bar = (page: Page) => page.locator('.bar');
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 901;
 async function save(page: Page) {
   await bar(page).getByRole('button', { name: 'Save' }).click();
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 }
 
 /** One of the sample photos, without a background. */
@@ -217,7 +217,7 @@ test('"Discard" also ends what is on its way, and a cover with a background says
   await page.waitForTimeout(500);
   await expect(page.locator('.toast')).toHaveCount(0); // a file on its way does not come back, so nobody promises it
   await expect(tiles(page).first()).toHaveText('Cover, no background');
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page)).toBeEmpty();
 
   await tiles(page).first().click();
   await replace();
@@ -352,7 +352,7 @@ test('a photo is held and moved to another place: a mouse takes it at once, a fi
     await expect.poll(order).toBe('BCAD');
     await pull(third, first); // and back
     await expect.poll(order).toBe('ABCD');
-    await expect(bar(page)).toHaveCount(0);
+    await expect(bar(page)).toBeEmpty();
     await expect(album(page).locator('[aria-pressed="true"]')).toHaveCount(0); // letting go is no press
     await pull(first, third);
   }

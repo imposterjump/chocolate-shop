@@ -5,7 +5,7 @@ import { isOver } from '@/lib/status';
 import { countOrders } from '@/server/queries/order-desk';
 
 /** All, and one for each status. How many there are is only said of what is still to do. */
-export async function Tabs({ tab: here, isSearch }: { tab?: Tab; isSearch: boolean }) {
+export async function Tabs({ tab: here }: { tab?: Tab }) {
   const [t, counts] = await Promise.all([getTranslations('admin'), countOrders()]);
   const words = {
     new: t('status.NEW'),
@@ -17,7 +17,7 @@ export async function Tabs({ tab: here, isSearch }: { tab?: Tab; isSearch: boole
   const tabs = Object.entries(TABS) as [Tab, (typeof TABS)[Tab]][];
   return (
     <nav aria-label={t('nav.orders')} className="tabs">
-      <Link href="/admin/orders" aria-current={!here && !isSearch ? 'page' : undefined}>
+      <Link href="/admin/orders" aria-current={here ? undefined : 'page'}>
         {t('orders.all')}
       </Link>
       {tabs.map(([tab, status]) => {

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useCart } from '@/components/shop/cart/use-cart';
 import { TextLink } from '@/components/ui/link-button';
 import { keepCode } from '@/lib/checkout';
 
@@ -9,6 +10,7 @@ import { keepCode } from '@/lib/checkout';
 export function UseCode({ code }: { code: string }) {
   const t = useTranslations('account.codes');
   const [isThere, setIsThere] = useState(false);
+  const isEmpty = useCart()?.lines.length === 0;
   const use = () => {
     keepCode(code);
     setIsThere(true);
@@ -17,7 +19,12 @@ export function UseCode({ code }: { code: string }) {
     <>
       {!isThere && <TextLink onClick={use}>{t('use')}</TextLink>}
       <span role="status" className="empty:hidden">
-        {isThere && t('using')}
+        {isThere &&
+          (isEmpty ? (
+            <TextLink href="/#all">{t('waiting')}</TextLink>
+          ) : (
+            <TextLink href="/checkout">{t('using')}</TextLink>
+          ))}
       </span>
     </>
   );
