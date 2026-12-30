@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { account, anotherAddress, stateOf, visitor } from './team';
+import { account, anotherAddress } from './team';
 
 // The sample page: a table of four clients, two notes, and a button that counts as a change
 const SAMPLE = '/en/style/admin';
@@ -198,13 +198,8 @@ test('when the connection is lost, signing in and asking for a link say so, and 
   }
 });
 
-test('whoever signs in sees their own pages, and after signing out nothing any more', async ({
-  page,
-  playwright,
-  baseURL,
-}) => {
-  const owner = await visitor(playwright.request, baseURL, stateOf('owner'));
-  const person = await account(owner, `signs-out-${test.info().project.name}`, 'staff');
+test('whoever signs in sees their own pages, and after signing out nothing any more', async ({ page }) => {
+  const person = await account(`signs-out-${test.info().project.name}`, 'staff');
   await page.setExtraHTTPHeaders(anotherAddress());
 
   await page.goto('/en/admin/items'); // not signed in: the sign-in comes first

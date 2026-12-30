@@ -1,7 +1,7 @@
 # Phase 5: Figures and team
 
 **Goal:** the owner knows in ten seconds how things are, can take the data away, and decides who works here.
-**Read first:** [PAGES 4.2](../PAGES.md#42-dashboard--admin--owner), [4.8, block 6](../PAGES.md#48-settings--adminsettings--owner), [DESIGN, Charts](../DESIGN.md#charts), [ARCHITECTURE 8](../ARCHITECTURE.md#8-sign-in-and-roles), [19](../ARCHITECTURE.md#19-backup-export-moving).
+**Read first:** [PAGES 4.2](../PAGES.md#42-dashboard--admin--owner), [4.8, block 7](../PAGES.md#48-settings--adminsettings--owner), [DESIGN, Charts](../DESIGN.md#charts), [ARCHITECTURE 8](../ARCHITECTURE.md#8-sign-in-and-roles), [19](../ARCHITECTURE.md#19-backup-export-moving).
 **Skills:** `dataviz` **before the first line of chart code**.
 
 **Contents:** [Tasks](#tasks) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 5](#gate-5) · [Traps](#traps)
@@ -79,15 +79,16 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 
 ### P5B-01 · Team
 
-**Read:** [PAGES 4.8, block 6](../PAGES.md#48-settings--adminsettings--owner). In the preview: `settings`. **File:** `services/team.ts`
+**Read:** [PAGES 4.8, block 7](../PAGES.md#48-settings--adminsettings--owner). In the preview: `settings`. **Files:** `services/team.ts`, `actions/admin/team.ts`, `getSettingsToEdit` in `queries/settings.ts`, `components/admin/settings/{team,invite}.tsx`
 
-1. List: name, email, role, `admin.team.isOff`. Each action works at once, not with Save.
-2. **Invite:** name, email, role. New person: `auth.api.createUser` without a password, `emailVerified: true`, then the link. The email is `email.invite` as long as the person has no `Account` row with `providerId = 'credential'`, afterwards `email.password`. Both exist since P4C-01: `passwordMail('invite' or 'password', …)` in `notifications/messages.ts`. The email belongs to a customer already: the role changes, the link is sent.
-3. **Change the role, switch off:** in one transaction lock all active owners (`SELECT … WHERE role = 'owner' AND NOT banned ORDER BY id FOR NO KEY UPDATE`), count, refuse with `LAST_OWNER`, change. End the person's sessions, remove their devices.
-4. **Send a new link:** as "Forgot password".
-5. An owner can change themselves only as long as another owner is left. They are asked first.
+1. List: name, email, role, and whether somebody is switched off or has not chosen a password yet. Each action works at once, not with Save, and what is typed above and not saved yet stays.
+2. **Invite:** name, email, role. New person: `auth.api.createUser` without a password, `emailVerified: true`, then the link. The email is `email.invite` as long as the person has no `Account` row with `providerId = 'credential'`, afterwards `email.password`. Both exist since P4C-01: `passwordMail('invite' or 'password', …)` in `notifications/messages.ts`. The email belongs to a customer already, or to somebody who was switched off: name and role change, the link is sent. Whoever is in the team already, oneself too: one more link, and nothing changes.
+3. **Change the role, switch off:** in one transaction lock `StoreSettings`, so that one change comes after the other, count the other owners who are switched on **and have a password**, refuse with `LAST_OWNER` if there is none, change. An owner who was only invited does not count: with a slip in that address nobody could enter as an owner any more. End the person's sessions. **Their devices stay**, against the first plan: `tellTeam` asks each time who belongs to the team, and a removed device would leave a switch in that browser that says "on" while nothing comes.
+4. **Send a new link:** as "Forgot password". Not for whoever is switched off, they could do nothing with it.
+5. An owner can change themselves only as long as another owner is left. They are asked first, and signed out then.
+6. **The addresses of the library manage nobody any more**, for an owner neither ([ARCHITECTURE 8](../ARCHITECTURE.md#8-sign-in-and-roles)). They would let the last owner go. The browser tests made their accounts that way, now they write them into the database.
 
-**Tests: T13** · invited person signs in · switched off: thrown out at once, no notifications any more · invited twice · email in capitals.
+**Tests: T13** · an owner who was only invited does not count · while one answer is on its way, the other buttons work · invited person signs in · switched off: thrown out at once, no notifications any more (`devices.test.ts`) · invited twice · email in capitals · the own email · a customer who works here from now on.
 **Commit:** `P5B-01 team (FR-ASE-06)`
 
 ### P5-01 · Loops 1 to 3
@@ -107,7 +108,7 @@ Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. Stop. **From here on everything
 | Midnight in Dubai is 20:00 UTC | Right day | P5A-01 |
 | An order of last month is cancelled today | It disappears from last month's sales. Say so in the owner's guide | Test |
 | An item was removed | Still in "Most ordered" and in the export | Test |
-| The last owner leaves | Refused | T13 |
+| The last owner who can sign in leaves, also by inviting themselves as staff, also when another one was only invited | Refused, or nothing changes | T13 |
 | An invited person never answers | Stays in the list, "Send a new password link" | By hand |
 
 ## Security

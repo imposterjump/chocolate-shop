@@ -144,6 +144,13 @@ export const PAGES = [
     press: ['summary >> nth=0', 'summary >> nth=3', 'summary >> nth=8'],
     shows: '[name="extras.1.nameEn"]',
   },
+  {
+    name: 'settings-team',
+    path: '/admin/settings',
+    isTeam: true,
+    press: ['form + .sheet summary >> nth=0', 'form + .sheet [aria-expanded]', 'form + .sheet [type=submit]'],
+    shows: 'form + .sheet [aria-invalid]',
+  },
   { name: 'stock', path: '/admin/stock', isTeam: true, first: ['.stock > :first-child .input'] },
   { name: 'admin', path: '/style/admin' },
   {

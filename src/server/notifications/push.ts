@@ -31,7 +31,7 @@ export const tellCustomer = async (order: Order, message: Exclude<ForCustomer, '
     path: `orders/${order.token}`,
   }));
 
-/** To every device of the team that wants it. Whoever is switched off has none. */
+/** To every device of the team that wants it. Whoever is switched off hears nothing. */
 export const tellTeam = async (order: Order, news: 'new' | 'cancelled', now: Date) =>
   push(
     await db.pushSubscription.findMany({

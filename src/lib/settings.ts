@@ -9,7 +9,7 @@ import * as limits from './limits';
 import { TEXT } from './limits';
 import { showMoney } from './money';
 import { readPhone, showPhone } from './phone';
-import { text } from './text';
+import { email, text } from './text';
 
 // What the owner sets for the whole shop. The form holds it as it is typed. The schema turns it into what is stored, and
 // says for each field what to do: the browser asks it before sending, the action lets nothing else through.
@@ -123,7 +123,7 @@ export const SettingsInput = z
     nameAr: needed(TEXT.name),
     phone: typed(readPhone, 'phone'),
     whatsapp: orNone(readPhone, 'phone'),
-    email: text(254).pipe(z.email(say('email'))),
+    email,
     teamLocale: z.enum(Locale),
     trn: orNone(readTrn, 'trn'),
     licence: text(TEXT.name).transform((typed) => typed || null),
@@ -171,9 +171,16 @@ export const fieldsOf = (
 });
 export type SettingsFields = ReturnType<typeof fieldsOf>;
 
+/** Somebody who shall belong to the team. */
+export const Invitation = z.strictObject({
+  name: needed(TEXT.name),
+  email,
+  role: z.enum(['owner', 'staff']),
+});
+
 /** What is wrong, by the name of the field: "phone", "branches.0.nameEn". */
-export function wrongIn(touched: Partial<SettingsFields>): Partial<Record<string, Advice>> {
-  const { error } = SettingsInput.safeParse(touched);
+export function wrongIn(typed: object, schema: z.ZodType = SettingsInput): Partial<Record<string, Advice>> {
+  const { error } = schema.safeParse(typed);
   // The fields let nobody type more than fits, so nothing else can be wrong than what has a word of ours
   return Object.fromEntries(error?.issues.map(({ path, message }) => [path.join('.'), message as Advice]) ?? []);
 }

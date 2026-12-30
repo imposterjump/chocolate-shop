@@ -5,7 +5,7 @@ import { latinDigits } from './digits';
 import { ID } from './key';
 import { TEXT } from './limits';
 import { isUaeMobile, readPhone } from './phone';
-import { text } from './text';
+import { email, text } from './text';
 
 /** What a customer still has to fill in, as a key of messages/<language>/checkout.json, "missing". */
 export type Missing = 'area' | 'line' | 'name' | 'email' | 'mobile' | 'phone' | 'otherName' | 'branch';
@@ -25,11 +25,6 @@ const mobile = z
   .string()
   .transform((typed) => readPhone(typed) ?? '')
   .refine(isUaeMobile, say('mobile'));
-
-/** In lower case: the same person is never two customers. */
-const email = text(254)
-  .transform((typed) => typed.toLowerCase())
-  .pipe(z.email(say('email')));
 
 const Buyer = z.strictObject({ name: filled(TEXT.name, 'name'), email, phone });
 const Address = z.strictObject({

@@ -5,7 +5,6 @@ import { createAuthMiddleware } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
 import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
-import { defaultStatements } from 'better-auth/plugins/admin/access';
 import { ENTRY } from '@/lib/entry';
 import { env } from '@/lib/env';
 import { appleSecret } from './apple-secret';
@@ -14,12 +13,9 @@ import { demoSignIn } from './demo-sign-in';
 import { log, traceOf } from './log';
 import { linkCustomer } from './services/customers';
 
-const access = createAccessControl(defaultStatements);
-const owner = access.newRole({
-  user: ['create', 'list', 'set-role', 'ban', 'set-password'],
-  session: ['list', 'revoke'],
-});
-const nothing = access.newRole({ user: [], session: [] });
+// The plugin brings addresses that manage people. They would let the last owner go, so they are closed to everybody, also
+// to an owner. `services/team.ts` does it instead: what it asks the library for on the server needs no right
+const nothing = createAccessControl({}).newRole({});
 
 const DAY = 60 * 60 * 24;
 
@@ -105,12 +101,7 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    admin({
-      defaultRole: 'customer',
-      adminRoles: ['owner'],
-      ac: access,
-      roles: { owner, staff: nothing, customer: nothing },
-    }),
+    admin({ defaultRole: 'customer', roles: { owner: nothing, staff: nothing, customer: nothing } }),
     ...(env.DEMO_SIGN_IN ? [demoSignIn] : []),
     nextCookies(), // must be last
   ],

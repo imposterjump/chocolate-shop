@@ -391,7 +391,7 @@ One page, one Save. `FR-ASE-01` to `07`. Branches, times and extras are one line
 4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days, each says how many orders it has, and one without a date is not saved.
 5. **Extras:** name, price, question for the customer, on or off.
 6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
-7. **Team:** name, email, role. "Invite someone", change the role, switch off, send a new link. These act at once and do not wait for Save. The last owner is protected.
+7. **Team:** one line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet. It opens to change the role, switch off, send a new link. "Invite someone" below. These act at once and do not wait for Save. The last owner is protected, and whoever changes their own account is asked first. `FR-ASE-06`.
 
 ---
 

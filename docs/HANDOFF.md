@@ -35,7 +35,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), and the export to Excel (P5A-04), two repairs found while testing (P5-01). The page for the team is still missing in the admin |
+| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), the export to Excel (P5A-04), the team (P5B-01), and two repairs found while testing (P5-01). Open: the loops and the review of the whole phase |
 | 6 Hardening | Not started |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
@@ -52,7 +52,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | `/en/style` | Every finished part of the design in every state. Development only |
 | `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 4 the shop has 36 of 40 and the admin 34, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)) |
 
-**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos and how often it was sold. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard: sales, what needs attention, most ordered. "Export" on Orders, Clients and Stock gives an Excel file. The page for the team comes with the rest of Phase 5. Staff see Orders and Stock only.
+**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos and how often it was sold. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard: sales, what needs attention, most ordered. "Export" on Orders, Clients and Stock gives an Excel file. Team, at the end of the settings: invite somebody, change the role, switch off, send a new link. Staff see Orders and Stock only.
 
 | | |
 |---|---|
@@ -69,7 +69,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**[P5B-01](phases/5-figures-and-team.md#p5b-01--team), then the rest of Phase 5 with its tests.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
+**[P5-01](phases/5-figures-and-team.md#p5-01--loops-1-to-3), the loops over the pages of Phase 5, then [P5-02](phases/5-figures-and-team.md#p5-02--phase-review-gate-5-hand-over), its review in two rounds.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
 
 **Then [their first feedback](FEEDBACK.md).** They wrote it on 2026-12-30 and decided the order themselves: first finish the phase, then apply it. It needs no further yes. An independent agent compares it with the shop first, as they asked, and says what is right and what would be better. Phase 6 begins only when they say so.
 
@@ -261,6 +261,7 @@ Found, thought through and not closed. Whoever wants to close one reads the reas
 | Whoever has "Change status" open while a cancelled order runs out of time reads "Something is missing" | Opening it again solves it |
 | A database that accepts and never answers makes pages wait for ever | Written into P6-01, a time limit has to be tried in a rush first |
 | If the token of Apple gets older than 180 days, Apple refuses. It is made when the app starts | Every release starts the app. It stands in P7-02 |
+| If the email with an invitation or a password link cannot be sent, the owner is not told | The answer never waits for the mail server, otherwise its time would tell a stranger who is in the team. The log says it, and "Send a new password link" sends another one |
 | The page of a card payment keeps the language of the order | A real gateway does the same. Looked at again with P7-04 |
 | Small things about the pages, all P3 | "Open" in [UX-LOOPS](design/UX-LOOPS.md), Phases 3 and 4 |
 

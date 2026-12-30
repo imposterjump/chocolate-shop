@@ -95,6 +95,7 @@ const BAD: [Parameters<typeof wrongIn>[0], Record<string, string>][] = [
     { phone: 'phone', whatsapp: 'phone' },
   ],
   [{ email: 'shop@' }, { email: 'email' }],
+  [{ email: 'my shop@example.com' }, { email: 'email' }],
   [{ trn: '12345' }, { trn: 'trn' }],
 ];
 test.each(BAD)('says what to do: %j', (typed, wrong) => {

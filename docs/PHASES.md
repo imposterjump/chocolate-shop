@@ -226,7 +226,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P5A-02 | Dashboard · 2026-12-30 | FR-ADB-01 to 06 | L | 1× |
 | [x] | P5A-03 | "84 sold in 61 orders" on each chocolate · 2026-12-30 | FR-AMN-07 | S | 1× |
 | [x] | P5A-04 | Export · 2026-12-30 | FR-EXP-01, NFR-OPS-03 | M | 2× |
-| [ ] | P5B-01 | Team | FR-ASE-06 | M | 2× |
+| [x] | P5B-01 | Team · 2026-12-30 | FR-ASE-06 | M | 2× |
 | [ ] | P5-01 | Loops 1 to 3 | NFR-UX-03, 04, 05 | S | 1× |
 | [ ] | P5-02 | Phase review, gate 5, hand over | | S | phase |
 

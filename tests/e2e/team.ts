@@ -1,5 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import type { APIRequest, APIRequestContext } from '@playwright/test';
+import type { APIRequest } from '@playwright/test';
+import { hashPassword } from 'better-auth/crypto';
+import { db } from './database';
 
 export type Role = 'owner' | 'staff' | 'customer';
 
@@ -16,16 +18,15 @@ export const visitor = (request: APIRequest, baseURL = '', storageState?: string
   request.newContext({ baseURL, storageState, extraHTTPHeaders: { origin: baseURL, ...anotherAddress() } });
 
 /** An account that only the tests use, with a password that only this run knows. */
-export async function account(owner: APIRequestContext, name: string, role: Role) {
-  const person = { email: `${name}@e2e.example.test`, password: randomUUID() };
-  const made = await owner.post('/api/auth/admin/create-user', {
-    data: { ...person, name, role, data: { emailVerified: true } },
+export async function account(name: string, role: Role) {
+  const [email, password] = [`${name}@e2e.example.test`, randomUUID()];
+  const { id } = await db.user.upsert({
+    where: { email },
+    create: { id: randomUUID(), email, name, role, emailVerified: true },
+    update: { role, banned: false },
   });
-  if (!made.ok()) {
-    const query = new URLSearchParams({ searchField: 'email', searchValue: person.email });
-    const { users } = await (await owner.get(`/api/auth/admin/list-users?${query}`)).json();
-    const data = { userId: users[0].id, newPassword: person.password };
-    await owner.post('/api/auth/admin/set-user-password', { data });
-  }
-  return person;
+  await db.account.deleteMany({ where: { userId: id } });
+  const credential = { providerId: 'credential', accountId: id, password: await hashPassword(password) };
+  await db.account.create({ data: { id: randomUUID(), userId: id, ...credential } });
+  return { email, password };
 }

@@ -5,14 +5,27 @@ import { getSettings } from '../queries/settings';
 import { sendMail } from './mail';
 import { passwordMail } from './messages';
 
-/** The link to choose a password. Only for the team, customers have none. */
+/**
+ * The link to choose a password. Only for the team: customers have none, and whoever is switched off could not use it.
+ * Somebody who has never chosen one is being invited.
+ */
 export async function sendPasswordLink(userId: string, token: string) {
   const [user, shop] = await Promise.all([
-    db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true, role: true } }),
+    db.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: {
+        name: true,
+        email: true,
+        role: true,
+        banned: true,
+        accounts: { where: { providerId: 'credential' }, select: { id: true } },
+      },
+    }),
     getSettings(),
   ]);
-  if (user.role === 'customer') return;
+  if (user.role === 'customer' || user.banned) return;
   const { teamLocale: locale } = shop;
   const link = `${env.APP_URL}/${locale}/admin/reset?token=${token}`;
-  await sendMail(user.email, await passwordMail('password', { name: user.name, link }, { shop, locale }));
+  const message = user.accounts.length > 0 ? 'password' : 'invite';
+  await sendMail(user.email, await passwordMail(message, { name: user.name, link }, { shop, locale }));
 }

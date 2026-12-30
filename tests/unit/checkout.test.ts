@@ -104,7 +104,9 @@ test('the driver needs a mobile of the Emirates. Whoever sends a gift or comes t
 });
 
 test('it is stored in one form, however it was typed', () => {
-  const typed = { ...GIFT, phone: '+971 50 123 4567', email: ' Sara@Example.COM ', name: ' Sara  ', note: ' ' };
+  // The email was copied from an Arabic message, with direction marks that nobody sees
+  const email = ' \u200fSara@Example.COM\u200e ';
+  const typed = { ...GIFT, phone: '+971 50 123 4567', email, name: ' Sara  ', note: ' ' };
   expect(Details.parse(detailsOf(typed))).toEqual({
     to: { emirate: 'DUBAI', area: 'Al Safa', line: 'Street 12, Villa 3', note: undefined },
     contact: {

@@ -446,15 +446,27 @@
   },
   "team": {
     "title": "Team",
+    "hint": "Owners see everything, staff only orders and stock. What you change here counts at once.",
     "invite": "Invite someone",
     "name": "Name",
+    "email": "Email",
     "role": "Role",
+    "owner": "Owner",
+    "staff": "Staff",
     "send": "Send the invitation",
     "sent": "The invitation is on its way.",
     "newLink": "Send a new password link",
+    "linkSent": "The link is on its way.",
+    "toOwner": "Make owner",
+    "toStaff": "Make staff",
     "off": "Switch off",
     "on": "Switch on",
-    "isOff": "switched off"
+    "isOff": "switched off",
+    "noPassword": "no password chosen yet",
+    "with": ", {state}",
+    "ownTitle": "Change your own account?",
+    "ownText": "You are signed out at once. Only another owner can undo it.",
+    "ownNo": "Keep it as it is"
   },
   "crash": "Nothing you saved is lost."
 }

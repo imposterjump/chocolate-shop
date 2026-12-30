@@ -109,23 +109,30 @@ test('what breaks while somebody signs in or changes the own name does not bring
   error.mockRestore();
 });
 
-test('staff can neither manage people nor become the owner', async () => {
-  const { cookie } = await signIn(people.staff);
-  const { id } = await db.user.findUniqueOrThrow({ where: { email: people.staff } });
-  expect((await call('/admin/list-users?limit=5', undefined, cookie)).status).toBe(403);
-  expect((await call('/admin/set-role', { userId: id, role: 'owner' }, cookie)).status).toBe(403);
-  expect((await call('/update-user', { name: 'New name', role: 'owner' }, cookie)).status).toBe(400);
-  expect(await roleOf(people.staff)).toBe('staff');
-});
-
-test('the owner can switch an account off, which ends its sessions, but cannot act as someone else', async () => {
+// `services/team.ts` manages people, and keeps the last owner. These addresses of the library know nothing of that
+test('nobody manages people through the library, not even the owner, and nobody gets another role', async () => {
   await invite(people.owner, 'owner', password);
-  const { cookie } = await signIn(people.owner);
-  const { id } = await db.user.findUniqueOrThrow({ where: { email: people.staff } });
-  expect((await call('/admin/impersonate-user', { userId: id }, cookie)).status).toBe(403);
-  expect((await call('/admin/ban-user', { userId: id }, cookie)).status).toBe(200);
-  expect(await db.session.count({ where: { userId: id } })).toBe(0);
-  expect((await signIn(people.staff)).status).toBe(403);
+  const { id: userId } = await db.user.findUniqueOrThrow({ where: { email: people.owner } });
+  for (const email of [people.staff, people.owner]) {
+    await db.rateLimit.deleteMany();
+    const { cookie } = await signIn(email);
+    for (const [path, body] of Object.entries({
+      'set-role': { userId, role: 'staff' },
+      'ban-user': { userId },
+      'unban-user': { userId },
+      'remove-user': { userId },
+      'update-user': { userId, data: { name: 'X' } },
+      'set-user-password': { userId, newPassword: password },
+      'create-user': { email: people.stranger, name: 'X', password, role: 'owner' },
+      'impersonate-user': { userId },
+      'revoke-user-sessions': { userId },
+      'list-user-sessions': { userId },
+    }))
+      expect((await call(`/admin/${path}`, body, cookie)).status, `${email} ${path}`).toBe(403);
+    expect((await call('/admin/list-users?limit=5', undefined, cookie)).status).toBe(403);
+    expect((await call('/update-user', { name: 'New name', role: 'owner' }, cookie)).status).toBe(400);
+  }
+  expect([await roleOf(people.staff), await roleOf(people.owner)]).toEqual(['staff', 'owner']);
 });
 
 test('many phones behind one mobile network can all sign in with Google', async () => {

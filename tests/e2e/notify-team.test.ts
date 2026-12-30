@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { db } from './database';
 import { inEdge, pretend } from './device';
-import { account, anotherAddress, stateOf, visitor } from './team';
+import { account, anotherAddress, stateOf } from './team';
 
 // "Notify this device" of every new order, for one person of the team at one device
 
@@ -37,11 +37,9 @@ test.describe('the team', () => {
   });
 });
 
-test('whoever signs out hears nothing on this device any more', async ({ page, playwright, baseURL }) => {
+test('whoever signs out hears nothing on this device any more', async ({ page, baseURL }) => {
   inEdge();
-  const owner = await visitor(playwright.request, baseURL, stateOf('owner'));
-  const person = await account(owner, `forgets-${test.info().project.name}`, 'staff');
-  await owner.dispose();
+  const person = await account(`forgets-${test.info().project.name}`, 'staff');
   const headers = { origin: baseURL ?? '', ...anotherAddress() };
   expect((await page.request.post('/api/auth/sign-in/email', { data: person, headers })).ok()).toBe(true);
   await pretend(page, 'granted');
@@ -63,15 +61,9 @@ test('whoever signs out hears nothing on this device any more', async ({ page, p
   expect(await count()).toBe(0);
 });
 
-test('signed out already, in another tab for example: then the browser itself ends it', async ({
-  page,
-  playwright,
-  baseURL,
-}) => {
+test('signed out already, in another tab for example: then the browser itself ends it', async ({ page, baseURL }) => {
   inEdge();
-  const owner = await visitor(playwright.request, baseURL, stateOf('owner'));
-  const person = await account(owner, `was-out-${test.info().project.name}`, 'staff');
-  await owner.dispose();
+  const person = await account(`was-out-${test.info().project.name}`, 'staff');
   const headers = { origin: baseURL ?? '', ...anotherAddress() };
   await page.request.post('/api/auth/sign-in/email', { data: person, headers });
   await pretend(page, 'granted');
