@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import type { Prisma } from '@/generated/prisma/client';
+import { startOfDays } from '@/lib/dates';
 import { MOST_ORDERED_DAYS } from '@/lib/limits';
 import { db } from '../db';
 
@@ -38,14 +39,15 @@ let mostOrdered: Promise<string | null>;
 export function getMostOrderedId(now = Date.now()) {
   if (now - asked < 10 * MINUTE) return mostOrdered;
   asked = now;
-  mostOrdered = findMostOrdered(new Date(now - MOST_ORDERED_DAYS * 24 * 60 * MINUTE));
+  mostOrdered = findMostOrdered(new Date(now));
   mostOrdered.catch(() => {
     asked = 0; // the next one tries again
   });
   return mostOrdered;
 }
 
-async function findMostOrdered(since: Date) {
+async function findMostOrdered(now: Date) {
+  const since = startOfDays(MOST_ORDERED_DAYS, now); // the same days as on the dashboard
   const [best] = await db.$queryRaw<{ id: string }[]>`
     SELECT p.id FROM "OrderItem" i
     JOIN "Order" o ON o.id = i."orderId"

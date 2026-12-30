@@ -5,6 +5,7 @@
 //   Product_visible_with_price      an item is only visible with a price above 0
 //   Order_delivery_has_address      only an order with a branch may be without emirate, area and address
 //   Order_pickup_is_free            a pickup has no fee
+//   OrderEvent_failed_idx           finds the few messages that have failed among hundreds of thousands
 //
 // user, session, account, verification and rateLimit belong to Better Auth. After changing its plugins run
 // `npx auth@1.7.32 generate --config src/server/auth.ts --output prisma/schema.prisma --yes`, then make a migration.

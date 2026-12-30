@@ -25,22 +25,20 @@ The client is not at this PC and wants to try the real shop on their phone, as t
 
 ### P5A-01 · Queries for the figures
 
-**File:** `server/queries/reports.ts`, `tests/integration/reports.test.ts`
+**Files:** `server/queries/reports.ts`, `scripts/fill.ts`, `tests/integration/reports.test.ts`
 
 ```ts
-type Period = 14 | 30 | 90;                                   // days, today included
-getFigures(period, now): Promise<{ todayFils; todayOrders; salesFils; orders; averageFils; clients; newClients }>
-getSalesPerDay(period, now): Promise<{ day: string; fils: number; orders: number }[]>    // every day, also those with 0
-getMostOrdered(period, now): Promise<{ id; name; sold; orders; salesFils }[]>            // all items, also those with 0. salesFils: boxes and extras, before the discount of the order, without delivery
-getByStatus(now): Promise<Record<OrderStatus, number>>         // unfinished and those placed today
-getAttention(now): Promise<{ stock: …[]; mails: …[]; refunds: …[] }>
+type Period = 14 | 30 | 90;            // days, today included
+getFigures(period, now)                // { days: { day, fils, orders }[]; today: { fils, orders }; fils; orders; averageFils; clients; newClients; inStatus(status) }
+getMostOrdered(period, now)            // { id; nameEn; nameAr; sold; orders; fils }[], all items, also those with 0. fils: boxes and extras, before the discount of the order, without delivery
+getAttention(now)                      // { stock: { id, nameEn, nameAr, stock }[]; mails: number[], the numbers of the orders; refunds }
 ```
 
 1. **Sales** = `totalFils` of orders that are neither `CANCELLED` nor `AWAITING_PAYMENT`, by the Dubai day of `placedAt`. In SQL: `("placedAt" + interval '4 hours')::date`, because the column holds UTC. The filter uses `placedAt` itself (`>=` start of the first day), so that the index works.
-2. Average = sales ÷ orders, rounded to 25 fils, 0 without orders.
-3. `clients` are all clients, `newClients` those with `createdAt` in the period: the same as on the page Clients (`countClients`), so that the two never disagree.
-4. **Attention:** items at or below their warning level, sold out first · failed emails of the last 14 days without a later success of the same order and the same `message` · payments to give back as defined in [7.8](../ARCHITECTURE.md#78-a-payment-arrives), that is `listRefunds()` in `queries/payments.ts`.
-5. Look at each query with `EXPLAIN ANALYZE` on the filled database of `scripts/fill.ts`. **It does not exist yet, write it here**, and fill a database of its own, `fill_test`: `shop_test` is emptied by every check. It makes 50,000 orders with items over 12 months, straight SQL, a few seconds, only for a database whose name ends with `_test`. Expected: each under 100 ms. If the two attention queries read whole tables, add **partial indexes** by migration (`OrderEvent WHERE failed`, `Payment ("orderId") WHERE status = 'PAID'`).
+2. **All numbers on top and the days of the chart come from one question**, so they never disagree, also when an order arrives in between. Every day is there, also those with 0. Average = sales ÷ orders, rounded to 25 fils, 0 without orders. `inStatus` counts the orders of the period, so together they are the number of orders above, and the cancelled and unpaid ones beside it.
+3. `clients` are all clients, `newClients` those with `createdAt` in the period: the same as on the page Clients (`countClients`), so that the two never disagree. Both count whole days in Dubai.
+4. **Attention:** items at or below their warning level, sold out first · failed emails of the last 14 days, as `toSendAgain` finds them: without a later success of the same `message`, and only as long as it is still true. Not for delivered orders: they have their box, and nobody could settle it any more · payments to give back as defined in [7.8](../ARCHITECTURE.md#78-a-payment-arrives), that is `listRefunds()` in `queries/payments.ts`.
+5. **Measured** on the database that `npm run db:fill` makes: 50,000 orders over 12 months with everything that belongs to them, in `fill_test`, never in another one. Expected: each query under 100 ms. The results stand under [Ready for many](#ready-for-many). A partial index finds the few failed messages (`OrderEvent_failed_idx`). One for paid payments was tried and left out, it saves nothing.
 
 **Tests:** order at 23:59 and at 00:01 Dubai time · cancelled and unpaid do not count · an order brought back counts again, on its first day · empty database · days without orders · sold and "in how many orders" with two lines of the same item in one order.
 **Commit:** `P5A-01 queries for the figures (FR-ADB-01, 04, 05)`
@@ -121,7 +119,7 @@ Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. Stop. **From here on everything
 
 ## Ready for many
 
-All figures come from at most eight queries, each with an index, measured with 50,000 orders. If the dashboard ever becomes slow, a table with one row per day is the next step, not before.
+All figures come from eight queries, however long the shop has been open. **Measured on 2026-12-30** with 50,131 orders, for 90 days: numbers and chart 9 ms, most ordered 43 ms, needs attention 72 ms, all together 76 ms, because they are asked at the same time. The slowest are the payments to give back: every paid payment is compared with its order, so this one grows with the years. If the dashboard ever becomes slow, a table with one row per day is the next step, not before.
 
 ## Gate 5
 

@@ -25,7 +25,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/[locale]
   const [t, locale, count, clients] = await Promise.all([
     getTranslations('admin'),
     getLocale(),
-    countClients(now),
+    countClients(now, 30),
     listClients(where),
   ]);
   const [orders, spent, last] = [t('clients.orders'), t('clients.spent'), t('clients.last')];

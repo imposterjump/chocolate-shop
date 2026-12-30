@@ -13,6 +13,7 @@ export const MAX_OPEN_CASH_ORDERS = 3; // per phone or email, BR-25
 export const STAGE_PLACES = 4; // boxes that take turns on the landing page, BR-17
 export const NEW_DAYS = 14; // BR-20
 export const MOST_ORDERED_DAYS = 30; // BR-21
+export const PERIODS = [14, 30, 90] as const; // days on the dashboard, FR-ADB-06
 
 export const PRICE_MAX = 1_000_000; // fils, 10,000 AED
 export const STOCK_MAX = 9999;

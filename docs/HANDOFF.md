@@ -35,7 +35,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00). Dashboard, export and the page for the team are still missing in the admin |
+| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries for the dashboard (P5A-01). Dashboard, export and the page for the team are still missing in the admin |
 | 6 Hardening | Not started |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
@@ -68,7 +68,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**[P5A-01](phases/5-figures-and-team.md#p5a-01--queries-for-the-figures).** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin. Stop again at gate 5.
+**[P5A-02](phases/5-figures-and-team.md#p5a-02--dashboard).** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin. Stop again at gate 5.
 
 **They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
@@ -118,7 +118,7 @@ For the real address both lines are added once more with `https://` and the doma
 | `shop-db-1`, `shop-mail-1` | PostgreSQL 18.7 on 5432, mailbox on `localhost:8025`. They start again by themselves with Docker |
 | `shop-app-1` | **The finished shop, on port 3000**, left running so that the client can try it. It is the build of the last commit and does not follow changes in the code |
 | `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. After a finished task `npm run phone` brings it up to date, address and data stay. The name and the password of its owner stand in `.env.phone`, never print them into a document. The addresses end when Docker or the PC restarts, then `npm run phone` gives new ones to send. **It is theirs while they try it: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
-| Databases | `shop`: the samples (6 chocolates, 40 orders), clean. `shop_test`: only for `npm run check`, emptied by every run |
+| Databases | `shop`: the samples (6 chocolates, 40 orders), clean. `shop_test`: only for `npm run check`, emptied by every run. `fill_test`: 50,000 invented orders to measure with, `npm run db:fill` makes it anew |
 | `.env` | Complete for this PC: secret, owner, keys for notifications (made on 2026-12-30). Google and Apple are empty. Never print it. `owner:ensure` advises to remove `OWNER_PASSWORD`: on this PC it stays, the browser tests and the sign-in need it |
 
 **Before `npm run dev` or `npm start`:** `docker compose --profile app stop app`, otherwise port 3000 is taken. `npm run dev` then moves to 3001 by itself, and sign-in fails there, because `APP_URL` says 3000. **To show the client the newest state again:** `docker compose --profile app up --build -d`.

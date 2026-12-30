@@ -113,7 +113,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, phone. Still to come: fill (P5A-01), backup, restore (Phase 6)
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, fill, phone. Still to come: backup, restore (Phase 6)
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -870,7 +870,7 @@ Nobody knows how many people will come at once, for example on the evening befor
 | Nothing important lives in the memory of the app: sessions, limits, orders, bookings are in the database | A second copy can start at any time |
 | Two things may be remembered in memory, because it harms nobody if two copies differ: "Most ordered" (10 minutes) and the finished pictures for shared links (they never change, a new photo has a new key) | Everything else, also the settings, is read fresh |
 | Every page needs a fixed number of queries, however many orders or clients exist. No query inside a loop | The page of the busiest day is as fast as the first |
-| Every list in the admin is limited to 50 rows in the database (not chocolates and discount codes, a shop has few of them, and not what one day needs whole: the numbers of new orders, and what is to be prepared), every search and sort has an index | Same reason |
+| Every list in the admin is limited to 50 rows in the database (not chocolates and discount codes, a shop has few of them, and not what one day needs whole: the numbers of new orders, and what is to be prepared). "Needs attention" on the dashboard has no limit either: failed emails of running orders and payments to give back are few, and the page folds them after the eighth. Every search and sort has an index, except the payments to give back, where every paid one is compared with its order (75 ms among 21,000) | Same reason |
 | Transactions are short, lock in one order (7.4) and never wait for the network | Buyers do not wait for each other |
 | Emails, push and payment pages come after the transaction | A slow mail server never blocks a sale |
 | Photos have an address that never changes its content | Browsers and a CDN keep them, the app sends each one once |
@@ -947,6 +947,7 @@ Traps:
 | `npm run db:migrate -- --name <what>` | Create and apply a migration |
 | `npm run db:deploy` | Create the Prisma client, which a fresh copy does not have yet, and apply the migrations that exist, as production does |
 | `npm run db:seed` / `db:reset` | Sample data / **deletes everything**, then tables, settings, owner and sample data. Prisma asks an agent for the client's yes each time |
+| `npm run db:fill` | A shop with a busy year behind it, 50,000 orders in a database of its own, `fill_test`, to measure how fast the pages are then. One minute. Afterwards it says how to open this shop |
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
 | `npm run phone` | A copy of the shop with a public address and HTTPS, to try it on any phone, with its own database, photos and mailbox. Again: brings the running copy up to date, address and data stay. It prints the addresses, name and password of the owner stand in `.env.phone`. `npm run phone -- stop` ends it. Invented data only |
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
@@ -957,7 +958,7 @@ Traps:
 
 `shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.
 
-**Still to be written:** `scripts/fill.ts` in P5A-01, `backup` and `restore` in Phase 6. Everything else exists.
+**Still to be written:** `backup` and `restore` in Phase 6. Everything else exists.
 
 ---
 

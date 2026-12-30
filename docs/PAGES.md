@@ -298,7 +298,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 3. **Needs attention**, directly below: low and sold-out items with "Add stock", failed emails, payments to give back. Missing when all is well.
 4. **Sales per day:** one chart, "Show as table".
 5. **Most ordered:** all six items: sold, in how many orders, sales.
-6. **Orders by status** as one line of words and numbers.
+6. **Orders by status** as one line of words and numbers: the orders of the period.
 
 **What counts as sales:** totals of all orders except waiting for payment and cancelled, by the day they were placed, Dubai time (`admin.dash.salesHint`).
 **Empty shop:** the numbers show 0, the chart keeps its axes and says `admin.dash.empty`.

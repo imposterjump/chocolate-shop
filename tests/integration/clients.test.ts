@@ -65,10 +65,10 @@ test('a guest who signs in later is one client, and a deleted account is none', 
   await linkCustomer(db, user.id, 'en');
   await order('sara');
   expect(await list()).toMatchObject([{ id: customerId, orders: 2 }]);
-  expect(await countClients(new Date())).toMatchObject({ all: 1, fresh: 1 });
+  expect(await countClients(new Date(), 30)).toMatchObject({ all: 1, fresh: 1 });
   await deleteAccount(db, user.id);
   expect(await list()).toEqual([]);
-  expect(await countClients(new Date())).toMatchObject({ all: 0, fresh: 0 });
+  expect(await countClients(new Date(), 30)).toMatchObject({ all: 0, fresh: 0 });
   expect(await getClient(customerId, 1)).toBeNull();
 });
 
@@ -81,7 +81,7 @@ test('page by page, and new are those of the last 30 days', async () => {
       createdAt: createdAt(n),
     })),
   });
-  expect(await countClients(now)).toEqual({ all: PAGE_SIZE + 5, fresh: 3, pages: 2 });
+  expect(await countClients(now, 30)).toEqual({ all: PAGE_SIZE + 5, fresh: 3, pages: 2 });
   const both = [...(await names()), ...(await names({ page: '2' }))];
   expect(new Set(both).size).toBe(PAGE_SIZE + 5);
   expect(await names({ page: '3' })).toEqual([]);

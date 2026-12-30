@@ -15,6 +15,8 @@ export const dubaiMinute = (at: Date) => Math.floor(((at.getTime() + DUBAI) % DA
 export const atDubai = (day: string, minute: number) => new Date(dayToDb(day).getTime() + minute * MINUTE - DUBAI);
 
 export const addDays = (day: string, n: number) => dayFromDb(new Date(dayToDb(day).getTime() + n * DAY));
+/** When the last so many days have begun, today included: 1 is the last midnight. */
+export const startOfDays = (days: number, now: Date) => atDubai(addDays(dubaiDay(now), 1 - days), 0);
 /** 0 = Monday */
 export const weekday = (day: string) => (dayToDb(day).getUTCDay() + 6) % 7;
 

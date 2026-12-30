@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { Prisma } from '@/generated/prisma/client';
+import { startOfDays } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
 import type { Where } from '@/lib/order-desk';
 import { db } from '../db';
@@ -18,12 +19,11 @@ type Client = {
   lastOrder: Date | null;
 };
 
-const MONTH = 30 * 24 * 60 * 60_000;
-/** How many there are, and how many of them came in the last 30 days (FR-ACL-01). */
-export async function countClients(now: Date) {
+/** How many there are, and how many of them came in the last so many days (FR-ACL-01, FR-ADB-01). */
+export async function countClients(now: Date, days: number) {
   const [all, fresh] = await Promise.all([
     db.customer.count({ where: isThere }),
-    db.customer.count({ where: { ...isThere, createdAt: { gte: new Date(now.getTime() - MONTH) } } }),
+    db.customer.count({ where: { ...isThere, createdAt: { gte: startOfDays(days, now) } } }),
   ]);
   return { all, fresh, pages: pagesOf(all) };
 }

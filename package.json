@@ -24,6 +24,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma generate && prisma migrate deploy",
     "db:seed": "tsx --env-file-if-exists=.env --conditions=react-server prisma/seed.ts",
+    "db:fill": "tsx --env-file-if-exists=.env --conditions=react-server scripts/fill.ts",
     "db:reset": "prisma migrate reset --force && npm run owner:ensure && npm run db:seed",
     "owner:ensure": "tsx --env-file-if-exists=.env --conditions=react-server scripts/ensure-owner.ts"
   },
