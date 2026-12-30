@@ -74,14 +74,13 @@ Install exactly these versions (`npm i -E`). Do not use `@latest`: two of these 
 | nodemailer | 11.4.1 | Email through any SMTP server | |
 | web-push | **3.6.7** with `@types/web-push` 3.6.4 | Browser notifications | 4.0.0 came out in November 2026 without matching types |
 | pino | 10.4.0 | Structured logs | |
-| recharts | 3.11.3 | The admin sales chart | Load it only on the dashboard |
 | server-only | 0.0.1 | Stops server code from reaching the browser | Also stops scripts and tests unless they are told, see [section 5](#5-code-rules) |
 
 Development only: `@biomejs/biome` 2.6.12 (format and lint), `vitest` 5.1.2, `@playwright/test` 1.66.1, `@axe-core/playwright` 4.14.1, `tsx` 4.23.16, `@types/node` 26.6.12, `@types/react` 19.3.4, `@types/react-dom` 19.3.0, `@types/nodemailer` 8.0.2.
 
 **Security notices.** `npm audit` finds nothing (**checked**), because `package.json` replaces two inner packages of the Prisma command line tool with patched versions (`overrides`: `effect` 3.22.6, `mysql2` 3.27.0). **Never run `npm audit fix --force`:** it installs Prisma 8 and breaks the set. npm also says that install scripts of some packages were not run. That is fine, everything was tested without them.
 
-**Left out on purpose:** Redis, a message queue, GraphQL, tRPC, a state library, a form library, a UI kit with its own look, an animation library, a WebGL or 3D library (the moving ground is one small shader, see [10.3](#103-the-moving-ground)), an email template library, microservices. If a task seems to need one, write down why in [PROGRESS.md](PROGRESS.md) and ask first.
+**Left out on purpose:** Redis, a message queue, GraphQL, tRPC, a state library, a form library, a UI kit with its own look, an animation library, a WebGL or 3D library (the moving ground is one small shader, see [10.3](#103-the-moving-ground)), a chart library (the one chart is a row of plain boxes, `dashboard/chart.tsx`), an email template library, microservices. If a task seems to need one, write down why in [PROGRESS.md](PROGRESS.md) and ask first.
 
 `motion` 15.0.3 may be added for one thing only: dragging photos into order in the admin, and only if plain pointer events turn out worse.
 
@@ -238,7 +237,7 @@ The reviewer asks these questions about every task:
 | A text key or an error code that does not exist | TypeScript |
 | A page or an action of the admin without a role check | `tests/integration/access.test.ts` |
 
-A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · `api/uploads` and `api/payments/webhook` take the database itself, because they are wired like an action · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
+A real exception gets `// rule-ok: <reason>` on the same line (house rules) or a Biome suppression with a reason. Never switch a rule off. **Known exceptions, all of them:** radio buttons are round · one selector in `forms.css` that the order rule compares with an element it can never be · `!important` in `globals.css`, where "no movement" has to win over everything · `gl.useProgram`, which the linter takes for a hook, and the hidden canvas of the ground, which nobody can focus · the bars of the chart have round ends (`dashboard.css`) · the sign of Google has its own colours (`drawings.tsx`) · `api/uploads` and `api/payments/webhook` take the database itself, because they are wired like an action · `themeColor` and `global-error` need raw colours, because no stylesheet reaches them · JSON-LD (P2B-05) · the page `/style`.
 
 ### Contracts
 
@@ -764,7 +763,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 | Data | How fresh |
 |---|---|
 | Prices, stock, orders | Read from the database on every request |
-| Open home and item page | Never older than 30 seconds while somebody looks at it, and asked for at once when the tab comes back (`Refresh`). Only if `/api/health` answers, so that the page stays when the connection or the server is gone |
+| Open home and item page, the dashboard | Never older than 30 seconds while somebody looks at it, and asked for at once when the tab comes back (`Refresh`). Only if `/api/health` answers, so that the page stays when the connection or the server is gone |
 | Most ordered | Cached for 10 minutes |
 | Photos | Cached for a year, the address changes with the photo |
 | Pictures for shared links | Drawn once for each cover and ground. A browser keeps one for an hour, a messenger may show the old one for longer after the cover has changed |

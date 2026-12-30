@@ -13,8 +13,6 @@ import { removeDevice } from '@/server/actions/admin/devices';
 
 const PAGES = ['dashboard', 'orders', 'clients', 'stock', 'items', 'codes', 'settings'] as const;
 const FOR_STAFF: readonly string[] = ['orders', 'stock'];
-/** Not built yet: only /style shows them. Whoever builds one takes it out of this list. */
-const COMING: readonly string[] = ['dashboard'];
 
 export type Who = {
   role: 'owner' | 'staff';
@@ -59,18 +57,16 @@ export function Sidebar({ role, name, newOrders, at, children }: Who & { childre
     <aside className="sidebar">
       {children}
       <nav aria-label={t('nav.label')}>
-        {PAGES.filter((page) => at || !COMING.includes(page))
-          .filter((page) => role === 'owner' || FOR_STAFF.includes(page))
-          .map((page) => {
-            const href = page === 'dashboard' ? '/admin' : `/admin/${page}`;
-            const isHere = path === href || (page !== 'dashboard' && path.startsWith(`${href}/`));
-            return (
-              <Link key={page} href={href} aria-current={isHere ? 'page' : undefined} ref={isHere ? center : undefined}>
-                {t(`nav.${page}`)}
-                {page === 'orders' && newOrders > 0 && <b>{newOrders}</b>}
-              </Link>
-            );
-          })}
+        {PAGES.filter((page) => role === 'owner' || FOR_STAFF.includes(page)).map((page) => {
+          const href = page === 'dashboard' ? '/admin' : `/admin/${page}`;
+          const isHere = path === href || (page !== 'dashboard' && path.startsWith(`${href}/`));
+          return (
+            <Link key={page} href={href} aria-current={isHere ? 'page' : undefined} ref={isHere ? center : undefined}>
+              {t(`nav.${page}`)}
+              {page === 'orders' && newOrders > 0 && <b>{newOrders}</b>}
+            </Link>
+          );
+        })}
       </nav>
       <div>
         <Link href="/">{t('nav.shop')}</Link>

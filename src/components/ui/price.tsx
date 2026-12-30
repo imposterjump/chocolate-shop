@@ -2,12 +2,17 @@ import { useTranslations } from 'next-intl';
 import { showMoney } from '@/lib/money';
 import { Icon } from './icon';
 
-type Props = { fils: number; was?: number | null };
+type Props = {
+  fils: number;
+  was?: number | null;
+  /** A sum of sales: without any it is 0, not "free" */
+  isSum?: boolean;
+};
 
 /** The only place that shows money. The sign is always left of the number. Screen readers hear the word instead. */
-export function Price({ fils, was }: Props) {
+export function Price({ fils, was, isSum }: Props) {
   const t = useTranslations('common.price');
-  if (fils === 0) return t('free');
+  if (fils === 0 && !isSum) return t('free');
   const spoken = (amount: number) => t('aed', { amount: showMoney(amount) });
   return (
     <>

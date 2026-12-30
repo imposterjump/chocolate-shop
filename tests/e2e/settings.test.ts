@@ -30,6 +30,8 @@ test('pause, fee and emirates', async ({ page }) => {
   await page.getByLabel('Fujairah').check();
   await expect(page.locator('.bar')).toContainText('3 unsaved changes');
   await save(page);
+  await page.goto('/en/admin'); // so that nobody forgets it
+  await expect(page.getByRole('main')).toContainText('The shop takes no new orders right now. Settings');
   await page.goto('/en');
   await expect(page.getByRole('main')).toContainText('We are not taking new orders right now.');
   await expect(page.getByRole('main')).toContainText('45.50');

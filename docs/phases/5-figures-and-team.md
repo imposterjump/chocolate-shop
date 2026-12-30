@@ -45,13 +45,13 @@ getAttention(now)                      // { stock: { id, nameEn, nameAr, stock }
 
 ### P5A-02 · Dashboard
 
-In the preview: `dashboard`, `dashboard&table=1`. **Files:** `(panel)/page.tsx`, `components/admin/dashboard/{figures,attention,sales-chart,most-ordered}.tsx`
+In the preview: `dashboard`, `dashboard&table=1`. **Files:** `(panel)/page.tsx`, `components/admin/dashboard/{figures,attention,sales,chart,most-ordered}.tsx`, `lib/chart.ts`, `app/dashboard.css`
 
 1. Period by `?days=14`, links, no script.
 2. Numbers are plain text with a word above. On phones "Sales today" large in its own row.
-3. **Needs attention** disappears when it is empty. Each line leads to the place where it is fixed.
-4. **Chart:** Recharts, loaded only here and only when it is needed ([ARCHITECTURE 13](../ARCHITECTURE.md#13-freshness), "Page weight"). One series in `--chart`, bars up to 24 px with rounded tops, value only on the highest day, tooltip on hover and focus, time from the start side in both languages. **"Show as table"** is a real table and what screen readers get.
-5. 90 days on a phone: bars per week instead of per day (sum in the browser).
+3. **Needs attention** disappears when it is empty. Each line leads to the place where it is fixed. What costs money first: stock, payments to give back, then failed emails. Eight lines stand open, the others fold ("53 more"): a mail server that was down for a day would push everything else off the page.
+4. **Chart:** plain boxes in the page, no library ([DESIGN, Charts](../DESIGN.md#charts)). One series in `--chart`, bars up to 24 px with rounded tops, value only on the highest day, time from the start side in both languages. The value of any day for a mouse, for a finger that goes along the chart, and for the arrow keys, where screen readers hear it. **"Show as table"** is a real table.
+5. 90 days on a phone: bars per week instead of per day. The server makes both, and the width of the window decides which one is seen.
 6. **While orders are paused the dashboard says so** on top, with the way to the switch in the settings. Otherwise an owner forgets it (came up in Phase 3).
 
 **Edge cases:** first day (0 everywhere, `admin.dash.empty`) · one single order · one day with 50 times more than the others · 1,000,000 AED · reduced motion (no growing bars).
@@ -119,7 +119,7 @@ Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. Stop. **From here on everything
 
 ## Ready for many
 
-All figures come from eight queries, however long the shop has been open. **Measured on 2026-12-30** with 50,131 orders, for 90 days: numbers and chart 9 ms, most ordered 43 ms, needs attention 72 ms, all together 76 ms, because they are asked at the same time. The slowest are the payments to give back: every paid payment is compared with its order, so this one grows with the years. If the dashboard ever becomes slow, a table with one row per day is the next step, not before.
+All figures come from eight queries, however long the shop has been open. **Measured on 2026-12-30** with 50,131 orders, for 90 days: numbers and chart 9 ms, most ordered 43 ms, needs attention 72 ms, all together 78 ms, because the page asks everything at the same time. The slowest are the payments to give back: every paid payment is compared with its order, so this one grows with the years. If the dashboard ever becomes slow, a table with one row per day is the next step, not before.
 
 ## Gate 5
 
@@ -127,7 +127,7 @@ The owner opens the dashboard on their phone and says in ten seconds what was so
 
 ## Traps
 
-- Recharts draws nothing on the server. Give the area a fixed height, otherwise the page jumps.
-- Recharts mirrors nothing by itself: `reversed` on the axis in Arabic, and look at the tooltip.
+- The dates below the bars are written on the server. A browser may write the same date in another way, and React would find what it does not expect.
+- Left and right on the keyboard are mirrored in Arabic in one browser and not in the other. Up, down, Home and End are the same everywhere, so the test uses those.
 - `date_trunc` in UTC gives the wrong day between 20:00 and 24:00 UTC.
 - `SUM` comes back as `BigInt` or text. Convert once, in the query.

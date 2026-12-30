@@ -68,8 +68,9 @@ test.describe('owner', () => {
     for (const address of [...FOR_THE_OWNER, ...FOR_THE_TEAM]) {
       expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(BUILT.includes(address) ? 200 : 404);
     }
-    await page.goto('/en/admin');
-    await expect(page).toHaveURL('/en/admin/orders');
+    expect((await page.goto('/en/admin'))?.status()).toBe(200);
+    await expect(page).toHaveURL('/en/admin');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dashboard');
     await page.goto('/ar/admin/no-such-page');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('هذه الصفحة غير موجودة');
     await expect(page).toHaveTitle('هذه الصفحة غير موجودة');

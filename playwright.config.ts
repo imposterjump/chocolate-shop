@@ -38,8 +38,9 @@ export default defineConfig({
     {
       // The way to an order, in the engine that every browser on an iPhone uses
       name: 'iphone',
+      dependencies: ['team'],
       testMatch:
-        /(account|cart|checkout|desk|entry|find|grid|info|item|languages|notify|order-page|pages|paying)\.test\.ts/,
+        /(account|cart|checkout|dashboard|desk|entry|find|grid|info|item|languages|notify|order-page|pages|paying)\.test\.ts/,
       use: { ...iphone, locale: 'en-AE' },
     },
     {

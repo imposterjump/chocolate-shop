@@ -58,62 +58,74 @@
     z-index: 1;
   }
 
+  /* A small one stays a table on a phone too. With very large letters it scrolls inside itself */
+  &[data-small] {
+    overflow-x: auto;
+
+    th {
+      white-space: nowrap;
+    }
+  }
+
+  /* On a phone every row of the others becomes a block */
   @media (width < 700px) {
-    table,
-    tbody {
-      display: block;
-    }
-
-    thead {
-      display: none;
-    }
-
-    tr {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 2px 18px;
-      padding-block: 14px;
-      border-top: 1px solid var(--line);
-    }
-
-    td {
-      padding: 0;
-      border: 0;
-
-      &[data-label]::before {
-        content: attr(data-label) ": ";
-        color: var(--muted);
+    &:not([data-small]) {
+      table,
+      tbody {
+        display: block;
       }
 
-      &:has(button) {
-        margin-inline-start: auto;
-      }
-
-      &:empty {
+      thead {
         display: none;
       }
-    }
 
-    td:first-child {
-      position: static;
-      flex-basis: 100%;
-
-      > a::after {
-        inset: 0;
+      tr {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 18px;
+        padding-block: 14px;
+        border-top: 1px solid var(--line);
       }
-    }
 
-    /* A picture stands beside all that is said about it */
-    tr:has(.thumb) {
-      min-height: 92px;
-      padding-inline-start: 80px;
-    }
+      td {
+        padding: 0;
+        border: 0;
 
-    .thumb {
-      position: absolute;
-      inset-block-start: 14px;
-      inset-inline-start: 0;
+        &[data-label]::before {
+          content: attr(data-label) ": ";
+          color: var(--muted);
+        }
+
+        &:has(button) {
+          margin-inline-start: auto;
+        }
+
+        &:empty {
+          display: none;
+        }
+      }
+
+      td:first-child {
+        position: static;
+        flex-basis: 100%;
+
+        > a::after {
+          inset: 0;
+        }
+      }
+
+      /* A picture stands beside all that is said about it */
+      tr:has(.thumb) {
+        min-height: 92px;
+        padding-inline-start: 80px;
+      }
+
+      .thumb {
+        position: absolute;
+        inset-block-start: 14px;
+        inset-inline-start: 0;
+      }
     }
   }
 

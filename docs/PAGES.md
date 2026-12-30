@@ -37,6 +37,7 @@ What every page contains, in which order, and how it behaves when something is m
 | Checkout | "2 items, Show", the first question with its answer | Total, **Place order** |
 | Card | Total, number, date, code | Total, **Pay** |
 | Order | Chocolate, what happens and when, the four steps, **Tell me when it leaves** | none |
+| Dashboard (owner) | Sales today, the three numbers of the period, and that something needs attention | none |
 
 **Titles.** Page name first, then the shop: "The Rose Box · LAYL". Home: the shop first, then `home.metaTitle`. One `h1` per page.
 
@@ -50,7 +51,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Inside Instagram, TikTok or Facebook** Google refuses to sign in. The page recognises these apps (`FR-ENT-08`): guest first, and instead of the Google button `home.welcome.inApp` with "Copy link".
 
-**Freshness.** Prices and stock are read on every visit. The open home and item page refresh every 30 seconds while visible.
+**Freshness.** Prices and stock are read on every visit. The open home and item page refresh every 30 seconds while visible, and so does the dashboard.
 
 ---
 
@@ -293,12 +294,12 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 ### 4.2 Dashboard · `/admin` · owner
 **For:** knowing in ten seconds how things are. **IDs:** `FR-ADB-01` to `06`.
 
-1. Title and the period: last 14, 30 or 90 days.
+1. Title, and the period as links: last 14, 30 or 90 days. While the shop takes no orders a line between them says so (`admin.dash.paused`), with the way to the settings. Otherwise an owner forgets it.
 2. Four numbers: Sales today ("11 orders so far"), sales in the period, orders ("153 on average"), clients ("18 new"). On phones "Sales today" large in a row of its own.
-3. **Needs attention**, directly below: low and sold-out items with "Add stock", failed emails, payments to give back. Missing when all is well.
-4. **Sales per day:** one chart, "Show as table".
-5. **Most ordered:** all six items: sold, in how many orders, sales.
-6. **Orders by status** as one line of words and numbers: the orders of the period.
+3. **Needs attention**, directly below: low and sold-out items with "Add stock", payments to give back, failed emails, each with the way to its order. After eight lines the others fold. Missing when all is well.
+4. **Sales per day:** one chart, "Show as table". The value of a day for a finger, a mouse and the arrow keys. 90 days on a phone are 13 weeks, "Sales per week".
+5. **Most ordered:** all six items: sold, in how many orders, sales. A line below says which sales these are (`admin.dash.topHint`): boxes and extras, before discounts and without delivery, so not the sum on top.
+6. **Orders of the last 14 days by status** as one line of words and numbers. The heading names the period, because "Orders" in the sidebar counts every new order, however old it is.
 
 **What counts as sales:** totals of all orders except waiting for payment and cancelled, by the day they were placed, Dubai time (`admin.dash.salesHint`).
 **Empty shop:** the numbers show 0, the chart keeps its axes and says `admin.dash.empty`.
@@ -482,7 +483,7 @@ Described above and built from the same parts. **Draw it in the running app, on 
 | Pickup on the order page, in the admin, on the slip | missing | The same places with other words, see 3.7 and 4.3 |
 | One item in the admin | photos, background, sizes | All blocks of the table in 4.6 |
 | Settings | without extras, closed days, About text | All seven blocks of 4.8 |
-| Dashboard | sample figures | "Orders by status", failed emails, payments to give back as well |
+| Dashboard | sample figures | "Orders by status", failed emails, payments to give back as well, the line while the shop is paused, weeks instead of days on a phone |
 | Closed days, paused shop, offline, changed price, "Take 2", expired payment | missing | The state tables above |
 | Bars at checkout and on the card page | `position: fixed` | `position: sticky`, see [DESIGN, traps](DESIGN.md#technical-traps) |
 | The strip at the top | a tool of the preview | does not exist |

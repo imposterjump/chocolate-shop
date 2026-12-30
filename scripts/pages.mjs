@@ -26,6 +26,8 @@ const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .opti
 const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button'] };
 
 const CHECKOUT = { path: '/checkout', isFull: true };
+const ACCOUNT = { path: '/account', isOmar: true };
+const CHANGE = 'section:last-child p:last-child .text-link';
 const GIFT = '.option:has([type=checkbox])';
 
 /** @type {Page[]} */
@@ -83,26 +85,9 @@ export const PAGES = [
   { name: 'order-gone', path: '/orders/nothing', status: 404, first: ['main .btn'] },
   { name: 'home-running', path: '', order: 'ready', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
   { name: 'home-back', path: '', order: 'delivered', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
-  {
-    name: 'account',
-    path: '/account',
-    isOmar: true,
-    first: ['h1', '.current:first-of-type h2', '.current:first-of-type .btn'],
-  },
-  {
-    name: 'account-change',
-    path: '/account',
-    isOmar: true,
-    press: 'section:last-child p:last-child .text-link',
-    shows: '.account form',
-  },
-  {
-    name: 'account-delete',
-    path: '/account',
-    isOmar: true,
-    press: 'section:last-child p:last-child .text-link >> nth=2',
-    shows: '.dialog',
-  },
+  { name: 'account', ...ACCOUNT, first: ['h1', '.current:first-of-type h2', '.current:first-of-type .btn'] },
+  { name: 'account-change', ...ACCOUNT, press: CHANGE, shows: '.account form' },
+  { name: 'account-delete', ...ACCOUNT, press: `${CHANGE} >> nth=2`, shows: '.dialog' },
   {
     name: 'checkout-known',
     path: '/checkout',
@@ -126,6 +111,15 @@ export const PAGES = [
   { name: 'admin-login', path: '/admin/login', first: ['.btn', '.input'] },
   { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
+  { name: 'dashboard', path: '/admin', isTeam: true, first: ['.figures dd', 'h1', 'section:has(.attention) h2'] },
+  { name: 'dashboard-long', path: '/admin?days=90', isTeam: true },
+  {
+    name: 'dashboard-table',
+    path: '/admin',
+    isTeam: true,
+    press: 'section button.text-link',
+    shows: 'section:has(button) .rows',
+  },
   { name: 'items', path: '/admin/items', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'editor', path: '/admin/items', isTeam: true, press: 'tbody a', shows: '.fields' },
   { name: 'orders', path: '/admin/orders', isTeam: true, first: ['tbody tr:first-child a', '.tabs a'] },

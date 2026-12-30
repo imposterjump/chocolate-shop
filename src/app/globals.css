@@ -16,6 +16,7 @@
 @import "./table.css";
 @import "./orders.css";
 @import "./editor.css";
+@import "./dashboard.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* A phone lying on its side, and the smallest ones */

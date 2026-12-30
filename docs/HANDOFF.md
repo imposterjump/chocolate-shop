@@ -10,7 +10,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Not tested by hand
 
-**The whole project, Phases 0 to 4, has never been tried by a person.** It was tested by programs (unit, database and browser tests, measurements of layout, contrast and speed) and read by AI reviewers, two rounds for every phase. That is all. The client knows it and wants it to stand here.
+**The project is tested by programs** (unit, database and browser tests, measurements of layout, contrast and speed) **and read by AI reviewers**, two rounds for every phase. The client knows it and wants it to stand here. **On 2026-12-30 they used it themselves for the first time**, on a phone and a laptop, as a customer and as the owner: the state at the end of Phase 4. What they did not like stands in [FEEDBACK.md](FEEDBACK.md). They have not said of anything that it works, so the list below stays as it was.
 
 So never write "tested" or "works" without saying by whom. What nobody has checked at all stands in [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet): a real phone, Google and Apple themselves, a notification that really arrives, emails in Gmail or Outlook, a slip on paper, the Arabic by a native reader, a real card.
 
@@ -35,7 +35,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries for the dashboard (P5A-01). Dashboard, export and the page for the team are still missing in the admin |
+| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard. The numbers on each chocolate, the export and the page for the team are still missing in the admin |
 | 6 Hardening | Not started |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
@@ -45,13 +45,14 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | `/en/shop/the-evening-box` | One chocolate: photos, price, the earliest time, "Make it a gift" with the name in chocolate, "Add to cart" |
 | `/en/cart`, `/en/checkout` | The cart and the checkout. An order can be placed, in cash or with a test card, and has its own page with a receipt |
 | `/en/sign-in`, `/en/account` | "Continue as Omar (sample)" signs in a sample customer: codes, orders, details, "Order it again" |
+| `/en/admin` | The dashboard of the owner: sales, what needs attention, one chart, most ordered. The staff land on their orders |
 | `/en/admin/orders`, `/en/admin/clients` | The order desk with the next step as one button, "What to prepare" with its slips, and everybody who has ordered |
 | `/en/about`, `/en/refunds`, `/en/privacy`, `/en/terms` | About us, from the settings, and the legal pages, still drafts |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |
 | `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 4 the shop has 36 of 40 and the admin 34, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)) |
 
-**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard, export and the team come with Phase 5 and are missing in the sidebar until then. Staff see Orders and Stock only.
+**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard: sales, what needs attention, most ordered. The export and the page for the team come with the rest of Phase 5. Staff see Orders and Stock only.
 
 | | |
 |---|---|
@@ -68,7 +69,11 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**[P5A-02](phases/5-figures-and-team.md#p5a-02--dashboard).** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin. Stop again at gate 5.
+**[P5A-03](phases/5-figures-and-team.md#p5a-03--84-sold-in-61-orders), then the rest of Phase 5 with its tests.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
+
+**Then [their first feedback](FEEDBACK.md).** They wrote it on 2026-12-30 and decided the order themselves: first finish the phase, then apply it. It needs no further yes. An independent agent compares it with the shop first, as they asked, and says what is right and what would be better. Phase 6 begins only when they say so.
+
+**After every finished task** bring their copy up to date with `npm run phone` and tell them what is new. What they say works leaves the list above.
 
 **They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 

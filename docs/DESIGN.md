@@ -420,6 +420,8 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - `scrollbar-gutter: stable` leaves an empty strip beside a stage. Do not use it.
 - **High contrast mode** takes backgrounds and shadows away. So everything that has a shape is drawn with a border: frames, dots, ticks, the handle of a switch, lines. What is filled when it is chosen gets `Highlight` and `HighlightText` there, together with `forced-color-adjust: none`: without it the browser puts a plate behind the words, white on white.
 - Do not use `light-dark()`: iPhones that stayed on iOS 16 do not know it. The two modes are two blocks of variables.
+- **Two of our `@utility` on one element must not contradict each other.** Tailwind sorts them itself, so nobody knows which one wins. An exception belongs into the same utility and weighs more there, like `&:not([data-small])` in `table.css`.
+- **A picture of a whole page can lose the sign of a price**, if its letters depend on the width of the window (`vw`): in Edge 3 of 64 pictures, and none when only the window was taken (**checked**). For such a picture the browser changes its window for a moment. People never see it. Look at the window before you search for a mistake.
 - **Parts that are loaded when they are needed can fail to arrive.** With `next/dynamic` the whole page then breaks and the error page stands there, also without a connection (**checked**). So the phone menu catches it: nothing opens, the page stays, and the line "You are offline" says why. The next press tries again.
 - **A link within the page leaves the focus behind** in Next.js, and does not even scroll when the address already is the same, for example "Chocolates" pressed for the second time. `focus-on-change.tsx` does both for every link.
 - **When the device takes the graphics away and gives them back**, the old WebGL canvas says that it is well again, but whatever is copied from it is empty (**checked** in Edge). `gpu.ts` begins again with a new one. `WEBGL_lose_context` does not show this, the test ends the graphics process of the browser. A picture of the whole page (`fullPage`) makes the same happen.
@@ -569,11 +571,14 @@ Days, times, emirates.
 - Sidebar 216 px with a thin line, current entry on tile colour. At its end the name, "Open the shop", language, light or dark, "Sign out". Phone: all of it becomes a scrolling row at the top, without the wordmark. It fades at the edge where it goes on.
 - Tables with thin lines, whole row clickable, details open beside the list from 1280 px and replace it below.
 - **Numbers are plain text with a word above.** No tiles, no boxes, no arrows in circles. "Sales today" is large, the rest is normal size.
-- On phones a table row becomes a block: what it is on top, numbers below, the action at the end side.
+- On phones a table row becomes a block: what it is on top, numbers below, the action at the end side. A small table of short words and numbers stays a table (`isSmall`), so that numbers can be compared downwards.
 - **One Save per page.** A bar at the lower edge shows "2 unsaved changes", Discard and Save, only when something has changed. Before that it is empty, with its line: coming up over a switch that was just pressed, "Save" would get the second tap. "Saved" and "Changes discarded. Undo" stand in its place and cover nothing.
 
 ### Charts
-- Load the `dataviz` skill first. One series in `chart`, bars up to 24 px with 4 px rounded tops, thin grid, value label only on the highest day, tooltip on hover and focus, and a "Show as table" switch. Time runs from the start side in both languages.
+- Load the `dataviz` skill first. One series in `chart`, bars up to 24 px with 4 px rounded tops, less on narrow ones, thin grid, value label only on the highest day, and a "Show as table" switch. Time runs from the start side in both languages.
+- **No library:** the bars are plain boxes in the page, each as high as its part of the chart (`components/admin/dashboard/chart.tsx`). They are there with the first picture of the page, in both languages and modes, and nothing grows or jumps.
+- The value of one day stands above its bar for whoever points at it with a mouse, goes along the chart with a finger (up and down still moves the page) or uses the arrow keys. It never reaches beyond the ends of the chart.
+- Below the bars at most seven days are named, on a phone and with very large letters three or four. With up to two weeks on a wide screen every day has its number.
 
 ### Emails
 - One narrow white column: wordmark, one sentence, the order, one button. System fonts. "AED" instead of the symbol. Colours: ink `#24130c`, muted `#6b564a`, line `#eadfd4`, tile `#faf5ee`, button `#35190f`.

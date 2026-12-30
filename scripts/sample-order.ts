@@ -70,11 +70,10 @@ for (const [name, state] of Object.entries(STATES)) {
     ],
   } satisfies Prisma.OrderEventCreateNestedManyWithoutOrderInput;
   const paid = 'paymentStatus' in state && state.paymentStatus === 'PAID';
-  const payments = {
-    create: paid ? [{ provider: 'demo', providerRef: token, amountFils: 1, status: 'PAID' as const }] : [],
-  };
   const free = 'branchId' in state && { deliveryFeeFils: 0, totalFils: order.totalFils - order.deliveryFeeFils };
   const same = { ...order, ...state, ...free, windowId: null, discountCodeId: null, token, idempotencyKey: token };
+  const payment = { provider: 'demo', providerRef: token, amountFils: same.totalFils, status: 'PAID' } as const;
+  const payments = { create: paid ? [payment] : [] };
   const { number } = await db.order.upsert({
     where: { token },
     create: { ...same, items: { create: copies }, events, payments },

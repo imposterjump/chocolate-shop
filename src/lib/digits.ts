@@ -1,3 +1,6 @@
+/** 1234 is "1,234", in both languages. */
+export const showCount = (count: number) => count.toLocaleString('en-US');
+
 /** Arabic keyboards type ٠١٢٣ or ۰۱۲۳, and their own decimal point and thousands separator. */
 export const latinDigits = (text: string) =>
   text
