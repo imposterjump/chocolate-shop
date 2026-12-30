@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { db } from '../db';
-import { cover, inOrder } from './shop';
+import { cover, inOrder, onlySales } from './shop';
 
 /** Every chocolate there is. */
 export const listItems = () => db.product.findMany({ orderBy: inOrder, include: { images: cover } });
@@ -28,7 +28,7 @@ export async function countSold(id: string) {
   const [all] = await db.$queryRaw<[{ sold: number; orders: number }]>`
     SELECT coalesce(sum(i.quantity), 0)::int AS sold, count(DISTINCT i."orderId")::int AS orders
     FROM "OrderItem" i JOIN "Order" o ON o.id = i."orderId"
-    WHERE i."productId" = ${id} AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT')`;
+    WHERE i."productId" = ${id} AND ${onlySales}`;
   return all;
 }
 

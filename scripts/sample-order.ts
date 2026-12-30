@@ -52,10 +52,13 @@ const {
   include: { items: { include: { extras: true } } },
   orderBy: { placedAt: 'asc' },
 });
-const copies = items.map(({ id: _, orderId: __, extras, ...item }) => ({
-  ...item,
-  extras: { create: extras.map(({ id: _, orderItemId: __, ...extra }) => extra) },
-}));
+/** The one that waits for its payment runs out after an hour, and what it holds would go back into the stock. */
+const copies = (isHeld: boolean) =>
+  items.map(({ id: _, orderId: __, productId, extras, ...item }) => ({
+    ...item,
+    productId: isHeld ? null : productId,
+    extras: { create: extras.map(({ id: _, orderItemId: __, ...extra }) => extra) },
+  }));
 
 const links: Record<string, string> = {};
 for (const [name, state] of Object.entries(STATES)) {
@@ -76,7 +79,7 @@ for (const [name, state] of Object.entries(STATES)) {
   const payments = { create: paid ? [payment] : [] };
   const { number } = await db.order.upsert({
     where: { token },
-    create: { ...same, items: { create: copies }, events, payments },
+    create: { ...same, items: { create: copies(name === 'waiting') }, events, payments },
     update: { ...state, events: { deleteMany: {}, ...events } },
   });
   links[name] = token;

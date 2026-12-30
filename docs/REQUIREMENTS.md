@@ -302,7 +302,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-AMN-04 | M | Add several photos at once | Progress per photo. One bad file does not stop the others |
 | FR-AMN-05 | M | Replace, remove and reorder **one** photo, or make it the cover | The other photos are untouched. Works by dragging and with buttons. Removing offers "Undo" |
 | FR-AMN-06 | M | Remove an item from the shop | It disappears, stays in old orders and reports, and can be restored |
-| FR-AMN-07 | M | How often an item was ordered | "84 sold in 61 orders" on the item |
+| FR-AMN-07 | M | How often an item was ordered | "84 sold so far, in 61 orders" on the item |
 | FR-AMN-08 | M | Choose the moving background of an item | Four pictures that move: Chocolate, Raspberry, Pistachio, Saffron, in the mode the owner is looking at |
 | FR-AMN-09 | M | Photos with a transparent background are recognised and framed by themselves | "No background" or "Has its own background" under each photo. Same size and same foot line in the shop, whatever the original looked like |
 | FR-AMN-10 | M | Choose the place of a box on the landing page, 1 to 4 | Rule `BR-17`. A place that is taken is swapped |
@@ -320,7 +320,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ASE-07 | M | Branches: name and address in both languages, on or off, and the hours ahead for a pickup (`BR-31`) | On: the checkout offers it at once. A branch cannot be saved without its four texts. Off: nobody can choose it any more, and pickups that are already ordered stay as they are and still show where to go. No active branch: only delivery |
 | FR-ASE-04 | M | Extras: name, price, question for the customer, on or off | Offered with every item |
 | FR-ASE-05 | M | Shop name, phone, WhatsApp, email, language of the emails to the team, tax number, trade licence, About text | |
-| FR-ASE-06 | M | Team: invite, change role, switch off, send a new password link | The last owner cannot be switched off or become staff |
+| FR-ASE-06 | M | Team: invite, take an invitation back, change role, switch off, send a new password link | The last owner cannot be switched off or become staff |
 
 ### Dashboard and export
 
@@ -332,7 +332,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ADB-04 | M | Sold, and what is left: each chocolate with photo, number sold and stock *(P5C-09)* | All items. In how many orders and the sales in the table |
 | FR-ADB-05 | M | Orders by status as one bar in pieces *(P5C-09)* | With name and number beside each piece, never by colour alone. Each leads to those orders |
 | FR-ADB-06 | M | Period: today, 7, 30 or 90 days, all *(P5C-09)* | "7 days" are the last seven, today included |
-| FR-EXP-01 | M | Export orders, order items, clients, items and stock to Excel | Opens with correct Arabic and each value in its column, also where Windows is set to Arabic |
+| FR-EXP-01 | M | Export orders, order items, clients, items and stock to Excel | Opens with correct Arabic and each value in its column, also where Windows is set to Arabic. The column "Sales" adds up to what the dashboard says |
 
 ---
 

@@ -152,11 +152,13 @@ test('who pays what, and what happens with money that was paid', async () => {
 
 test.each(LOCALES)('the two for the team have their link (%s)', async (locale) => {
   for (const message of ['invite', 'password'] as const) {
-    const link = `http://localhost:3000/${locale}/admin/reset?token=abc&x=1`;
+    const link = `http://localhost:3000/api/auth/reset-password/abc?callbackURL=/${locale}/admin/reset&x=1`;
     const mail = await passwordMail(message, { name: 'Mona', link }, { shop: SHOP, locale });
     keep(`${message}-${locale}`, mail);
     expect(mail.html).toContain(`href="${link.replace('&', '&amp;')}"`);
     expect(mail.text).toContain(link);
     expect(mail.text).toContain('Mona');
+    // Whoever is new learns where to sign in later: the link itself works only once
+    expect(new RegExp(`: \\S+/${locale}/admin$`, 'm').test(mail.text)).toBe(message === 'invite');
   }
 });

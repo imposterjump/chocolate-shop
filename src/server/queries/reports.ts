@@ -6,7 +6,7 @@ import { db } from '../db';
 import { toSendAgain } from '../rules/messages';
 import { countClients } from './clients';
 import { listRefunds } from './payments';
-import { inOrder } from './shop';
+import { inOrder, isSale, onlySales } from './shop';
 
 // The figures for the owner. An order belongs to the day in Dubai on which it was placed, and it is a sale unless it is
 // cancelled or waits for its payment. A period is so many days, today included
@@ -32,7 +32,7 @@ export async function getFigures(period: Period, now: Date) {
       FROM "Order" WHERE "placedAt" >= ${since} GROUP BY 1, status`,
     countClients(now, period),
   ]);
-  const sales = placed.filter(({ status }) => status !== 'CANCELLED' && status !== 'AWAITING_PAYMENT');
+  const sales = placed.filter(isSale);
   const days = Array.from({ length: period }, (_, n) => {
     const day = addDays(dubaiDay(since), n);
     return { day, ...sumOf(sales.filter((one) => one.day === day)) };
@@ -61,7 +61,7 @@ export const getMostOrdered = (period: Period, now: Date) => db.$queryRaw<Sold[]
     count(DISTINCT i."orderId")::int AS orders, coalesce(sum(i."lineTotalFils"), 0)::float8 AS fils
   FROM "Product" p
   LEFT JOIN ("OrderItem" i JOIN "Order" o ON o.id = i."orderId"
-      AND o."placedAt" >= ${startOfDays(period, now)} AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT'))
+      AND o."placedAt" >= ${startOfDays(period, now)} AND ${onlySales})
     ON i."productId" = p.id
   GROUP BY p.id
   HAVING p."archivedAt" IS NULL OR count(i.id) > 0

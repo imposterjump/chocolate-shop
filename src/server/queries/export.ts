@@ -8,6 +8,7 @@ import { db } from '../db';
 import { sheet } from '../excel';
 import { nextClients } from './clients';
 import { listItems } from './items';
+import { isSale } from './shop';
 
 // What the owner takes along as an Excel file (FR-EXP-01). Each line is a column: its title, what it holds, where it comes from
 
@@ -71,9 +72,16 @@ export async function exportOrders(locale: Locale) {
         [t('checkout.code.label'), 'text', (o) => o.discountCode],
         [t('admin.file.fee'), 'money', (o) => o.deliveryFeeFils],
         [t('checkout.sum.total'), 'money', (o) => o.totalFils],
+        // Whoever adds this column up gets what the dashboard says
+        [t('admin.dash.sales'), 'money', (o) => (isSale(o) ? o.totalFils : 0)],
         [t('admin.file.vat'), 'money', (o) => o.vatFils],
         [t('checkout.how.title'), 'text', (o) => t(`admin.file.${o.paymentMethod}`)],
-        [t('admin.file.paid'), 'text', (o) => t(`admin.file.${o.paymentStatus}`)],
+        [
+          t('admin.file.paid'),
+          'text',
+          // "Not yet" would wait for money that never comes
+          (o) => (o.status === 'CANCELLED' && o.paymentStatus === 'UNPAID' ? '' : t(`admin.file.${o.paymentStatus}`)),
+        ],
       ],
       orders,
     ),
@@ -101,7 +109,13 @@ export async function exportOrders(locale: Locale) {
             ),
         ],
         [t('admin.items.price'), 'money', (item) => item.unitPriceFils],
+        [
+          t('admin.file.extrasPrice'),
+          'money',
+          ({ extras }) => extras.reduce((sum, { unitPriceFils }) => sum + unitPriceFils, 0),
+        ],
         [t('checkout.sum.total'), 'money', (item) => item.lineTotalFils],
+        [t('admin.dash.sales'), 'money', (item) => (isSale(item.order) ? item.lineTotalFils : 0)],
       ],
       items,
     ),
@@ -141,7 +155,11 @@ export async function exportStock(locale: Locale) {
         [t('admin.edit.oldPrice'), 'money', (item) => item.compareAtFils],
         [t('admin.items.inStock'), 'number', (item) => item.stock],
         [t('admin.edit.warnAt'), 'number', (item) => item.lowStockAt],
-        [t('admin.edit.visible'), 'text', (item) => t(`admin.${item.isVisible && !item.archivedAt ? 'yes' : 'no'}`)],
+        [
+          t('admin.edit.visible'),
+          'text',
+          (item) => t(`admin.file.${item.isVisible && !item.archivedAt ? 'yes' : 'no'}`),
+        ],
       ],
       [listItems()],
     ),

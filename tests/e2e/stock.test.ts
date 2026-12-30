@@ -2,7 +2,7 @@ import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { goSilent, waitInVain } from './silence';
 import { watch, weakSignal } from './slow';
-import { stateOf } from './team';
+import { account, anotherAddress, stateOf } from './team';
 
 test.use({ storageState: stateOf('staff') }); // the stock belongs to the whole team
 
@@ -50,6 +50,23 @@ test('several numbers are changed, and one "Save" is enough', async ({ page }) =
   expect([await rose.now(), await evening.now(), await garden.now()]).toEqual([16, 0, 7]);
   await expect(page.getByRole('listitem').filter({ hasText: evening.name })).toContainText('not in the shop');
   await expect(page.getByRole('listitem').filter({ hasText: 'Low' })).not.toHaveCount(0);
+});
+
+test('a sign-in that has ended meanwhile: they are told, and what they typed stays', async ({ page }) => {
+  const me = await account(`ends-${test.info().project.name}`, 'staff');
+  await page.context().clearCookies();
+  const headers = { origin: new URL(process.env.APP_URL ?? 'http://localhost:3000').origin, ...anotherAddress() };
+  expect((await page.request.post('/api/auth/sign-in/email', { data: me, headers })).ok()).toBe(true);
+  const [rose] = (await open(page, 14)) as [Row];
+  await rose.field.fill('20');
+  await db.session.deleteMany({ where: { user: { email: me.email } } }); // the owner gave them another role
+  await save(page);
+  await expect(bar(page)).toContainText('You are signed out');
+  await expect(bar(page)).toContainText('Sign in, then save here.');
+  await expect(rose.field).toHaveValue('20');
+  await expect(page).toHaveURL('/en/admin/stock');
+  expect(await rose.now()).toBe(14);
+  await db.user.delete({ where: { email: me.email } });
 });
 
 test('nothing moves under the thumb: not the page, not the row', async ({ page }) => {
@@ -108,7 +125,7 @@ test('"Discard" can be undone, and what was sold in between stays sold', async (
 });
 
 test.describe('from page to page', () => {
-  test.use({ storageState: stateOf('owner') }); // staff have only this one so far
+  test.use({ storageState: stateOf('owner') });
 
   test('whoever goes back without saving is told, and what is over is not said on the next page', async ({ page }) => {
     await page.goto('/en/admin/items');

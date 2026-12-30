@@ -82,7 +82,7 @@ for (const lang of ['en', 'ar'] as const) {
   });
 }
 
-test('an email that was not sent leads to its order', async ({ page }) => {
+test('an email that was not sent leads to the place where it is sent again', async ({ page }) => {
   const failed = { type: 'NOTIFICATION', by: 'SYSTEM', message: 'received', failed: true } as const;
   const cash = { status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} } as const;
   const { number, contactEmail } = await waitingOrder({ ...cash, events: { create: failed } });
@@ -92,5 +92,7 @@ test('an email that was not sent leads to its order', async ({ page }) => {
   if (await others.count()) await others.click();
   const line = page.locator('.attention li').filter({ hasText: `Email for order ${number} was not sent` });
   await line.getByRole('link', { name: 'Open the order' }).click();
-  await expect(page).toHaveURL(`/en/admin/orders/${number}`);
+  await expect(page).toHaveURL(`/en/admin/orders/${number}#history`);
+  await expect(page.getByRole('heading', { name: 'History' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /^Send again/ }).first()).toBeInViewport();
 });

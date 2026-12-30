@@ -270,6 +270,45 @@ Open, all **P3**: after a step no link leads to the next order, the list begins 
 
 **The clock**, measured by a program on a phone with a slow connection (150 ms, 1.6 Mbit/s, processor four times slower), twice each: somebody who comes back needs **4 taps, no typing and 6.8 seconds of waiting**, a guest **10 taps, 62 letters and 7.0 seconds**. That fits into 30 and 90 seconds. With a hand and a watch nobody has done it yet (P1-13).
 
+### Phase 5, dashboard, export, team, loop 1 · 2026-12-30 · by the builder
+Question: clear
+Looked at: every page when its task was built, 390 × 664 and 360 × 600 first, both languages and modes. The dashboard on a first day, with one single order, with one day of 1,027,320 dirhams beside small ones, with everything sold out, and with 53 lines that need attention. The team with the longest names we have.
+
+- **P1** On a phone a tap on a row did nothing any more in every list of the admin, after the tables had been changed for the dashboard. *Repaired, a browser test noticed it.*
+- **P2** The box above the highest bar covered "Show as table". *It leaves it free.* · After a change of the period the chart still pointed at the old place, so somebody who cannot see it could hear a wrong sum. · Two sums are called "Sales". *A line says what the difference is.* · With an unsaved number "Export" asked whether the changes should be lost. *The link stays on the page now.*
+- **P3** "Free on average" for an average of 0. · With very large letters numbers and dates stuck out of the page.
+
+### Phase 5, loop 2 · 2026-12-30 · by fresh eyes (an agent that built nothing)
+Question: calm
+Looked at: the evening of the owner on a phone, who reads the figures, repairs what needs attention and exports the orders, and the first day of somebody who was invited. **29 of 40**, no P0, no P1, eight P2, nine P3. Target 34, so everything it named was changed unless it stands under "Open":
+
+- **P2** The sign-in had ended meanwhile, and "Save" took everything away that had been typed, without a word. *It stays, and the bar says "You are signed out".* · "Make staff" pressed twice made an owner again. *The button rests, and the answer says who is what now.* · "The invitation is on its way", although nothing changes for somebody who is in the team already. *It says so.* · An invitation with a slip in its address could not be taken back. *"Take back the invitation".* · A used link looked valid until a password was typed. *It says so at once, and the email says where to sign in later.* · The totals in the Excel file add up to more than the sales. *A column "Sales".* · "Clients" on the dashboard does not follow the period. *"All clients", the number of the period comes with P5C-09.* · "Export" during a search gives everything. *"Export all".*
+- **P3** «المبيعات في اليوم» reads like «مبيعات اليوم». · "12 sold" did not say since when. · The link to an email that was not sent led to the top of the order, one and a half screens too high. · Prices of extras were missing in the file. · Nothing said that a new role signs somebody out. · One's own line in the team had no mark, the hint about the language of the invitation was missing.
+
+### Phase 5, loop 3 · 2026-12-30 · by the builder, the reviewer, then the same fresh eyes
+Question: holds
+Looked at: every button of the team pressed twice in a row, an invitation to somebody who was switched off or is a customer, the link of an invitation opened twice, a sign-in that ends in the middle of an input, "Save" without a connection, the longest names. **32 of 40.** All eight P2 of loop 2 are gone, one P1 was new:
+
+- **P1** "Switch on" pressed twice made somebody an owner: after the first tap the row was new, and "Make owner" stood under the finger. *As soon as the list has changed, every button of the team rests for a moment, not only the one that was pressed.*
+- **P2** "Take back the invitation" pressed twice also reached the next person. *The same rest.*
+- **P3** Whoever invites somebody who was switched off was not told that they can sign in again. *The answer says it.* · The page for a new password, loaded a second time, showed "Forgot password?" without a reason. *"Open the link in your email once more."* · "You are signed out" did not say what happens to what was typed. *"Sign in, then save here."* · Without a connection the page said that the fault was on our side. *"That did not work. Please try again."* · A customer who was invited under another name lost their own. *They keep it.* · The hint about the language of the invitation was hard to read. *One plain sentence.*
+
+### Phase 5, loop 4 · 2026-12-30 · by the same fresh eyes, then the builder
+Question: holds
+Looked at: the points of loop 3 once more, with two and with three taps at different speeds, over a slow line, with Enter, on a phone and a laptop. **33 of 40.** All of them are solved, but the repair of the P1 went too far:
+
+- **P2** Every button of the list rested after each answer, so a quick press on the next person was swallowed without a word: of three people who were switched off one after the other, the second stayed active. *"Switch off" and "Switch on" stand first now, always at the same place, so that nothing else ever comes under the finger, and only the button rests that was pressed. The whole list rests only after an invitation was taken back: there the next person moves up.*
+- **P3** "Please try again" was followed by the same rest. *Not any more.* · Nobody told the owner that an invitation works for 24 hours only. *The answer says it.*
+
+### Phase 5, loop 5 · 2026-12-30 · a short look at the team by the same fresh eyes, then the builder
+Question: holds
+Looked at: three people switched off in a row, once a second down to three times a second, two and three taps on every button, on phone and laptop, in both languages. **35 of 40**, no open P0, P1 or P2. How firm that is, in their words: a stricter judge could say 33 or 34. Dashboard and export were not scored anew.
+
+- **P3** A third calm tap after "Take back the invitation" still reached the next person, on a laptop their "Make owner". And two invitations taken back quickly one after the other: the second stayed valid, without a word. *Nothing rests there any more. Every line closes instead, so that no button lies where the finger is.*
+- **P3** Two rarer answers did not say that a link works for 24 hours. *They do.*
+
+Open, all **P3**: "Export all" says nothing when the sign-in has ended meanwhile, because a link that stores a file cannot · "no password chosen yet" stays until the page is loaded again · a new password is typed once and hidden · a wrong name in the team can only be corrected by switching off and inviting again · an invitation that has run out looks like a fresh one · the team lies far down on the page of the settings, its own tab comes with P5C-08.
+
 ### Kept on purpose
 
 - **An order appears on the landing page only from the day before it is due**, as `FR-HOM-01` says.

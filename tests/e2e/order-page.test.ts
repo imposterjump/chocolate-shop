@@ -159,8 +159,10 @@ test('it goes on by itself', async ({ page }) => {
   const { id } = await open(page);
   await expect(button(page, 'Cancel order')).toBeVisible();
   await db.order.update({ where: { id }, data: { status: 'PREPARING' } });
-  await page.clock.fastForward(30_000);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('We are preparing your order');
+  await expect(async () => {
+    await page.clock.fastForward(30_000); // the first time may come before the page has started
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('We are preparing your order', { timeout: 2_000 });
+  }).toPass();
   await expect(button(page, 'Cancel order')).toHaveCount(0);
 });
 
@@ -172,14 +174,14 @@ test('the cart is emptied by its own order, and only once it is placed for good'
     sessionStorage.setItem('checkout', '{"area":"Al Safa"}');
   }, today.token);
   const cart = () => page.evaluate(() => JSON.parse(localStorage.getItem('cart') ?? '').lines.length);
-  const open = async ({ token }: Order) => {
-    await page.goto(`/en/orders/${token}`, { waitUntil: 'networkidle' });
-    return cart();
-  };
-  expect(await open(yesterday)).toBe(1);
-  expect(await open(today)).toBe(1); // it waits for its payment: "Change order" needs the cart
+  const open = ({ token }: Order) => page.goto(`/en/orders/${token}`, { waitUntil: 'networkidle' });
+  await open(yesterday);
+  expect(await cart()).toBe(1);
+  await open(today);
+  expect(await cart()).toBe(1); // it waits for its payment: "Change order" needs the cart
   await db.order.update({ where: { id: today.id }, data: { status: 'NEW', paymentStatus: 'PAID' } });
-  expect(await open(today)).toBe(0);
+  await open(today);
+  await expect.poll(cart).toBe(0);
   expect(await page.evaluate(() => sessionStorage.getItem('checkout'))).toBeNull();
 
   // Its page is opened a day late, and a second box was added since: that one stays
@@ -188,7 +190,8 @@ test('the cart is emptied by its own order, and only once it is placed for good'
     const cart = JSON.parse(localStorage.getItem('cart') ?? '');
     localStorage.setItem('cart', JSON.stringify({ ...cart, ordered, taken: cart.lines.slice(0, 1) }));
   }, today.token);
-  expect(await open(today)).toBe(1);
+  await open(today);
+  await expect.poll(cart).toBe(1);
 });
 
 test('finish paying, or read that the time is over', async ({ page }) => {

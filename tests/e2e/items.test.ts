@@ -25,7 +25,7 @@ test('the list tells what matters about each chocolate, and shows no price where
 test('a chocolate tells how often it was ordered', async ({ page }) => {
   await page.goto('/en/admin/items');
   await page.getByRole('link', { name: 'The Rose Box' }).click();
-  await expect(page.getByText(/^[\d,]+ sold in [\d,]+ orders?$/)).toBeVisible();
+  await expect(page.getByText(/^[\d,]+ sold so far, in [\d,]+ orders?$/)).toBeVisible();
 });
 
 test('a removed chocolate comes back hidden', async ({ page }) => {

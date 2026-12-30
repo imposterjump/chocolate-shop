@@ -1,22 +1,23 @@
 import type { Metadata } from 'next';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { Reset } from '@/components/admin/reset';
-import { redirect } from '@/i18n/navigation';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('admin.reset');
   return { title: t('title'), robots: { index: false }, referrer: 'no-referrer' };
 }
 
-/** Opened from the email. Without the secret of the link there is nothing to do here. */
-export default async function ResetPage({ searchParams }: { searchParams: Promise<{ token?: string | string[] }> }) {
-  const { token } = await searchParams;
-  if (typeof token !== 'string') return redirect({ href: '/admin/forgot', locale: await getLocale() });
+/**
+ * Opened from the email, over the library: it brings the secret of the link, or an error if that does not work any more.
+ * With neither it was loaded again.
+ */
+export default async function ResetPage({ searchParams }: PageProps<'/[locale]/admin/reset'>) {
+  const { token, error } = await searchParams;
   const t = await getTranslations('admin.reset');
   return (
     <>
       <h1>{t('title')}</h1>
-      <Reset token={token} />
+      <Reset token={typeof token === 'string' ? token : undefined} isOld={error !== undefined} />
     </>
   );
 }

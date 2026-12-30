@@ -38,7 +38,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-02 · Header: arrow, bag, "Sign in"
 
-**Report:** [3](../feedback/2026-12-30.md#3-a-way-back), [12](../feedback/2026-12-30.md#12-the-number-on-the-cart). **Files:** `components/shop/{header,cart-link}.tsx`, `components/ui/back.tsx`, `focus-on-change.tsx`, `frame.css`, `components/admin/sidebar.tsx`
+**Report:** [3](../feedback/2026-12-30.md#3-a-way-back), [12](../feedback/2026-12-30.md#12-the-number-on-the-cart). **Files:** `components/shop/header.tsx`, `components/shop/cart/cart-link.tsx`, `components/ui/back.tsx`, `focus-on-change.tsx`, `frame.css`, `components/admin/sidebar.tsx`
 
 1. **An arrow** at the start of the header on every phone page except the first, on wide screens on a chocolate and in the cart. It leads to the page one came from, at the same place. Nothing there: to all chocolates. Never back into the checkout. In the admin it leads from one order, client or chocolate to its list.
 2. **A drawn bag** with the number in it, nothing in it when the cart is empty. Wide screens write "Cart" before it. Screen readers hear "Cart, 2 items". In the admin "Orders 5" becomes "5 new".
@@ -61,7 +61,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-04 · The Shop page, and the first page shows each chocolate once
 
-**Report:** [17](../feedback/2026-12-30.md#17-plus-and-minus-in-the-list), [18](../feedback/2026-12-30.md#18-the-first-page-no-longer-shows-everything-twice), [4](../feedback/2026-12-30.md#4-continue-shopping), gap 23. **Files:** `(shop)/shop/page.tsx`, `components/shop/list/`, `shop.css`, `components/shop/home/grid.tsx`, `components/shop/cart/cart.tsx`, `next.config.ts`
+**Report:** [17](../feedback/2026-12-30.md#17-plus-and-minus-in-the-list), [18](../feedback/2026-12-30.md#18-the-first-page-no-longer-shows-everything-twice), [4](../feedback/2026-12-30.md#4-continue-shopping), gap 23. **Files:** `(shop)/shop/page.tsx`, `components/shop/list/`, `shop.css`, `components/shop/grid.tsx`, `components/shop/cart/cart.tsx`, `next.config.ts`
 
 1. **`/shop` is a page of its own:** a list like a printed card, one row for each chocolate, one column on phones, two on wide screens. "Add" becomes − 1 +, the plus where "Add" stood. The rest of the row opens the chocolate.
 2. Plus adds a plain box, minus takes only plain ones away. **A box with a name, a ribbon or a card is never removed from here.** The limits are those of the cart, the reason is said.
@@ -74,7 +74,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-05 · My orders, and the boxes always stay
 
-**Report:** [14](../feedback/2026-12-30.md#14-the-boxes-stay), [16](../feedback/2026-12-30.md#16-my-orders), gaps 21 and 27. **Files:** `(shop)/page.tsx`, `(shop)/orders/page.tsx`, `queries/orders.ts`, `actions/{checkout,find}.ts`, `components/shop/order/`, `lib/entry.ts`
+**Report:** [14](../feedback/2026-12-30.md#14-the-boxes-stay), [16](../feedback/2026-12-30.md#16-my-orders), gaps 21 and 27. **Files:** `(shop)/page.tsx`, `(shop)/orders/page.tsx`, `queries/orders.ts`, `actions/{checkout,order}.ts`, `components/shop/order/`, `lib/entry.ts`
 
 1. **The first page always shows the boxes.** `Running`, `Welcome`, `WelcomeBack` and the cookies `greeted` and `entry` go. On phones, only for somebody who has ordered: one quiet row on top of the glass, "My orders" and what is most useful now (table in the report). When all have arrived: "Repeat last order".
 2. **`/orders`**, for guests too: the running ones on top, earlier ones below with "Order it again", then "Ordered on another device?" with the two fields that exist, then the reason to sign in, then help. Signed in, the account answers under the same name. `/track` leads there.
@@ -110,7 +110,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-08 · The admin in the look of the shop, "You and this device"
 
-**Report:** [7](../feedback/2026-12-30.md#7-the-admin-looks-like-the-shop), [13](../feedback/2026-12-30.md#13-only-admin-pages-in-the-sidebar). **Files:** `admin.css`, `components/admin/{frame,sidebar}.tsx`, `(panel)/settings/me/page.tsx`, `components/admin/arrivals.tsx`
+**Report:** [7](../feedback/2026-12-30.md#7-the-admin-looks-like-the-shop), [13](../feedback/2026-12-30.md#13-only-admin-pages-in-the-sidebar). **Files:** `admin.css`, `components/admin/{frame,sidebar}.tsx`, `(panel)/settings/me/page.tsx`, `components/admin/orders/arrivals.tsx`
 
 1. The sidebar and, on phones, the header carry the chocolate of the shop as a **still** picture, one for each mode. Titles in the letters of the shop, photos of the chocolates in the lists. **Tables, forms and numbers stay on plain white, nothing moves.**
 2. The menu on phones is the list of P5C-03. The sign-in of the team: one slab of glass on the chocolate.
@@ -135,7 +135,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-10 · Clients: sorting, both contacts
 
-**Report:** gap 29. **Files:** `queries/clients.ts`, `components/admin/clients/list.tsx`. Sort by last order, orders and spent, as in P5C-07. Phone and email both.
+**Report:** gap 29. **Files:** `queries/clients.ts`, `(panel)/clients/page.tsx`. Sort by last order, orders and spent, as in P5C-07. Phone and email both.
 **Commit:** `P5C-10 clients can be sorted (FR-ACL-01)`
 
 ### P5C-11 · Loops and the three walks

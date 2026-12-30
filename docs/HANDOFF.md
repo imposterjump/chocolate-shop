@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-30, Phase 5 has begun. Written for an agent that has seen nothing of this before.*
+*Last update: 2026-12-30, Phase 5 is finished, the first feedback of the client (Phase 5C) is being built. Written for an agent that has seen nothing of this before.*
 
 **Contents:** [Not tested by hand](#not-tested-by-hand) · [Where we are](#where-we-are) · [Next step](#next-step) · [What runs on this PC](#what-runs-on-this-pc) · [How to test here](#how-to-test-here) · [How the client works](#how-the-client-works) · [GitHub](#github) · [Allowed](#what-the-client-allowed) · [Decided](#decided-do-not-ask-do-not-change) · [Open questions](#open-questions-for-the-client) · [Known gaps](#known-gaps-left-on-purpose) · [The preview](#how-to-look-at-the-preview) · [Good to know](#good-to-know)
 
@@ -35,8 +35,8 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), the export to Excel (P5A-04), the team (P5B-01), and two repairs found while testing (P5-01). Open: the loops and the review of the whole phase |
-| **5C The first feedback** | **Decided by the client, not begun.** Twelve tasks, [all of them written down](phases/5c-first-feedback.md): a way back, a page "Shop" with plus and minus, "My orders", an admin that belongs to the shop |
+| **5 Figures and team** | **Finished on 2026-12-30**, tag `phase-5`. The client let the next phase begin in advance. A public address to try the shop on a phone (P5-00) · the dashboard, on each chocolate how often it was sold, the export to Excel (5A) · the team (5B) · four loops and the review of the whole phase. **The Excel file was never opened in Excel**, it is not on this PC |
+| **5C The first feedback** | **Being built since 2026-12-30.** Twelve tasks, [all of them written down](phases/5c-first-feedback.md): a way back, a page "Shop" with plus and minus, "My orders", an admin that belongs to the shop. Steps 1 to 5 change the shop, 6 to 10 the admin |
 | 6 Hardening | Not started, waits for the client's yes |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
@@ -51,7 +51,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | `/en/about`, `/en/refunds`, `/en/privacy`, `/en/terms` | About us, from the settings, and the legal pages, still drafts |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |
-| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 4 the shop has 36 of 40 and the admin 34, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)) |
+| `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 4 the shop has 36 of 40 and the admin 34, the new pages of Phase 5 have 35, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)) |
 
 **`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos and how often it was sold. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard: sales, what needs attention, most ordered. "Export" on Orders, Clients and Stock gives an Excel file. Team, at the end of the settings: invite somebody, change the role, switch off, send a new link. Staff see Orders and Stock only.
 
@@ -59,7 +59,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
-| How to build each task, step by step | [phases/](phases/), next [5-figures-and-team.md](phases/5-figures-and-team.md) |
+| How to build each task, step by step | [phases/](phases/), now [5c-first-feedback.md](phases/5c-first-feedback.md) |
 | The approved look | [design/preview.html](design/preview.html) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."* · *"there should be a database that supports deploying on a server in case we wanted to switch"* · *"the most important users that will use the app is phone users, so make sure you handle that first and then all the other screens, this web app should work with all kind of devices and screens"*
@@ -70,9 +70,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**[P5-01](phases/5-figures-and-team.md#p5-01--loops-1-to-3), the loops over the pages of Phase 5, then [P5-02](phases/5-figures-and-team.md#p5-02--phase-review-gate-5-hand-over), its review in two rounds.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
-
-**Then [Phase 5C, their first feedback](phases/5c-first-feedback.md), without asking again.** They wrote it on 2026-12-30 and decided the order themselves: first finish and push Phase 5, then apply it. [An independent agent](feedback/2026-12-30.md) compared it with the shop, as they had asked, and they agreed to everything it recommends, with two changes of their own: "Sign in" at the top of the first page, and cream cards on the dashboard. **REQUIREMENTS says already what they want now,** a task in brackets behind a row means that it is not built yet.
+**[Phase 5C, the first feedback of the client](phases/5c-first-feedback.md), without asking again.** They wrote it on 2026-12-30 and decided the order themselves: first finish and push Phase 5, then apply it. [An independent agent](feedback/2026-12-30.md) compared it with the shop, as they had asked, and they agreed to everything it recommends, with two changes of their own: "Sign in" at the top of the first page, and cream cards on the dashboard. **REQUIREMENTS says already what they want now,** a task in brackets behind a row means that it is not built yet.
 
 **After P5C-05, and again when 5C is finished,** open the copy for their phone with `npm run phone` and send them the addresses with name and password, also as a message to their phone. They had it closed on 2026-12-30 to free the PC "until we … apply new changes and make a new one". What they say works leaves the list above. **Phase 6 begins only when they say so.**
 
@@ -174,7 +172,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 
 ## GitHub
 
-**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 4 are online. In the middle of a phase: ask.
+**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 5 are online. In the middle of a phase: ask.
 
 - **The ready-made skills are not part of it**, not even in old commits: other people wrote them, and most do not say that they may be published. They lie in this folder all the same, `.gitignore` names what is left out. Ours are `agents/code-reviewer.md`, `code-review` and `update-docs`.
 - The history was written anew for that. The old one with the skills is kept on this PC as `refs/backup/before-publishing`. So push only `git push origin main`, **never `--all`, `--mirror` or `--tags`**. The tag of a phase goes up by its name: `git push origin phase-1`.
@@ -189,7 +187,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 | 2026-12-28 | A git repository in this folder · `npm ci` · downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world` · adapting the skills `code-review` and `update-docs` |
 | 2026-12-29 | After Phase 1, when every automated test is green: a new public repository on GitHub and the push, or a branch on this PC. Then Phase 2 without waiting at gate 1. All other gates still wait |
 | 2026-12-29 | Gate 2: Phase 2 is approved without a test by hand, and Phase 3 may begin |
-| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 4 |
+| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 5 |
 | 2026-12-29 | Downloading WebKit for the browser tests. It is installed on this PC |
 | 2026-12-29 | Gate 3 in advance: when Phase 3 is finished, two rounds of review, commit, and Phase 4 may begin without waiting |
 | 2026-12-30 | Docker Desktop installed with the checked installer, after they had installed WSL and restarted: "can u take over from here" |

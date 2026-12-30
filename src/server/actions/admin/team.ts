@@ -22,4 +22,10 @@ export const changeMember = teamAction('changeMember', 'owner', Change, async ({
   return result;
 });
 
+export const takeBack = teamAction('takeBack', 'owner', z.strictObject({ id }), async ({ id }) => {
+  const result = await team.takeBack(db, id);
+  refresh();
+  return result;
+});
+
 export const sendLink = teamAction('sendLink', 'owner', z.strictObject({ id }), ({ id }) => team.sendLink(db, id));

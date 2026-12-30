@@ -123,7 +123,9 @@ export async function Details({ order, isOwner, back }: Props) {
       </Fold>
       <AddNote id={id} />
       <div className="grid gap-3">
-        <h2>{t('admin.one.history')}</h2>
+        <h2 id="history" className="scroll-mt-(--head)">
+          {t('admin.one.history')}
+        </h2>
         {toSendAgain(order).map(({ message, failed }) => (
           <SendAgain
             key={message}

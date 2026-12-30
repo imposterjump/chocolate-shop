@@ -309,7 +309,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 ### 4.3 Orders · `/admin/orders` · owner and staff
 **For:** the next thing to do. **IDs:** `FR-AOR-01` to `11`.
 
-1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email; the empty field says so), owner: "Export".
+1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email; the empty field says so), owner: "Export all": the file has every order, whatever is searched for.
 2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. A search answers in the same order.
 3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
 4. From 1280 px the details open beside the list, below that on their own page with "Back to orders".
@@ -334,7 +334,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 **Slip** (print): number, due time, items, texts, recipient, address, note for the driver. Never the note of the team: the slip may lie beside a gift. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup" and the name of the branch in large letters instead of an address: the kitchen has to know where to bring it.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
-**For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export". `FR-AST-01` to `04`.
+**For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export all". `FR-AST-01` to `04`.
 
 | State | Shows |
 |---|---|
@@ -346,7 +346,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | Not a number | `admin.edit.countBad` in the row, nothing is saved |
 
 ### 4.5 Clients · `/admin/clients` · owner
-"214 clients, 18 of them new in the last 30 days." Table: name, contact, orders, spent, last order. Search, 50 per page, "Export". A person who ordered as a guest and later signed in with the same email is one client. **One client:** contact, "Guest" or "Has an account", orders, codes with "Give a code". `FR-ACL-01` to `03`.
+"214 clients, 18 of them new in the last 30 days." Table: name, contact, orders, spent, last order. Search, 50 per page, "Export all". A person who ordered as a guest and later signed in with the same email is one client. **One client:** contact, "Guest" or "Has an account", orders, codes with "Give a code". `FR-ACL-01` to `03`.
 
 ### 4.6 Chocolates · `/admin/items` · owner
 **List:** photo, name, price, in stock, place on the landing page. "Add a chocolate", "Show removed chocolates" with "Restore". One line on top: `admin.items.text`.
@@ -360,7 +360,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | Name and sentence | English and Arabic side by side, the Arabic field right-to-left |
 | Price and stock | Price, old price, in stock, warn at |
 | In the shop | Visible · place on the landing page (Not there, 1, 2, 3, 4, and where the box goes that stands there) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
-| Figures | "84 sold in 61 orders" (`admin.edit.figures`), beside the title. Missing until something was sold |
+| Figures | "84 sold so far, in 61 orders" (`admin.edit.figures`), beside the title. Missing until something was sold |
 
 At the end of the page: "Remove this chocolate". One bar at the lower edge, empty until something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. "Back" cannot be asked about: the next page says that the changes wait, and they are there again when one returns. "Discard" can be undone. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
 
@@ -393,7 +393,7 @@ One page, one Save. `FR-ASE-01` to `07`. Branches, times and extras are one line
 4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days, each says how many orders it has, and one without a date is not saved.
 5. **Extras:** name, price, question for the customer, on or off.
 6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
-7. **Team:** one line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet. It opens to change the role, switch off, send a new link. "Invite someone" below. These act at once and do not wait for Save. The last owner is protected, and whoever changes their own account is asked first. `FR-ASE-06`.
+7. **Team:** one line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet, and "you" at one's own. It opens to change the role, switch off, send a new link. Whoever has not chosen a password yet has "Take back the invitation" instead of "Switch off". "Invite someone" below. These act at once and do not wait for Save, the answer says who is what now ("Mona is staff now."), and the button rests for a moment: the opposite stands in its place. The last owner is protected, and whoever changes their own account is asked first. `FR-ASE-06`.
 
 ---
 
@@ -412,7 +412,7 @@ When they are sent: [ARCHITECTURE 12](ARCHITECTURE.md#12-notifications). Texts: 
 | Time changed | Your order 481042 has a new time | موعد جديد لطلبك رقم 481042 | See your order |
 | Team: new order | New order 481042, tomorrow between 4 pm and 7 pm, 353 AED | طلب جديد رقم 481042، غدًا بين 4 م و7 م، 353 درهم | Open the order |
 | Team: new pickup | New order 481042 for pickup, tomorrow between 4 pm and 7 pm, 323 AED | طلب استلام جديد رقم 481042، غدًا بين 4 م و7 م، 323 درهم | Open the order |
-| Team: invitation | You are now part of the LAYL team | أهلًا بك في فريق ليل | Choose a password |
+| Team: invitation | You are now part of the LAYL team | أهلًا بك في فريق ليل | Choose a password. Below it where to sign in later |
 | Team: password | Choose a new password | اختر كلمة مرور جديدة | Choose a password |
 
 An unpaid card order that ran out sends nothing. **Browser notifications** use the subject alone, for a new time the first sentence as well, without any amount: a locked phone shows them to everyone. The team reads "New order 481042" or "Order 481042 was cancelled by the customer" and when it is due.

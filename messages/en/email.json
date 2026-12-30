@@ -51,6 +51,7 @@
   "invite": {
     "subject": "You are now part of the {shop} team",
     "text": "Choose a password and you can start. The link works for 24 hours.",
+    "later": "From then on you sign in here",
     "button": "Choose a password"
   },
   "password": {

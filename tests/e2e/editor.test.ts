@@ -31,7 +31,7 @@ test.afterAll(() => db.$disconnect());
 
 test('a new chocolate: what is wrong stands beside its field, and saved it has its own page', async ({ page }) => {
   await page.goto('/en/admin/items/new');
-  await expect(page.getByText('sold in')).toHaveCount(0);
+  await expect(page.getByText('sold so far')).toHaveCount(0);
   const name = `Test ${randomUUID().slice(0, 8)}`;
   await field(page, 'Name (English)').fill('Tset');
   await field(page, 'Web address').focus(); // only looked at: it still follows the name

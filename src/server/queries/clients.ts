@@ -8,6 +8,7 @@ import { db } from '../db';
 import { readSearch } from '../rules/search';
 import { isThere, NOWHERE } from '../services/customers';
 import { pagesOf } from './order-desk';
+import { onlySales } from './shop';
 
 type Client = {
   id: string;
@@ -37,7 +38,7 @@ const EVERYBODY = Prisma.sql`
     SELECT c.id, c.name, c.email, c.phone, c."createdAt", count(o.id)::int AS orders,
       coalesce(sum(o."totalFils"), 0)::float8 AS "spentFils", max(o."placedAt") AS "lastOrder"
     FROM "Customer" c
-    LEFT JOIN "Order" o ON o."customerId" = c.id AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT')
+    LEFT JOIN "Order" o ON o."customerId" = c.id AND ${onlySales}
     WHERE c.email NOT LIKE ${`%${NOWHERE}`}`;
 
 /** One page of the clients, whoever ordered last on top. */

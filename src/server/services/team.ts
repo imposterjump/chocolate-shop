@@ -31,19 +31,40 @@ export const changeMember = (db: Database, id: string, news: News) =>
   );
 
 /**
- * Somebody new, a customer who works here from now on, or somebody who was switched off. Whoever is in the team already
- * gets one more link and stays what they are, oneself too.
+ * Somebody new, a customer who works here from now on and keeps the own name, or somebody who was switched off. Whoever
+ * is in the team already gets one more link and stays what they are, oneself too. The answer says who was known.
  */
 export async function invite(db: Database, { name, email, role }: z.output<typeof Invitation>) {
-  const known = await db.user.findUnique({ where: { email }, select: { id: true, role: true, banned: true } });
+  const select = { id: true, name: true, role: true, banned: true };
+  const known = await db.user.findUnique({ where: { email }, select });
+  const wasTeam = known && known.role !== 'customer';
+  const isMember = wasTeam && !known.banned;
   if (!known) await auth.api.createUser({ body: { name, email, role, data: { emailVerified: true } } });
-  else if (known.role === 'customer' || known.banned) {
-    const changed = await changeMember(db, known.id, { name, role, banned: false });
+  else if (!isMember) {
+    const changed = await changeMember(db, known.id, { name: wasTeam ? name : undefined, role, banned: false });
     if (!changed.ok) return changed;
   }
   await auth.api.requestPasswordReset({ body: { email } });
-  return ok(undefined);
+  const there = isMember && { was: 'there' as const, name: known.name, role: known.role as Team };
+  const back = wasTeam && { was: 'back' as const, name, role };
+  return ok(there || back || undefined);
 }
+
+/**
+ * An invitation that nobody has answered, with a slip in its address perhaps. The link leads nowhere any more, and nobody
+ * is left behind. Only whoever was a customer before is one again.
+ */
+export const takeBack = (db: Database, id: string) =>
+  settle(() =>
+    db.$transaction(async (tx) => {
+      const where = { id, role: { not: 'customer' }, accounts: { none: { providerId: 'credential' } } };
+      const { count } = await tx.user.updateMany({ where, data: { role: 'customer', banned: false } });
+      if (count === 0) throw new Refusal({ code: 'NOT_FOUND' });
+      await tx.verification.deleteMany({ where: { value: id } });
+      await tx.session.deleteMany({ where: { userId: id } });
+      await tx.user.deleteMany({ where: { id, accounts: { none: {} } } });
+    }),
+  );
 
 /** As after "Forgot password". Whoever is switched off could do nothing with it. */
 export async function sendLink(db: Db, id: string) {

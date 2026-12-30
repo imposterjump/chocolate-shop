@@ -10,7 +10,7 @@ test.describe('owner', () => {
     for (const name of ['orders', 'clients', 'stock']) {
       await page.goto(`/ar/admin/${name}`, { waitUntil: 'networkidle' });
       const file = page.waitForEvent('download');
-      await page.getByRole('link', { name: 'تصدير' }).click();
+      await page.getByRole('link', { name: 'تصدير الكل' }).click();
       expect((await file).suggestedFilename()).toMatch(new RegExp(`^${name}-\\d{4}-\\d\\d-\\d\\d\\.xlsx$`));
       expect(await (await file).failure()).toBeNull();
       await expect(page).toHaveURL(`/ar/admin/${name}`);
@@ -22,7 +22,7 @@ test.describe('owner', () => {
     const number = page.locator('.stock input').first();
     await number.fill('77');
     const file = page.waitForEvent('download');
-    await page.getByRole('link', { name: 'Export' }).click();
+    await page.getByRole('link', { name: 'Export all' }).click();
     expect(await (await file).failure()).toBeNull();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(number).toHaveValue('77');

@@ -31,7 +31,7 @@ export async function Attention({ attention: { stock, mails, refunds } }: Props)
     ...mails.map((number) => ({
       key: `mail-${number}`,
       text: t('dash.mailFailed', { number }),
-      path: `/admin/orders/${number}`,
+      path: `/admin/orders/${number}#history`, // there it can be sent again
       action: t('dash.openOrder'),
     })),
   ];

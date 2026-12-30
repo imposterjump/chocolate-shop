@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { stateOf } from './team';
 
-// Who may open which page of the admin: every address of the map in PAGES. Those that are not built yet are 404 for the
-// team and no different from the others for strangers
+// Who may open which page of the admin: every address of the map in PAGES. Where nothing is, such as the order with the
+// number 1, the team hears that, and a stranger the same as everywhere else
 const FOR_THE_OWNER = [
   '/items',
   '/items/new',
@@ -15,17 +15,7 @@ const FOR_THE_OWNER = [
   '/settings',
 ];
 const FOR_THE_TEAM = ['/stock', '/orders', '/orders/1', '/orders/prepare'];
-const BUILT = [
-  '/items',
-  '/items/new',
-  '/clients',
-  '/stock',
-  '/orders',
-  '/orders/prepare',
-  '/codes',
-  '/codes/new',
-  '/settings',
-];
+const isThere = (address: string) => !address.endsWith('/1');
 
 test.beforeEach(({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 901, 'The same on every device');
@@ -52,7 +42,7 @@ test.describe('staff', () => {
 
   test('sees orders and stock, and nothing that belongs to the owner', async ({ page }) => {
     for (const address of [...FOR_THE_OWNER, ...FOR_THE_TEAM, '/no-such-page']) {
-      const mayOpen = FOR_THE_TEAM.includes(address) && BUILT.includes(address);
+      const mayOpen = FOR_THE_TEAM.includes(address) && isThere(address);
       expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(mayOpen ? 200 : 404);
       await expect(page.locator('.sidebar')).toBeVisible(); // the way on
     }
@@ -66,7 +56,7 @@ test.describe('owner', () => {
 
   test('may open everything', async ({ page }) => {
     for (const address of [...FOR_THE_OWNER, ...FOR_THE_TEAM]) {
-      expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(BUILT.includes(address) ? 200 : 404);
+      expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(isThere(address) ? 200 : 404);
     }
     expect((await page.goto('/en/admin'))?.status()).toBe(200);
     await expect(page).toHaveURL('/en/admin');

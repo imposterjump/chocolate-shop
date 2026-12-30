@@ -33,7 +33,7 @@ test('all six stand there, those of the stage first, each with its price and one
 });
 
 test('a very long name makes its row higher, and never covers the chocolate', async ({ page }) => {
-  await page.goto('/ar?at=20');
+  await page.goto('/ar?at=20', { waitUntil: 'networkidle' }); // before that the page would write its own name again
   await tiles(page)
     .getByRole('link')
     .nth(3)

@@ -1,9 +1,8 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { env } from '@/lib/env';
 import { db } from '@/server/db';
 import { log } from '@/server/log';
 import { sendMail } from '@/server/notifications/mail';
-import { call, invite, password, removePeople, signIn } from './people';
+import { call, invite, password, removePeople, signIn, tokenIn } from './people';
 import { haveSettings } from './settings';
 
 vi.mock('@/server/notifications/mail', () => ({ sendMail: vi.fn(async () => {}) }));
@@ -35,8 +34,7 @@ async function askForLink(email: string) {
   await vi.waitFor(() => expect(sendMail).toHaveBeenCalledOnce(), 10_000); // the first one is slow on a busy PC
   const [to, mail] = vi.mocked(sendMail).mock.lastCall ?? [];
   expect(to).toBe(email);
-  const token = mail?.text.split(`${env.APP_URL}/en/admin/reset?token=`)[1] ?? '';
-  return { token, answer: await answer.text() };
+  return { token: tokenIn(mail?.text), answer: await answer.text() };
 }
 
 test('an invited person sets the first password through the link, and the link works only once', async () => {

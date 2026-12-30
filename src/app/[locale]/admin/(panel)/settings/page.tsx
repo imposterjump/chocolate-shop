@@ -17,7 +17,7 @@ export default async function SettingsPage() {
     <>
       <SettingsForm saved={fields} dueOn={dueOn} />
       <div className="sheet">
-        <Team people={team} me={id} />
+        <Team people={team} me={id} language={fields.teamLocale} />
       </div>
     </>
   );

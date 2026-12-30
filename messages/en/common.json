@@ -41,8 +41,7 @@
     "copied": "Copied",
     "call": "Call us",
     "map": "Open the map",
-    "seeAll": "See all chocolates",
-    "working": "One moment"
+    "seeAll": "See all chocolates"
   },
   "price": {
     "aed": "AED {amount}",

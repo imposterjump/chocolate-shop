@@ -81,30 +81,35 @@ test('the open menu stands alone, without the button behind its glass', async ({
   await expect(add).toBeVisible();
 });
 
+/** As if somebody had pressed the plus so often already and come back to this page. */
+const chosen = (page: Page, slug: string, quantity: number) =>
+  page.addInitScript(([key, choice]) => sessionStorage.setItem(key, choice), [
+    `choice ${slug}`,
+    JSON.stringify({ quantity }),
+  ] as const);
+
 test('nobody can order more than 50 of one kind, even if there are more', async ({ page }) => {
+  await chosen(page, 'the-evening-box', 48);
   await page.goto('/en/shop/the-evening-box');
-  for (let i = 0; i < 49; i++) await more(page).click();
+  await expect(page.locator('.panel output')).toHaveText('48'); // now the page listens
+  for (let i = 48; i < 50; i++) await more(page).click();
   await expect(page.getByText('Up to 50 at a time.')).toBeInViewport({ ratio: 1 });
   await more(page).press('Enter');
   await expect(add(page)).toHaveAccessibleName('Add to cart AED 8,250');
 });
 
-test('at the limit nothing moves under the thumb, and the reason covers no line', async ({ page }) => {
-  const size = page.viewportSize() ?? { width: 390, height: 664 };
-  for (const [address, plus, there, why, hours] of [
-    ['/ar/shop/the-rose-box', 'أكثر بواحدة', 14, 'بقيت 14 علبة فقط', 'يحتاج التوصيل إلى 24 ساعة على الأقل.'],
-    [
-      '/en/shop/pistachio-and-orange-blossom',
-      'One more',
-      30,
-      'Only 30 boxes left',
-      'Delivery takes at least 24 hours.',
-    ],
-  ] as const) {
-    await page.goto(address);
+for (const [lang, slug, plus, there, why, hours] of [
+  ['ar', 'the-rose-box', 'أكثر بواحدة', 14, 'بقيت 14 علبة فقط', 'يحتاج التوصيل إلى 24 ساعة على الأقل.'],
+  ['en', 'pistachio-and-orange-blossom', 'One more', 30, 'Only 30 boxes left', 'Delivery takes at least 24 hours.'],
+] as const)
+  test(`at the limit nothing moves under the thumb, and the reason covers no line, ${lang}`, async ({ page }) => {
+    await chosen(page, slug, there - 2);
+    await page.goto(`/${lang}/shop/${slug}`);
     const more = page.getByRole('button', { name: plus });
+    await expect(page.locator('.panel output')).toHaveText(`${there - 2}`);
     const before = await more.boundingBox();
-    for (let i = 1; i < there; i++) await more.click();
+    await more.click();
+    await more.click();
     const reason = page.getByText(why);
     await expect(reason).toBeInViewport({ ratio: 1 });
     expect(await more.boundingBox()).toEqual(before);
@@ -114,9 +119,7 @@ test('at the limit nothing moves under the thumb, and the reason covers no line'
     await page.locator('.panel').evaluate((slab) => slab.scrollIntoView({ block: 'end' }));
     const line = await page.getByText(hours).boundingBox();
     expect((line?.y ?? 0) + (line?.height ?? 0)).toBeLessThanOrEqual((await reason.boundingBox())?.y ?? 0);
-    await page.setViewportSize(size);
-  }
-});
+  });
 
 test('name, price, the 24 hours and the button are seen before anything is scrolled', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 600 });

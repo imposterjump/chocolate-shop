@@ -6,16 +6,18 @@ import { Button } from '@/components/ui/button';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { Field } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
+import type { Locale } from '@/i18n/routing';
 import { goOn } from '@/lib/keyboard';
 import { TEXT } from '@/lib/limits';
 import { answerOf } from '@/lib/result';
 import { Invitation, wrongIn } from '@/lib/settings';
+import { apart } from '@/lib/words';
 import { inviteMember } from '@/server/actions/admin/team';
 
 const EMPTY = { name: '', email: '', role: 'staff' as 'staff' | 'owner' };
 
-/** "Invite someone". They get an email in which they choose a password. */
-export function Invite() {
+/** "Invite someone". They get an email in the language of the team, and choose a password. */
+export function Invite({ language }: { language: Locale }) {
   const t = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const [typed, setTyped] = useState(EMPTY);
@@ -33,7 +35,8 @@ export function Invite() {
     const answer = await answerOf(inviteMember(typed));
     setIsBusy(false);
     if (!answer.ok) return toast(t(`errors.${answer.error.code}`));
-    toast(t('admin.team.sent'));
+    const there = answer.data;
+    toast(there ? t(`admin.team.${there.was}`, { ...there, name: apart(there.name) }) : t('admin.team.sent'));
     setTyped(EMPTY);
     setWasChecked(false);
     setIsOpen(false);
@@ -63,7 +66,13 @@ export function Invite() {
       {isOpen && (
         <form onSubmit={send} onKeyDown={goOn} noValidate className="fields">
           <Field {...field('name')} maxLength={TEXT.name} enterKeyHint="next" autoFocus />
-          <Field {...field('email')} type="email" dir="ltr" maxLength={254} />
+          <Field
+            {...field('email')}
+            type="email"
+            dir="ltr"
+            maxLength={254}
+            hint={t(language === 'en' ? 'admin.team.inEnglish' : 'admin.team.inArabic')}
+          />
           <fieldset className="min-w-0">
             <legend className="mb-1.5 font-medium text-[.9375rem]">{t('admin.team.role')}</legend>
             <div className="grid grid-cols-2 gap-2">

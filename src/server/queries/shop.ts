@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
-import type { Prisma } from '@/generated/prisma/client';
+import { Prisma } from '@/generated/prisma/client';
+import type { OrderStatus } from '@/generated/prisma/enums';
 import { startOfDays } from '@/lib/dates';
 import { MOST_ORDERED_DAYS } from '@/lib/limits';
 import { db } from '../db';
@@ -18,6 +19,12 @@ export const inOrder: Prisma.ProductOrderByWithRelationInput[] = [
   { stagePosition: { sort: 'asc', nulls: 'last' } },
   { createdAt: 'asc' },
 ];
+
+const NO_SALE: OrderStatus[] = ['CANCELLED', 'AWAITING_PAYMENT'];
+/** What counts as a sale, the same in every figure of the shop. */
+export const isSale = ({ status }: { status: OrderStatus }) => !NO_SALE.includes(status);
+/** The same in a question to the database, which calls the order o. */
+export const onlySales = Prisma.sql`o.status <> ALL (${NO_SALE}::"OrderStatus"[])`;
 
 /** Everything the shop shows. */
 export const getShop = cache(() =>
@@ -52,7 +59,7 @@ async function findMostOrdered(now: Date) {
     SELECT p.id FROM "OrderItem" i
     JOIN "Order" o ON o.id = i."orderId"
     JOIN "Product" p ON p.id = i."productId"
-    WHERE o."placedAt" >= ${since} AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT')
+    WHERE o."placedAt" >= ${since} AND ${onlySales}
       AND p."isVisible" AND p."archivedAt" IS NULL
     GROUP BY p.id
     ORDER BY sum(i.quantity) DESC, p."createdAt"

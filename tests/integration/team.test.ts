@@ -4,7 +4,8 @@ import { Invitation } from '@/lib/settings';
 import { db } from '@/server/db';
 import { sendMail } from '@/server/notifications/mail';
 import { getSettingsToEdit } from '@/server/queries/settings';
-import { changeMember, invite, sendLink } from '@/server/services/team';
+import { linkCustomer } from '@/server/services/customers';
+import { changeMember, invite, sendLink, takeBack } from '@/server/services/team';
 import { currentUser } from '@/server/session';
 import * as people from './people';
 import { haveSettings } from './settings';
@@ -39,15 +40,21 @@ const asks = (name: string, email: string, role: 'owner' | 'staff' = 'staff') =>
 const one = (email: string) => db.user.findUniqueOrThrow({ where: { email } });
 const team = async () => (await getSettingsToEdit(new Date())).team;
 
-/** The email that went out last: what it says it is, and the link in it. */
+const PAGE = `${env.APP_URL}/en/admin/reset`;
+/** Where the browser lands that opens the link of an email. */
+const opened = async (token: string) =>
+  (await people.call(`/reset-password/${token}?callbackURL=/en/admin/reset`)).headers.get('location');
+/** The email that went out last: what it says it is, and the secret in its link. */
 async function readMail(to: string) {
   await vi.waitFor(() => expect(sendMail).toHaveBeenCalledOnce(), 10_000);
   const [address, mail] = vi.mocked(sendMail).mock.lastCall ?? [];
   vi.mocked(sendMail).mockClear();
   expect(address).toBe(to);
-  return { subject: mail?.subject, token: mail?.text.split(`${env.APP_URL}/en/admin/reset?token=`)[1]?.trim() };
+  const token = people.tokenIn(mail?.text);
+  expect(mail?.text).toContain(`${env.APP_URL}/api/auth/reset-password/${token}?callbackURL=/en/admin/reset`);
+  return { subject: mail?.subject, token };
 }
-const choosePassword = async (token = '') =>
+const choosePassword = async (token: string) =>
   (await people.call('/reset-password', { newPassword: people.password, token })).status;
 const enter = async (email: string) => {
   await db.rateLimit.deleteMany();
@@ -66,7 +73,9 @@ test('an invited person chooses a password and is in, and the next link is an or
   expect(await team()).toContainEqual({ ...mona, id: expect.any(String), hasPassword: false });
   const { subject, token } = await readMail(MONA);
   expect(subject).toEqual(INVITED);
+  expect(await opened(token)).toBe(`${PAGE}?token=${token}`);
   expect(await choosePassword(token)).toBe(200);
+  expect(await opened(token)).toBe(`${PAGE}?error=INVALID_TOKEN`); // once is enough, and the page says so at once
   expect(await enter(MONA)).toBe(200);
   expect(await currentUser()).toMatchObject({ name: 'Mona Khalil', role: 'staff' });
 
@@ -79,7 +88,10 @@ test('invited twice, the second time in capitals: one person, one more link, and
   await asks('Mona', MONA, 'owner');
   await choosePassword((await readMail(MONA)).token);
   await enter(MONA);
-  expect(await asks('Somebody', 'MONA@Test.Example', 'staff')).toEqual(DONE);
+  expect(await asks('Somebody', 'MONA@Test.Example', 'staff')).toEqual({
+    ok: true,
+    data: { was: 'there', name: 'Mona', role: 'owner' },
+  });
   expect((await readMail(MONA)).subject).toBe('Choose a new password');
   expect(await db.user.count({ where: { email: { equals: MONA, mode: 'insensitive' } } })).toBe(1);
   expect(await currentUser()).toMatchObject({ name: 'Mona', role: 'owner' });
@@ -93,7 +105,7 @@ test('a customer who works here from now on keeps the orders, gets a link, and h
   expect(await db.customer.count({ where: { userId: user.id } })).toBe(1);
   expect(await db.session.count({ where: { userId: user.id } })).toBe(0);
   await enter(OMAR);
-  expect(await currentUser()).toMatchObject({ role: 'owner' });
+  expect(await currentUser()).toMatchObject({ role: 'owner', name: OMAR }); // the name they gave themselves
 });
 
 test('whoever is switched off is out at once, comes in no more, and gets no link', async () => {
@@ -111,8 +123,9 @@ test('whoever is switched off is out at once, comes in no more, and gets no link
   expect(await changeMember(db, mona.id, { banned: false })).toEqual(DONE);
   expect(await enter(MONA)).toBe(200);
   await changeMember(db, mona.id, { banned: true });
-  expect(await asks('Mona', MONA)).toEqual(DONE); // invited again, she is wanted again
-  expect(await one(MONA)).toMatchObject({ banned: false });
+  // Invited again, she is wanted again, and it is said that this counts at once
+  expect(await asks('Mona', MONA)).toEqual({ ok: true, data: { was: 'back', name: 'Mona', role: 'staff' } });
+  expect(await one(MONA)).toMatchObject({ banned: false, name: 'Mona' });
 });
 
 test('a new role ends every sign-in, the same role ends none', async () => {
@@ -156,9 +169,40 @@ test('an owner who was only invited is nobody who is left: that email may never 
 test('whoever types the own email into the invitation gets a link, and stays what they are', async () => {
   await people.invite(OTHER, 'owner', people.password); // somebody would be left, so nothing else would stop it
   await enter(OWNER);
-  expect(await asks('Me', OWNER, 'staff')).toEqual(DONE);
+  expect(await asks('Me', OWNER, 'staff')).toEqual({ ok: true, data: { was: 'there', name: OWNER, role: 'owner' } });
   expect((await readMail(OWNER)).subject).toBe('Choose a new password');
   expect(await currentUser()).toMatchObject({ role: 'owner', name: OWNER });
+});
+
+test('an invitation is taken back: nobody is left of it, and its link leads nowhere', async () => {
+  await asks('Mona', MONA, 'owner');
+  const { token } = await readMail(MONA);
+  const { id } = await one(MONA);
+  expect(await takeBack(db, id)).toEqual(DONE);
+  expect(await db.user.count({ where: { id } })).toBe(0);
+  expect(await opened(token)).toBe(`${PAGE}?error=INVALID_TOKEN`);
+  expect(await choosePassword(token)).toBe(400);
+  expect(await takeBack(db, id)).toEqual(refused('NOT_FOUND')); // pressed twice
+});
+
+test('taken back, a customer is a customer again, with the orders and without the admin', async () => {
+  const { user } = await people.invite(OMAR, 'customer');
+  const google = { id: 'omar-google', accountId: 'omar', providerId: 'google', userId: user.id };
+  await db.account.create({ data: google });
+  await linkCustomer(db, user.id, 'en');
+  await asks('Omar', OMAR, 'owner');
+  const { token } = await readMail(OMAR);
+  expect(await takeBack(db, user.id)).toEqual(DONE);
+  expect(await one(OMAR)).toMatchObject({ role: 'customer', banned: false });
+  expect(await db.customer.count({ where: { userId: user.id } })).toBe(1);
+  expect(await choosePassword(token)).toBe(400);
+});
+
+test('whoever has chosen a password is in the team: nothing is left to take back', async () => {
+  await asks('Mona', MONA);
+  await choosePassword((await readMail(MONA)).token);
+  expect(await takeBack(db, (await one(MONA)).id)).toEqual(refused('NOT_FOUND'));
+  expect(await one(MONA)).toMatchObject({ role: 'staff' });
 });
 
 test('nobody else is touched here: customers and strangers', async () => {
@@ -167,6 +211,7 @@ test('nobody else is touched here: customers and strangers', async () => {
     expect(await changeMember(db, id, { banned: true })).toEqual(refused('NOT_FOUND'));
     expect(await changeMember(db, id, { banned: true, role: undefined })).toEqual(refused('NOT_FOUND')); // sent by hand
     expect(await sendLink(db, id)).toEqual(refused('NOT_FOUND'));
+    expect(await takeBack(db, id)).toEqual(refused('NOT_FOUND'));
   }
   expect(await one(OMAR)).toMatchObject({ banned: false });
 });

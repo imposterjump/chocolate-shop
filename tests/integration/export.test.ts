@@ -5,9 +5,10 @@ import { dubaiDay } from '@/lib/dates';
 import { env } from '@/lib/env';
 import { db } from '@/server/db';
 import { log } from '@/server/log';
+import { getFigures } from '@/server/queries/reports';
 import { deleteAccount, linkCustomer } from '@/server/services/customers';
 import { invite, password, removePeople, signIn } from './people';
-import { closeShop, givenCode, givenItem, givenOrder, givenShop, HOME, line, PICKUP, SARA } from './shop';
+import { closeShop, givenCode, givenItem, givenOrder, givenShop, HOME, line, NOW, PICKUP, SARA } from './shop';
 
 // The Excel files of the owner, taken apart again by a reader that knows nothing of the one who wrote them
 
@@ -121,7 +122,7 @@ test('when the database fails, there is a sentence and no half a file', async ()
   const error = vi.spyOn(log, 'error').mockImplementationOnce(() => {});
   vi.spyOn(db.orderItem, 'findMany').mockRejectedValueOnce(new Error('the database is busy'));
   const answer = await get('orders', 'ar');
-  expect([answer.status, await answer.text()]).toEqual([500, 'حدث خطأ من جانبنا. حاول مرة أخرى.']);
+  expect([answer.status, await answer.text()]).toEqual([500, 'لم ينجح ذلك. حاول مرة أخرى.']);
   expect([told.mock.calls.length, error.mock.calls.length]).toEqual([0, 1]);
   expect((await open('orders')).Orders).toEqual([]);
 });
@@ -171,6 +172,7 @@ test('an order with everything, and below it what is in it', async () => {
       'Discount code': 'WELCOME10',
       'Delivery fee': 30,
       Total: 377.5,
+      Sales: 377.5,
       'VAT included': 17.98,
       Payment: 'Cash',
       Paid: 'Yes',
@@ -187,9 +189,21 @@ test('an order with everything, and below it what is in it', async () => {
         'On the plaque': 'مبروك',
         Extras: 'Gift ribbon, Card: With love',
         Price: 100,
+        'Price of the extras': 18,
         Total: 236,
+        Sales: 236,
       },
-      { ...about, Chocolate: 'Dates', Boxes: 1, 'On the plaque': undefined, Extras: undefined, Price: 150, Total: 150 },
+      {
+        ...about,
+        Chocolate: 'Dates',
+        Boxes: 1,
+        'On the plaque': undefined,
+        Extras: undefined,
+        Price: 150,
+        'Price of the extras': 0,
+        Total: 150,
+        Sales: 150,
+      },
     ]),
   );
 });
@@ -211,6 +225,26 @@ test('a pickup in Arabic, from right to left', async () => {
     [true, true],
     [false, false],
   ]);
+});
+
+test('what is no sale: its total stays, and the column "Sales" adds up to what the dashboard says', async () => {
+  const box = await givenItem(100, { stock: 100 });
+  await givenOrder([line(box)]);
+  const [waiting, cancelled] = [await givenOrder([line(box)]), await givenOrder([line(box)])];
+  await db.order.update({ where: { id: waiting.id }, data: { status: 'AWAITING_PAYMENT', paymentMethod: 'CARD' } });
+  await db.order.update({ where: { id: cancelled.id }, data: { status: 'CANCELLED' } });
+  const { Orders = [], Chocolates = [] } = await open('orders');
+  const byStatus = (rows: typeof Orders) => Object.fromEntries(rows.map((row) => [row.Status, [row.Total, row.Sales]]));
+  expect(byStatus(Orders)).toEqual({ New: [130, 130], 'Waiting for payment': [130, 0], Cancelled: [130, 0] });
+  expect(byStatus(Chocolates)).toEqual({ New: [100, 100], 'Waiting for payment': [100, 0], Cancelled: [100, 0] });
+  const { fils } = await getFigures(14, NOW);
+  expect(Orders.reduce((sum, { Sales }) => sum + Number(Sales), 0)).toBe(fils / 100);
+  // Nobody waits for the cash of a cancelled order any more
+  expect(Object.fromEntries(Orders.map(({ Status, Paid }) => [Status, Paid]))).toEqual({
+    New: 'Not yet',
+    'Waiting for payment': 'Not yet',
+    Cancelled: undefined,
+  });
 });
 
 test('when an order was cancelled stands in its own column, and the time that was moved in none', async () => {
@@ -279,7 +313,7 @@ test('a chocolate that was removed stays in the orders, and in the stock it is n
       'Old price': 120.5,
       'In stock': 5,
       'Warn at': 3,
-      'Visible in the shop': 'Off',
+      'Visible in the shop': 'No',
     },
   ]);
 });

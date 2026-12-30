@@ -16,6 +16,9 @@ export const call = (path: string, body?: object, cookie = '', headers = {}) =>
     }),
   );
 
+/** The secret in the link of an email about a password. */
+export const tokenIn = (text = '') => /\/reset-password\/(\w+)\?/.exec(text)?.[1] ?? '';
+
 export async function signIn(email: string) {
   const response = await call('/sign-in/email', { email, password });
   const cookie = response.headers.getSetCookie().map((c) => c.split(';')[0]);

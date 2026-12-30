@@ -57,7 +57,7 @@ In the preview: `dashboard`, `dashboard&table=1`. **Files:** `(panel)/page.tsx`,
 **Edge cases:** first day (0 everywhere, `admin.dash.empty`) · one single order · one day with 50 times more than the others · 1,000,000 AED · reduced motion (no growing bars).
 **Commit:** `P5A-02 dashboard (FR-ADB-01 to 06)`
 
-### P5A-03 · "84 sold in 61 orders"
+### P5A-03 · "84 sold so far, in 61 orders"
 
 In the editor (`admin.edit.figures`): since the beginning, all orders except `CANCELLED` and `AWAITING_PAYMENT`, one query on `OrderItem(productId)`.
 **Commit:** `P5A-03 figures on each chocolate (FR-AMN-07)`
@@ -68,7 +68,7 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 
 1. Owner only, everybody else gets 403 and a sentence. Nobody is sent to the sign-in: the link has `download`, so that a page with something unsaved is not left, and the browser would store the sign-in as a file. `Content-Disposition: attachment; filename="orders-2026-12-28.xlsx"`, `Cache-Control: no-store`. The log says which file and to whom, never what is in it.
 2. **A real Excel file, not the CSV that was planned.** Where Windows is set to Arabic, Excel expects semicolons, and a CSV with commas opens in one single column. A file of Excel is a zip archive with a few pages of XML, and Node.js can compress, so no package is needed.
-3. **Orders** has two sheets. One line for each order: number, placed, status, due from, due until, delivered, cancelled, delivery or pickup, branch, name, phone, email, recipient, address, note for the driver, subtotal, discount, code, delivery, total, VAT, payment, paid. And one line for each chocolate in it: number, placed, status, chocolate, boxes, name in chocolate, extras, price, total. On one sheet the total of an order with two chocolates would count twice. **Clients:** as on their page, with the time since when. **Stock:** every chocolate, also the hidden and the removed ones.
+3. **Orders** has two sheets. One line for each order: number, placed, status, due from, due until, delivered, cancelled, delivery or pickup, branch, name, phone, email, recipient, address, note for the driver, subtotal, discount, code, delivery, total, sales, VAT, payment, paid. And one line for each chocolate in it: number, placed, status, chocolate, boxes, name in chocolate, extras, price, price of the extras, total, sales. On one sheet the total of an order with two chocolates would count twice. **"Sales" is the total without the cancelled and the unpaid ones,** so its sum is the one of the dashboard. What a sale is stands once, in `queries/shop.ts`. **Clients:** as on their page, with the time since when. **Stock:** every chocolate, also the hidden and the removed ones.
 4. Amounts are numbers, times are dates in Dubai time, phone numbers and whatever customers typed are text. Titles in the language of the page, in Arabic from right to left. The titles stay in sight and have the arrows to sort and filter. For these Excel needs a hidden name (`_xlnm._FilterDatabase`), without it some versions crash when somebody sorts.
 5. Read in steps of 1,000 by `id`, up to the moment when the file was asked for, and only what is compressed already stays in memory. The answer begins when the file is ready: an error never looks like half a file.
 6. The links stand on Orders, Clients and Stock.
@@ -84,7 +84,7 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 1. List: name, email, role, and whether somebody is switched off or has not chosen a password yet. Each action works at once, not with Save, and what is typed above and not saved yet stays.
 2. **Invite:** name, email, role. New person: `auth.api.createUser` without a password, `emailVerified: true`, then the link. The email is `email.invite` as long as the person has no `Account` row with `providerId = 'credential'`, afterwards `email.password`. Both exist since P4C-01: `passwordMail('invite' or 'password', …)` in `notifications/messages.ts`. The email belongs to a customer already, or to somebody who was switched off: name and role change, the link is sent. Whoever is in the team already, oneself too: one more link, and nothing changes.
 3. **Change the role, switch off:** in one transaction lock `StoreSettings`, so that one change comes after the other, count the other owners who are switched on **and have a password**, refuse with `LAST_OWNER` if there is none, change. An owner who was only invited does not count: with a slip in that address nobody could enter as an owner any more. End the person's sessions. **Their devices stay**, against the first plan: `tellTeam` asks each time who belongs to the team, and a removed device would leave a switch in that browser that says "on" while nothing comes.
-4. **Send a new link:** as "Forgot password". Not for whoever is switched off, they could do nothing with it.
+4. **Send a new link:** as "Forgot password". Not for whoever is switched off, they could do nothing with it. **Take back an invitation** that nobody has answered: it can have gone to the wrong address.
 5. An owner can change themselves only as long as another owner is left. They are asked first, and signed out then.
 6. **The addresses of the library manage nobody any more**, for an owner neither ([ARCHITECTURE 8](../ARCHITECTURE.md#8-sign-in-and-roles)). They would let the last owner go. The browser tests made their accounts that way, now they write them into the database.
 
@@ -93,11 +93,11 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 
 ### P5-01 · Loops 1 to 3
 
-[UX-LOOPS](../design/UX-LOOPS.md) for dashboard, export, team. The question of loop 1: what can go?
+[UX-LOOPS](../design/UX-LOOPS.md) for dashboard, export, team. The question of loop 1: what can go? What they changed stands there.
 
 ### P5-02 · Phase review, gate 5, hand over
 
-Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. Stop. **From here on everything exists.** Phases 6 and 7 add nothing new.
+Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. **Then [Phase 5C](5c-first-feedback.md) without asking again,** that is the word of the client. Phase 6 waits for their yes.
 
 ---
 
@@ -109,7 +109,10 @@ Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. Stop. **From here on everything
 | An order of last month is cancelled today | It disappears from last month's sales. Say so in the owner's guide | Test |
 | An item was removed | Still in "Most ordered" and in the export | Test |
 | The last owner who can sign in leaves, also by inviting themselves as staff, also when another one was only invited | Refused, or nothing changes | T13 |
-| An invited person never answers | Stays in the list, "Send a new password link" | By hand |
+| An invited person never answers | Stays in the list with "Send a new password link" and "Take back the invitation" | Test |
+| A slip in the address of an invitation | Taken back: the link leads nowhere, nobody is left behind, a customer is a customer again | Test |
+| An owner presses "Make staff" twice | They are staff. The button rests, the opposite stands in its place | Test |
+| The sign-in ends while somebody types in the admin | "You are signed out", what was typed stays | Test |
 
 ## Security
 

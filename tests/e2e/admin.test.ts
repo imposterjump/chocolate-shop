@@ -193,7 +193,7 @@ test('when the connection is lost, signing in and asking for a link say so, and 
     await page.getByLabel('Email').fill('mona@example.test');
     if (last === 'Password') await page.getByLabel(last).fill('a long password');
     await page.keyboard.press('Enter');
-    await expect(page.getByLabel(last)).toHaveAccessibleDescription(/^Something went wrong/);
+    await expect(page.getByLabel(last)).toHaveAccessibleDescription(/^That did not work/);
     await expect(page.getByLabel('Email')).toHaveValue('mona@example.test');
   }
 });
@@ -216,7 +216,7 @@ test('whoever signs in sees their own pages, and after signing out nothing any m
   // Without an answer nobody is signed out, and it does not look like it
   await page.route('**/api/auth/sign-out', (route) => route.abort());
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.locator('.toast')).toContainText('Something went wrong');
+  await expect(page.locator('.toast')).toContainText('That did not work');
   await expect(page).toHaveURL('/en/admin/orders');
   await page.unroute('**/api/auth/sign-out');
 
@@ -247,14 +247,14 @@ test('a forgotten password: the same answer for everybody, and a link that no lo
   await expect(page).toHaveURL('/en/admin/reset'); // the secret does not stay in the history
   await page.getByLabel('Password').fill('a-long-password');
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Password')).toHaveAccessibleDescription(/This link no longer works/);
+  await expect(page.getByText('This link was used already')).toBeVisible();
   await page.getByRole('link', { name: 'Forgot password?' }).click();
   await expect(page).toHaveURL('/en/admin/forgot');
   await page.goBack(); // the page follows the address
   await expect(page).toHaveURL('/en/admin/reset');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Choose a password');
-  await page.goto('/en/admin/reset');
-  await expect(page).toHaveURL('/en/admin/forgot');
+  await page.reload(); // phones do that by themselves
+  await expect(page.getByText('Open the link in your email once more.')).toBeVisible();
 });
 
 test.describe('without JavaScript', () => {

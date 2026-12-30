@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: Phases 0 to 4 are finished and let through by the client, Phase 5 is being built.** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), and accounts, order desk and messages (4) stand. **The whole project is untested by hand:** only programs and AI reviewers have tested it, no person, and no real phone. Figures and team (5) are under way, hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phases 0 to 5 are finished and let through by the client, Phase 5C is being built.** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), accounts, order desk and messages (4), and figures and team (5) stand. **The whole project is untested by hand:** programs and AI reviewers have tested it. The client used it once, on a phone and a laptop on 2026-12-30, and that became their first feedback (5C). Of nothing have they said that it works. The feedback (5C) is under way, hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 

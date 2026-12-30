@@ -53,7 +53,7 @@ test('whoever signs out hears nothing on this device any more', async ({ page, b
   // Without an answer nobody is signed out, and the device is not forgotten on one side only
   await page.route('**/*', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.locator('.toast')).toContainText('Something went wrong');
+  await expect(page.locator('.toast')).toContainText('That did not work');
   expect(await count()).toBe(1);
   await page.unroute('**/*');
   await page.getByRole('button', { name: 'Sign out' }).click();

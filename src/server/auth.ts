@@ -2,7 +2,6 @@ import 'server-only';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createAuthMiddleware } from 'better-auth/api';
-import { nextCookies } from 'better-auth/next-js';
 import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
 import { ENTRY } from '@/lib/entry';
@@ -100,9 +99,10 @@ export const auth = betterAuth({
       },
     },
   },
+  // Without its `nextCookies`: only the addresses of the library set cookies, and those can do it themselves. In an action it
+  // would take away the cookie of a sign-in that has ended. Next.js draws the page anew then, and what was typed is gone
   plugins: [
     admin({ defaultRole: 'customer', roles: { owner: nothing, staff: nothing, customer: nothing } }),
     ...(env.DEMO_SIGN_IN ? [demoSignIn] : []),
-    nextCookies(), // must be last
   ],
 });

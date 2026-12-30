@@ -171,7 +171,13 @@ export async function passwordMail(
     locale,
     shop: wordmark,
     subject: t(`email.${message}.subject`, { shop: wordmark }),
-    words: [t('email.greeting', { name }), t(`email.${message}.text`)],
+    words: [
+      t('email.greeting', { name }),
+      t(`email.${message}.text`),
+      ...(message === 'invite'
+        ? [html`<a href="${env.APP_URL}/${locale}/admin" style="color:inherit">${t('email.invite.later')}</a>`]
+        : []),
+    ],
     button: { text: t(`email.${message}.button`), href: link },
   });
 }
