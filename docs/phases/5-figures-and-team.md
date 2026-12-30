@@ -10,6 +10,19 @@
 
 ## Tasks
 
+### P5-00 · A public address for the phone
+
+The client is not at this PC and wants to try the real shop on their phone, as the owner and as a customer, without anybody pressing something here. **Files:** `scripts/phone.mjs`, `compose.phone.yaml`, `src/proxy.ts`
+
+1. `npm run phone` lays `compose.phone.yaml` over `compose.yaml` and starts a copy with its own database, photos, mailbox and passwords. So nobody can break the project with it, and the work on the project does not disturb whoever tries it.
+2. **No port of this PC is opened.** Two tunnels of Cloudflare, which need no account, connect outwards and give the shop and the mailbox an address with HTTPS each.
+3. The mailbox asks for the name and the password of the owner: the links in its emails open the admin.
+4. `APP_ENV=staging`: real limits, no search engine, the demonstration payment and the sample customer work.
+5. An update changes the tables first and replaces the running shop only when that has worked. Only an empty shop gets the samples, so that nothing comes back that somebody has changed or removed.
+6. Pages tell a CDN to leave them alone, otherwise Cloudflare changes them, see the traps in [ARCHITECTURE 18](../ARCHITECTURE.md#18-docker-and-commands).
+
+**Commit:** `P5-00 a public address to try the shop on a phone`
+
 ### P5A-01 · Queries for the figures
 
 **File:** `server/queries/reports.ts`, `tests/integration/reports.test.ts`

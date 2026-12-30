@@ -15,12 +15,12 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | Phase | State | Gate |
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent builds it since then |
-| 0 Foundation | **Finished on 2026-12-30**, tag `phase-0`. Everything that needs no Docker since 2026-12-28, then PostgreSQL 18, the whole shop in Docker, a fresh copy from nothing, the review of the whole phase | **Open: waits for the client.** Tested automatically, **not tested by hand** |
+| 0 Foundation | **Finished on 2026-12-30**, tag `phase-0`. Everything that needs no Docker since 2026-12-28, then PostgreSQL 18, the whole shop in Docker, a fresh copy from nothing, the review of the whole phase | **Approved by the client on 2026-12-30.** Tested automatically, **not tested by hand** |
 | 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
 | 2 The range | **Finished on 2026-12-29**, tag `phase-2`. The rules (2A), the shop up to the cart (2B), the admin for chocolates, photos and stock (2C), four loops, the review of the whole phase | **Approved by the client on 2026-12-29.** Tested automatically and reviewed in two rounds, **not tested by hand** |
 | 3 Ordering | **Finished on 2026-12-30**, tag `phase-3`. The engine (3A), cart, checkout, card page and order page (3B), codes and settings (3C), three loops, the review of the whole phase and of its security. The proof with many buyers at once (P3A-03) followed the same day, on the real PostgreSQL | **Allowed by the client in advance on 2026-12-29:** two rounds of review, commit, go on. Tested automatically, **not tested by hand** |
-| 4 People and messages | **Finished on 2026-12-30**, tag `phase-4`. Sign-in and account (4A), order desk and clients (4B), emails and notifications (4C), three loops, the review of the whole phase and of its security | **Open: waits for the client.** Tested automatically, **not tested by hand** |
-| 5 Figures and team | Not started | |
+| 4 People and messages | **Finished on 2026-12-30**, tag `phase-4`. Sign-in and account (4A), order desk and clients (4B), emails and notifications (4C), three loops, the review of the whole phase and of its security | **Approved by the client on 2026-12-30.** Tested automatically and reviewed, **not tested by hand** |
+| 5 Figures and team | **Begun on 2026-12-30** | |
 | 6 Hardening | Not started | |
 | 7 Go-live | Not started. Waits for things from the client | |
 
@@ -41,6 +41,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-30 | **P5-00** `scripts/phone.mjs`, `compose.phone.yaml`, `proxy.ts`, `npm run phone` | The client was not at this PC and wanted to try the real shop on their phone, as the owner and as a customer, without anybody pressing something here. A copy of the shop with its own data, secrets and mailbox, and two tunnels of Cloudflare that only connect outwards: no account, no installer, no port, no question of the firewall. **Checked by a program through the public address**, at 390 × 664: a guest orders in cash and with the test card, a card is declined, Omar signs in, the owner signs in, moves an order and uploads a photo, the emails arrive and lead to the public address, "Forgot password" too, a page can receive notifications there. Everything of these tries was taken out of the copy again. **Found and repaired:** Cloudflare hid the email addresses in the pages with a script of its own, which our security policy refused, so React built those pages twice. Pages tell every CDN now to leave them alone. **Reviewed 2×.** Round 1 found that my first way for this, `no-transform` in `Cache-Control`, had switched off the compression of every page, in the real shop too: 64 KB instead of 17 for the home page, and no test noticed. It stands in `CDN-Cache-Control` now, measured through the tunnel on an order page (17 KB, both email addresses readable), with a test for both. Also from round 1: an update added the samples again and took the old shop away before its tables were ready. Now the tables come first, and only an empty shop gets samples. Round 2: nothing open. **Not checked:** a real phone, that is what it is for |
 | 2026-12-30 | **P0-12, P0-13** the end of Phase 0: `.dockerignore`, `next.config.ts`, `compose.yaml`, `package.json`, `.env.example`, `code-reviewer.md`, the plan of P7-01, HANDOFF written anew | **A fresh copy in an empty folder, with nothing but the instructions:** `owner:ensure` and `db:seed` failed, because nothing had made the Prisma client yet. `db:deploy` does it now, tried again from nothing. There 819 tests are green, and of the browser tests on a phone only those for notifications are red, because a fresh `.env` has no keys for them (now said in `.env.example`). **Phase review, 2 rounds.** Round 1: one MUST: the image for migrations contained the sign-ins of the browser tests (`test-results`). It had not left this PC, and the sign-ins were worth nothing any more. Six SHOULD: `/_next/image` drew new pictures for anybody, although no page uses it (now 404) · the health check of the database could say yes before it lets anybody in · four gaps in the plan for the server, the largest: a plain `docker compose up -d` with a broken migration leaves **no shop at all**, tried in a second, empty shop, and with `migrate` alone first the old one keeps running · Docker reads `$` and `#` in `.env` differently from Node.js. All repaired. Not changed: a time limit for connections, it has to be tried in a rush first (P6-01). Round 2: PASS. The checklist of the reviewer now asks about images, start, stop and updates |
 | 2026-12-30 | **P0-11** `compose.yaml`, `Dockerfile`: the whole shop in Docker | It was built and started at the first try. All seven proofs of the task hold: same chocolates and photos, photos are made on Alpine Linux, not root (`1000`), no `.env` inside, a missing secret ends it with a readable message, everything comes back after `docker compose restart` and after a restart of Docker Desktop, without the database the health check says 503 and recovers by itself. **Found and repaired:** Docker ended the app 3 seconds after asking it to stop, so a request that took longer got no answer. Now it may take 30 seconds. The mail catcher starts again by itself too. 500 photo downloads broken off in the middle leave no file open. **The load test again (P3A-07), against the app in Docker:** 200 people, 50 pages a second, **95% within 80 ms**, 99% within 112 ms, the same while 200 orders come in, no page failed, 150 orders for 150 boxes and 50 times `OUT_OF_STOCK`. **Reviewed 2×, together with the whole of Phase 0, see P0-13** |
 | 2026-12-30 | **P0-05** PostgreSQL 18.7 and Mailpit in Docker, `tests/e2e/changes.test.ts`, without `scripts/stand-in-db.mjs` and `tests/integration/stand-in.ts` | The client installed WSL and restarted, Docker Desktop 29.10.2 came from the installer that was checked on 2026-12-28. All migrations, the owner (twice) and the samples run. **819 unit and database tests, none skipped any more**, among them the 14 that had waited: two people saving, cancelling or paying at the same moment. **1533 of 1535 browser tests green at the first try.** The other two were tests that looked too early: "Saved" of the save before was still there, and two places on a page were measured while its prices arrived. Repaired, 15 repeats each. The emails arrive in the mailbox. **The browser tests write into the database of the app**, so they ran against databases of their own, and the samples stayed clean |
@@ -153,6 +154,9 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2026-12-30 | **Client:** gates 0 and 4 are approved, "not manual, like tested automatically by AI and the code reviewer". Phase 5 may begin | Asked at the hand-over | HANDOFF, PHASES |
+| 2026-12-30 | **The client tries a copy of the shop, not the one of the project** | Their orders and the work on Phase 5 would disturb each other, and with the owner's password of `.env` in a chat the real sign-in would be known | `compose.phone.yaml`: an own project of Docker with own data, secrets and mailbox |
+| 2026-12-30 | A tunnel of Cloudflare without an account | The client could press nothing on this PC. ngrok, Tailscale and a named tunnel want an account, Pinggy ends after an hour, opening a port asks the firewall and the router. Its list of allowed emails was not used: it would send the client's email address to Cloudflare | P5-00. New addresses with every start |
 | 2026-12-29 | **Client:** several branches, one stock and the same times for all, 24 hours for a pickup too, a code does not reduce the delivery, customers cancel until preparation starts, gifts may be paid in cash by the receiver, push after every phase, WebKit for the tests | Asked before Phase 3 | `BR-05`, `BR-31`, P3A-00 |
 | 2026-12-29 | **An order with a branch is a pickup.** No `isPickup` beside it and no switch for pickup as a whole | Two marks for the same thing can contradict each other | `Branch`, `Order.branchId`, `getBranches` |
 | 2026-12-29 | **What is typed in the editor waits in the tab** (`sessionStorage`) until it is saved, discarded or left on purpose | Fresh eyes lost a whole new chocolate with "Back", the usual way out on a phone. One rule for old data: if the chocolate was saved elsewhere meanwhile, what waits is forgotten | `editor.tsx`, `lib/session.ts`. The stock that was shown is kept with it, so what is sold meanwhile stays sold. Not kept: a file that is still on its way, and what is typed between "Save" and "Back" before the answer is there. Not for the stock page: its numbers are differences and could count twice |
@@ -245,6 +249,9 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Tried | Why it failed | Instead |
 |---|---|---|---|
+| 2026-12-30 | `Cache-Control: no-transform`, so that Cloudflare does not change our pages | It works, but the compression inside Next.js obeys it as well, and Caddy would. Every page went out uncompressed, 3 to 4 times as large | The same words in `CDN-Cache-Control` |
+| 2026-12-30 | Waiting 90 seconds for the public address, then calling it broken | The tunnel stood after 5 seconds, but until the internet knew its address it took eight minutes. Before that every name server says "does not exist" | `scripts/phone.mjs` waits for 20 minutes and prints the addresses at once |
+| 2026-12-30 | `nslookup` to find out whether the internet provider blocks the address | The router refuses every question of `nslookup`, also for `github.com`, so it said nothing | Ask over HTTPS: `https://cloudflare-dns.com/dns-query?name=…` |
 | 2026-12-30 | Updating the shop with a plain `docker compose up -d` | It takes the old app away first and runs the migration afterwards. With a broken one nobody answers any more | `docker compose run --rm migrate && docker compose up -d --no-deps app` (P7-01) |
 | 2026-12-30 | Trusting eight green race tests | Two of them stayed green without the lock they were written for: all buyers wanted the same time or the same box and already waited for each other there | Take the lock away once in a copy, and look whether the test turns red |
 | 2026-12-29 | Editor, answer of a save lost: the browser works out from version, stock and last refusal whether it was saved | Three corrections, and each review found the next gap: 45 or 50 instead of 30 boxes, a chocolate twice, a change thrown away while the page said "Saved" | A key for every save (`services/once.ts`). Only the shop knows what it has saved |
@@ -290,7 +297,7 @@ Written down so that nobody believes it was.
 |---|---|
 | The emails in a real mail program (Gmail, Outlook, Apple Mail), also in dark mode, and the password email in an inbox. They were looked at as pages in Edge, and they arrive in the mailbox on this PC (Mailpit) | P7-03 |
 | **Signing in at Google and Apple themselves.** Without keys only our side of it was tested, against an imitation. On this PC the sample customer signs in | P7-02, Google earlier if the client has the keys |
-| **A notification that really arrives.** Everything up to the service of the browser was tested, with its answer imitated. The sound of a new order in a real kitchen | By the client with gate 4, on this PC. On phones with P7-01 |
+| **A notification that really arrives.** Everything up to the service of the browser was tested, with its answer imitated. The sound of a new order in a real kitchen | By the client with gate 4, on this PC, or on a phone with the address of `npm run phone` |
 | The slip on real paper. Only its print view was looked at | By the client with gate 4 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping, the dark behind a dialog up to the edges of the screen, a short message above the keyboard, a photo of the editor that is held for a second and then moved. So far only phone sizes in Edge | P1-13 |
 | **A guest orders one box in under 90 seconds** (`NFR-UX-06`), by hand on a phone, twice, with a clock | P1-13 |
@@ -320,6 +327,7 @@ Written down so that nobody believes it was.
 | `.env` | ✅ Created | On this PC only. Google and Apple stay empty until the client has the keys |
 | Google sign-in | ⏳ Waits for the client | Free, steps in [HANDOFF](HANDOFF.md#for-the-client-google-sign-in). Until then a demonstration sign-in |
 | Browser notification keys (VAPID) | ✅ Created on 2026-12-30 | In `.env` on this PC only. The server gets its own |
+| Public address to try the shop | ✅ Runs since 2026-12-30 | `npm run phone`, a tunnel of Cloudflare without an account. Until Docker or the PC restarts |
 | Email service, domain, server | ⏳ Phase 7 | Locally Mailpit catches every email |
 | Apple sign-in | ⏳ Phase 7 | Needs a paid membership and a real domain |
 | Card gateway | ⏳ Phase 7 | Demonstration until then |
@@ -327,6 +335,16 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2026-12-30, third part · Phase 5
+
+**Before it:** the client let gates 0 and 4 go. Phase 4 still counts as not tested by hand: "tested automatically by AI and the code reviewer, but not manually". They were not at this PC and could press nothing on its screen, so they asked for a link to try the real shop on their phone first.
+
+**Done:** P5-00. The link, name and password went to the client in the chat, they stand in no document.
+
+**Checked, by programs only:** `npm run check`, and two walks through the public address in the size of a phone: as the owner, and as a customer with one order in cash and one by test card.
+
+**Not checked:** a real phone.
 
 ### Session: 2026-12-30, second half · Docker, the end of Phase 0, hand-over
 

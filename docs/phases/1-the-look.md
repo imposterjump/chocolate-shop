@@ -250,6 +250,8 @@ Start as soon as P1-09 stands. One iPhone and one mid-range Android, with the cl
 
 3. Afterwards set `APP_URL` back to `localhost`.
 
+Without the same Wi-Fi, and with HTTPS: `npm run phone` ([P5-00](5-figures-and-team.md#p5-00--a-public-address-for-the-phone)). It is slower than the shop will be, because every page takes the way over Cloudflare.
+
 Without phones at hand: write "not checked on real phones" into HANDOFF and PROGRESS and bring it to the gate. Do not claim it.
 
 ### P1-14 · Loops 1 to 3 and score

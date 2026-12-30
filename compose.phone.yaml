@@ -1,0 +1,32 @@
+# Laid over compose.yaml by `npm run phone`: a copy of the shop that a phone can open from anywhere.
+# It has its own database, photos, mailbox and passwords, and no port on this PC. The two tunnels are the only way in
+name: phone
+
+services:
+  db:
+    ports: !reset []
+
+  mail: # asks for the name and the password of the owner: the links in here open the admin
+    ports: !reset []
+    environment: { MP_UI_AUTH: "${OWNER_EMAIL}:${OWNER_PASSWORD}" }
+
+  migrate:
+    env_file: !override [.env.phone]
+    environment: { UPLOADS_DIR: /data/uploads }
+    volumes: ["uploads:/data/uploads"]
+
+  app:
+    env_file: !override [.env.phone]
+    volumes: ["uploads:/data/uploads"]
+    ports: !reset []
+
+  tunnel: # never starts again by itself: it would have a new address, and nobody could sign in under it
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate --url http://app:3000
+
+  mail-tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate --url http://mail:8025
+
+volumes:
+  uploads: {}

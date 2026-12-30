@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: Phases 0 to 4 are finished and wait for the client (gates 0 and 4).** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), and accounts, order desk and messages (4) are built. **The whole project is untested by hand:** only programs and AI reviewers have tested it, no person, and no real phone. Figures and team (5), hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phases 0 to 4 are finished and let through by the client, Phase 5 is being built.** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), and accounts, order desk and messages (4) stand. **The whole project is untested by hand:** only programs and AI reviewers have tested it, no person, and no real phone. Figures and team (5) are under way, hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 
@@ -46,6 +46,7 @@ npm run db:seed            # sample chocolates
 docker compose up -d && npm run dev    # shop localhost:3000, admin localhost:3000/en/admin, mail localhost:8025
 npm run check              # before every commit: format, lint, types, texts, documents, tests
 npm run fix                # repairs what can be repaired automatically
+npm run phone              # a copy of the shop with a public address, to try it on any phone
 ```
 
 All commands: [ARCHITECTURE 18](docs/ARCHITECTURE.md#18-docker-and-commands).
@@ -131,7 +132,7 @@ Not needed here: `agent-designer`, `agent-workflow-designer`, `mcp-server-builde
 - **Fading a slab or anything around it** (`opacity`, `filter`, `mask`) makes the glass flat. Move it with `transform`.
 - **`Price` is always left-to-right**, in Arabic too. Phone numbers and emails inside Arabic sentences need `<bdi dir="ltr">`.
 - **iPhone:** bars are `sticky`, not `fixed`, and stages use `svh`, not `vh`. Test tools do not show what Safari does with its own bars and the keyboard, only a real iPhone does.
-- **A phone that opens this PC over the Wi-Fi** uses plain `http`: no `crypto.randomUUID`, notifications or Google sign-in there.
+- **A phone that opens this PC over the Wi-Fi** uses plain `http`: no `crypto.randomUUID`, notifications or Google sign-in there. The address of `npm run phone` has HTTPS.
 - **Texts in the browser:** a client component only has the text areas named in `clientTexts(...)`. "Missing message" usually means that.
 - **Files like `robots.ts`, `sitemap.ts`, `manifest.ts`** are built once and frozen, unless they say `export const dynamic = 'force-dynamic'`.
 - **`auth.api` on the server skips the limits** against guessing passwords. Sign-in forms use the browser client.

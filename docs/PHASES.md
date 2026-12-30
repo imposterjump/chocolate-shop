@@ -130,7 +130,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-14 | One box of 15, pickup, 24 hours: the data and the contracts, new rules of the client · 2026-12-28 | BR-30, 31 | M | 2× |
 | [x] | P0-11 | Docker for real · 2026-12-30 | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
 | [x] | P0-12 | Reviewer tried out, two old skills adapted · 2026-12-28 and 30 | NFR-MNT-02, NFR-REL-06 | S | – |
-| [x] | P0-13 | Phase review, gate 0, hand over · 2026-12-30, **waits for the client's yes** | NFR-MNT-04 | S | phase |
+| [x] | P0-13 | Phase review, gate 0, hand over · 2026-12-30, approved, not tested by hand | NFR-MNT-04 | S | phase |
 
 ### Phase 1: The look
 
@@ -215,12 +215,13 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P4C-02 | Sending, results, "Send again" · 2026-12-30 | FR-NTF-04, NFR-REL-02 | M | 1× |
 | [x] | P4C-03 | Browser notifications for customers and team · 2026-12-30 | FR-NTF-02, 03, 05 | M | 2× |
 | [x] | P4-01 | Loops 1 to 3, the clock · 2026-12-30 | NFR-UX-03, 04, 06 | M | 1× |
-| [x] | P4-02 | Phase review, security review, gate 4, hand over · 2026-12-30 | NFR-SEC-03 | M | phase |
+| [x] | P4-02 | Phase review, security review, gate 4, hand over · 2026-12-30, approved, not tested by hand | NFR-SEC-03 | M | phase |
 
 ### Phase 5: Figures and team
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
+| [x] | P5-00 | A public address to try the shop on a phone · 2026-12-30 | | S | 1× |
 | [ ] | P5A-01 | Queries for the figures | FR-ADB-01, 04, 05, 06, BR-21 | M | 1× |
 | [ ] | P5A-02 | Dashboard | FR-ADB-01 to 06 | L | 1× |
 | [ ] | P5A-03 | "84 sold in 61 orders" on each chocolate | FR-AMN-07 | S | 1× |

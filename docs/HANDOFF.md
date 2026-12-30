@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-30, after Phase 4 and after Docker. Written for an agent that has seen nothing of this before.*
+*Last update: 2026-12-30, Phase 5 has begun. Written for an agent that has seen nothing of this before.*
 
 **Contents:** [Not tested by hand](#not-tested-by-hand) · [Where we are](#where-we-are) · [Next step](#next-step) · [What runs on this PC](#what-runs-on-this-pc) · [How to test here](#how-to-test-here) · [How the client works](#how-the-client-works) · [GitHub](#github) · [Allowed](#what-the-client-allowed) · [Decided](#decided-do-not-ask-do-not-change) · [Open questions](#open-questions-for-the-client) · [Known gaps](#known-gaps-left-on-purpose) · [The preview](#how-to-look-at-the-preview) · [Good to know](#good-to-know)
 
@@ -22,7 +22,7 @@ So never write "tested" or "works" without saying by whom. What nobody has check
 4. As the owner: pause the shop, make a code, change a branch.
 5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Every email can be read at `localhost:8025`.
 
-How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--real-phones).
+On their phone they open the copy of `npm run phone`, from anywhere, with its own mailbox instead of `localhost:8025`. They got the addresses and the owner's password on 2026-12-30, see [What runs on this PC](#what-runs-on-this-pc).
 
 ---
 
@@ -30,12 +30,12 @@ How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--re
 
 | Phase | State. **None of it is tested by hand** |
 |---|---|
-| **0 Foundation** | **Finished on 2026-12-30**, tag `phase-0`, waits at gate 0 for the client's yes. PostgreSQL 18 and the whole shop run in Docker (P0-05, P0-11), a fresh copy starts with nothing but the instructions, the reviewer did both rounds |
+| **0 Foundation** | **Finished on 2026-12-30**, tag `phase-0`, **approved by the client on the same day.** PostgreSQL 18 and the whole shop run in Docker (P0-05, P0-11), a fresh copy starts with nothing but the instructions, the reviewer did both rounds |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
-| **4 People and messages** | **Finished**, tag `phase-4`, **waits at gate 4 for the client's yes.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| 5 Figures and team | Not started. Dashboard, export and the page for the team are missing in the admin |
+| **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
+| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00). Dashboard, export and the page for the team are still missing in the admin |
 | 6 Hardening | Not started |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
@@ -68,7 +68,7 @@ How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--re
 
 ## Next step
 
-**Stop: gates 0 and 4 wait for the client.** On 2026-12-30 they asked for this hand-over, but they have not said yes to Phase 4 yet. Ask once, for both gates: "May Phase 4 and the foundation with Docker count as approved, untested by hand, and may Phase 5 begin?" After the yes: [P5A-01](phases/5-figures-and-team.md#p5a-01--queries-for-the-figures).
+**[P5A-01](phases/5-figures-and-team.md#p5a-01--queries-for-the-figures).** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin. Stop again at gate 5.
 
 **They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
@@ -117,6 +117,7 @@ For the real address both lines are added once more with `https://` and the doma
 | Docker Desktop | Installed on 2026-12-30 (engine 29.10.2, Compose 5.8.1, WSL 3.0.5). A terminal that was open before does not know `docker`: `export PATH="/c/Program Files/Docker/Docker/resources/bin:$PATH"` |
 | `shop-db-1`, `shop-mail-1` | PostgreSQL 18.7 on 5432, mailbox on `localhost:8025`. They start again by themselves with Docker |
 | `shop-app-1` | **The finished shop, on port 3000**, left running so that the client can try it. It is the build of the last commit and does not follow changes in the code |
+| `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. After a finished task `npm run phone` brings it up to date, address and data stay. The name and the password of its owner stand in `.env.phone`, never print them into a document. The addresses end when Docker or the PC restarts, then `npm run phone` gives new ones to send. **It is theirs while they try it: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
 | Databases | `shop`: the samples (6 chocolates, 40 orders), clean. `shop_test`: only for `npm run check`, emptied by every run |
 | `.env` | Complete for this PC: secret, owner, keys for notifications (made on 2026-12-30). Google and Apple are empty. Never print it. `owner:ensure` advises to remove `OWNER_PASSWORD`: on this PC it stays, the browser tests and the sign-in need it |
 
@@ -187,6 +188,8 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 | 2026-12-29 | Gate 3 in advance: when Phase 3 is finished, two rounds of review, commit, and Phase 4 may begin without waiting |
 | 2026-12-30 | Docker Desktop installed with the checked installer, after they had installed WSL and restarted: "can u take over from here" |
 | 2026-12-30 | This hand-over: finish the Docker tests, bring all documents up to date, commit. **Another agent goes on** |
+| 2026-12-30 | **Gates 0 and 4:** the foundation with Docker and Phase 4 are approved, both "not manual", tested only by programs and the reviewer. Phase 5 may begin |
+| 2026-12-30 | A public address for this PC, with a sign-in as owner and as customer, so that they can try everything on their phone while they are away. For that `cloudflare/cloudflared:2026.12.2` was downloaded |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 

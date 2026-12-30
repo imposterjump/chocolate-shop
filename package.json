@@ -10,6 +10,7 @@
     "dev": "prisma generate && next dev",
     "build": "prisma generate && next build",
     "start": "node scripts/start.mjs",
+    "phone": "node scripts/phone.mjs",
     "check": "prisma generate && next typegen && biome check && tsc --noEmit && node docs/reference/check-docs.mjs && vitest run",
     "fix": "biome check --write",
     "test:unit": "vitest run --project unit",

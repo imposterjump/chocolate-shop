@@ -36,6 +36,9 @@ export default function proxy(request: NextRequest) {
   request.headers.set('content-security-policy', policy);
   const response = language(request);
   response.headers.set('content-security-policy', policy);
+  // A CDN hides email addresses with a script of its own, which the policy refuses. So it must not change a page, nor keep
+  // one. Not in cache-control: there the same words switch off our own compression
+  response.headers.set('cdn-cache-control', 'private, no-store, no-transform');
   return response;
 }
 

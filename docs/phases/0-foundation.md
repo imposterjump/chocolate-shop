@@ -287,6 +287,8 @@ Database client with one pool of 20 connections, kept once per process (`src/ser
 2. `npm run check` is green, the reviewer passed the phase.
 3. The client sees the six chocolates in both languages, once with `npm run dev`, once from Docker.
 
+**Approved by the client on 2026-12-30, not tested by hand.** Points 1 and 2 were done by programs and the reviewer, point 3 is still to be done by the client.
+
 ## Traps
 
 - The project folder has spaces in its name. Quote every path.

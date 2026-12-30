@@ -107,12 +107,13 @@ Development runs the app outside Docker because file watching across Windows and
 CLAUDE.md                     rules for every agent, loaded automatically
 .claude/agents/code-reviewer.md   the reviewer that checks every task
 compose.yaml                  database + mail; the whole system with --profile app
+compose.phone.yaml            laid over it by `npm run phone`: a copy with a public address
 compose.prod.yaml  Caddyfile  Phase 7: HTTPS, closed database port
 Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load. Still to come: fill (P5A-01), backup, restore (Phase 6)
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, phone. Still to come: fill (P5A-01), backup, restore (Phase 6)
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -815,7 +816,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Code guessing, order spam | Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. Per email 10 searches, per order 20 tries to pay in the demonstration. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
 | Our server calls an address that a browser has sent (notifications) | Only `https` at the services of the known browsers (`rules/devices.ts`), never a port or an address of our own network. At most 10 devices for each order or person, 60 new ones in 10 minutes per address |
 | Harmful uploads | Decoded and re-encoded, own file names, served with the right type and `nosniff` |
-| Injected scripts | React escapes output. Content-Security-Policy with a nonce. No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
+| Injected scripts | React escapes output. Content-Security-Policy with a nonce. A CDN is told not to change a page (`CDN-Cache-Control`). No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
 | Formula injection in exports | Cells starting with `= + - @` get a leading apostrophe |
 | Cross-site requests | Server Actions check the origin; cookies are `HttpOnly`, `SameSite=Lax`, `Secure` in production |
 | Location, camera, microphone | Never asked for. `Permissions-Policy: geolocation=(), camera=(), microphone=()` |
@@ -931,6 +932,8 @@ Traps:
 - `docs/` and `tests/` are not in the image. Whatever the sample data needs must live in `prisma/`. The build checks every `.ts` file it finds, so a settings file that imports from `tests/` must be in `.dockerignore` too, like `vitest.config.ts` (**checked**: without that line the image could not be built).
 - `npm run dev` and the app in Docker share the database, the photo folder and port 3000. Stop one before starting the other.
 - `next/font/google` downloads fonts while building, so the build needs internet access.
+- **`CDN-Cache-Control` in `proxy.ts` must stay.** Cloudflare hides every email address in a page and adds a script that shows it again. Our security policy refuses that script, and React has to throw away the page and build it once more (error 418). With `no-transform` in this header it leaves the page alone (**checked** through the tunnel of `npm run phone`). **Never write `no-transform` into `Cache-Control`**: Next.js, and Caddy too, then send every page uncompressed, the home page with 64 KB instead of 17.
+- **The address of `npm run phone` lives as long as its tunnel.** A restart of Docker or of the PC ends it, and the next start brings new addresses. Until the internet knows a new one it can take ten minutes: on 2026-12-30 it took eight, and until then every name server said that it does not exist. The service is meant for trying things out and promises nothing, so it never replaces the server of P7-01.
 
 | Command | Does |
 |---|---|
@@ -945,6 +948,7 @@ Traps:
 | `npm run db:deploy` | Create the Prisma client, which a fresh copy does not have yet, and apply the migrations that exist, as production does |
 | `npm run db:seed` / `db:reset` | Sample data / **deletes everything**, then tables, settings, owner and sample data. Prisma asks an agent for the client's yes each time |
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
+| `npm run phone` | A copy of the shop with a public address and HTTPS, to try it on any phone, with its own database, photos and mailbox. Again: brings the running copy up to date, address and data stay. It prints the addresses, name and password of the owner stand in `.env.phone`. `npm run phone -- stop` ends it. Invented data only |
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
 | `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
 | `npm run mails` | All emails in both languages as files in `shots/mails/`, to look at |

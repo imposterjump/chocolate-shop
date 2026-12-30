@@ -224,7 +224,9 @@ Order desk: at most five queries per view, all with an index: `(status, dueFrom)
 
 One full day with the client: a guest orders on a phone, the owner's computer reports it, "staff" prepare and send it out from a phone, the customer gets the email, the order is delivered. A second one is picked up at the branch: "Mark as ready" tells the customer. The guest signs in with the same email and finds the order. Staff cannot open clients or settings.
 
-**What a phone cannot show yet:** Google sign-in and notifications need HTTPS, except on this PC itself. At this gate the notifications are shown on the computer. Google cannot be shown before its keys are there, until then the sample customer signs in. Earlier on a phone only with the client's yes: the test address of P7-01 first, or a tunnel service for an hour.
+**What a phone cannot show yet:** Google sign-in and notifications need HTTPS, except on this PC itself. At this gate the notifications are shown on the computer. Google cannot be shown before its keys are there, until then the sample customer signs in. Since P5-00 the copy of `npm run phone` has HTTPS, so notifications can be tried on a phone too.
+
+**Approved by the client on 2026-12-30, not tested by hand.** Every automated test is green and the reviewer did both rounds. The day above is still to be done by the client.
 
 ## Traps
 

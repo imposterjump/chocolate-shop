@@ -2,6 +2,12 @@ import { expect, test } from '@playwright/test';
 
 // When a page cannot be shown. What happens between two pages stands in item.test.ts
 
+// A CDN would hide our email addresses with a script of its own, and the security policy refuses that one
+test('a CDN leaves our pages alone, and they come compressed', async ({ request }) => {
+  const headers = (await request.get('/en')).headers();
+  expect(headers).toMatchObject({ 'cdn-cache-control': 'private, no-store, no-transform', 'content-encoding': 'gzip' });
+});
+
 test('an unknown address keeps the frame of the shop and leads to the chocolates', async ({ page }) => {
   expect((await page.goto('/no-such-page'))?.status()).toBe(404);
   await expect(page).toHaveURL(/\/(en|ar)\/no-such-page$/); // the language comes first
