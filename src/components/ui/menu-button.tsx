@@ -1,19 +1,26 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import { Icon } from '@/components/ui/icon';
+import { type ReactNode, useEffect, useState } from 'react';
 import { usePathname } from '@/i18n/navigation';
-import type { Props } from './phone-menu';
+import { Icon } from './icon';
 
 /** Only for whoever opens it. Without a connection there is no menu, and the line at the top of the page says why. */
 const load = () =>
-  import('./phone-menu').then(
+  import('./menu').then(
     (file) => file.default,
     () => undefined,
   );
 
-export function MenuButton(props: Props) {
+type Props = {
+  /** What a screen reader calls the list */
+  label: string;
+  /** Its rows */
+  children: ReactNode;
+};
+
+/** The menu of a phone, in the shop and in the admin. */
+export function MenuButton({ label, children }: Props) {
   const t = useTranslations('common.nav');
   const [Menu, setMenu] = useState<Awaited<ReturnType<typeof load>>>();
   const page = usePathname();
@@ -55,7 +62,11 @@ export function MenuButton(props: Props) {
       >
         <Icon name="menu" className="size-6" />
       </button>
-      {Menu && <Menu {...props} onClose={() => setMenu(undefined)} />}
+      {Menu && (
+        <Menu label={label} onClose={() => setMenu(undefined)}>
+          {children}
+        </Menu>
+      )}
     </>
   );
 }

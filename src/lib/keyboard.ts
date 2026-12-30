@@ -13,3 +13,11 @@ export function goOn(event: KeyboardEvent<HTMLFormElement>) {
   next.focus();
   if (next instanceof HTMLTextAreaElement) next.setSelectionRange(next.value.length, next.value.length);
 }
+
+/** Leads to a field where something is wrong. To the middle: Safari would show only a part of it, without its name. */
+export function leadTo(field: Element) {
+  const fold = field.closest('details');
+  if (fold) fold.open = true;
+  (field as HTMLElement).focus({ preventScroll: true });
+  field.scrollIntoView({ block: 'center' });
+}

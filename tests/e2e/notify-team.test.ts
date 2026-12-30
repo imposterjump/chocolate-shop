@@ -13,7 +13,7 @@ test.describe('the team', () => {
   test('switches it on and off for this device', async ({ page }) => {
     inEdge();
     await pretend(page, 'granted');
-    await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+    await page.goto('/en/admin/settings/me', { waitUntil: 'networkidle' });
     const box = page.getByRole('checkbox', { name: 'Notify this device' });
     await expect(box).not.toBeChecked();
     await expect(page.locator('body')).not.toHaveAttribute('data-asked');
@@ -30,7 +30,7 @@ test.describe('the team', () => {
   test('a refusal is explained, and the switch stays off', async ({ page }) => {
     inEdge();
     await pretend(page, 'denied');
-    await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+    await page.goto('/en/admin/settings/me', { waitUntil: 'networkidle' });
     await page.getByRole('checkbox', { name: 'Notify this device' }).click();
     await expect(page.getByText('This browser does not allow notifications.')).toBeVisible();
     await expect(page.getByRole('checkbox', { name: 'Notify this device' })).not.toBeChecked();
@@ -43,7 +43,7 @@ test('whoever signs out hears nothing on this device any more', async ({ page, b
   const headers = { origin: baseURL ?? '', ...anotherAddress() };
   expect((await page.request.post('/api/auth/sign-in/email', { data: person, headers })).ok()).toBe(true);
   await pretend(page, 'granted');
-  await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/me', { waitUntil: 'networkidle' });
   await page.getByRole('checkbox', { name: 'Notify this device' }).click();
   const count = () => db.pushSubscription.count({ where: { user: { email: person.email } } });
   await expect.poll(count).toBe(1);
@@ -67,7 +67,7 @@ test('signed out already, in another tab for example: then the browser itself en
   const headers = { origin: baseURL ?? '', ...anotherAddress() };
   await page.request.post('/api/auth/sign-in/email', { data: person, headers });
   await pretend(page, 'granted');
-  await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/me', { waitUntil: 'networkidle' });
   await page.getByRole('checkbox', { name: 'Notify this device' }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('notifies'))).toBeTruthy();
   await db.session.deleteMany({ where: { user: { email: person.email } } });

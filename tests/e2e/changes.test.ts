@@ -143,7 +143,7 @@ test('the list follows: a new price, the last boxes, sold out, and gone', async 
 });
 
 test('below the boxes stand two others, one, or only the way to all of them', async ({ page }) => {
-  const others = [...places].filter(([, place]) => place === null).map(([id]) => id);
+  const others = (await db.product.findMany({ where: { isVisible: true, stagePosition: null } })).map(({ id }) => id);
   const show = (ids: string[], isVisible: boolean) =>
     db.product.updateMany({ where: { id: { in: ids } }, data: { isVisible } });
   const tiles = page.locator('.tile');

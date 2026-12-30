@@ -86,7 +86,8 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | `/admin/stock` | Stock | owner, staff | `stock` | 2C |
 | `/admin/items` `/new` `/[id]` | Chocolates | owner | `items`, `editor` | 2C |
 | `/admin/codes` `/new` `/[id]` | Discount codes | owner | `codes` | 3C |
-| `/admin/settings` | Settings, team | owner | `settings` | 3C, 5B |
+| `/admin/settings` `/team` | Settings: the shop, the team | owner | `settings` | 3C, 5B, 5C |
+| `/admin/settings/me` | Settings: you and this device | owner, staff | [drawn](feedback/2026-12-30/sheet-d-settings.webp) | 5C |
 
 ---
 
@@ -323,10 +324,10 @@ Plain text on paper, at most 65 characters wide. **About us:** the owner's text,
 
 ## 4. Admin
 
-Quiet paper pages in the same type and colours, without glass and movement. **Every page checks the role on the server.** Every page works on a phone: tables become blocks, the main button stays reachable, nothing important scrolls sideways. A list that can grow longer than one page can be searched and sorted, a short one stays as it is.
+**The shop around it, plain white where somebody reads or types.** On wide screens a sidebar with the pages of the admin and nothing else, on phones the header of the shop with its menu, the name and "5 new", which leads to the new orders. Both carry the chocolate of the shop as a still picture. The name leads to the first page of the admin, titles stand in the letters of the shop, and nothing moves. **Every page checks the role on the server.** Every page works on a phone: tables become blocks, the main button stays reachable, nothing important scrolls sideways. A list that can grow longer than one page can be searched and sorted, a short one stays as it is.
 
 ### 4.1 Sign in · `/admin/login`
-Email, password, **Sign in**, "Forgot password?", the other language. "Forgot password" has a way back. One neutral message for every failure. Staff land on Orders, owners on the Dashboard. A customer who is signed in sees `admin.login.noAccess`. `FR-ADM-01`.
+One slab of glass on the still chocolate, as in the shop. Email, password, **Sign in**, "Forgot password?", the other language. "Forgot password" has a way back. One neutral message for every failure. Staff land on Orders, owners on the Dashboard. A customer who is signed in sees `admin.login.noAccess`. `FR-ADM-01`.
 
 ### 4.2 Dashboard · `/admin` · owner
 **For:** knowing in ten seconds how things are. **IDs:** `FR-ADB-01` to `06`.
@@ -344,7 +345,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 ### 4.3 Orders · `/admin/orders` · owner and staff
 **For:** the next thing to do, and an answer for whoever calls. **IDs:** `FR-AOR-01` to `13`.
 
-1. Title, "What to make", "Sound for new orders", "Notify this device", owner: "Export all": the file has every order, whatever is searched for.
+1. Title, "What to make", owner: "Export all": the file has every order, whatever is searched for.
 2. **Finding.** Search with its name and a lens: number, name, phone, email, and also who receives it, area and address. Every word has to be somewhere, in any order. Beside it **Date** (due today, tomorrow, in 7 days, or placed today, in the last 7, 30, 90 days) and **Goes to** (an emirate, or a branch for a pickup). What is chosen counts at once. On phones a line says how many there are and how they stand, and **"Sort and filter"** opens both and "Sort by" right below it. Everything stands in the address, so "Back", a reload and a link keep it.
 3. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. The tabs work in a search and a filter too, without numbers then: they would count something else.
 4. Table: **Due · To make · Order · Placed · Delivered · Total · Status**, 50 per page, each chocolate with its photo. A tap on Due, Placed, Delivered or Total sorts, the second one turns it round, the third leads back. What has not arrived stands below what has. A cancelled order says when, below its status. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block beside its first photo: due time and status, what to make and the total, then number, name and place, and what has happened when. Beside an open order "Placed" and "Delivered" give way, they stand in the order.
@@ -425,7 +426,9 @@ At the end of the page: "Remove this chocolate". One bar at the lower edge, empt
 List: code, what it does, valid until, used, given away, on, off or ended. "Add a code". **One code:** code, percent or amount, value, at most, orders from, start, end, total uses, uses per client, "Only for chosen clients", switched on. A sentence at the top always says what it does: "10% off, at most AED 60, once per client, no end". A last day that is over is refused, but a code that has ended can still be changed. `FR-ADC-01`, `02`.
 
 ### 4.8 Settings · `/admin/settings` · owner
-One page, one Save. `FR-ASE-01` to `07`. Branches, times and extras are one line each, which opens to be changed.
+Three parts, one below the title beside the other: **The shop · Team · You and this device**. The title is always "Settings", the browser names the part. The last one is for the staff too: their "Settings" leads straight to it, and they see no other.
+
+**The shop**, `/admin/settings`, owner. One page, one Save. `FR-ASE-01` to `05`, `07`. Branches, times and extras are one line each, which opens to be changed.
 
 1. **Pause new orders** with the consequence in words.
 2. **Delivery:** the seven emirates as switches, fee, "Free from (items)", hours ahead.
@@ -433,7 +436,16 @@ One page, one Save. `FR-ASE-01` to `07`. Branches, times and extras are one line
 4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days, each says how many orders it has, and one without a date is not saved.
 5. **Extras:** name, price, question for the customer, on or off.
 6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
-7. **Team:** one line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet, and "you" at one's own, which stands last: it grows as soon as there is a second owner, and would push the others under the finger. It opens to change the role, switch off, send a new link. Whoever has not chosen a password yet has "Take back the invitation" instead of "Switch off". "Invite someone" below. These act at once and do not wait for Save, the answer says who is what now ("Mona is staff now."), and the button rests for a moment: the opposite stands in its place. The last owner is protected, and whoever changes their own account is asked first. `FR-ASE-06`.
+
+**Team**, `/admin/settings/team`, owner. `FR-ASE-06`. One line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet, and "you" at one's own, which stands last: it grows as soon as there is a second owner, and would push the others under the finger. It opens to change the role, switch off, send a new link. Whoever has not chosen a password yet has "Take back the invitation" instead of "Switch off". "Invite someone" below. These act at once and do not wait for Save, the answer says who is what now ("Mona is staff now."), and the button rests for a moment: the opposite stands in its place. The last owner is protected, and whoever changes their own account is asked first.
+
+**You and this device**, `/admin/settings/me`, owner and staff. `FR-ADM-06`. Six rows: the other language · dark mode · **Sound for new orders**, which sounds once so that one knows it · **Notify this device** · "Open the shop" · name and role, with "Sign out". All of it counts at once, for this device only.
+
+| State | Shows |
+|---|---|
+| The page of the orders was loaded again | The sound waits for the first tap anywhere: a browser is silent before |
+| The browser does not allow notifications, or it is an iPhone without the shop on its home screen | The switch stays off, `admin.me.notifyDenied` or `notifyIphone` says why |
+| Signing out got no answer | `errors.UNKNOWN`, and one is still signed in |
 
 ---
 

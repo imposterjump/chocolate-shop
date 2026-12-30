@@ -9,7 +9,7 @@ import { useRouter } from '@/i18n/navigation';
 import { changed } from '@/lib/changed';
 import { nameIn } from '@/lib/item';
 import { newKey } from '@/lib/key';
-import { goOn } from '@/lib/keyboard';
+import { goOn, leadTo } from '@/lib/keyboard';
 import { PHOTOS_MAX } from '@/lib/limits';
 import { answerOf, type Failure } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
@@ -148,7 +148,7 @@ export function Editor({ item, figures, places }: Props) {
     if (isBusy || count === 0) return;
     setWasChecked(true);
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
-    if (first && !sent) return (first as HTMLElement).focus();
+    if (first && !sent) return leadTo(first);
 
     const here = location.pathname;
     const now = sent ?? { key: newKey(), version };

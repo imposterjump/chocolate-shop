@@ -1,6 +1,7 @@
 // Contrast of every text on the moving ground, on glass and in the header, measured in rendered pixels. Tools such as
 // axe cannot judge text over a moving picture. This hides the letters, takes pictures of what is behind them at ten
 // different moments and compares the letters with the 2% that come closest to their own colour. WCAG AA needs 4.5.
+// The still picture of the admin is measured in the same way, once.
 // The app must be running, not in production: only there the liquid can be frozen.
 //
 //   npm run test:glass                 all views
@@ -17,9 +18,10 @@ const SCREENS = [
   { width: 1440, height: 900 },
 ];
 const LONG = 'Raspberry, rose and pistachio with saffron from the old town'; // the longest name there can be
-// All pages, and what differs only by its ground: the other boxes and chocolates
+// All pages, and what differs only by its ground: the other boxes and chocolates. The frame of the admin is the same
+// everywhere, the page 'admin' shows it
 const VIEWS = [
-  ...PAGES,
+  ...PAGES.filter(({ isTeam }) => !isTeam),
   ...[2, 3, 4].map((n) => ({
     name: `home, box ${n}`,
     path: '',
@@ -31,7 +33,7 @@ const VIEWS = [
     path: `/shop/${slug}`,
   })),
 ];
-const INSIDE = '.stage, .slab, .header, .menu, .tile[data-live]';
+const INSIDE = '.stage, .slab, .header, .menu, .sidebar, .tile[data-live]';
 // What nobody reads, or cannot be used. The letters on the plaque are chocolate on chocolate, the field beside it says the same
 const NOT = '.sr-only, .plaque, option, :disabled, [aria-disabled="true"], :has(> :disabled)';
 
@@ -100,7 +102,7 @@ async function compare({ picture, texts, clip }) {
 
 /** Runs inside the page: how far one can scroll and still see the stage. */
 const endOfStage = () => {
-  const { bottom } = document.querySelector('.stage').getBoundingClientRect();
+  const { bottom = 0 } = document.querySelector('.stage')?.getBoundingClientRect() ?? {};
   return Math.floor(Math.max(0, Math.min(bottom - 80, document.documentElement.scrollHeight - innerHeight)));
 };
 
@@ -128,7 +130,8 @@ const results = [];
 
 async function measure(tab, { page, width: wide, height: high, lang, theme }) {
   await open(tab, page, { lang, theme });
-  if ((await tab.locator('.stage').count()) === 0) return; // on paper check-layout.mjs measures
+  if ((await tab.locator('.stage, .login, .admin').count()) === 0) return; // on paper check-layout.mjs measures
+  const moments = (await tab.locator('.stage').count()) > 0 ? MOMENTS : [0];
   await tab.addStyleTag({
     content: `[data-blank] body * { color: transparent !important }
       [data-blank] svg { visibility: hidden !important }
@@ -162,7 +165,7 @@ async function measure(tab, { page, width: wide, height: high, lang, theme }) {
     const height = Math.min(high, Math.ceil(Math.max(...edge((box) => box.y + box.height))) + 1) - top;
     const clip = { x, y: top, width, height };
     await hideLetters(true);
-    for (const moment of MOMENTS) {
+    for (const moment of moments) {
       await tab.evaluate(freeze, moment);
       const picture = (await tab.screenshot({ clip })).toString('base64');
       for (const result of await tab.evaluate(compare, { picture, texts, clip })) {

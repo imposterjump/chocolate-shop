@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import { UPLOAD_MAX_BYTES } from '../../src/lib/limits';
 import { chocolate, db } from './database';
-import { stateOf } from './team';
+import { goTo, stateOf } from './team';
 
 test.use({ storageState: stateOf('owner') });
 
@@ -272,7 +272,7 @@ test('leaving while photos are on their way asks first, and then nothing is sent
   });
   await add(page).setInputFiles(await Promise.all([1, 2, 3].map(withBackground)));
   await expect.poll(() => sent).toBe(2);
-  await page.getByRole('link', { name: 'Stock' }).click();
+  await goTo(page, 'Stock');
   await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL('/en/admin/stock');
   await page.waitForTimeout(300);

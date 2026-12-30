@@ -8,10 +8,7 @@
     "items": "Chocolates",
     "codes": "Discount codes",
     "settings": "Settings",
-    "label": "Pages of the admin",
-    "me": "{name}, {role}",
-    "shop": "Open the shop",
-    "signOut": "Sign out"
+    "label": "Pages of the admin"
   },
   "role": {
     "owner": "owner",
@@ -145,10 +142,6 @@
     "order": "Order",
     "total": "Total",
     "status": "Status",
-    "sound": "Sound for new orders",
-    "notify": "Notify this device",
-    "notifyDenied": "This browser does not allow notifications. You can change that in its settings.",
-    "notifyIphone": "On an iPhone, tap Share, then “Add to Home Screen”, open the shop from there and sign in.",
     "search": "Number, name, phone or email",
     "empty": "No orders here yet.",
     "late": "late",
@@ -437,6 +430,11 @@
     "yearBad": "Write the year with four digits."
   },
   "set": {
+    "tab": {
+      "shop": "The shop",
+      "team": "Team",
+      "me": "You and this device"
+    },
     "pause": "Pause new orders",
     "pauseHint": "People can look around but not order.",
     "delivery": "Delivery",
@@ -506,8 +504,17 @@
       "trn": "A tax number has 15 digits."
     }
   },
+  "me": {
+    "language": "Language",
+    "sound": "Sound for new orders",
+    "notify": "Notify this device",
+    "notifyDenied": "This browser does not allow notifications. You can change that in its settings.",
+    "notifyIphone": "On an iPhone, tap Share, then “Add to Home Screen”, open the shop from there and sign in.",
+    "shop": "Open the shop",
+    "who": "{name}, {role}",
+    "signOut": "Sign out"
+  },
   "team": {
-    "title": "Team",
     "hint": "Owners see everything, staff only orders and stock. What you change here counts at once, and whoever gets another role signs in again.",
     "invite": "Invite someone",
     "name": "Name",

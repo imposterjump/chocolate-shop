@@ -79,7 +79,7 @@ All commands: [ARCHITECTURE 18](docs/ARCHITECTURE.md#18-docker-and-commands).
 
 **Secure**
 - Prices, stock, totals, roles and payment results come from the server, never from the browser.
-- `requireRole` in every admin page, `teamAction` for every admin action. Staff see Orders and Stock, nothing else.
+- `requireRole` in every admin page, `teamAction` for every admin action. Staff see Orders, Stock and their own settings (`/admin/settings/me`), nothing else.
 - No secrets in code, commits, logs, documents or chat. They live in `.env`. No personal data in logs or addresses.
 - Never enter real card data or real customers' data on this PC.
 

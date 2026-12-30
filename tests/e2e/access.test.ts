@@ -13,8 +13,9 @@ const FOR_THE_OWNER = [
   '/codes/new',
   '/codes/1',
   '/settings',
+  '/settings/team',
 ];
-const FOR_THE_TEAM = ['/stock', '/orders', '/orders/1', '/orders/prepare'];
+const FOR_THE_TEAM = ['/stock', '/orders', '/orders/1', '/orders/prepare', '/settings/me'];
 const isThere = (address: string) => !address.endsWith('/1');
 
 test.beforeEach(({ page }) => {
@@ -29,7 +30,7 @@ for (const role of ['nobody', 'customer'] as const) {
       for (const address of ['', '/no-such-page', ...FOR_THE_OWNER, ...FOR_THE_TEAM]) {
         await page.goto(`/en/admin${address}`);
         await expect(page, address).toHaveURL('/en/admin/login');
-        await expect(page.locator('.sidebar')).toHaveCount(0);
+        await expect(page.locator('.admin')).toHaveCount(0);
       }
       const words = page.getByText('This account has no access.');
       await expect(words).toHaveCount(role === 'customer' ? 1 : 0);
@@ -40,11 +41,13 @@ for (const role of ['nobody', 'customer'] as const) {
 test.describe('staff', () => {
   test.use({ storageState: stateOf('staff') });
 
-  test('sees orders and stock, and nothing that belongs to the owner', async ({ page }) => {
+  test('sees orders, stock and the own part of the settings, and nothing that belongs to the owner', async ({
+    page,
+  }) => {
     for (const address of [...FOR_THE_OWNER, ...FOR_THE_TEAM, '/no-such-page']) {
       const mayOpen = FOR_THE_TEAM.includes(address) && isThere(address);
       expect((await page.goto(`/en/admin${address}`))?.status(), address).toBe(mayOpen ? 200 : 404);
-      await expect(page.locator('.sidebar')).toBeVisible(); // the way on
+      await expect(page.locator('.admin')).toBeVisible(); // the way on
     }
     await page.goto('/en/admin');
     await expect(page).toHaveURL('/en/admin/orders');

@@ -61,7 +61,7 @@ export async function Details({ order, isOwner, back }: Props) {
     <section className="details" aria-labelledby="order">
       <ToTop key={number} />
       <div className="wrap-anywhere">
-        <div className="flex items-center gap-4">
+        <div className="mb-1 flex items-center gap-4">
           <Back to={back} className="xl:hidden" />
           <h1 id="order">{t('order.number', { number })}</h1>
         </div>
@@ -142,9 +142,7 @@ export async function Details({ order, isOwner, back }: Props) {
       </Fold>
       <AddNote id={id} />
       <div className="grid gap-3">
-        <h2 id="history" className="scroll-mt-(--head)">
-          {t('admin.one.history')}
-        </h2>
+        <h2 id="history">{t('admin.one.history')}</h2>
         {toSendAgain(order).map(({ message, failed }) => (
           <SendAgain
             key={message}

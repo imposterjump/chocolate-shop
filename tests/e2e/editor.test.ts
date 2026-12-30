@@ -3,7 +3,7 @@ import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { goSilent, waitInVain } from './silence';
 import { watch, weakSignal } from './slow';
-import { stateOf } from './team';
+import { goTo, stateOf } from './team';
 
 test.use({ storageState: stateOf('owner') });
 
@@ -328,7 +328,7 @@ test('"Back" asks nothing and loses nothing, "Leave" and "Save" forget', async (
   await says(page, 'What you had not saved is back.');
   await expect(field(page, 'Price')).toHaveValue('171');
 
-  await page.getByRole('link', { name: 'Stock', exact: true }).click();
+  await goTo(page, 'Stock');
   await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL('/en/admin/stock');
   await expect(page.locator('.toast')).toHaveCount(0); // was asked, and answered

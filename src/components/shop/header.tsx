@@ -1,12 +1,14 @@
 import { getTranslations } from 'next-intl/server';
 import { Back } from '@/components/ui/back';
 import { LanguageLink } from '@/components/ui/language-link';
+import { MenuButton } from '@/components/ui/menu-button';
+import { MovementRow } from '@/components/ui/movement';
+import { ThemeRow } from '@/components/ui/theme-switch';
 import { Link } from '@/i18n/navigation';
 import { getAccountLink } from '@/server/queries/account-link';
 import { CartLink } from './cart/cart-link';
 import { Contact } from './contact';
 import { HeaderFrame } from './header-frame';
-import { MenuButton } from './menu-button';
 import { SignInLink } from './sign-in-link';
 import { Wordmark } from './wordmark';
 
@@ -22,6 +24,7 @@ const FIRST = 'nav-link max-md:not-group-data-[at=first]:hidden';
 
 export async function Header({ back }: Props) {
   const [t, account] = await Promise.all([getTranslations('common.nav'), back ? undefined : getAccountLink()]);
+  const mine = account?.isCustomer ? '/account' : '/orders';
   return (
     <HeaderFrame>
       <nav aria-label={t('label')} className={PART}>
@@ -32,14 +35,29 @@ export async function Header({ back }: Props) {
         ) : (
           <>
             <Back to="/shop" className="group-data-[at=first]:hidden md:hidden md:group-data-[at=close]:grid" />
-            <MenuButton account={account}>
-              <Contact />
+            <MenuButton label={t('label')}>
+              <Link href="/shop">{t('shop')}</Link>
+              <Link href={mine}>{t('orders')}</Link>
+              <Link href="/about">{t('about')}</Link>
+              {account?.name ? (
+                <Link href="/account#me">
+                  <bdi>{account.name}</bdi>
+                </Link>
+              ) : (
+                account && <SignInLink>{t('signIn')}</SignInLink>
+              )}
+              <div className="words">
+                <Contact />
+              </div>
+              <LanguageLink />
+              <ThemeRow />
+              <MovementRow />
             </MenuButton>
             <LanguageLink className={`${FIRST} md:hidden max-[359px]:hidden`} />
             <Link href="/shop" className={WIDE}>
               {t('shop')}
             </Link>
-            <Link href={account?.isCustomer ? '/account' : '/orders'} className={WIDE}>
+            <Link href={mine} className={WIDE}>
               {t('orders')}
             </Link>
             <Link href="/about" className={WIDE}>

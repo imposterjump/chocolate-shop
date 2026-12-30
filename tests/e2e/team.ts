@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import type { APIRequest } from '@playwright/test';
+import type { APIRequest, Page } from '@playwright/test';
 import { hashPassword } from 'better-auth/crypto';
 import { db } from './database';
 
@@ -16,6 +16,16 @@ export const anotherAddress = () => ({
 /** Talks to the shop without a page, like the browser of somebody at another place. */
 export const visitor = (request: APIRequest, baseURL = '', storageState?: string) =>
   request.newContext({ baseURL, storageState, extraHTTPHeaders: { origin: baseURL, ...anotherAddress() } });
+
+/** The links to the pages of the admin. On a phone they stand in the menu, which this opens. */
+export async function adminPages(page: Page) {
+  const isPhone = (page.viewportSize()?.width ?? 0) < 901;
+  if (isPhone) await page.locator('.menu-button').click();
+  return page.getByRole(isPhone ? 'dialog' : 'navigation', { name: 'Pages of the admin' }).getByRole('link');
+}
+
+/** To a page of the admin like a person. */
+export const goTo = async (page: Page, name: string) => (await adminPages(page)).filter({ hasText: name }).click();
 
 /** An account that only the tests use, with a password that only this run knows. */
 export async function account(name: string, role: Role) {

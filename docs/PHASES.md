@@ -244,7 +244,7 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | [x] | P5C-05 | My orders, and the boxes always stay. **Then the copy for their phone** · 2026-12-30 | FR-HOM-01, 08, FR-ENT-01, 02, FR-ORD-04, FR-ACC-01 | L | 2× |
 | [x] | P5C-06 | One order: cancel for a caller, all orders of this client, dates · 2026-12-30 | FR-AOR-02, 04, 12, 13 | M | 2× |
 | [x] | P5C-07 | List of orders: find, sort, filter · 2026-12-30 | FR-AOR-01 | L | 1× |
-| [ ] | P5C-08 | The admin in the look of the shop, "You and this device" | NFR-UX-02, FR-ADM-02, 06 | L | 2× |
+| [x] | P5C-08 | The admin in the look of the shop, "You and this device" · 2026-12-30 | NFR-UX-02, FR-ADM-02, 06 | L | 2× |
 | [ ] | P5C-09 | Dashboard in cream cards | FR-ADB-01 to 06 | L | 1× |
 | [x] | P5C-10 | Clients: sorting, both contacts · 2026-12-30 | FR-ACL-01 | S | 1× |
 | [ ] | P5C-11 | Loops, and the three walks again | NFR-UX-03, 04, 06 | M | 1× |

@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { db, waitingOrder } from './database';
-import { stateOf } from './team';
+import { goTo, stateOf } from './team';
 
 // Alone: every order that another test places in the meantime would sound as well
 
@@ -17,13 +17,18 @@ async function given() {
   return order;
 }
 
-test('a new order is heard and marked, also by whoever goes from page to page in between', async ({ page }) => {
-  await page.addInitScript(() => {
+const tones = (page: Page) => page.locator('html');
+const sound = (page: Page) => page.getByLabel('Sound for new orders');
+/** Counts what would be heard, and keeps what has allowed it. */
+const listen = (page: Page) =>
+  page.addInitScript(() => {
     const silent = () => ({ connect: (next: unknown) => next, start: () => {}, stop: () => {}, frequency: {}, gain });
     const gain = { setValueAtTime: () => {}, exponentialRampToValueAtTime: () => {} };
     class Quiet {
       currentTime = 0;
-      resume = async () => {};
+      resume = async () => {
+        document.documentElement.dataset.allowed = window.event?.type;
+      };
       createGain = silent;
       createOscillator = () => {
         document.documentElement.dataset.tones = String(Number(document.documentElement.dataset.tones ?? 0) + 1);
@@ -32,11 +37,15 @@ test('a new order is heard and marked, also by whoever goes from page to page in
     }
     Object.assign(window, { AudioContext: Quiet });
   });
-  const tones = page.locator('html');
+
+test('a new order is heard and marked, also by whoever goes from page to page in between', async ({ page }) => {
+  await listen(page);
   const first = await given();
-  await page.goto('/en/admin/orders');
-  await page.getByLabel('Sound for new orders').check(); // sounds once, so that one knows it
-  await expect(tones).toHaveAttribute('data-tones', '1');
+  await page.goto('/en/admin/settings/me');
+  await sound(page).check(); // sounds once, so that one knows it
+  await expect(tones(page)).toHaveAttribute('data-tones', '1');
+  await goTo(page, 'Orders');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Orders');
   const [one, two] = [await given(), await given()];
   await page.getByRole('link', { name: `Order ${first.number}`, exact: false }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Order ${first.number}`);
@@ -46,9 +55,36 @@ test('a new order is heard and marked, also by whoever goes from page to page in
       .getByRole('status')
       .filter({ hasText: `Order ${one.number}` }),
   ).toContainText(String(two.number));
-  await expect(tones).toHaveAttribute('data-tones', '2'); // one for both
+  await expect(tones(page)).toHaveAttribute('data-tones', '2'); // one for both
   await page.goBack();
   await expect(page.locator(`#order-${one.number}`)).toBeVisible({ timeout: 15_000 }); // "Back" shows the list as it was
-  await expect(tones).toHaveAttribute('data-tones', '2');
-  await page.getByLabel('Sound for new orders').uncheck();
+  await expect(tones(page)).toHaveAttribute('data-tones', '2');
+});
+
+// A browser is silent until somebody has touched the page, and for a finger only the end of a tap counts
+test('after a reload the first tap on the orders allows the sound again', async ({ page }) => {
+  await listen(page);
+  await page.goto('/en/admin/settings/me');
+  await sound(page).check();
+  await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+  await expect(tones(page)).not.toHaveAttribute('data-allowed');
+  await page.getByRole('heading', { level: 1 }).tap();
+  await expect(tones(page)).toHaveAttribute('data-allowed', 'click');
+  await page.goto('/en/admin/settings/me');
+  await expect(sound(page)).toBeChecked(); // the switch knows it after a reload
+  await sound(page).uncheck();
+  await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+  await page.getByRole('heading', { level: 1 }).tap();
+  await expect(tones(page)).not.toHaveAttribute('data-allowed'); // nobody has asked for it
+});
+
+test('switched on in another tab, the next tap on the open orders allows the sound', async ({ page, context }) => {
+  await listen(page);
+  await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
+  const other = await context.newPage();
+  await other.goto('/en/admin/settings/me');
+  await sound(other).check();
+  await page.bringToFront();
+  await page.getByRole('heading', { level: 1 }).tap();
+  await expect(tones(page)).toHaveAttribute('data-allowed', 'click');
 });

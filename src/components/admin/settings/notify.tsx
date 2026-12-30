@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { OptionRow } from '@/components/ui/option-row';
+import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { canNotify, isApplePhone, notifiesFor, rememberNotifies, thisDevice, thisEndpoint } from '@/lib/device';
 import { answerOf } from '@/lib/result';
@@ -18,11 +18,11 @@ export function Notify({ pushKey, userId }: { pushKey: string; userId: string })
   }, [userId]);
 
   const turnOn = async () => {
-    if (!canNotify()) return toast(t(isApplePhone() ? 'admin.orders.notifyIphone' : 'admin.orders.notifyDenied'));
+    if (!canNotify()) return toast(t(isApplePhone() ? 'admin.me.notifyIphone' : 'admin.me.notifyDenied'));
     const device = await thisDevice(pushKey);
     if (!device) {
       // Whoever has closed the question without an answer knows why nothing has happened
-      if (Notification.permission === 'denied') toast(t('admin.orders.notifyDenied'));
+      if (Notification.permission === 'denied') toast(t('admin.me.notifyDenied'));
       if (Notification.permission === 'granted') toast(t('errors.UNKNOWN'));
       return;
     }
@@ -44,13 +44,5 @@ export function Notify({ pushKey, userId }: { pushKey: string; userId: string })
     await (isOn ? turnOff() : turnOn());
     setIsBusy(false);
   };
-  return (
-    <OptionRow
-      type="checkbox"
-      label={t('admin.orders.notify')}
-      checked={isOn}
-      aria-busy={isBusy || undefined}
-      onChange={change}
-    />
-  );
+  return <Switch label={t('admin.me.notify')} checked={isOn} aria-busy={isBusy || undefined} onChange={change} />;
 }

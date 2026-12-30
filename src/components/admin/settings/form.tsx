@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { Field } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
@@ -26,10 +27,12 @@ type Props = {
   saved: SettingsFields;
   /** How many orders are still to come on a day */
   dueOn: Record<string, number>;
+  /** Between the title and the fields */
+  children: ReactNode;
 };
 
 /** What holds for the whole shop, with one "Save". Only what was touched is sent (FR-ASE-01 to 05, 07). */
-export function SettingsForm({ saved, dueOn }: Props) {
+export function SettingsForm({ saved, dueOn, children }: Props) {
   const t = useTranslations('admin');
   const nameOf = useTranslations('common.emirate');
   const place = 'unsaved settings';
@@ -56,7 +59,10 @@ export function SettingsForm({ saved, dueOn }: Props) {
   return (
     <form onSubmit={(event) => submit(event, wrong, () => saveSettings(touched))} onKeyDown={goOn} noValidate>
       <div className="sheet" inert={isFixed}>
-        <h1>{t('nav.settings')}</h1>
+        <div className="sheet-head">
+          <h1>{t('nav.settings')}</h1>
+        </div>
+        {children}
         <div className="grid max-w-[640px] grid-cols-1 gap-11">
           <Switch
             label={t('set.pause')}

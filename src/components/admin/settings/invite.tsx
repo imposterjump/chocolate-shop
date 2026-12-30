@@ -7,7 +7,7 @@ import { ChoiceCell } from '@/components/ui/choice-cell';
 import { Field } from '@/components/ui/field';
 import { toast } from '@/components/ui/toast';
 import type { Locale } from '@/i18n/routing';
-import { goOn } from '@/lib/keyboard';
+import { goOn, leadTo } from '@/lib/keyboard';
 import { TEXT } from '@/lib/limits';
 import { answerOf } from '@/lib/result';
 import { Invitation, wrongIn } from '@/lib/settings';
@@ -30,7 +30,7 @@ export function Invite({ language }: { language: Locale }) {
     if (isBusy) return;
     setWasChecked(true);
     const [first] = Object.keys(wrongIn(typed, Invitation));
-    if (first) return (event.currentTarget.elements.namedItem(first) as HTMLElement).focus();
+    if (first) return leadTo(event.currentTarget.elements.namedItem(first) as HTMLElement);
     setIsBusy(true);
     const answer = await answerOf(inviteMember(typed));
     setIsBusy(false);

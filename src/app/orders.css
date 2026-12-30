@@ -24,6 +24,11 @@
       border-color: currentColor;
       color: var(--ink);
       font-weight: 500;
+
+      /* High contrast draws every line, so this one has to be another */
+      @media (forced-colors: active) {
+        text-decoration: underline;
+      }
     }
 
     > b {
@@ -245,6 +250,10 @@
   @media print {
     padding: 0;
     color: #000;
+
+    :is(:root, body):has(&) {
+      background: #fff; /* also when somebody prints the colours of dark mode */
+    }
 
     body:has(&) :is(.sidebar, .skip) {
       display: none;

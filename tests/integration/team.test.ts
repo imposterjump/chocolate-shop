@@ -3,7 +3,7 @@ import { env } from '@/lib/env';
 import { Invitation } from '@/lib/settings';
 import { db } from '@/server/db';
 import { sendMail } from '@/server/notifications/mail';
-import { getSettingsToEdit } from '@/server/queries/settings';
+import { getTeam } from '@/server/queries/settings';
 import { linkCustomer } from '@/server/services/customers';
 import { changeMember, invite, sendLink, takeBack } from '@/server/services/team';
 import { currentUser } from '@/server/session';
@@ -38,7 +38,6 @@ afterAll(async () => {
 const asks = (name: string, email: string, role: 'owner' | 'staff' = 'staff') =>
   invite(db, Invitation.parse({ name, email, role }));
 const one = (email: string) => db.user.findUniqueOrThrow({ where: { email } });
-const team = async () => (await getSettingsToEdit(new Date())).team;
 
 const PAGE = `${env.APP_URL}/en/admin/reset`;
 /** Where the browser lands that opens the link of an email. */
@@ -70,7 +69,7 @@ const refused = (code: string) => ({ ok: false, error: { code } });
 test('an invited person chooses a password and is in, and the next link is an ordinary one', async () => {
   expect(await asks(' Mona Khalil ', MONA)).toEqual(DONE);
   const mona = { name: 'Mona Khalil', email: MONA, role: 'staff', banned: false };
-  expect(await team()).toContainEqual({ ...mona, id: expect.any(String), hasPassword: false });
+  expect(await getTeam()).toContainEqual({ ...mona, id: expect.any(String), hasPassword: false });
   const { subject, token } = await readMail(MONA);
   expect(subject).toEqual(INVITED);
   expect(await opened(token)).toBe(`${PAGE}?token=${token}`);
@@ -81,7 +80,7 @@ test('an invited person chooses a password and is in, and the next link is an or
 
   expect(await sendLink(db, (await one(MONA)).id)).toEqual(DONE);
   expect((await readMail(MONA)).subject).toBe('Choose a new password');
-  expect(await team()).toContainEqual({ ...mona, id: expect.any(String), hasPassword: true });
+  expect(await getTeam()).toContainEqual({ ...mona, id: expect.any(String), hasPassword: true });
 });
 
 test('invited twice, the second time in capitals: one person, one more link, and nothing else happens', async () => {

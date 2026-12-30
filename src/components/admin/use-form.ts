@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { toast } from '@/components/ui/toast';
 import { changed } from '@/lib/changed';
 import { newKey } from '@/lib/key';
+import { leadTo } from '@/lib/keyboard';
 import { answerOf, type Failure, type Result } from '@/lib/result';
 import { forget, recall, remember } from '@/lib/session';
 import { useEnding } from './use-ending';
@@ -91,9 +92,7 @@ export function useForm<Fields extends object>({ saved, shown, place, name, list
     setWasChecked(true);
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
     if (first && !isSent) {
-      const fold = first.closest('details');
-      if (fold) fold.open = true;
-      (first as HTMLElement).focus();
+      leadTo(first);
       return false;
     }
     const here = location.pathname;

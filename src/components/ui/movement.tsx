@@ -3,9 +3,10 @@
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
 import { isStill, onMovement, setStill } from '@/lib/movement';
+import { Switch } from './switch';
 
 /** Whether the liquid and the boxes stand still. */
-export const useStill = () => useSyncExternalStore(onMovement, isStill, () => false);
+const useStill = () => useSyncExternalStore(onMovement, isStill, () => false);
 
 /** For the footer. Remembered on this device. */
 export function MovementSwitch() {
@@ -16,4 +17,11 @@ export function MovementSwitch() {
       {still ? t('start') : t('stop')}
     </button>
   );
+}
+
+/** The same as a row with a switch, for the menu of a phone. */
+export function MovementRow() {
+  const t = useTranslations('common.prefs');
+  const still = useStill();
+  return <Switch label={t('movement')} checked={!still} onChange={() => setStill(!still)} />;
 }

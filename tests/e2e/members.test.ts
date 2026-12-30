@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { db } from './database';
-import { account, anotherAddress, stateOf } from './team';
+import { account, adminPages, anotherAddress, stateOf } from './team';
 
 // Who may enter the admin, from the invitation to the day when somebody is switched off
 
@@ -12,8 +12,7 @@ test.afterEach(async () => {
 });
 test.afterAll(() => db.$disconnect());
 
-const team = (page: Page, name = 'Team') =>
-  page.locator('section').filter({ has: page.getByRole('heading', { level: 2, name, exact: true }) });
+const team = (page: Page) => page.getByRole('main');
 /** The link in the newest email to this person. */
 async function linkOf(email: string) {
   const { id: value } = await db.user.findUniqueOrThrow({ where: { email } });
@@ -29,7 +28,7 @@ const rested = (page: Page) => page.waitForTimeout(1600);
 test('invited, a password chosen, at work, and out at the next step', async ({ page, browser }) => {
   const [name, email] = [`Mona ${randomUUID().slice(0, 8)}`, `${randomUUID()}@e2e.example.test`];
   made.push(email);
-  await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/team', { waitUntil: 'networkidle' });
   await press(page, 'Invite someone');
   await expect(team(page).getByLabel('Name', { exact: true })).toBeFocused();
   await press(page, 'Send the invitation');
@@ -54,17 +53,14 @@ test('invited, a password chosen, at work, and out at the next step', async ({ p
   await expect(mona.getByLabel('Password')).toHaveCount(0);
   await expect(mona.getByRole('link', { name: 'Forgot password?' })).toBeVisible();
   await mona.getByRole('link', { name: 'Sign in' }).click();
+  await expect(mona.getByRole('heading', { level: 1 })).toBeFocused(); // now it takes no focus away any more
   await mona.getByLabel('Email').fill(email);
   await mona.getByLabel('Password').fill('a-password-of-this-run');
   await press(mona, 'Sign in');
   await mona.waitForURL('**/en/admin/orders');
-  await expect(mona.getByRole('navigation', { name: 'Pages of the admin' }).getByRole('link')).toHaveText([
-    /^Orders/,
-    'Stock',
-  ]);
+  const pages = await adminPages(mona);
+  await expect(pages).toHaveText([/^Orders/, 'Stock', 'Settings']);
 
-  const fee = page.locator('[name="deliveryFeeFils"]');
-  await fee.fill('47.25'); // not saved: what happens to the team does not touch it
   await person(page, name).locator('summary').click();
   await press(page, 'Take back the invitation'); // this page is older than her password
   await says(page, 'was already used or taken back.');
@@ -74,10 +70,8 @@ test('invited, a password chosen, at work, and out at the next step', async ({ p
   await press(page, 'Switch off');
   await expect(page.locator('.toast')).toHaveText(new RegExp(`^.?${name}.? is switched off\\.$`));
   await expect(person(page, name)).toContainText('switched off');
-  await expect(fee).toHaveValue('47.25');
-  await expect(page.locator('.bar')).toContainText('1 unsaved change');
   await expect(person(page, name).getByRole('button', { name: 'Send a new password link' })).toHaveCount(0);
-  await mona.getByRole('link', { name: 'Stock', exact: true }).click();
+  await pages.filter({ hasText: 'Stock' }).click();
   await mona.waitForURL('**/en/admin/login');
   await hers.close();
 });
@@ -92,7 +86,7 @@ const placeInRow = (button: Locator) =>
 test('pressed twice: what was wanted stays, and the page says who is what now', async ({ page }) => {
   const layla = await account(`twice-${test.info().project.name}`, 'owner');
   made.push(layla.email);
-  await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/team', { waitUntil: 'networkidle' });
   // One's own line stands last: it grows as soon as there is a second owner, and would move those below it
   await expect(team(page).locator('details').last()).toContainText('Owner, you');
   const hers = person(page, layla.email);
@@ -116,7 +110,7 @@ test('pressed twice: what was wanted stays, and the page says who is what now', 
 test('one after the other: whoever is pressed next is never passed over', async ({ page }) => {
   const three = await Promise.all([1, 2, 3].map((n) => account(`in-a-row-${n}-${test.info().project.name}`, 'staff')));
   made.push(...three.map(({ email }) => email));
-  await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/team', { waitUntil: 'networkidle' });
   for (const { email } of three) await person(page, email).locator('summary').click();
   // Every line gets shorter with its answer, so the next button moves while it is pressed: no mouse
   for (const { email } of three) await person(page, email).getByRole('button', { name: 'Switch off' }).press('Enter');
@@ -132,7 +126,7 @@ test('an invitation taken back: whoever moves up into its place is closed, and t
   for (const email of people) {
     await db.user.create({ data: { id: randomUUID(), email, name: email, role: 'staff', emailVerified: true } });
   }
-  await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/team', { waitUntil: 'networkidle' });
   for (const email of people) await person(page, email).locator('summary').click();
   const button = person(page, first).getByRole('button', { name: 'Take back the invitation' });
   await button.scrollIntoViewIfNeeded();
@@ -149,11 +143,11 @@ test('an invitation taken back: whoever moves up into its place is closed, and t
 });
 
 async function inviteInArabic(page: Page, name: string, email: string) {
-  await page.goto('/ar/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/ar/admin/settings/team', { waitUntil: 'networkidle' });
   await press(page, 'دعوة شخص');
-  await expect(team(page, 'الفريق').getByText(/^ستصل الدعوة ب.+، مثل كل رسائل الفريق\.$/)).toBeVisible();
-  await team(page, 'الفريق').getByLabel('الاسم', { exact: true }).fill(name);
-  await team(page, 'الفريق').getByLabel('البريد الإلكتروني', { exact: true }).fill(email);
+  await expect(team(page).getByText(/^ستصل الدعوة ب.+، مثل كل رسائل الفريق\.$/)).toBeVisible();
+  await team(page).getByLabel('الاسم', { exact: true }).fill(name);
+  await team(page).getByLabel('البريد الإلكتروني', { exact: true }).fill(email);
   await press(page, 'إرسال الدعوة');
 }
 
@@ -172,12 +166,12 @@ test('invited with a slip in the address, taken back, and the link of the strang
   await says(page, 'الدعوة في الطريق.');
 
   const link = await linkOf(email);
-  const hers = team(page, 'الفريق').locator('details').filter({ hasText: name });
+  const hers = team(page).locator('details').filter({ hasText: name });
   await hers.locator('summary').click();
   await expect(hers.getByRole('button', { name: 'إيقاف الحساب' })).toHaveCount(0);
   await hers.getByRole('button', { name: 'سحب الدعوة' }).click();
   await expect(hers).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'الفريق', exact: true })).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await page.goto(link);
   await expect(page).toHaveURL('/en/admin/reset');
   await expect(page.getByText('This link was used already')).toBeVisible();
@@ -189,12 +183,12 @@ test('while one answer is on its way, the other buttons work already', async ({ 
   );
   if (!mona || !omar) throw new Error('nobody there');
   made.push(mona.email, omar.email);
-  await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/team', { waitUntil: 'networkidle' });
   let answer = () => {};
   const held = new Promise<void>((done) => {
     answer = done;
   });
-  await page.route('**/admin/settings', async (route) => {
+  await page.route('**/admin/settings/team', async (route) => {
     if (route.request().method() === 'POST') await held;
     await route.continue();
   });
@@ -217,7 +211,7 @@ test('whoever changes the own account is asked first, and is out then', async ({
   await page.context().clearCookies();
   const headers = { origin: new URL(process.env.APP_URL ?? 'http://localhost:3000').origin, ...anotherAddress() };
   expect((await page.request.post('/api/auth/sign-in/email', { data: me, headers })).ok()).toBe(true);
-  await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  await page.goto('/en/admin/settings/team', { waitUntil: 'networkidle' });
   const mine = person(page, me.email);
   await expect(mine).toContainText('Owner, you');
   await mine.locator('summary').click();

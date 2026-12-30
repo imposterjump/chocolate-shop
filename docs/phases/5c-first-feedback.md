@@ -110,7 +110,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-08 · The admin in the look of the shop, "You and this device"
 
-**Report:** [7](../feedback/2026-12-30.md#7-the-admin-looks-like-the-shop), [13](../feedback/2026-12-30.md#13-only-admin-pages-in-the-sidebar). **Files:** `admin.css`, `components/admin/{frame,sidebar}.tsx`, `(panel)/settings/me/page.tsx`, `components/admin/orders/arrivals.tsx`
+**Report:** [7](../feedback/2026-12-30.md#7-the-admin-looks-like-the-shop), [13](../feedback/2026-12-30.md#13-only-admin-pages-in-the-sidebar). **Files:** `admin.css`, `components/admin/{frame,pages}.tsx`, `(panel)/settings/me/page.tsx`, `components/admin/orders/arrivals.tsx`
 
 1. The sidebar and, on phones, the header carry the chocolate of the shop as a **still** picture, one for each mode. Titles in the letters of the shop, photos of the chocolates in the lists. **Tables, forms and numbers stay on plain white, nothing moves.**
 2. The menu on phones is the list of P5C-03. The sign-in of the team: one slab of glass on the chocolate.

@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import { Emirate } from '@/generated/prisma/enums';
 import type { Draft } from '@/lib/checkout';
+import { leadTo } from '@/lib/keyboard';
 import { TEXT } from '@/lib/limits';
 import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { answerOf } from '@/lib/result';
@@ -63,10 +64,7 @@ export function EditDetails({ order, isOver, draft: start, branches, days, first
     const details = Details.safeParse(detailsOf(draft));
     setIsTold(true);
     const wrong = [...event.currentTarget.elements].find((one) => (one.getAttribute('name') ?? '') in missing);
-    if (wrong) {
-      (wrong as HTMLElement).focus({ preventScroll: true });
-      return wrong.scrollIntoView({ block: 'center' }); // Safari would cut it off
-    }
+    if (wrong) return leadTo(wrong);
     if (isBusy || !details.success) return;
     setIsBusy(true);
     setError(undefined);

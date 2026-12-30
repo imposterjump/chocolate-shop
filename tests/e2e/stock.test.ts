@@ -2,7 +2,7 @@ import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { goSilent, waitInVain } from './silence';
 import { watch, weakSignal } from './slow';
-import { account, anotherAddress, stateOf } from './team';
+import { account, anotherAddress, goTo, stateOf } from './team';
 
 test.use({ storageState: stateOf('staff') }); // the stock belongs to the whole team
 
@@ -72,12 +72,14 @@ test('a sign-in that has ended meanwhile: they are told, and what they typed sta
 
 test('nothing moves under the thumb: not the page, not the row', async ({ page }) => {
   await page.goto('/en/admin/stock');
-  const more = page.locator('.stock > li').getByRole('button', { name: 'One more' });
-  await more.first().click(); // now the bar is there
+  await page.getByRole('button', { name: 'One more' }).first().click(); // now the bar is there
   const edge = (await bar(page).boundingBox())?.y ?? 0;
-  // All at one moment, and only the six of the shop: other tests add some at the end of the list and take them away again
+  // All at one moment, and a locator needs two: other tests add chocolates at the end of the list and take them away again
   const where = () =>
-    more.evaluateAll((all) => all.slice(0, 6).map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+    page.evaluate(() => {
+      const more = document.querySelectorAll('.stock button:last-of-type');
+      return [...more].map((one) => one.getBoundingClientRect().toJSON() as DOMRect);
+    });
   const seen = (await where()).filter(({ bottom }) => bottom <= edge);
   expect(seen.length).toBeGreaterThan(2);
   for (const { x, y } of seen) {
@@ -131,19 +133,18 @@ test.describe('from page to page', () => {
 
   test('whoever goes back without saving is told, and what is over is not said on the next page', async ({ page }) => {
     await page.goto('/en/admin/items');
-    const stock = page.getByRole('link', { name: 'Stock', exact: true });
     const more = page.getByRole('button', { name: 'One more' }).first();
-    await stock.click();
+    await goTo(page, 'Stock');
     await more.click();
     await page.goBack();
     await expect(page).toHaveURL('/en/admin/items');
     await says(page, 'The numbers in Stock were not saved.');
 
-    await stock.click();
+    await goTo(page, 'Stock');
     await more.click();
     await bar(page).getByRole('button', { name: 'Discard' }).click();
     await says(page, 'Changes discarded.');
-    await page.getByRole('link', { name: 'Chocolates' }).click();
+    await goTo(page, 'Chocolates');
     await expect(page).toHaveURL('/en/admin/items');
     await expect(page.locator('.toast')).toHaveCount(0);
   });
@@ -202,7 +203,7 @@ test.describe('"Back" and "Forward" while it is being saved', () => {
   async function saveAndLeave(page: Page, end: (route: Route) => Promise<void>) {
     const [{ name }] = (await open(page, 10)) as [Row];
     await page.goto('/en/admin/items');
-    await page.getByRole('link', { name: 'Stock', exact: true }).click();
+    await goTo(page, 'Stock');
     const field = page.getByRole('group', { name }).getByRole('textbox');
     await field.fill('30');
     let letGo = () => {};
@@ -285,9 +286,9 @@ test('no answer, and then away and back: the same is still waiting', async ({ pa
   await rose.field.fill('30');
   await save(page);
   await expect(bar(page)).toContainText('No clear answer came');
-  await page.getByRole('link', { name: 'Open the shop' }).click();
+  await page.getByRole('link', { name: 'Home page' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Leave' }).click();
-  await expect(page).toHaveURL('/en');
+  await expect(page).toHaveURL('/en/admin/orders');
   await page.unrouteAll();
   await page.goBack();
   await expect(rose.field).toHaveValue('30');

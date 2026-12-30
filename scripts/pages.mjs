@@ -155,13 +155,15 @@ export const PAGES = [
   },
   {
     name: 'settings-team',
-    path: '/admin/settings',
+    path: '/admin/settings/team',
     isTeam: true,
-    press: ['form + .sheet summary >> nth=0', 'form + .sheet [aria-expanded]', 'form + .sheet [type=submit]'],
-    shows: 'form + .sheet [aria-invalid]',
+    press: ['summary >> nth=0', 'main [aria-expanded]', 'main [type=submit]'],
+    shows: 'main [aria-invalid]',
   },
+  { name: 'settings-me', path: '/admin/settings/me', isTeam: true, first: ['.lines label', 'h1', '.lines button'] },
   { name: 'stock', path: '/admin/stock', isTeam: true, first: ['.stock > :first-child .input'] },
   { name: 'admin', path: '/style/admin' },
+  { name: 'admin-menu', path: '/style/admin', ...MENU, first: ['.menu a', '.menu button'] },
   {
     name: 'admin-unsaved',
     path: '/style/admin',

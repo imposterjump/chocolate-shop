@@ -516,7 +516,7 @@ test('the slip never says what anything has cost, only what has to be collected'
   await expect(slip).toContainText('Collect in cash');
   await expect(slip.getByText('185', { exact: true })).toHaveCount(1); // the total
   await expect(slip).not.toContainText(/AED (155|318)/); // and neither the price of a box nor their sum
-  await expect(page.locator('.sidebar')).toBeHidden();
+  for (const one of ['.header', '.sidebar']) await expect(page.locator(one)).toBeHidden();
   await db.order.update({ where: { id: order.id }, data: { paymentMethod: 'CARD', paymentStatus: 'PAID' } });
   await page.reload();
   await expect(slip).toContainText('Nothing to collect');
@@ -536,4 +536,20 @@ test('what to make: words stand with their order, and an order that has left is 
   await expect(main(page).locator('[aria-current=page]')).toHaveCount(1);
   await page.goto('/en/admin/orders/prepare?day=2020-01-01');
   await expect(main(page)).toContainText('Nothing to make on this day.');
+});
+
+test('in dark mode the slip and what to make are printed on white paper', async ({ page }) => {
+  const { number } = await given();
+  await page.addInitScript(() => {
+    localStorage.setItem('theme', 'dark');
+    Object.assign(window, { print: () => {} }); // no window of the printer
+  });
+  await page.emulateMedia({ media: 'print' });
+  for (const path of [`/en/admin/orders/${number}?print=1`, '/en/admin/orders/prepare']) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    for (const one of ['html', 'body'])
+      await expect(page.locator(one)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    for (const one of ['.header', '.sidebar']) await expect(page.locator(one)).toBeHidden();
+  }
 });

@@ -7,6 +7,7 @@ import { Field } from '@/components/ui/field';
 import { TextLink } from '@/components/ui/link-button';
 import { OptionRow, Options } from '@/components/ui/option-row';
 import { type Locale, routing } from '@/i18n/routing';
+import { leadTo } from '@/lib/keyboard';
 import { TEXT } from '@/lib/limits';
 import { Me } from '@/lib/order-schema';
 import { showPhone } from '@/lib/phone';
@@ -78,7 +79,7 @@ export function Details({ name, phone, email, locale, children }: Props) {
     if (isBusy) return;
     setWasChecked(true);
     const first = read.error?.issues[0]?.path[0];
-    if (first) return (event.currentTarget.elements.namedItem(String(first)) as HTMLElement).focus();
+    if (first) return leadTo(event.currentTarget.elements.namedItem(String(first)) as HTMLElement);
     setIsSaving(true);
     setError(undefined);
     const answer = await answerOf(saveDetails(typed));

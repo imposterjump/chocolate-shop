@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, list, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, fill, phone. Still to come: backup, restore (Phase 6)
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, ground, load, fill, phone. Still to come: backup, restore (Phase 6)
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -131,9 +131,9 @@ src/
     media/[...key]/route.ts   serves photos
     manifest.ts  sitemap.ts  robots.ts  icon.svg and the pictures made from it
   components/stage/           Ground, Stage, Piece, Boxes: the moving part of the design, nothing else
-  components/ui/              Button, Field, Price, Photo, Dialog, Toast ... no business rules
+  components/ui/              Button, Field, Price, Photo, Dialog, Menu, Toast ... no business rules
   components/shop/            header, footer, and everything of one page in its own folder
-  components/admin/           frame, sidebar, table, save bar, the question before leaving
+  components/admin/           frame, its pages, table, save bar, the question before leaving
   server/
     db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
     excel.ts  zip.ts          the files of the export
@@ -756,10 +756,10 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 
 - Sent with `after()`, so the customer never waits for a mail server. **Every email** is written as an `OrderEvent` (type `NOTIFICATION`, with `message` = its key in `email.json`: `received`, `way`, `ready`, `delivered`, `pickedUp`, `cancelled`, `time`, `team`, and `failed`); a failure shows on the order with a "Send again" button. A later success with the same key settles it. Push is not written there: a device that is switched off is not a problem of the order. Its errors go to the log.
 - Language: a customer with a login gets the one chosen in the account (`Customer.locale`), a guest the one used when ordering. Emails to the shop and invitations use `teamLocale` from the settings. Emails are plain functions returning `{ subject, html, text }`, one layout for both directions. Write "AED" in emails, because mail apps cannot show the new symbol.
-- **Push** needs the visitor's permission. Ask only after they press "Tell me when it leaves" (for a pickup "Tell me when it is ready") on the order page, never on arrival. The device is tied to that one order, for guests and signed-in customers alike. The team switches it on at the top of the Orders page; only devices of people whose account is active get a message.
+- **Push** needs the visitor's permission. Ask only after they press "Tell me when it leaves" (for a pickup "Tell me when it is ready") on the order page, never on arrival. The device is tied to that one order, for guests and signed-in customers alike. The team switches it on in "You and this device"; only devices of people whose account is active get a message.
 - **iPhone and iPad** receive push only if the site was added to the Home Screen (iOS 16.4 or newer). Email is therefore the channel that reaches everyone. Show the Home Screen hint only on those devices.
 - Push needs a service worker (`public/sw.js`), a web manifest and VAPID keys. Pass the public key from the server, not through `NEXT_PUBLIC_`. Remove subscriptions that answer 404 or 410. On a locked screen anybody reads along: only number and time, never a name, an address or an amount. The language is the one of the page where it was switched on. At most 10 devices for one order or one person, the newest stay. **When it ends:** a customer's device with the order, or when the customer signs out of the account or deletes it, because the message leads to a page with name and address. That ends all notifications of this browser, also for orders placed there as a guest; the emails go on; a device of the team when its person switches it off or signs out there, not when only the session runs out. The devices of somebody who is switched off stay silent, and ring again when that person is switched on. New VAPID keys end all of them, everybody has to be asked again.
-- The orders page of the admin also refreshes itself every 15 seconds and plays a short sound when an order has the status `NEW` that did not have it at the last look, if the sound is on. So a card order rings when it is paid, not before. No socket, no extra address.
+- The orders page of the admin also refreshes itself every 15 seconds and plays a short sound when an order has the status `NEW` that did not have it at the last look, if the sound is on. The switch stands in "You and this device", but a page is silent until somebody has touched it, so after a reload the next click on the orders allows it (`wake` in `lib/tone.ts`; for a finger the browsers count only the end of a tap). So a card order rings when it is paid, not before. No socket, no extra address.
 
 ---
 
@@ -955,7 +955,7 @@ Traps:
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
 | `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
 | `npm run mails` | All emails in both languages as files in `shots/mails/`, to look at |
-| `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, in white and in dark chocolate, in four widths from 360 to 1440 px |
+| `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, and on the still picture of the admin, in white and in dark chocolate, in four widths from 360 to 1440 px |
 | `npm run backup` / `npm run restore -- <folder>` | Database and photos |
 
 `shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.

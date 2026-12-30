@@ -3,17 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Refresh } from '@/components/shop/refresh';
-import { OptionRow } from '@/components/ui/option-row';
-import { play, wake } from '@/lib/tone';
-
-const KEY = 'sound';
-const isOn = () => {
-  try {
-    return localStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
-  }
-};
+import { play, wake, wantsSound } from '@/lib/tone';
 
 /** What this tab has seen. Outside of the page: whoever goes from order to order would miss what comes in between. */
 let known: Set<number> | undefined;
@@ -25,6 +15,8 @@ let known: Set<number> | undefined;
 export function Arrivals({ numbers }: { numbers: number[] }) {
   const t = useTranslations('order');
   const [said, setSaid] = useState('');
+  // A browser wants one tap before a page may be heard. After a reload the first one anywhere is enough
+  useEffect(wake, []);
   useEffect(() => {
     const seen = known ?? new Set(numbers); // nothing is new when one arrives
     known = seen;
@@ -35,7 +27,7 @@ export function Arrivals({ numbers }: { numbers: number[] }) {
       document.getElementById(`order-${number}`)?.setAttribute('data-fresh', '');
     }
     setSaid(fresh.map((number) => t('number', { number })).join(', '));
-    if (isOn()) void play();
+    if (wantsSound()) void play();
   }, [numbers, t]);
   return (
     <>
@@ -44,26 +36,5 @@ export function Arrivals({ numbers }: { numbers: number[] }) {
         {said}
       </p>
     </>
-  );
-}
-
-/** "Sound for new orders", remembered on this device. Browsers want one tap before a page may be heard: it is this one. */
-export function Sound() {
-  const t = useTranslations('admin.orders');
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    if (!isOn()) return;
-    setOn(true);
-    return wake(); // after a reload the first tap anywhere is enough
-  }, []);
-  const change = (on: boolean) => {
-    setOn(on);
-    try {
-      localStorage.setItem(KEY, on ? '1' : '0');
-    } catch {}
-    if (on) void play();
-  };
-  return (
-    <OptionRow type="checkbox" label={t('sound')} checked={on} onChange={({ target }) => change(target.checked)} />
   );
 }

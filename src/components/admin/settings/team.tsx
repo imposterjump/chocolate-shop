@@ -42,7 +42,6 @@ export function Team({ people, me, language }: Props) {
 
   return (
     <section className="max-w-[640px]">
-      <h2 id="team">{t('admin.team.title')}</h2>
       <p className="text-muted mb-3">{t('admin.team.hint')}</p>
       <div className="[&>.fold+.fold]:border-t-0">
         {lines.map((person) => {
@@ -82,7 +81,7 @@ export function Team({ people, me, language }: Props) {
                     onDone={() => {
                       setRound((n) => n + 1);
                       toast(t('admin.team.takenBack', { name: apart(name) }));
-                      focusOn('#team'); // the line with the button is gone
+                      focusOn(''); // the line with the button is gone
                     }}
                   />
                 )}

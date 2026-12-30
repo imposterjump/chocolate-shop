@@ -132,7 +132,7 @@ Four wishes of the client decide everything else: **simple and not crowded, eleg
 | | **Stage** | **Paper** |
 |---|---|---|
 | For | Showing a chocolate | Reading, choosing, typing |
-| Where | Top of the home page, sign-in, item, cart, order status | The tiles, the Shop page, checkout, account, text pages, the whole admin |
+| Where | Top of the home page, sign-in, item, cart, order status | The tiles, the Shop page, checkout, account, text pages, the pages of the admin |
 | Colour | The colour of the chocolate | White (or near-black), no colour of its own |
 | Movement | The ground flows, the piece stands still | Nothing moves |
 | Glass | One slab | None |
@@ -272,7 +272,7 @@ The interface has no colour of its own. Colour comes from the chocolate. All tok
 
 ### Neutral
 - **Paper** (`paper`): the page. Pure white, never cream. Near-black with a trace of brown in dark mode.
-- **Tile** (`tile`): the floor under each chocolate in the grid, empty states, the current entry in the admin sidebar.
+- **Tile** (`tile`): the floor under each chocolate in the grid, empty states, the open order in the list of the admin.
 - **Line** (`line`) for dividers, **Field** (`field`) for borders of inputs and quiet buttons, **Muted** (`muted`) for secondary text.
 
 ### On the stage
@@ -359,7 +359,7 @@ Ready in [layout.tsx](../src/app/[locale]/layout.tsx), including `adjustFontFall
 | Text | Body | 1rem, at most 42 characters on the slab, 65 elsewhere | 400 on paper, 350 on the stage (Arabic 400) |
 | Labels | Body | 0.9375rem | 500 |
 | Smallest allowed text | Body | 0.875rem (14 px) | 400 |
-| Admin headings | **Body** | 1.5rem and 1.0625rem | 600 (Arabic 500, its heaviest) |
+| Admin headings | Display | `clamp(2rem, 1.9rem + .4vw, 2.2rem)` and 1.42rem | 400 |
 
 The class `display` in `globals.css` sets font, rhythm and the Arabic factor: `class="display [--fs:1.42rem]"`.
 
@@ -408,8 +408,9 @@ Compare with `.slab` in the preview when porting: it is the source.
 ### Where glass is allowed
 1. One slab per stage.
 2. The header while content scrolls underneath.
+3. The sign-in of the team: one slab on the still picture. Its fields have paper of their own.
 
-Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
+Nowhere else. No glass on tiles, dialogs, forms, the checkout or the pages of the admin.
 
 ### Technical traps
 - **Never animate `opacity`, `filter`, `mask` or `clip-path` on a slab or on any parent of it.** The browser then stops showing what is behind it and the glass turns flat. Move it with `transform`. A page transition must not fade the slab either.
@@ -437,6 +438,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 
 **On phones**
 - **Bars at the lower edge:** `position: sticky; bottom: 0` as the last child of `main`, not `position: fixed`. After the keyboard closes, Safari on iOS 26 can leave fixed bars in the wrong place ([reports](https://developer.apple.com/forums/thread/800125)). The preview still uses `fixed` at checkout.
+- **What stays while a page scrolls covers what gets the focus.** Safari brings a field with a mistake only just into the window: it stood behind the header, and "Save" seemed to do nothing. So the admin on phones and every page with a bar say how much is covered with `scroll-padding` (`globals.css`), and every form leads to what is wrong with `leadTo` (`lib/keyboard.ts`), into the middle of the window, where its name is seen too. A test that only asks for the focus notices nothing, it has to measure.
 - **Safe area:** `viewport-fit=cover`, and `padding-bottom: calc(14px + var(--safe))` on everything that touches the lower edge. Otherwise the iPhone's home line lies on the button. The header adds `--roof` to its height. The side margin `--gut` already contains the side insets; what runs closer to the edge than that (cart, menu, bar) gets the same distance inside.
 - **The keyboard** covers about half of the screen. Do not set `interactive-widget`. Whatever must be seen while typing stands beside the field or directly under it, like the small plaque with the name.
 - **Safari on iOS 26 ignores `theme-color`** and takes the colour of its own bars from the background of `body` and from fixed elements at the edge ([details](https://benfrain.com/ios26-safari-theme-color-tab-tinting-with-fixed-position-elements/)). Give `html` the `air` colour of the ground on pages with a stage, paper elsewhere, and set `theme-color` for Chrome and older iPhones anyway (`#fffaf3`, dark `#050202`).
@@ -576,8 +578,9 @@ Days, times, emirates.
 - **Empty state:** tile-coloured area, one display line, one sentence, one action.
 
 ### Admin
-- Paper only. No glass, no display font, no moving ground. The one exception shows the grounds themselves, where the owner picks one.
-- Sidebar 216 px with a thin line, current entry on tile colour. At its end the name, "Open the shop", language, light or dark, "Sign out". Phone: all of it becomes a scrolling row at the top, without the wordmark. It fades at the edge where it goes on.
+- **The frame belongs to the shop, the page is plain paper.** Titles in the display font, everything that is read or typed in the body font. No glass above a table, no moving ground: somebody looks at it for eight hours. The one exception shows the grounds themselves, where the owner picks one.
+- **The chocolate stands still there:** a photograph of our own ground, one for each mode, 19 and 11 KB. `scripts/ground.mjs` takes them again when a ground has changed. A veil of `air` keeps the words readable (`--veil` in `admin.css`), and it grows with the letters, not with the window: on a low screen the whole sidebar stays light. In high contrast mode there is no picture.
+- Sidebar 232 px: the name of the shop and the pages of the admin, 46 px each, the current one underlined like a link. Cream above, where they stand, caramel below. Phone: the header of the shop with the same picture, and its menu, which is one part for both (`ui/menu.tsx`).
 - Tables with thin lines, whole row clickable, details open beside the list from 1280 px and replace it below.
 - **Numbers are plain text with a word above.** No tiles, no boxes, no arrows in circles. "Sales today" is large, the rest is normal size.
 - On phones a table row becomes a block: what it is on top, numbers below, the action at the end side. A small table of short words and numbers stays a table (`isSmall`), so that numbers can be compared downwards.

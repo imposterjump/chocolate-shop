@@ -30,7 +30,7 @@ What the finished shop must do, and how we know it does. Every requirement has a
 | Discount codes, settings, team | | | | ✓ |
 | Mark a payment as given back | | | | ✓ |
 
-A staff member sees two entries in the sidebar: Orders and Stock. Anything else answers "not found", also when the address is typed by hand.
+A staff member sees three entries in the sidebar: Orders, Stock and Settings, and of the settings only "You and this device". Anything else answers "not found", also when the address is typed by hand.
 
 ---
 
@@ -230,7 +230,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 |---|:-:|---|---|
 | FR-NTF-01 | M | Emails to the customer: received, on the way (or ready for pickup), delivered (or picked up), cancelled, new time | In the customer's language. Readable without images |
 | FR-NTF-02 | M | Browser notifications for the customer, if they ask for them | The permission question appears only after pressing "Tell me when it leaves", for a pickup "Tell me when it is ready" |
-| FR-NTF-03 | M | Browser notification to the team for each new order | Per device, switched on at the top of the Orders page, so that staff reach it too |
+| FR-NTF-03 | M | Browser notification to the team for each new order | Per device, switched on in "You and this device", so that staff reach it too |
 | FR-NTF-04 | M | Failed emails are visible on the order | With "Send again" |
 | FR-NTF-05 | M | On iPhone and iPad: explain the Home Screen step | Shown only there |
 
@@ -256,11 +256,11 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
 | FR-ADM-01 | M | Separate sign-in at `/admin/login` with email and password | Customers cannot enter. "Forgot password" works |
-| FR-ADM-02 | M | Sidebar: Dashboard, Orders, Clients, Stock, Chocolates, Discount codes, Settings | "5 new" next to "Orders". On phones the same list as in the shop *(P5C-08)* |
+| FR-ADM-02 | M | Sidebar: Dashboard, Orders, Clients, Stock, Chocolates, Discount codes, Settings | "5 new" next to "Orders". On phones the same list as in the shop, and "5 new" in the header |
 | FR-ADM-03 | M | Works on a phone and a tablet | Every daily task can be done on a 390-pixel screen |
 | FR-ADM-04 | M | Mistakes can be undone | "Undo" for small actions. A question only before things that cannot be undone |
 | FR-ADM-05 | M | Unsaved changes are protected | A warning before leaving, and what failed is said in words |
-| FR-ADM-06 | M | "You and this device": language, dark mode, sound for new orders, notifications, "Open the shop", name, "Sign out" *(P5C-08)* | A part of the settings that everybody in the team has. The sidebar holds only pages of the admin |
+| FR-ADM-06 | M | "You and this device": language, dark mode, sound for new orders, notifications, "Open the shop", name, "Sign out" | A part of the settings that everybody in the team has. The sidebar holds only pages of the admin |
 
 ### Orders
 
@@ -343,7 +343,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | Requirement | Measured by |
 |---|---|---|
 | NFR-UX-01 | **Simple and calm.** One main action per screen, one message at a time | Review in every design loop |
-| NFR-UX-02 | **Still piece, moving ground, one slab of glass.** Never glass or movement on lists and forms. The admin carries the chocolate as a still picture in its frame, and one slab on its sign-in *(P5C-08)* | [DESIGN.md](DESIGN.md) |
+| NFR-UX-02 | **Still piece, moving ground, one slab of glass.** Never glass or movement on lists and forms. The admin carries the chocolate as a still picture in its frame, and one slab on its sign-in | [DESIGN.md](DESIGN.md) |
 | NFR-UX-03 | **At least three improvement loops per screen group** before a phase closes | Log in [design/UX-LOOPS.md](design/UX-LOOPS.md) |
 | NFR-UX-04 | Design score of at least 34 of 40, no open P0 or P1 finding | `/impeccable critique` |
 | NFR-UX-05 | Nothing looks machine-made: no pills around numbers, no gradient text, no rows of identical cards | [DESIGN 6](DESIGN.md#6-dos-and-donts) |

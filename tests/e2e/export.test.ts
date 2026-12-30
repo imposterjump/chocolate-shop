@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { stateOf } from './team';
+import { goTo, stateOf } from './team';
 
 // That the browser stores a file. What is in it: tests/integration/export.test.ts
 
@@ -26,7 +26,7 @@ test.describe('owner', () => {
     expect(await (await file).failure()).toBeNull();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(number).toHaveValue('77');
-    await page.getByRole('link', { name: 'Settings' }).click();
+    await goTo(page, 'Settings');
     await expect(page.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible();
   });
 });

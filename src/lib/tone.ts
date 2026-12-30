@@ -20,9 +20,29 @@ export async function play() {
   } catch {} // no sound on this device. The row is marked all the same
 }
 
-/** Lets the next tap anywhere allow the sound. Returns how to stop waiting for it. */
+const KEY = 'sound';
+/** Whether this device sounds for a new order: the switch in "You and this device". */
+export const wantsSound = () => {
+  try {
+    return localStorage.getItem(KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+export const rememberSound = (isOn: boolean) => {
+  try {
+    localStorage.setItem(KEY, isOn ? '1' : '0');
+  } catch {}
+};
+
+/**
+ * Lets every tap allow the sound, if it is wanted: the switch may be turned in another tab meanwhile. Returns how to stop.
+ * A click, because the pointerdown of a finger is no permission (HTML standard, "activation triggering input event").
+ */
 export function wake() {
-  const allow = () => void open().resume();
-  addEventListener('pointerdown', allow, { once: true });
-  return () => removeEventListener('pointerdown', allow);
+  const allow = () => {
+    if (wantsSound()) void open().resume();
+  };
+  addEventListener('click', allow);
+  return () => removeEventListener('click', allow);
 }

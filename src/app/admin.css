@@ -1,46 +1,73 @@
-/* The admin area: paper only, no glass, no display letters */
+/* The admin: the shop around it, and plain paper where somebody reads or types */
 
 /* On the whole page, because dialogs stand outside the frame */
 :root:has(.admin) {
   --btn-h: 44px;
+}
 
-  .display {
-    font: 600 1.25rem / 1.4 var(--font-body);
-    letter-spacing: 0;
+/* The chocolate of the shop as a picture, one for each mode: here nothing moves. scripts/ground.mjs makes them again.
+   --at says which part of it is seen, --veil what lies over it, so that the words can be read */
+@utility ground-still {
+  background: var(--solid);
+
+  @media (forced-colors: none) {
+    background:
+      var(--veil),
+      url("./ground-light.webp") var(--at),
+      var(--solid);
+
+    [data-theme="dark"] & {
+      background:
+        var(--veil),
+        url("./ground-dark.webp") var(--at),
+        var(--solid);
+    }
   }
 }
 
-/* Signing in: one narrow column in the middle */
+/* Signing in: one slab of glass on the chocolate */
 @utility login {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  min-height: 100svh;
-  padding: 30px 20px;
+  @apply ground-still;
 
-  > h1 {
+  --at: 50% 50% / cover;
+  --veil: none;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: calc(var(--roof) + 20px) max(8px, var(--side)) calc(var(--safe) + 20px);
+
+  > .slab {
+    display: grid;
+    justify-items: center;
+    width: min(100%, 430px);
+    padding: 34px clamp(20px, 7vw, 30px) 28px;
+  }
+
+  h1 {
+    @apply display;
+
+    --fs: clamp(1.75rem, 8.6vw, 2.2rem); /* one line on the smallest phone, in Arabic too */
     margin-top: 14px;
-    font: 600 1.25rem / 1.4 var(--font-body);
     text-align: center;
   }
 
-  > form {
+  form {
+    --input: var(--paper);
     display: grid;
     gap: 18px;
     width: 100%;
-    max-width: 360px;
     margin-top: 26px;
   }
 
-  > .text-link {
+  .text-link {
     margin-top: 18px;
   }
 }
 
-/* Phones: the pages are a row at the top. Wide screens: a column at the start side */
+/* On phones the header of the shop stands above the page, on wide screens a column at the start side */
 @utility admin {
-  display: grid;
-  grid-template: auto 1fr / minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
   font-size: 0.9375rem;
 
@@ -48,11 +75,9 @@
   > main,
   > main > form {
     display: flex;
-    flex-direction: column;
-  }
-
-  > main > form {
     flex: 1;
+    flex-direction: column;
+    min-width: 0;
   }
 
   /* Lists ask it how many letters fit side by side, however large these are. Not a part of the page itself: Safari lays out
@@ -114,7 +139,8 @@
   }
 
   @media (width >= 901px) {
-    grid-template: 1fr / 216px minmax(0, 1fr);
+    display: grid;
+    grid-template: 1fr / 232px minmax(0, 1fr);
 
     .bar {
       --bar-pad: clamp(20px, 3vw, 44px);
@@ -127,109 +153,51 @@
   }
 }
 
+/* The header of the shop with the chocolate in it, also under an open menu (:root). Here it takes its own room */
+:root .admin > .header {
+  @apply ground-still;
+
+  --at: 20% 62% / 260% auto;
+  --veil: linear-gradient(rgb(var(--air) / 0.35) 0 0);
+  margin-bottom: 0;
+  backdrop-filter: none;
+
+  @media print, (width >= 901px) {
+    display: none;
+  }
+}
+
+/* Cream above, where the pages stand, chocolate below. The veil grows with the letters: a low window is all veil */
 @utility sidebar {
-  display: flex;
-  align-items: center;
-  padding: calc(var(--roof) + 6px) max(10px, var(--side)) 6px;
+  @apply ground-still;
+
+  --at: 22% 100% / auto 100%;
+  --veil: linear-gradient(rgb(var(--air) / 0.94) 25rem, rgb(var(--air) / 0) 40rem);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: calc(var(--roof) + 22px) 24px 24px;
+  border-inline-end: 1px solid transparent; /* a line in high contrast mode */
   overflow: auto;
-  color: var(--muted);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 
-  > nav {
-    display: flex;
-
-    > a {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding-inline: 12px;
-      outline-offset: -2px; /* what scrolls cuts off what lies outside */
-
-      &[aria-current] {
-        background: var(--tile);
-        color: var(--ink);
-        font-weight: 500;
-
-        @media (forced-colors: active) {
-          forced-color-adjust: none;
-          background: Highlight;
-          color: HighlightText;
-        }
-      }
-    }
-  }
-
-  /* Your own corner */
-  > div {
-    display: flex;
-    gap: 18px;
-    padding-inline: 12px;
-
-    > * {
-      @apply wide-touch;
-
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-    }
-  }
-
-  @media (hover: hover) {
-    a:hover,
-    button:hover {
-      color: var(--ink);
-    }
+  [data-theme="dark"] & {
+    --at: 72% 100% / auto 100%;
   }
 
   @media (width < 901px) {
-    @apply fades;
-
-    scroll-padding-inline: 48px;
-    scrollbar-width: none;
-
-    > .wordmark {
-      display: none;
-    }
-
-    + main {
-      @media screen {
-        border-top: 1px solid var(--line);
-      }
-    }
+    display: none;
   }
 
-  @media (width >= 901px) {
-    position: sticky;
-    top: 0;
-    display: block;
-    height: 100svh;
-    padding: calc(var(--roof) + 16px) 12px 24px;
-    border-inline-end: 1px solid var(--line);
-    white-space: normal;
-    overflow-wrap: anywhere;
+  > nav {
+    display: grid;
+    margin-top: 12px;
 
-    > .wordmark {
-      padding-inline: 12px;
-    }
-
-    > nav {
-      display: grid;
-      gap: 2px;
-      margin-top: 11px;
-
-      > a {
-        justify-content: space-between;
-      }
-    }
-
-    > div {
-      display: grid;
-      gap: 0;
-      justify-items: start;
-      margin-top: 20px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
+    > a {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      min-height: 46px;
     }
   }
 }
@@ -288,11 +256,18 @@
 
   h1,
   .sheet-title {
-    font: 600 1.5rem / 1.35 var(--font-body);
+    @apply display;
+
+    --fs: clamp(2rem, 1.9rem + 0.4vw, 2.2rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere; /* a long code in very large letters */
   }
 
   h2 {
-    font: 600 1.0625rem / 1.45 var(--font-body);
+    @apply display;
+
+    --fs: 1.42rem;
+    line-height: 1.4;
   }
 
   @media (width >= 901px) {
@@ -313,5 +288,22 @@
 
   > :is(h1, .sheet-title) {
     margin-inline-end: auto;
+  }
+}
+
+/* Rows with a word at the start and what belongs to it at the end */
+@utility lines {
+  max-width: 640px;
+
+  > * {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 52px;
+
+    + * {
+      border-top: 1px solid var(--line);
+    }
   }
 }

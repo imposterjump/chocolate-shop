@@ -171,7 +171,7 @@
   }
 
   /* What Safari shows beyond the edges of the page */
-  :root:has(.stage) {
+  :root:has(.stage, .login) {
     background: rgb(var(--air));
   }
 
@@ -189,6 +189,12 @@
   }
   :root:has(.checkout .bar [role="alert"]) {
     scroll-padding-bottom: calc(140px + var(--safe));
+  }
+  /* Nor behind the header of the admin, which stays while a phone scrolls */
+  @media (width < 901px) {
+    :root:has(.admin) {
+      scroll-padding-top: var(--head);
+    }
   }
 
   html {

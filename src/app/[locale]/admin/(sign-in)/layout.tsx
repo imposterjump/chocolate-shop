@@ -9,10 +9,12 @@ export default async function SignInLayout({ children }: { children: ReactNode }
   const { login, forgot, reset, save } = admin;
   return (
     <main className="login">
-      <Wordmark className="[--fs:25px] md:[--fs:29px] rtl:[--fs:32px] rtl:md:[--fs:36px]" />
-      <NextIntlClientProvider messages={{ common, errors, admin: { login, forgot, reset, save } }}>
-        {children}
-      </NextIntlClientProvider>
+      <div className="slab">
+        <Wordmark className="[--fs:25px] md:[--fs:29px] rtl:[--fs:32px] rtl:md:[--fs:36px]" />
+        <NextIntlClientProvider messages={{ common, errors, admin: { login, forgot, reset, save } }}>
+          {children}
+        </NextIntlClientProvider>
+      </div>
     </main>
   );
 }

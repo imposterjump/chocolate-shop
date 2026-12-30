@@ -1,19 +1,18 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { account, anotherAddress } from './team';
+import { account, adminPages, anotherAddress, stateOf } from './team';
 
 // The sample page: a table of four clients, two notes, and a button that counts as a change
 const SAMPLE = '/en/style/admin';
 /** Where its links lead somebody who is not signed in */
 const AWAY = '/en/admin/login';
-const pages = (page: Page) => page.getByRole('navigation', { name: 'Pages of the admin' }).getByRole('link');
 const bar = (page: Page) => page.locator('.bar');
 const note = (page: Page) => page.getByLabel('For the kitchen');
 const title = (page: Page) => page.getByRole('heading', { level: 1 });
 const question = (page: Page) => page.getByRole('dialog', { name: 'Leave without saving?' });
 
-test('the owner sees seven pages, staff two, and the number of new orders is plain text', async ({ page }) => {
+test('the owner sees seven pages, staff three, and the number of new orders is plain text', async ({ page }) => {
   await page.goto(`${SAMPLE}?orders=100`);
-  await expect(pages(page)).toHaveText([
+  await expect(await adminPages(page)).toHaveText([
     'Dashboard',
     'Orders100 new',
     'Clients',
@@ -23,13 +22,17 @@ test('the owner sees seven pages, staff two, and the number of new orders is pla
     'Settings',
   ]);
   await page.goto(`${SAMPLE}?role=staff&orders=0`);
-  await expect(pages(page)).toHaveText(['Orders', 'Stock']);
+  const forStaff = await adminPages(page);
+  await expect(forStaff).toHaveText(['Orders', 'Stock', 'Settings']);
+  await expect(forStaff.last()).toHaveAttribute('href', '/en/admin/settings/me'); // the only part they may open
 });
 
 test('the page one is on is marked and in sight, in both directions', async ({ page }) => {
+  const isPhone = (page.viewportSize()?.width ?? 0) < 901;
   for (const language of ['en', 'ar']) {
     await page.goto(`/${language}/style/admin?page=settings/anything`);
-    const current = page.locator('.sidebar [aria-current=page]');
+    if (isPhone) await page.locator('.menu-button').click();
+    const current = page.locator(`${isPhone ? '.menu' : '.sidebar'} [aria-current=page]`);
     await expect(current).toHaveCount(1);
     await expect(current).toHaveAttribute('href', `/${language}/admin/settings`);
     await expect(current).toBeInViewport({ ratio: 1 });
@@ -70,6 +73,64 @@ test('a very long email address pushes nothing out of the table', async ({ page 
   }
 });
 
+test('the chocolate around the pages is a still picture of the mode', async ({ page }) => {
+  const isPhone = (page.viewportSize()?.width ?? 0) < 901;
+  const frame = page.locator(isPhone ? '.header' : '.sidebar');
+  for (const mode of ['light', 'dark']) {
+    await page.goto(SAMPLE);
+    await page.evaluate((mode) => localStorage.setItem('theme', mode), mode);
+    await page.reload();
+    await expect(frame).toHaveCSS('background-image', new RegExp(`/ground-${mode}\\.`));
+  }
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('on a phone the header says how many orders are new, and leads to them', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 901, 'A wide screen has the sidebar');
+  await page.goto(`${SAMPLE}?orders=5`);
+  const news = page.getByRole('banner').getByRole('link', { name: '5 new' });
+  await expect(news).toHaveAttribute('href', '/en/admin/orders?tab=new');
+  await page.goto(`${SAMPLE}?orders=0`);
+  await expect(page.getByRole('banner').getByRole('link')).toHaveCount(1); // only the name of the shop
+});
+
+test('what has the focus never stands behind the header, by keyboard and after a "Save" that did not work', async ({
+  browser,
+  baseURL,
+  viewport,
+}) => {
+  test.skip((viewport?.width ?? 0) >= 901, 'A wide screen has the sidebar');
+  const context = await browser.newContext({ baseURL, viewport, storageState: stateOf('owner') });
+  const page = await context.newPage();
+  await page.goto('/en/admin/items/new', { waitUntil: 'networkidle' });
+  // Measured, because a field can have the focus and nobody sees it
+  const hidden = (what: 'field' | 'name') =>
+    page.evaluate((what) => {
+      const [one, header] = [document.activeElement, document.querySelector('.header')];
+      if (!one || !header || one === document.body || one.closest('.header, .skip')) return '';
+      const { top, height } =
+        (what === 'name' && (one as HTMLInputElement).labels?.[0]?.getBoundingClientRect()) ||
+        one.getBoundingClientRect();
+      // As high as it is, also while it is still on its way back
+      const free = top + Math.min(height, 44) - (header as HTMLElement).offsetHeight;
+      return free < Math.min(height, 44) / 2 ? `${one.tagName} ${one.getAttribute('name') ?? one.textContent}` : '';
+    }, what);
+
+  await page.getByLabel('Visible in the shop').check(); // for that it needs a name, far above
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await bar(page).getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByLabel('Name (English)')).toBeFocused();
+  await expect.poll(() => hidden('name')).toBe('');
+
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.locator('main button, main a, main input').last().focus();
+  for (let n = 0; n < 40; n++) {
+    await page.keyboard.press('Shift+Tab');
+    await expect.poll(() => hidden('field')).toBe(''); // Safari scrolls a moment later
+  }
+  await context.close();
+});
+
 test('the bar is there as long as something is not saved', async ({ page }) => {
   await page.goto(SAMPLE);
   await expect(bar(page)).toBeEmpty();
@@ -91,13 +152,16 @@ test('the bar is there as long as something is not saved', async ({ page }) => {
 test('whoever leaves with changes is asked first', async ({ page }) => {
   await page.goto(SAMPLE);
   await note(page).fill('No nuts');
-  await pages(page).last().click();
+  await (await adminPages(page)).last().click();
   await expect(question(page).getByRole('button', { name: 'Stay here' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(question(page)).toHaveCount(0);
   await expect(note(page)).toHaveValue('No nuts');
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  const menu = page.locator('.menu');
+  if (await menu.count()) await page.keyboard.press('Escape'); // on a phone one is back in the menu
+  await expect(menu).toHaveCount(0);
+  await page.getByRole('link', { name: 'Home page' }).click(); // the name of the shop: here it leads to the first page
   await expect(question(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(SAMPLE);
@@ -108,7 +172,7 @@ test('whoever leaves with changes is asked first', async ({ page }) => {
   await expect(page).toHaveURL(/client=0$/);
   await expect(note(page)).toHaveValue('No nuts');
 
-  await pages(page).last().click();
+  await (await adminPages(page)).last().click();
   await question(page).getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL(AWAY);
 });
@@ -119,7 +183,11 @@ test('one question is enough, also when the whole document changes', async ({ pa
     asked += 1;
     return dialog.accept();
   });
-  await page.goto(SAMPLE);
+  await page.goto(SAMPLE, { waitUntil: 'networkidle' }); // a page that starts takes away what it does not know
+  // A plain link, such as the one to the other language
+  await page.locator('.sheet').evaluate((sheet) => {
+    sheet.insertAdjacentHTML('afterbegin', '<a href="/ar/style/admin">عربي</a>');
+  });
   await note(page).fill('No nuts');
   await page.getByRole('link', { name: 'عربي' }).click();
   await question(page).getByRole('button', { name: 'Leave' }).click();
@@ -150,14 +218,13 @@ test('nobody is asked without changes, for a new tab or after "Discard"', async 
   await page.goto(SAMPLE);
   await note(page).fill('No nuts');
   const opened = context.waitForEvent('page');
-  await pages(page)
-    .last()
-    .click({ modifiers: ['ControlOrMeta'] });
+  await title(page).evaluate((h1) => h1.insertAdjacentHTML('beforebegin', '<a href="/en/admin">Another page</a>'));
+  await page.getByRole('link', { name: 'Another page' }).click({ modifiers: ['ControlOrMeta'] });
   await (await opened).close();
   await expect(question(page)).toHaveCount(0);
 
   await bar(page).getByRole('button', { name: 'Discard' }).click();
-  await pages(page).last().click();
+  await (await adminPages(page)).last().click();
   await expect(page).toHaveURL(AWAY);
 });
 
@@ -209,15 +276,18 @@ test('whoever signs in sees their own pages, and after signing out nothing any m
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/en/admin/orders');
   await expect(title(page)).toBeFocused();
-  await expect(pages(page)).toHaveText([/^Orders/, 'Stock']);
   await page.goto('/en/admin/login'); // already inside
   await expect(page).toHaveURL('/en/admin/orders');
+  const pages = await adminPages(page);
+  await expect(pages).toHaveText([/^Orders/, 'Stock', 'Settings']);
+  await pages.last().click();
+  await expect(page).toHaveURL('/en/admin/settings/me');
 
   // Without an answer nobody is signed out, and it does not look like it
   await page.route('**/api/auth/sign-out', (route) => route.abort());
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page.locator('.toast')).toContainText('That did not work');
-  await expect(page).toHaveURL('/en/admin/orders');
+  await expect(page).toHaveURL('/en/admin/settings/me');
   await page.unroute('**/api/auth/sign-out');
 
   await page.getByRole('button', { name: 'Sign out' }).click();

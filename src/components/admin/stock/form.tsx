@@ -9,7 +9,7 @@ import { useRouter } from '@/i18n/navigation';
 import { hasConnection } from '@/lib/connection';
 import { readCount } from '@/lib/item';
 import { newKey } from '@/lib/key';
-import { goOn } from '@/lib/keyboard';
+import { goOn, leadTo } from '@/lib/keyboard';
 import { STOCK_MAX } from '@/lib/limits';
 import type { PhotoInfo } from '@/lib/photo';
 import { answerOf, type Failure } from '@/lib/result';
@@ -98,7 +98,7 @@ export function StockForm({ rows, children }: { rows: Row[]; children: ReactNode
     setWasChecked(true);
     const typed = changed.flatMap(({ wanted, ...row }) => (wanted === null ? [] : [{ ...row, wanted }]));
     const wrong = changed.find(({ wanted }) => wanted === null);
-    if (wrong) return (event.currentTarget.elements.namedItem(wrong.id) as HTMLElement).focus();
+    if (wrong) return leadTo(event.currentTarget.elements.namedItem(wrong.id) as HTMLElement);
 
     const here = location.pathname;
     const now = sent ?? { key: newKey(), at: Date.now(), edits };

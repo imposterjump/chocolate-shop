@@ -19,7 +19,7 @@ export async function getShopName() {
 }
 
 /** Who may enter the admin, those who are switched off too. */
-async function getTeam() {
+export async function getTeam() {
   const people = await db.user.findMany({
     where: { role: { in: ['owner', 'staff'] } },
     orderBy: [{ name: 'asc' }, { id: 'asc' }],
@@ -42,7 +42,7 @@ export type Member = Awaited<ReturnType<typeof getTeam>>[number];
 
 /** Everything for the page of the settings, also what is switched off, and how many orders are due on each day. */
 export async function getSettingsToEdit(now: Date) {
-  const [settings, branches, windows, extras, due, team] = await Promise.all([
+  const [settings, branches, windows, extras, due] = await Promise.all([
     getSettings(),
     db.branch.findMany({ orderBy: { position: 'asc' } }),
     db.timeWindow.findMany({ orderBy: { startMinute: 'asc' } }),
@@ -52,12 +52,11 @@ export async function getSettingsToEdit(now: Date) {
       where: { dueFrom: { gte: atDubai(dubaiDay(now), 0) }, status: { notIn: ['DELIVERED', 'CANCELLED'] } },
       _count: true,
     }),
-    getTeam(),
   ]);
   const dueOn: Record<string, number> = {};
   for (const { dueFrom, _count } of due) {
     const day = dubaiDay(dueFrom);
     dueOn[day] = (dueOn[day] ?? 0) + _count;
   }
-  return { fields: fieldsOf(settings, { branches, windows, extras }, now), dueOn, team };
+  return { fields: fieldsOf(settings, { branches, windows, extras }, now), dueOn };
 }
