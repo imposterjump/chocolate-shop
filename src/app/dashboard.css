@@ -1,70 +1,77 @@
-/* The page of the owner: numbers, what needs attention, and one chart */
-
-/* The number of today stands large in a row of its own, the others side by side as long as they have room */
+/* Four numbers, the sales larger than the others. On a phone the average is a slim line below them */
 @utility figures {
-  container-type: inline-size;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: inherit;
 
-  > div {
-    flex: 1 1 0;
-    min-width: min-content;
-  }
+  dd {
+    transition: opacity 0.25s var(--ease);
 
-  > :first-child {
-    flex-basis: 100%;
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   dt,
   dd + dd {
     color: var(--muted);
-  }
-
-  dd + dd {
     font-size: 0.875rem;
+    line-height: 1.5;
   }
 
   dt + dd {
     font-size: 1.5rem;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.4;
   }
 
-  > :first-child > dt + dd {
-    font-size: 3.1rem;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-
-    /* Very large letters on a phone */
-    @container (width < 16rem) {
-      font-size: 1.75rem;
+  > div {
+    @media (hover: hover) {
+      &:hover {
+        background: color-mix(in srgb, var(--tile) 95%, var(--ink));
+      }
     }
   }
 
-  /* All in one row, the numbers at the same height: one without a line below it gets an empty one */
-  @media (width >= 700px) {
-    align-items: end;
-    column-gap: clamp(20px, 3vw, 48px);
+  > :first-child {
+    grid-column: 1 / -1;
+    container-type: inline-size;
 
-    > div {
-      min-width: max-content;
+    > dt + dd {
+      font-size: clamp(1.5rem, 15cqi, 2.875rem); /* a million and very large letters fit, too */
+      line-height: 1.2;
+      letter-spacing: -0.02em;
     }
+  }
+
+  @media (width < 1200px) {
+    > .slim {
+      display: flex;
+      flex-wrap: wrap;
+      grid-column: 1 / -1;
+      align-items: baseline;
+      justify-content: space-between;
+      order: 1;
+    }
+  }
+
+  @media (width >= 1200px) {
+    grid-template-columns: 1.6fr repeat(3, 1fr);
 
     > :first-child {
-      flex: 1.5 1 0;
+      grid-column: auto;
     }
 
-    > :not(:has(dd + dd))::after {
-      content: "\a0";
-      display: block;
-      font-size: 0.875rem;
+    > :not(:first-child) {
+      margin-top: 26px; /* lower than the sales */
     }
   }
 }
 
 /* What it is, and at the end of the line what to do. With very large letters below each other */
 @utility attention {
+  margin-bottom: -10px;
+
   > li {
     display: flex;
     flex-wrap: wrap;
@@ -81,155 +88,193 @@
   }
 }
 
-/* A chart of plain boxes: the numbers at the start, beside them the bars, below them what they stand for */
-@utility chart {
-  --height: 200px;
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 6px 12px;
-  margin-top: 2rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.4;
+/* The orders as one bar of chocolate, broken into pieces */
+@utility pieces {
+  display: flex;
+  gap: 2px;
+  width: 100%; /* said, because nothing grows to "auto" */
+  height: 28px;
+  margin-top: 14px;
+  transition: width 0.5s var(--ease);
 
-  /* Each number at its line */
-  > :first-child {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: calc(var(--height) + 1lh);
-    margin-block: -0.5lh;
-    font-variant-numeric: tabular-nums;
-    text-align: end;
+  @starting-style {
+    width: 0;
   }
 
-  > :last-child {
+  &:empty {
+    display: none;
+  }
+
+  > * {
+    flex: var(--many) 1 0;
+    min-width: 4px; /* one among thousands */
+  }
+}
+
+/* The further an order is, the darker its piece. A cancelled one is empty */
+@utility piece-of {
+  border: 1.5px solid var(--piece, var(--field));
+  background: var(--piece, transparent);
+
+  &[data-status="DELIVERED"] {
+    --piece: var(--step-4);
+  }
+
+  &[data-status="OUT_FOR_DELIVERY"] {
+    --piece: var(--step-3);
+  }
+
+  &[data-status="PREPARING"] {
+    --piece: var(--step-2);
+  }
+
+  &[data-status="NEW"] {
+    --piece: var(--step-1);
+  }
+
+  &[data-status="AWAITING_PAYMENT"] {
+    border-style: dashed;
+  }
+}
+
+/* A link that covers the whole card or row it stands in */
+@utility covers {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@utility card-rows {
+  margin-top: 8px;
+  margin-bottom: -8px;
+
+  > li {
+    position: relative;
+
+    + li {
+      border-top: 1px solid var(--line);
+    }
+  }
+}
+
+@utility status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 45px; /* 44 for the finger, 1 for the line above */
+
+  > i {
+    width: 12px;
+    height: 12px;
+  }
+
+  > b {
+    margin-inline-start: auto;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* A chocolate and what is left of it, below that a bar for what was sold, and how many that are */
+@utility sold {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px 14px;
+  align-items: center;
+  padding-block: 8px;
+
+  > .thumb {
+    grid-row: 1 / span 2;
+    width: 52px;
+  }
+
+  > small {
     display: flex;
-    grid-column: 2;
+    grid-column: 2 / -1;
+    align-items: center;
+    gap: 9px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    white-space: nowrap;
 
-    > span {
-      display: flex;
-      flex: 1 1 0;
-      justify-content: center;
-      min-width: 0;
-      white-space: nowrap;
-    }
-
-    /* The first and the last too stand in the middle below their bars, but wider than those they do not leave the chart */
-    > :first-child {
-      justify-content: start;
-    }
-
-    > :last-child {
-      justify-content: end;
-    }
-
-    > :is(:first-child, :last-child)::before,
-    > :is(:first-child, :last-child)::after {
+    /* Nothing sold, no bar */
+    &[style]::before {
       content: "";
-      flex: 1;
-    }
+      width: calc((100% - 4.5rem) * var(--part)); /* the number behind it keeps its room */
+      height: 10px;
+      background: var(--chart);
+      transition: width 0.5s var(--ease);
 
-    /* With little room or very large letters only three or four of them */
-    @container (width < 37rem) {
-      > [data-minor] {
-        visibility: hidden;
+      @starting-style {
+        width: 0;
+      }
+
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background: CanvasText;
       }
     }
   }
 }
 
-@utility plot {
-  position: relative;
-  display: flex;
-  height: var(--height);
-  border-bottom: 1px solid var(--field);
-  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% calc(100% / var(--steps));
-  touch-action: pan-y pinch-zoom; /* along the chart a finger reads it, up and down it moves the page, two enlarge it */
+/* The page of the owner: cream cards of different sizes on white, without a frame or a shadow. On a phone one below the
+   other in the order of need, on a wide screen in two columns, and what needs attention stands at the end */
+@utility cards {
+  --pad: 14px clamp(12px, 4vw, 16px); /* on the smallest phones "2 were cancelled" needs the room */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 
-  &:has(:focus-visible) {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
+  > section,
+  > .figures > div {
+    position: relative;
+    padding: var(--pad);
+    background: var(--tile);
   }
 
-  > i {
-    display: flex;
-    flex: 1 1 0;
-    align-items: end;
-    justify-content: center;
+  > section h2 {
+    font: 400 calc(1.375rem * var(--k)) / 1.3 var(--font-display);
 
-    &::before {
-      content: "";
-      width: min(24px, 62%);
-      height: calc(var(--high) * 100%);
-      border-radius: min(4px, 25%) min(4px, 25%) 0 0; /* rule-ok: the bars of the one chart (DESIGN, Charts) */
-      background: var(--chart);
-    }
-
-    &[data-on]::before {
-      background: var(--ink);
-    }
-
-    @media (forced-colors: active) {
-      &::before {
-        forced-color-adjust: none;
-        background: CanvasText;
-      }
-
-      &[data-on]::before {
-        background: Highlight;
-      }
+    @media (width >= 901px) {
+      font-size: calc(1.5rem * var(--k));
     }
   }
 
-  /* Words above a bar: in its middle, but never beyond the ends of the chart. --at is where, --high how high */
-  > :is(.tip, .cap) {
-    position: absolute;
-    bottom: calc(var(--high) * 100% + 6px);
-    inset-inline-start: clamp(0px, var(--at) * 100% - var(--wide) / 2, 100% - var(--wide));
-    width: var(--wide);
-    color: var(--ink);
-    text-align: center;
-    pointer-events: none;
+  @media (width >= 901px) {
+    --pad: 20px 22px;
+    gap: 14px;
+    margin-top: -26px; /* close to the days above */
   }
 
-  > .tip {
-    --wide: min(10rem, 100%);
-    bottom: min(var(--high) * 100% + 6px, 100% - 2rem); /* never over the switch above the chart */
-    z-index: 1;
-    padding-block: 7px;
-    background: var(--ink);
-    color: var(--paper);
+  @media (width >= 1200px) {
+    grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+    reading-flow: grid-rows; /* the keyboard goes along the rows, too */
 
-    > b {
-      display: block;
-      font-size: 1rem;
-      font-weight: 600;
+    > .figures {
+      grid-column: 1 / -1;
     }
-  }
 
-  > .cap {
-    font-weight: 500;
-  }
+    > .by-status {
+      order: 1;
+    }
 
-  /* Between two lines, not on one */
-  > .none {
-    position: absolute;
-    inset: 0 0 50%;
-    display: grid;
-    place-content: center;
-    font-size: 1rem;
-    text-align: center;
-  }
+    > .to-do {
+      order: 3;
+    }
 
-  /* For the keyboard and for screen readers, a mouse and a finger meet the bars */
-  > input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    font-size: 1rem; /* smaller, and an iPhone zooms in */
-    pointer-events: none;
+    > .by-item {
+      order: 2;
+    }
+
+    &:not(:has(> .to-do)) > .by-item {
+      grid-column: 1 / -1;
+    }
+
+    /* A table can be very long, the card beside it is not */
+    &:has(.rows) > section {
+      align-self: start;
+    }
   }
 }

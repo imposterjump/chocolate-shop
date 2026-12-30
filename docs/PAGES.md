@@ -40,7 +40,7 @@ What every page contains, in which order, and how it behaves when something is m
 | Checkout | "2 items, Show", the first question with its answer | Total, **Place order** |
 | Card | Total, number, date, code | Total, **Pay** |
 | Order | Chocolate, what happens and when, the four steps, **Tell me when it leaves** | none |
-| Dashboard (owner) | Sales today, the three numbers of the period, and that something needs attention | none |
+| Dashboard (owner) | The sales of the last 7 days and how they have changed, orders, clients, the average, and that something needs attention | none |
 
 **Titles.** Page name first, then the shop: "The Rose Box · LAYL". Home: the shop first, then `home.metaTitle`. One `h1` per page.
 
@@ -78,7 +78,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | `/refunds` `/privacy` `/terms` | Legal texts | all | like `about` | 2B |
 | `/style` | All parts of the design, not in production | team | `states` | 1 |
 | `/admin/login` `/forgot` `/reset` | Sign-in of the team | team | `login` | 2C |
-| `/admin` | Dashboard | owner | `dashboard`, `dashboard&table=1` | 5A |
+| `/admin` | Dashboard | owner | [drawn](feedback/2026-12-30/sheet-d-dash-looks.webp), the third | 5A, 5C |
 | `/admin/orders` | Orders | owner, staff | `orders` | 4B |
 | `/admin/orders/[number]` | One order | owner, staff | `orders&pane=open` | 4B |
 | `/admin/orders/prepare` | What to make today | owner, staff | | 4B |
@@ -332,15 +332,17 @@ One slab of glass on the still chocolate, as in the shop. Email, password, **Sig
 ### 4.2 Dashboard · `/admin` · owner
 **For:** knowing in ten seconds how things are. **IDs:** `FR-ADB-01` to `06`.
 
-1. Title, and the period as links: last 14, 30 or 90 days. While the shop takes no orders a line between them says so (`admin.dash.paused`), with the way to the settings. Otherwise an owner forgets it.
-2. Four numbers: Sales today ("11 orders so far"), sales in the period, orders ("153 on average"), clients ("18 new"). On phones "Sales today" large in a row of its own.
-3. **Needs attention**, directly below: low and sold-out items with "Add stock", payments to give back, failed emails, each with the way to its order. After eight lines the others fold. Missing when all is well.
-4. **Sales per day:** one chart, "Show as table". The value of a day for a finger, a mouse and the arrow keys. 90 days on a phone are 13 weeks, "Sales per week".
-5. **Most ordered:** all six items: sold, in how many orders, sales. A line below says which sales these are (`admin.dash.topHint`): boxes and extras, before discounts and without delivery, so not the sum on top.
-6. **Orders of the last 14 days by status** as one line of words and numbers. The heading names the period, because "Orders" in the sidebar counts every new order, however old it is.
+1. Title, and the period as links: today, 7, 30 or 90 days, all (`admin.dash.in`). It opens on 7 days, today is one of them. While the shop takes no orders a line between them says so (`admin.dash.paused`), with the way to the settings. Otherwise an owner forgets it.
+2. **Four cream cards, the sales larger than the others:** sales ("105% more than in the 7 days before"), orders ("3 were cancelled"), average order, clients ("9 are new"). On phones the sales reach across, orders and clients stand side by side, the average is a slim line below them. The sales are compared with as many days before until the same time of the day, today with yesterday, and only when the shop had orders that early.
+3. **Needs attention:** late orders first ("Order 946760 is late", "3 orders are late"), then low and sold-out items with "Add stock", payments to give back, failed emails, each with the way to its order. After eight lines the others fold. Missing when all is well. On phones directly below the numbers, on wide screens at the end, beside the chocolates.
+4. **Orders by status:** one bar in pieces, the further an order is, the darker, a cancelled one is empty. Below it each with its name and number, together they are the number on the card. "Waiting for payment" only when there is one.
+5. **Sales** per hour of today, per day, and from the 91st day on per month: one chart, "Show as table". The value of a bar for a finger, a mouse and the arrow keys. More than 31 days are weeks on a phone, "Sales per week".
+6. **Sold and in stock:** all six items: photo, name, a bar with how many were sold, and how many are left, in `warn` from the warning level down. "Show as table": sold, in how many orders, sales. A line below says which sales these are (`admin.dash.topHint`): boxes and extras, before discounts and without delivery, so not the sum on top.
 
-**What counts as sales:** totals of all orders except waiting for payment and cancelled, by the day they were placed, Dubai time (`admin.dash.salesHint`).
-**Empty shop:** the numbers show 0, the chart keeps its axes and says `admin.dash.empty`.
+**Everything with a number leads to the list behind it:** a card and a status to those orders of the same days, a chocolate to its page, "Clients" to all of them, whoever ordered last on top.
+**What counts as sales:** totals of all orders except waiting for payment and cancelled, by the time they were placed, Dubai time (`admin.dash.salesHint`).
+**Nothing there:** the numbers show 0, the chart keeps its axes and says `admin.dash.empty` as long as nobody has ever ordered, otherwise `admin.dash.nothing`. No bar in pieces, no comparison.
+**Movement:** the bars of another time grow in half a second and the numbers come in softly. Nothing moves for whoever wants no movement.
 
 ### 4.3 Orders · `/admin/orders` · owner and staff
 **For:** the next thing to do, and an answer for whoever calls. **IDs:** `FR-AOR-01` to `13`.

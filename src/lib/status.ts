@@ -10,6 +10,9 @@ const OVER: OrderStatus[] = ['DELIVERED', 'CANCELLED'];
 export const isOver = (status: OrderStatus) => OVER.includes(status);
 /** The same for a question to the database. By name, never "not over": only then it finds the few open ones by its index. */
 export const whereOver = (isOver: boolean) => ({ in: isOver ? OVER : OPEN });
+const RUNNING: OrderStatus[] = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY'];
+/** Somebody has been waiting for it longer than they were told. The dashboard and the list of orders ask the same. */
+export const whereLate = (now: Date) => ({ status: { in: RUNNING }, dueUntil: { lte: now } });
 
 const PICKUP = { OUT_FOR_DELIVERY: 'READY', DELIVERED: 'PICKED_UP' } as const;
 

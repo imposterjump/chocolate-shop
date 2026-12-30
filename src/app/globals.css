@@ -19,6 +19,7 @@
 @import "./orders.css";
 @import "./editor.css";
 @import "./dashboard.css";
+@import "./chart.css";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* A phone lying on its side, and the smallest ones */
@@ -41,6 +42,10 @@
   --warn: #875100;
   --danger: #a8201a;
   --chart: #86421f;
+  --step-1: #cf9c6c; /* how far an order is, from light to dark */
+  --step-2: #b0703f;
+  --step-3: #7a3c1c;
+  --step-4: #35190f;
 
   --air: 255 250 243;
   --pane: 255 252 247;
@@ -89,6 +94,10 @@
   --warn: #e6b45c;
   --danger: #f3968a;
   --chart: #cf8656;
+  --step-1: #734327;
+  --step-2: #a0633b;
+  --step-3: #cf8656;
+  --step-4: #f0d6bd;
 
   --air: 14 6 3;
   --pane: 20 9 6;

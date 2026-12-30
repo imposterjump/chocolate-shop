@@ -15,6 +15,10 @@ colors:
   warn: "#875100"
   danger: "#a8201a"
   chart: "#86421f"
+  step-1: "#cf9c6c"
+  step-2: "#b0703f"
+  step-3: "#7a3c1c"
+  step-4: "#35190f"
   dark-paper: "#0f0907"
   dark-tile: "#19100d"
   dark-line: "#33261f"
@@ -28,6 +32,10 @@ colors:
   dark-warn: "#e6b45c"
   dark-danger: "#f3968a"
   dark-chart: "#cf8656"
+  dark-step-1: "#734327"
+  dark-step-2: "#a0633b"
+  dark-step-3: "#cf8656"
+  dark-step-4: "#f0d6bd"
   air: "#fffaf3"
   pane: "#fffcf7"
   solid: "#fffaf4"
@@ -63,7 +71,6 @@ typography:
     lineHeight: 1.5
 rounded:
   none: "0px"
-  chart-bar: "4px"
 spacing:
   gutter: "clamp(18px, 4vw, 60px)"
   section: "clamp(72px, 9vw, 132px)"
@@ -318,7 +325,10 @@ A new ground needs all of these values, and `npm run test:glass` must stay green
 | warn on paper | 6.5 | 10.4 |
 | danger on paper | 7.3 | 9.0 |
 | field border on paper | 4.2 | 4.9 |
-| chart on paper | 7.5 | 6.8 |
+| warn on tile | 6.0 | 9.9 |
+| field border on tile | 3.9 | 4.6 |
+| chart on tile | 6.9 | 6.4 |
+| orders on tile, `step-1` to `step-4` | 2.2, 3.7, 7.8, 14.9 | 2.3, 3.9, 6.4, 13.4 |
 | **text on the moving stage, glass and tiles, worst moment** | 4.54 | 4.54 |
 
 The last row was measured in rendered pixels, over many moments of the movement, in both languages, four widths and with the longest name a chocolate can have. It has **little room**: whoever changes a ground, the glass or the place of a text runs `npm run test:glass`.
@@ -582,17 +592,18 @@ Days, times, emirates.
 - **The chocolate stands still there:** a photograph of our own ground, one for each mode, 19 and 11 KB. `scripts/ground.mjs` takes them again when a ground has changed. A veil of `air` keeps the words readable (`--veil` in `admin.css`), and it grows with the letters, not with the window: on a low screen the whole sidebar stays light. In high contrast mode there is no picture.
 - Sidebar 232 px: the name of the shop and the pages of the admin, 46 px each, the current one underlined like a link. Cream above, where they stand, caramel below. Phone: the header of the shop with the same picture, and its menu, which is one part for both (`ui/menu.tsx`).
 - Tables with thin lines, whole row clickable, details open beside the list from 1280 px and replace it below.
-- **Numbers are plain text with a word above.** No tiles, no boxes, no arrows in circles. "Sales today" is large, the rest is normal size.
+- **The numbers of the dashboard stand on cream cards** (`tile` on paper), the wish of the client. What keeps them from looking like everybody's dashboard: different sizes, square corners, no frame, no shadow, no icon, no arrow in a circle, one short sentence below a number, and the titles in the letters of the shop. Everywhere else numbers are plain text, and a card never stands in a card.
 - On phones a table row becomes a block: what it is on top, numbers below, the action at the end side. A small table of short words and numbers stays a table (`isSmall`), so that numbers can be compared downwards.
 - **A heading that sorts** has a thin line below it. The one that counts now is ink and has a small arrow. No coloured column, no pair of triangles beside every word.
 - **Search and filters** stand in one row above the tabs, each with its name. On a phone the search stays, and "Sort and filter" opens the others right below itself.
 - **One Save per page.** A bar at the lower edge shows "2 unsaved changes", Discard and Save, only when something has changed. Before that it is empty, with its line: coming up over a switch that was just pressed, "Save" would get the second tap. "Saved" and "Changes discarded. Undo" stand in its place and cover nothing.
 
 ### Charts
-- Load the `dataviz` skill first. One series in `chart`, bars up to 24 px with 4 px rounded tops, less on narrow ones, thin grid, value label only on the highest day, and a "Show as table" switch. Time runs from the start side in both languages.
-- **No library:** the bars are plain boxes in the page, each as high as its part of the chart (`components/admin/dashboard/chart.tsx`). They are there with the first picture of the page, in both languages and modes, and nothing grows or jumps.
-- The value of one day stands above its bar for whoever points at it with a mouse, goes along the chart with a finger (up and down still moves the page) or uses the arrow keys. It never reaches beyond the ends of the chart.
-- Below the bars at most seven days are named, on a phone and with very large letters three or four. With up to two weeks on a wide screen every day has its number.
+- Load the `dataviz` skill first. One series in `chart`, bars up to 24 px with square tops, like a piece of chocolate, less on narrow ones, thin grid, value label only on the highest bar, and a "Show as table" switch. Time runs from the start side in both languages.
+- **No library:** the bars are plain boxes in the page, each as high as its part of the chart (`components/admin/dashboard/chart.tsx`, `chart.css`). They come with the page and need no script. New ones grow in half a second (`@starting-style`), numbers fade in within a quarter. After that nothing moves, and with reduced motion they are simply there.
+- **The orders are one bar of chocolate, broken into pieces** with 2 px between them. The browns mean something: `step-1` (new) to `step-4` (delivered), the further the darker, in dark mode the lighter. A cancelled one is an empty piece with a line. `step-1` has little contrast, so each piece has its name and its number in words below the bar. New browns are checked with the validator of the skill (`--ordinal`) on `tile`, not on paper, and `colours.test.ts` notices one that is lost on the card or looks like its neighbour.
+- The value of one bar stands above its bar for whoever points at it with a mouse, goes along the chart with a finger (up and down still moves the page) or uses the arrow keys. It never reaches beyond the ends of the chart.
+- Below the bars at most seven are named, the months of the first year all twelve, on a phone and with very large letters three or four, always the last one ("Today", "Now"). After a year only the years stand there. A week shows every day from 390 px on, because Arabic names touch each other on smaller phones.
 
 ### Emails
 - One narrow white column: wordmark, one sentence, the order, one button. System fonts. "AED" instead of the symbol. Colours: ink `#24130c`, muted `#6b564a`, line `#eadfd4`, tile `#faf5ee`, button `#35190f`.

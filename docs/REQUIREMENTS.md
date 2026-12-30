@@ -326,12 +326,12 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ADB-01 | M | Sales, orders, average order and clients of the period, on cream cards of different sizes *(P5C-09)* | Sales compared with the time before, how many orders were cancelled, how many clients are new. Every number leads to the list behind it. No frames, no shadows, no icons |
-| FR-ADB-02 | M | What needs attention | Directly under the numbers. Late orders first *(P5C-09)*. Low and sold-out items, failed emails, payments to give back. Each line leads to the place to fix it |
-| FR-ADB-03 | M | Sales over the time, by hour, day or month *(P5C-09)* | One calm bar chart, readable without colours, with "Show as table" |
-| FR-ADB-04 | M | Sold, and what is left: each chocolate with photo, number sold and stock *(P5C-09)* | All items. In how many orders and the sales in the table |
-| FR-ADB-05 | M | Orders by status as one bar in pieces *(P5C-09)* | With name and number beside each piece, never by colour alone. Each leads to those orders |
-| FR-ADB-06 | M | Period: today, 7, 30 or 90 days, all *(P5C-09)* | "7 days" are the last seven, today included |
+| FR-ADB-01 | M | Sales, orders, average order and clients of the period, on cream cards of different sizes | Sales compared with as many days before, until the same time of the day, as soon as the shop had orders that early. How many orders were cancelled, how many clients are new. Every number leads to the list behind it. No frames, no shadows, no icons |
+| FR-ADB-02 | M | What needs attention | On phones directly under the numbers, on wide screens beside the chocolates. Late orders first. Low and sold-out items, failed emails, payments to give back. Each line leads to the place to fix it |
+| FR-ADB-03 | M | Sales over the time: today by hour, up to 90 days by day, more by month | One calm bar chart, readable without colours, with "Show as table" |
+| FR-ADB-04 | M | Sold and in stock: each chocolate with photo, number sold and what is left | All items. In how many orders and the sales in the table |
+| FR-ADB-05 | M | Orders by status as one bar in pieces | With name and number beside each piece, never by colour alone. Each leads to those orders |
+| FR-ADB-06 | M | Period: today, 7, 30 or 90 days, all | It opens on 7 days. Those are the last seven, today included |
 | FR-EXP-01 | M | Export orders, order items, clients, items and stock to Excel | Opens with correct Arabic and each value in its column, also where Windows is set to Arabic. The column "Sales" adds up to what the dashboard says |
 
 ---

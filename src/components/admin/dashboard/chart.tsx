@@ -7,8 +7,8 @@ import { type Bar, scaleOf } from '@/lib/chart';
 import { showMoney } from '@/lib/money';
 
 /**
- * One bar for each day, plain boxes without a chart library. The number of one bar is shown to whoever points at it, puts
- * a finger on it or goes along the chart with the arrow keys. Otherwise only the highest one has its number.
+ * One bar for each hour, day, week or month, plain boxes without a chart library. The number of one bar is shown to whoever
+ * points at it, puts a finger on it or goes along the chart with the arrow keys. Otherwise only the highest one has its number.
  */
 export function Chart({ title, bars, empty }: { title: string; bars: Bar[]; empty?: string }) {
   const t = useTranslations('common.price');
@@ -79,8 +79,8 @@ export function Chart({ title, bars, empty }: { title: string; bars: Bar[]; empt
         />
       </div>
       <div aria-hidden="true">
-        {bars.map(({ name, mark, isMinor }) => (
-          <span key={name} data-minor={isMinor || undefined}>
+        {bars.map(({ name, mark, from }) => (
+          <span key={name} data-from={from}>
             {mark}
           </span>
         ))}

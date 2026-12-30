@@ -121,7 +121,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-09 · The dashboard in cream cards
 
-**Report:** [1](../feedback/2026-12-30.md#1-the-admin-opens-on-a-dashboard), gap 25. **Skill:** `dataviz`. **Files:** `components/admin/dashboard/`, `queries/reports.ts`, `lib/{chart,limits}.ts`, `dashboard.css`
+**Report:** [1](../feedback/2026-12-30.md#1-the-admin-opens-on-a-dashboard), gap 25. **Skill:** `dataviz`. **Files:** `components/admin/dashboard/`, `queries/reports.ts`, `lib/{chart,limits,order-list}.ts`, `dashboard.css`, `chart.css`
 
 1. Today · 7 days · 30 days · 90 days · All. It opens on 7 days.
 2. Cream cards of different sizes on white, as in the drawing: **sales**, compared with the time before · **orders**, how many of them cancelled · **average order** · **clients**.

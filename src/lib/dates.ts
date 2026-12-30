@@ -17,6 +17,9 @@ export const atDubai = (day: string, minute: number) => new Date(dayToDb(day).ge
 export const addDays = (day: string, n: number) => dayFromDb(new Date(dayToDb(day).getTime() + n * DAY));
 /** When the last so many days have begun, today included: 1 is the last midnight. */
 export const startOfDays = (days: number, now: Date) => atDubai(addDays(dubaiDay(now), 1 - days), 0);
+/** On how many days something has been, from the first one until today: 1 if it began today. */
+export const daysSince = (first: Date, now: Date) =>
+  Math.round((dayToDb(dubaiDay(now)).getTime() - dayToDb(dubaiDay(first)).getTime()) / DAY) + 1;
 /** 0 = Monday */
 export const weekday = (day: string) => (dayToDb(day).getUTCDay() + 6) % 7;
 
@@ -64,6 +67,8 @@ export const showDay = (day: string, locale: Locale, now: Date, month: 'long' | 
 export const showShortDay = (day: string, locale: Locale) => inWords(day, locale, { day: 'numeric', month: 'short' });
 /** "December 2026" */
 export const showMonth = (day: string, locale: Locale) => inWords(day, locale, { month: 'long', year: 'numeric' });
+/** "Dec", in Arabic a month has no short name */
+export const showShortMonth = (day: string, locale: Locale) => inWords(day, locale, { month: 'short' });
 /** "Monday", or as short as it fits above a column: "Mon", «ن» */
 export const showWeekday = (day: string, locale: Locale, isShort?: boolean) =>
   inWords(day, locale, { weekday: !isShort ? 'long' : locale === 'ar' ? 'narrow' : 'short' });

@@ -118,7 +118,7 @@ export const PAGES = [
   { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
   { name: 'dashboard', path: '/admin', isTeam: true, first: ['.figures dd', 'h1', 'section:has(.attention) h2'] },
-  { name: 'dashboard-long', path: '/admin?days=90', isTeam: true },
+  { name: 'dashboard-long', path: '/admin?period=90', isTeam: true },
   {
     name: 'dashboard-table',
     path: '/admin',

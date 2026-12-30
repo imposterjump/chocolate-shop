@@ -1,5 +1,6 @@
 import { Emirate, type OrderStatus } from '@/generated/prisma/enums';
 import { ID } from './key';
+import type { PERIODS } from './limits';
 
 /** The tabs above the orders, as they stand in the address: ?tab=new. Without one it is the list of all. */
 export const TABS = {
@@ -18,8 +19,12 @@ export type By = keyof typeof COLUMNS;
 export type Sort = 'next' | By | `-${By}`;
 export const SORTS: Sort[] = ['next', ...(Object.keys(COLUMNS) as By[]).flatMap((by): Sort[] => [by, `-${by}`])];
 
-/** ?date=placed-7: the moment that counts, the day it begins on, counted from today, and how many days it takes. */
+/**
+ * ?date=placed-7: the moment that counts, the day it begins on, counted from today, and how many days it takes. "late" is
+ * whatever should have arrived by now, on any day.
+ */
 export const DATES = {
+  late: null,
   'due-today': ['dueFrom', 0, 1],
   'due-tomorrow': ['dueFrom', 1, 1],
   'due-7': ['dueFrom', 0, 7],
@@ -81,6 +86,10 @@ export function sayWhere({ page = 1, ...where }: Partial<Omit<Where, 'sort'>> & 
   const query = params.toString(); // its .size is too young for iOS 16
   return query ? `?${query}` : '';
 }
+
+/** The orders behind a number of the dashboard: placed in this time. */
+export const placedIn = (period: (typeof PERIODS)[number], where: Pick<Partial<Where>, 'tab' | 'sort'> = {}) =>
+  `/admin/orders${sayWhere({ ...where, date: period === 'all' ? undefined : `placed-${period}` })}`;
 
 /** Whoever looks for somebody wants to see their newest order first, everybody else what is next. */
 export const usualSort = ({ q, client }: Pick<Where, 'q' | 'client'>): Sort => (q || client ? 'placed' : 'next');

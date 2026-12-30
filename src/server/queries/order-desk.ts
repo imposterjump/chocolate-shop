@@ -5,6 +5,7 @@ import { Emirate, type OrderStatus } from '@/generated/prisma/enums';
 import { addDays, atDubai, dubaiDay } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
 import { type By, COLUMNS, DATES, isPart, type Sort, TABS, usualSort, type Where } from '@/lib/order-desk';
+import { whereLate } from '@/lib/status';
 import { db } from '../db';
 import { readSearch } from '../rules/search';
 import { everything, getPhotosOf } from './whole-order';
@@ -76,7 +77,7 @@ export async function listOrders(where: Where, now: Date) {
   for (const { status, orderBy, size } of groups) {
     const take = PAGE_SIZE - orders.length;
     if (skip < size && take > 0) {
-      const those = { ...which, status: { in: status } };
+      const those = { AND: [which, { status: { in: status } }] };
       orders.push(...(await db.order.findMany({ where: those, orderBy, skip, take, select: row })));
     }
     skip = Math.max(0, skip - size);
@@ -98,11 +99,12 @@ export const getAllBranches = () =>
 /** Of one client, found by a search, due or placed on some days, going to a place. */
 function partOf({ q, client, date, place }: Where, now: Date): Prisma.OrderWhereInput {
   const day = (n: number) => atDubai(addDays(dubaiDay(now), n), 0);
-  const [moment, first, days] = date ? DATES[date] : [];
+  const [moment, first, days] = (date && DATES[date]) || [];
   return {
     ...(client && { customerId: client }),
     ...(q && matching(q)),
     ...(moment && { [moment]: { gte: day(first), lt: day(first + days) } }),
+    ...(date === 'late' && whereLate(now)),
     ...(place && (Object.hasOwn(Emirate, place) ? { emirate: place as Emirate } : { branchId: place })),
   };
 }

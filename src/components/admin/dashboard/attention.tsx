@@ -12,9 +12,22 @@ type Props = { attention: Awaited<ReturnType<typeof getAttention>> };
 const OPEN = 8;
 
 /** What somebody should look after. Each line leads to the place for it, and without any there is nothing (FR-ADB-02). */
-export async function Attention({ attention: { stock, mails, refunds } }: Props) {
+export async function Attention({ attention: { late, stock, mails, refunds } }: Props) {
   const [t, locale] = await Promise.all([getTranslations('admin'), getLocale()]);
+  const allLate = {
+    key: 'late',
+    text: t('dash.lateOrders', { count: late.length }),
+    path: '/admin/orders?date=late',
+    action: t('dash.showThem'),
+  };
+  const oneLate = late.map((number) => ({
+    key: 'late',
+    text: t('dash.late', { number }),
+    path: `/admin/orders/${number}`,
+    action: t('dash.openOrder'),
+  }));
   const lines: { key: string; text: ReactNode; count?: string; path: string; action: string }[] = [
+    ...(late.length > 1 ? [allLate] : oneLate),
     ...stock.map(({ id, stock, ...item }) => ({
       key: id,
       text: nameIn(locale, item, ''),
@@ -48,7 +61,7 @@ export async function Attention({ attention: { stock, mails, refunds } }: Props)
     </ul>
   );
   return (
-    <section>
+    <section className="to-do">
       <h2 className="mb-2.5">{t('dash.attention')}</h2>
       {list(lines.slice(0, OPEN))}
       {lines.length > OPEN && (

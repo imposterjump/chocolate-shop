@@ -25,6 +25,8 @@ The client is not at this PC and wants to try the real shop on their phone, as t
 
 ### P5A-01 · Queries for the figures
 
+**Since [P5C-09](5c-first-feedback.md#p5c-09--the-dashboard-in-cream-cards)** the periods are other ones, `getMostOrdered` is `getSold` with photo and stock, the clients are those of the period, and "Needs attention" begins with late orders. The rules 1, 4 and 5 still hold. Of rule 2 the one question for all numbers does, but the average is in whole dirhams now, and "Orders" are all of the period, also cancelled and unpaid ones, as in the list they lead to.
+
 **Files:** `server/queries/reports.ts`, `scripts/fill.ts`, `tests/integration/reports.test.ts`
 
 ```ts
@@ -44,6 +46,8 @@ getAttention(now)                      // { stock: { id, nameEn, nameAr, stock }
 **Commit:** `P5A-01 queries for the figures (FR-ADB-01, 04, 05)`
 
 ### P5A-02 · Dashboard
+
+**Since [P5C-09](5c-first-feedback.md#p5c-09--the-dashboard-in-cream-cards)** in cream cards, see [PAGES 4.2](../PAGES.md#42-dashboard--admin--owner). What follows is how it was before.
 
 In the preview: `dashboard`, `dashboard&table=1`. **Files:** `(panel)/page.tsx`, `components/admin/dashboard/{figures,attention,sales,chart,most-ordered}.tsx`, `lib/chart.ts`, `app/dashboard.css`
 
@@ -125,7 +129,9 @@ Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. **Then [Phase 5C](5c-first-feed
 
 ## Ready for many
 
-All figures come from eight queries, however long the shop has been open. **Measured on 2026-12-30** with 50,131 orders, for 90 days: numbers and chart 9 ms, most ordered 43 ms, needs attention 72 ms, all together 78 ms, because the page asks everything at the same time. The slowest are the payments to give back: every paid payment is compared with its order, so this one grows with the years. If the dashboard ever becomes slow, a table with one row per day is the next step, not before.
+**Since P5C-09** the page asks twelve questions, whichever time is chosen and however long the shop has been open. **Measured on 2026-12-30** with 50,131 orders: numbers and chart 4 ms (today) to 29 ms (all), the chocolates 3 to 82 ms, needs attention 78 to 96 ms, all together 76 to 92 ms.
+
+Before: all figures come from eight queries, however long the shop has been open. **Measured on 2026-12-30** with 50,131 orders, for 90 days: numbers and chart 9 ms, most ordered 43 ms, needs attention 72 ms, all together 78 ms, because the page asks everything at the same time. The slowest are the payments to give back: every paid payment is compared with its order, so this one grows with the years. If the dashboard ever becomes slow, a table with one row per day is the next step, not before.
 
 ## Gate 5
 

@@ -237,7 +237,7 @@ test('what is no sale: its total stays, and the column "Sales" adds up to what t
   const byStatus = (rows: typeof Orders) => Object.fromEntries(rows.map((row) => [row.Status, [row.Total, row.Sales]]));
   expect(byStatus(Orders)).toEqual({ New: [130, 130], 'Waiting for payment': [130, 0], Cancelled: [130, 0] });
   expect(byStatus(Chocolates)).toEqual({ New: [100, 100], 'Waiting for payment': [100, 0], Cancelled: [100, 0] });
-  const { fils } = await getFigures(14, NOW);
+  const { fils } = await getFigures('7', NOW);
   expect(Orders.reduce((sum, { Sales }) => sum + Number(Sales), 0)).toBe(fils / 100);
   // Nobody waits for the cash of a cancelled order any more
   expect(Object.fromEntries(Orders.map(({ Status, Paid }) => [Status, Paid]))).toEqual({
