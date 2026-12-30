@@ -4,12 +4,15 @@ import { Back } from '@/components/ui/back';
 import { Fold } from '@/components/ui/fold';
 import { LinkButton } from '@/components/ui/link-button';
 import { OrderStatus } from '@/generated/prisma/enums';
+import { Link } from '@/i18n/navigation';
 import { EMPTY } from '@/lib/checkout';
 import { dubaiDay } from '@/lib/dates';
 import { nameIn } from '@/lib/item';
+import { sayWhere } from '@/lib/order-desk';
 import { showPhone } from '@/lib/phone';
 import { isOver } from '@/lib/status';
-import { whenText } from '@/lib/when';
+import type { Translator } from '@/lib/types';
+import { momentText, whenText } from '@/lib/when';
 import { subjectOf } from '@/server/notifications/messages';
 import type { TeamOrder } from '@/server/queries/order-desk';
 import { listRefunds } from '@/server/queries/payments';
@@ -18,6 +21,7 @@ import { getTimes } from '@/server/queries/times';
 import { messageOf, toSendAgain } from '@/server/rules/messages';
 import { effectsOf, nextStatus } from '@/server/rules/status';
 import { Reach } from '../reach';
+import { CancelOrder } from './cancel';
 import { ChangeStatus, type Choice } from './change-status';
 import { Collect } from './collect';
 import { EditDetails } from './edit';
@@ -38,6 +42,7 @@ type Props = { order: TeamOrder; isOwner: boolean; back: string };
 export async function Details({ order, isOwner, back }: Props) {
   const now = new Date();
   const { id, number, status, contactName, contactPhone, contactEmail, dueFrom, dueUntil, paymentMethod } = order;
+  const overSince = order.deliveredAt ?? order.cancelledAt;
   const isPickup = order.branchId !== null;
   const isLate = dueUntil <= now;
   const shown = { id, number, status };
@@ -60,14 +65,26 @@ export async function Details({ order, isOwner, back }: Props) {
           <Back to={back} className="xl:hidden" />
           <h1 id="order">{t('order.number', { number })}</h1>
         </div>
-        <p>
+        <p className="flex flex-wrap gap-x-6">
           <bdi>{contactName}</bdi>
+          <Link href={`/admin/orders${sayWhere({ client: order.customerId })}`} className="text-link">
+            {t('admin.one.allOf')}
+          </Link>
         </p>
-        <Reach phone={contactPhone} />
+        <Reach phone={contactPhone} email={contactEmail} />
         <p className="mt-2 font-medium first-letter:uppercase">
           {when} {isLate && !isOver(status) && <b className="text-danger">{t('admin.orders.late')}</b>}
         </p>
-        <Status status={status} isPickup={isPickup} />
+        <p className="flex flex-wrap items-center gap-x-3">
+          <Status status={status} isPickup={isPickup} />
+          {overSince && (
+            // So wide that "Placed" begins a new line on a phone
+            <span className="text-muted grow basis-1/2 text-sm">{momentText(t, locale, overSince, now)}</span>
+          )}
+          <span className="text-muted text-sm">
+            {t('admin.one.placed', { when: momentText(t, locale, order.placedAt, now) })}
+          </span>
+        </p>
         {note && (
           <div className="mt-3">
             <p className="text-muted text-sm">{t('admin.one.internal')}</p>
@@ -83,18 +100,7 @@ export async function Details({ order, isOwner, back }: Props) {
       {refunds.map(({ id, amountFils }) => (
         <GiveBack key={id} id={id} fils={amountFils} />
       ))}
-      <div className="grid gap-2.5">
-        <LinkButton kind="quiet" href={`/admin/orders/${number}?print=1`}>
-          {t('admin.one.print')}
-        </LinkButton>
-        <ChangeStatus
-          key={`change ${number}`}
-          order={shown}
-          isPickup={isPickup}
-          choices={choices}
-          {...times}
-          now={now}
-        />
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-2.5">
         <EditDetails
           key={number}
           order={{ id, number, updatedAt: order.updatedAt }}
@@ -108,6 +114,23 @@ export async function Details({ order, isOwner, back }: Props) {
           {...times}
           now={now}
         />
+        <CancelOrder
+          key={`cancel ${number}`}
+          order={shown}
+          isOver={isOver(status)}
+          says={cancelSays(t, order, isOwner)}
+        />
+        <ChangeStatus
+          key={`change ${number}`}
+          order={shown}
+          isPickup={isPickup}
+          choices={choices}
+          {...times}
+          now={now}
+        />
+        <LinkButton kind="quiet" href={`/admin/orders/${number}?print=1`}>
+          {t('admin.one.print')}
+        </LinkButton>
       </div>
       <Fold
         title={t('admin.one.totals')}
@@ -116,11 +139,6 @@ export async function Details({ order, isOwner, back }: Props) {
         )}
       >
         <Amounts order={order} />
-        <p className="mt-3">
-          <bdi dir="ltr" className="break-all">
-            {contactEmail}
-          </bdi>
-        </p>
       </Fold>
       <AddNote id={id} />
       <div className="grid gap-3">
@@ -151,17 +169,31 @@ export async function Details({ order, isOwner, back }: Props) {
   );
 }
 
-/** Every other status, and what it brings with it (BR-15). Nobody sets an order to waiting for its payment by hand. */
+/**
+ * What cancelling brings with it: where the box is by now, the stock, and the money, which only the owner gives back. Cash
+ * counts as paid from "Delivered" on, and then there is nothing to cancel.
+ */
+const cancelSays = (t: Translator, order: TeamOrder, isOwner: boolean) =>
+  [
+    order.status === 'OUT_FOR_DELIVERY' && t(`admin.cancel.${order.branchId ? 'ready' : 'out'}`),
+    t('admin.cancel.stock'),
+    order.paymentStatus === 'PAID' && t(`admin.cancel.${isOwner ? 'giveBack' : 'ownerGivesBack'}`),
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/**
+ * Every other status, and what it brings with it (BR-15). Nobody sets an order to waiting for its payment by hand, and
+ * cancelling has a button of its own.
+ */
 function choicesOf(order: TeamOrder, isLate: boolean): Choice[] {
   return Object.values(OrderStatus)
-    .filter((to) => to !== order.status && to !== 'AWAITING_PAYMENT')
+    .filter((to) => to !== order.status && to !== 'AWAITING_PAYMENT' && to !== 'CANCELLED')
     .map((to) => {
       const { stock, becomesCash, needsNewTime } = effectsOf({ ...order, isLate }, to);
-      const isPaid = order.paymentMethod === 'CARD' && order.paymentStatus === 'PAID';
       const hints: Choice['hints'] = [];
       if (becomesCash) hints.push('unpaid');
       if (stock === 'TAKE') hints.push('back');
-      if (stock === 'GIVE_BACK') hints.push(isPaid ? 'cancelPaid' : 'cancel');
       const move = { from: order.status, to, isPickup: order.branchId !== null };
       const isNews = (hasNewTime: boolean) => messageOf({ ...move, hasNewTime }) !== null;
       return { to, hints, needsNewTime, news: isNews(false) ? 'always' : isNews(needsNewTime) ? 'newTime' : null };

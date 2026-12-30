@@ -1,7 +1,7 @@
 import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
 import { atDubai } from '@/lib/dates';
-import { whenText as withOneLineTimes } from '@/lib/when';
+import { momentText, whenText as withOneLineTimes } from '@/lib/when';
 import commonAr from '../../messages/ar/common.json';
 import common from '../../messages/en/common.json';
 
@@ -27,4 +27,15 @@ test('today ends at midnight in Dubai', () => {
 test('a time that ends at midnight still belongs to its day', () => {
   const time = { from: atDubai('2026-12-29', 21 * 60), until: atDubai('2026-12-29', 24 * 60) };
   expect(whenText(en, 'en', time, now)).toBe('tomorrow between 9 pm and 12 am');
+});
+
+test('when something has happened: today and yesterday by name, the year only if it is another one', () => {
+  const says = (at: string, t = en, locale: 'en' | 'ar' = 'en') =>
+    momentText(t, locale, new Date(at), now).replaceAll('\u00a0', ' ');
+  expect(says('2026-12-28T06:30:00Z')).toBe('today, 10:30 am');
+  expect(says('2026-12-27T20:00:00Z')).toBe('today, 12 am'); // midnight in Dubai
+  expect(says('2026-12-27T19:59:00Z')).toBe('yesterday, 11:59 pm');
+  expect(says('2026-12-26T19:59:00Z')).toBe('26 December, 11:59 pm');
+  expect(says('2025-12-28T10:00:00Z')).toBe('28 December 2025, 2 pm');
+  expect(says('2026-12-27T05:00:00Z', ar, 'ar')).toBe('أمس، 9 ص');
 });

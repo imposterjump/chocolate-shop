@@ -55,12 +55,7 @@ export default async function ClientPage(props: Props) {
           </h1>
         </div>
         <p className="text-muted">{t(userId ? 'admin.clients.signedIn' : 'admin.clients.guest')}</p>
-        {phone && <Reach phone={phone} />}
-        <p>
-          <a href={`mailto:${email}`} className="text-link">
-            <bdi dir="ltr">{email}</bdi>
-          </a>
-        </p>
+        <Reach phone={phone} email={email} />
       </div>
       <section>
         <h2>{t('admin.clients.orders')}</h2>

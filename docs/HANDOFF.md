@@ -22,7 +22,7 @@ So never write "tested" or "works" without saying by whom. What nobody has check
 4. As the owner: pause the shop, make a code, change a branch.
 5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Every email can be read at `localhost:8025`.
 
-On their phone they open the copy of `npm run phone`, from anywhere, with its own mailbox instead of `localhost:8025`. It is closed at the moment, see [What runs on this PC](#what-runs-on-this-pc).
+On their phone they open the copy of `npm run phone`, from anywhere, with its own mailbox instead of `localhost:8025`. **It is open again since the evening of 2026-12-30**, in the state of P5C-06, see [What runs on this PC](#what-runs-on-this-pc).
 
 ---
 
@@ -36,15 +36,17 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
 | **5 Figures and team** | **Finished on 2026-12-30**, tag `phase-5`. The client let the next phase begin in advance. A public address to try the shop on a phone (P5-00) · the dashboard, on each chocolate how often it was sold, the export to Excel (5A) · the team (5B) · five loops and the review of the whole phase. **The Excel file was never opened in Excel**, it is not on this PC |
-| **5C The first feedback** | **Being built since 2026-12-30.** Twelve tasks, [all of them written down](phases/5c-first-feedback.md): a way back, a page "Shop" with plus and minus, "My orders", an admin that belongs to the shop. Steps 1 to 5 change the shop, 6 to 10 the admin |
+| **5C The first feedback** | **Being built since 2026-12-30.** Twelve tasks, [all of them written down](phases/5c-first-feedback.md): a way back, a page "Shop" with plus and minus, "My orders", an admin that belongs to the shop. **Steps 1 to 6 are built, tested and reviewed:** the whole side of the customer, and cancelling for somebody who calls. Open: the list of orders (7), the look of the admin (8), the dashboard (9), clients (10), loops and the review of the phase |
 | 6 Hardening | Not started, waits for the client's yes |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
 | Address | What |
 |---|---|
-| `localhost:3000/en`, `/ar` | The stage with the four boxes that take turns, below it all six chocolates and what delivery costs |
+| `localhost:3000/en`, `/ar` | The stage with the four boxes that take turns, below it more chocolates and what delivery costs. Whoever has ordered finds one quiet row that leads to it |
+| `/en/shop` | All chocolates as a list, with plus and minus |
 | `/en/shop/the-evening-box` | One chocolate: photos, price, the earliest time, "Make it a gift" with the name in chocolate, "Add to cart" |
 | `/en/cart`, `/en/checkout` | The cart and the checkout. An order can be placed, in cash or with a test card, and has its own page with a receipt |
+| `/en/orders` | My orders: those that this device remembers, and any other one with its number and email |
 | `/en/sign-in`, `/en/account` | "Continue as Omar (sample)" signs in a sample customer: codes, orders, details, "Order it again" |
 | `/en/admin` | The dashboard of the owner: sales, what needs attention, one chart, most ordered. The staff land on their orders |
 | `/en/admin/orders`, `/en/admin/clients` | The order desk with the next step as one button, "What to prepare" with its slips, and everybody who has ordered |
@@ -72,7 +74,9 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 **[Phase 5C, the first feedback of the client](phases/5c-first-feedback.md), without asking again.** They wrote it on 2026-12-30 and decided the order themselves: first finish and push Phase 5, then apply it. [An independent agent](feedback/2026-12-30.md) compared it with the shop, as they had asked, and they agreed to everything it recommends, with two changes of their own: "Sign in" at the top of the first page, and cream cards on the dashboard. **REQUIREMENTS says already what they want now,** a task in brackets behind a row means that it is not built yet.
 
-**After P5C-05, and again when 5C is finished,** open the copy for their phone with `npm run phone` and send them the addresses with name and password, also as a message to their phone. They had it closed on 2026-12-30 to free the PC "until we … apply new changes and make a new one". What they say works leaves the list above. **Phase 6 begins only when they say so.**
+**Steps 1 to 6 are finished,** and the copy for their phone shows them since the evening of 2026-12-30. What they write about it goes into [FEEDBACK](FEEDBACK.md). **On their wish to go faster, steps 7, 8 and 9 are being built side by side,** each in its own folder on a private branch (`feedback-7`, `feedback-8`, `feedback-9`; `git worktree list` shows where). They come into `main` one after the other, each after its review, and are never pushed as branches. Then 10 to 12.
+
+**When 5C is finished,** run `npm run phone` again for the newest state, and send them the addresses with name and password, also as a message to their phone. What they say works leaves the list above. **Phase 6 begins only when they say so.**
 
 **They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
@@ -121,7 +125,7 @@ For the real address both lines are added once more with `https://` and the doma
 | Docker Desktop | Installed on 2026-12-30 (engine 29.10.2, Compose 5.8.1, WSL 3.0.5). A terminal that was open before does not know `docker`: `export PATH="/c/Program Files/Docker/Docker/resources/bin:$PATH"` |
 | `shop-db-1`, `shop-mail-1` | PostgreSQL 18.7 on 5432, mailbox on `localhost:8025`. They start again by themselves with Docker |
 | `shop-app-1` | **The finished shop, on port 3000**, left running so that the client can try it. It is the build of the last commit and does not follow changes in the code |
-| `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. **Closed since 2026-12-30, as they wished**, the data are kept. `npm run phone` opens it again in the newest state, with new addresses to send. The name and the password of its owner stand in `.env.phone` and stay the same, never print them into a document. The addresses end when Docker or the PC restarts. **While they try it, it is theirs: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
+| `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. **Open since the evening of 2026-12-30**, in the state of P5C-06. `npm run phone` brings it to the newest state and keeps the data, `npm run phone -- stop` closes it. The name and the password of its owner stand in `.env.phone` and stay the same, never print them into a document. The addresses end when Docker or the PC restarts. **While they try it, it is theirs: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
 | Databases | `shop`: the samples (6 chocolates, 40 orders), clean. `shop_test`: only for `npm run check`, emptied by every run. `fill_test`: 50,000 invented orders to measure with, `npm run db:fill` makes it anew |
 | `.env` | Complete for this PC: secret, owner, keys for notifications (made on 2026-12-30). Google and Apple are empty. Never print it. `owner:ensure` advises to remove `OWNER_PASSWORD`: on this PC it stays, the browser tests and the sign-in need it |
 

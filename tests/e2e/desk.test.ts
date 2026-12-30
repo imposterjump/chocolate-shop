@@ -26,6 +26,9 @@ async function step(page: Page, name: string) {
 }
 const main = (page: Page) => page.locator('main');
 const history = (page: Page) => page.locator('.details ol').last();
+/** The question after "Cancel order", and the button in it that has the same name. */
+const cancelling = (page: Page) => page.getByRole('dialog', { name: 'Cancel this order?' });
+const cancel = (page: Page) => cancelling(page).getByRole('button', { name: 'Cancel order' });
 
 /** An order in cash for tomorrow with a name in chocolate and a card without words. */
 async function given(data: Parameters<typeof waitingOrder>[0] = {}) {
@@ -52,6 +55,12 @@ async function given(data: Parameters<typeof waitingOrder>[0] = {}) {
   mine.push(order.contactEmail);
   return order;
 }
+/** A colleague changes the status in the shop, with what is written down about it. */
+const colleague = ({ id }: Order, to: 'PREPARING' | 'DELIVERED') =>
+  db.order.update({
+    where: { id },
+    data: { status: to, events: { create: { type: 'STATUS', by: 'TEAM', toStatus: to } } },
+  });
 const open = async (page: Page, order: Order) => {
   await page.goto(`/en/admin/orders/${order.number}`, { waitUntil: 'networkidle' });
 };
@@ -68,10 +77,10 @@ test('from the list to delivered, one large button after the other', async ({ pa
   for (const words of ['سارة', 'مبروك سارة', 'Ring twice'])
     await expect(details.getByText(words, { exact: true })).toBeVisible();
   await expect(details).toContainText('Collect in cash');
-  await expect(details.getByRole('link', { name: 'Open the map' })).toHaveAttribute(
-    'href',
-    /^https:\/\/www\.google\.com\/maps/,
-  );
+  await expect(details).toContainText(/Placed today, \d/);
+  const link = (name: string) => details.getByRole('link', { name });
+  await expect(link('Open the map')).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps/);
+  await expect(link(order.contactEmail)).toHaveAttribute('href', `mailto:${order.contactEmail}`);
 
   await step(page, 'Start preparing');
   await step(page, 'Send out');
@@ -196,6 +205,7 @@ test('the details: what is missing is shown, and the last note stands above', as
   await expect(question).toHaveCount(0);
   await expect(page.locator('.toast')).toContainText('Saved'); // the address stands above, out of sight
   await expect(page.locator('.details')).toContainText('Jumeirah 1');
+  await expect(history(page).getByRole('listitem').first()).toContainText(/changed the details\s*address$/);
 
   for (const words of ['Ring once', 'Call her first']) {
     await page.getByLabel('Note for the team').fill(words);
@@ -230,15 +240,11 @@ test('a colleague is faster while a question is open: nothing typed is lost, and
 }) => {
   const order = await given();
   await open(page, order);
-  const status = (to: 'PREPARING' | 'DELIVERED') => {
-    const events = { create: { type: 'STATUS' as const, by: 'TEAM' as const, toStatus: to } };
-    return db.order.update({ where: { id: order.id }, data: { status: to, events } });
-  };
   await button(page, 'Change status').click();
   const question = page.getByRole('dialog', { name: 'Change status' });
-  await question.getByRole('radio', { name: 'Cancelled' }).check();
+  await question.getByRole('radio', { name: 'On the way' }).check();
   await question.getByLabel('Note').fill('She called');
-  await status('PREPARING');
+  await colleague(order, 'PREPARING');
   await expect(page.locator('.details .bar .btn')).toHaveText('Send out', { timeout: 20_000 }); // the news is here
   await expect(question.getByLabel('Note')).toHaveValue('She called');
   await question.getByRole('button', { name: 'Change status' }).click();
@@ -248,7 +254,7 @@ test('a colleague is faster while a question is open: nothing typed is lost, and
   await button(page, 'Edit details').click();
   const edit = page.getByRole('dialog', { name: 'Edit details' });
   await edit.getByLabel('Name', { exact: true }).fill('Sara Khan');
-  await status('DELIVERED');
+  await colleague(order, 'DELIVERED');
   await expect(page.locator('.details .bar .btn')).toHaveCount(0, { timeout: 20_000 });
   await expect(edit.getByLabel('Name', { exact: true })).toHaveValue('Sara Khan');
   await edit.getByRole('button', { name: 'Save' }).click();
@@ -257,16 +263,110 @@ test('a colleague is faster while a question is open: nothing typed is lost, and
   expect(await read(order)).toMatchObject({ status: 'DELIVERED', contactName: order.contactName });
 });
 
-test('back from "On the way" asks for a time, and cancelling says what it brings with it', async ({ page }) => {
+test('somebody calls to cancel while a colleague hands it over: whoever presses reads it, and nothing is cancelled', async ({
+  page,
+}) => {
+  const order = await given({ status: 'OUT_FOR_DELIVERY' });
+  await open(page, order);
+  await button(page, 'Cancel order').click();
+  await cancelling(page).getByLabel('Note').fill('She called');
+  await colleague(order, 'DELIVERED');
+  await expect(page.locator('.details .bar .btn')).toHaveCount(0, { timeout: 20_000 });
+  await expect(cancelling(page).getByLabel('Note')).toHaveValue('She called');
+  await cancel(page).click();
+  await expect(page.locator('.toast').getByText('changed this at')).toBeVisible();
+  await expect(cancelling(page)).toHaveCount(0);
+  await expect(button(page, 'Cancel order')).toHaveCount(0); // delivered: nothing to cancel any more
+  expect((await read(order)).status).toBe('DELIVERED');
+});
+
+test('cancelled for somebody who calls: one question that says where the box is, and the customer hears of it', async ({
+  page,
+  browserName,
+}) => {
+  const order = await given({ status: 'OUT_FOR_DELIVERY' });
+  await open(page, order);
+  await button(page, 'Cancel order').click();
+  await expect(cancelling(page)).toContainText('It is on its way already. The chocolates go back into stock.');
+  await expect(cancelling(page)).not.toContainText('has paid');
+  await expect(cancelling(page).getByRole('checkbox', { name: 'Tell the customer' })).toBeChecked();
+  await cancelling(page).getByRole('button', { name: 'Keep it' }).click();
+  await expect(cancelling(page)).toHaveCount(0);
+  expect((await read(order)).status).toBe('OUT_FOR_DELIVERY');
+
+  await button(page, 'Cancel order').click();
+  await cancelling(page).getByLabel('Note').fill('She called');
+  await cancel(page).click();
+  await expect(page.locator('.toast')).toContainText('The order is cancelled.');
+  await expect(cancelling(page)).toHaveCount(0);
+  await expect(button(page, 'Cancel order')).toHaveCount(0);
+  if (browserName !== 'webkit') {
+    await page.keyboard.press('Tab'); // the button that was pressed is gone, and the keyboard goes on from there
+    await expect(button(page, 'Change status')).toBeFocused();
+  }
+  await expect(history(page)).toContainText('On the way → Cancelled');
+  await expect(history(page)).toContainText('She called');
+  // Whether a mail server is there is not the question here: the shop has written to the customer
+  const written = async () => (await read(order)).events.filter(({ message }) => message === 'cancelled').length;
+  await expect.poll(written, { timeout: 15_000 }).toBe(1);
+  await button(page, 'Change status').click(); // one way to cancel, and it is not in this list
+  await expect(page.getByRole('dialog').getByRole('radio')).toHaveCount(4);
+});
+
+test('cancelling what is paid: the staff read that the owner gives the money back, and the owner finds it', async ({
+  page,
+  browser,
+}) => {
+  const payments = {
+    create: { provider: 'demo', status: 'PAID' as const, amountFils: 18_500, providerRef: crypto.randomUUID() },
+  };
+  const order = await given({ paymentMethod: 'CARD', paymentStatus: 'PAID', payments });
+  await open(page, order);
+  await button(page, 'Cancel order').click();
+  await expect(cancelling(page)).toContainText('The customer has paid. The owner gives the money back.');
+  await cancelling(page).getByRole('button', { name: 'Keep it' }).click();
+
+  const asOwner = await browser.newPage({ storageState: stateOf('owner') });
+  await open(asOwner, order);
+  const giveBack = asOwner.getByRole('button', { name: 'Mark as given back' });
+  await expect(giveBack).toHaveCount(0);
+  await button(asOwner, 'Cancel order').click();
+  await expect(cancelling(asOwner)).toContainText('The customer has paid, so give the money back.');
+  await cancel(asOwner).click();
+  await expect(giveBack).toBeVisible();
+  await asOwner.close();
+});
+
+test('all orders of one client, from one of them: page and tabs stay with this client, until "Show all"', async ({
+  page,
+}) => {
+  const order = await given();
+  const { customerId } = order;
+  const old = await given({ customerId, status: 'DELIVERED', deliveredAt: hours(-30), dueUntil: hours(-29) });
+  await open(page, order);
+  const link = page.getByRole('link', { name: 'All orders of this client' });
+  await link.click();
+  const list = page.locator('.orders');
+  await expect(page).toHaveURL(`/en/admin/orders?client=${customerId}`);
+  await expect(list).toContainText('2 orders of \u2068Sara Ahmed');
+  await expect(list.locator('tbody tr')).toHaveCount(2);
+  await list.getByRole('link', { name: 'Done', exact: true }).click();
+  await expect(list).toContainText('1 order of \u2068Sara Ahmed');
+  await list.getByRole('link', { name: `Order ${old.number}` }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/orders/${old.number}\\?client=${customerId}&tab=done$`));
+  await expect(page.locator('.details')).toContainText(/Delivered\s*yesterday|Delivered\s*\d/i); // and when
+  await page.goto(`/en/admin/orders?client=${customerId}`);
+  await list.getByRole('link', { name: 'Show all' }).click();
+  await expect(page).toHaveURL('/en/admin/orders');
+});
+
+test('back from "On the way" asks for a time', async ({ page }) => {
   const order = await given({ status: 'OUT_FOR_DELIVERY', dueFrom: hours(-5), dueUntil: hours(-2) });
   await open(page, order);
   await expect(page.locator('.details').getByText('late', { exact: true })).toBeVisible();
   const question = page.getByRole('dialog', { name: 'Change status' });
-  const ask = async (status: string) => {
-    await button(page, 'Change status').click();
-    await question.getByRole('radio', { name: status }).check();
-  };
-  await ask('Preparing');
+  await button(page, 'Change status').click();
+  await question.getByRole('radio', { name: 'Preparing' }).check();
   await expect(question.getByRole('combobox')).toHaveCount(2);
   await question.getByLabel('Note').fill('Nobody was at home');
   await question.getByRole('button', { name: 'Change status' }).click();
@@ -275,12 +375,6 @@ test('back from "On the way" asks for a time, and cancelling says what it brings
   expect(moved.status).toBe('PREPARING');
   expect(moved.dueUntil.getTime()).toBeGreaterThan(Date.now());
   await expect(history(page)).toContainText('Nobody was at home');
-
-  await ask('Cancelled');
-  await expect(question).toContainText('The chocolates go back into stock.');
-  await expect(question.getByRole('combobox')).toHaveCount(0);
-  await question.getByRole('button', { name: 'Leave it' }).click();
-  expect((await read(order)).status).toBe('PREPARING');
 });
 
 test('the team sees which email was not sent, sends it again, and decides whether the customer is told', async ({
@@ -309,11 +403,13 @@ test('the team sees which email was not sent, sends it again, and decides whethe
   const tell = question.getByRole('checkbox', { name: 'Tell the customer' });
   await question.getByRole('radio', { name: 'Preparing' }).check();
   await expect(tell).toHaveCount(0); // nobody writes to a customer that the kitchen has begun
-  await question.getByRole('radio', { name: 'Cancelled' }).check();
+  await question.getByRole('radio', { name: 'On the way' }).check();
   await expect(tell).toBeChecked();
-  await tell.uncheck();
-  await question.getByRole('button', { name: 'Change status' }).click();
-  await expect(question).toHaveCount(0);
+  await question.getByRole('button', { name: 'Leave it' }).click();
+  await button(page, 'Cancel order').click();
+  await cancelling(page).getByRole('checkbox', { name: 'Tell the customer' }).uncheck();
+  await cancel(page).click();
+  await expect(cancelling(page)).toHaveCount(0);
   const { status, events: after } = await read(order);
   expect([status, after.filter(({ message }) => message === 'cancelled')]).toEqual(['CANCELLED', []]);
 });

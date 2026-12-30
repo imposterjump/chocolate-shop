@@ -36,30 +36,32 @@ const GROUPS: { status: OrderStatus[]; orderBy: typeof nextDue | typeof newest }
 ];
 
 /**
- * One page of the orders, or what a search has found. First what has to be made, the next due on top, at the end what is
- * over, the newest on top. Each group is a question of its own, and a page can hold the end of one and the beginning of the
- * next.
+ * One page of the orders, of all, of one client, or of those a search has found. First what has to be made, the next due on
+ * top, at the end what is over, the newest on top. Each group is a question of its own, and a page can hold the end of one
+ * and the beginning of the next.
  */
-export async function listOrders({ tab, page, q }: Where) {
-  const counts = await countOrders();
+export async function listOrders({ tab, page, q, client }: Where) {
+  const which = { ...(client && { customerId: client }), ...(q && matching(q)) };
+  const isAll = !client && !q;
+  const counts = await (isAll ? countOrders() : db.order.groupBy({ by: ['status'], where: which, _count: true }));
   const groups = GROUPS.map(({ status, orderBy }) => ({
-    status: status.filter((one) => q || !tab || TABS[tab] === one),
+    status: status.filter((one) => !tab || TABS[tab] === one),
     orderBy,
   })).filter(({ status }) => status.length > 0);
   const orders: OrderRow[] = [];
   let all = 0;
-  let skip = q ? 0 : (page - 1) * PAGE_SIZE;
+  let skip = (page - 1) * PAGE_SIZE;
   for (const { status, orderBy } of groups) {
     const size = counts.reduce((sum, one) => sum + (status.includes(one.status) ? one._count : 0), 0);
     const take = PAGE_SIZE - orders.length;
     if (skip < size && take > 0) {
-      const where = { status: { in: status }, ...(q && matching(q)) };
+      const where = { ...which, status: { in: status } };
       orders.push(...(await db.order.findMany({ where, orderBy, skip, take, select: row })));
     }
     skip = Math.max(0, skip - size);
     all += size;
   }
-  return { orders, pages: q ? 1 : pagesOf(all) };
+  return { orders, count: all, pages: pagesOf(all) };
 }
 export const pagesOf = (count: number) => Math.max(1, Math.ceil(count / PAGE_SIZE));
 

@@ -70,6 +70,7 @@
     "ahead": "{hours, plural, =0 {} one {Delivery takes at least # hour.} other {Delivery takes at least # hours.}}",
     "aheadPickup": "{hours, plural, =0 {} one {We need at least # hour to prepare your order.} other {We need at least # hours to prepare your order.}}",
     "today": "today",
+    "yesterday": "yesterday",
     "tomorrow": "tomorrow",
     "onDay": "on {date}",
     "todayTitle": "Today",

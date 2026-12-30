@@ -28,7 +28,7 @@ const edit = (order: { id: string; updatedAt: Date }, more: Partial<Edit> = {}) 
 const refused = (code: string, more = {}) => ({ ok: false, error: { code, ...more } });
 const TOMORROW = { day: '2026-12-29', windowId: 'morning' };
 
-test('address, person and time are corrected, and the history says who did it', async () => {
+test('address, person and time are corrected, and the history says who did it and what it was', async () => {
   const order = await givenOrder([line(box)]);
   const to = { emirate: 'FUJAIRAH', area: 'Dibba', line: 'Beach Road 4', note: 'Ring twice' } as const; // we do not deliver there
   const contact = { ...SARA, recipient: { name: 'Layla', phone: '+971507654321' } };
@@ -46,7 +46,8 @@ test('address, person and time are corrected, and the history says who did it', 
     timeChangedAt: NOW,
     totalFils: order.totalFils,
   });
-  expect(after.events.at(-1)).toMatchObject({ type: 'EDIT', by: 'TEAM', actorId: by.userId });
+  const what = 'address driverNote receiver time'; // never what stood there before
+  expect(after.events.at(-1)).toMatchObject({ type: 'EDIT', by: 'TEAM', actorId: by.userId, message: what });
   // And without a recipient again
   expect(await edit(after)).toEqual({ ok: true, data: { timeChanged: false } });
   expect(await readOrder(order.id)).toMatchObject({ recipientName: null, recipientPhone: null, driverNote: null });
@@ -57,10 +58,19 @@ test('only the phone, or the same time once more, is no news for the customer', 
   const contact = { ...SARA, phone: '+971507654321' };
   const when = { day: '2026-12-29', windowId: 'afternoon' };
   expect(await edit(order, { contact, when })).toEqual({ ok: true, data: { timeChanged: false } });
-  const { contactPhone, timeChangedAt, customerId } = await readOrder(order.id);
+  const { contactPhone, timeChangedAt, customerId, events } = await readOrder(order.id);
   expect({ contactPhone, timeChangedAt }).toEqual({ contactPhone: contact.phone, timeChangedAt: null });
+  expect(events.at(-1)).toMatchObject({ type: 'EDIT', message: 'phone' });
   // The customer stays as they are: a number for one order says nothing about the person
   expect(await db.customer.findUnique({ where: { id: customerId } })).toMatchObject({ phone: SARA.phone });
+});
+
+test('"Save" without having changed anything leaves no trace', async () => {
+  const order = await givenOrder([line(box)]);
+  expect(await edit(order)).toEqual({ ok: true, data: { timeChanged: false } });
+  const { events, updatedAt } = await readOrder(order.id);
+  expect(events.map(({ type }) => type)).toEqual(['STATUS']);
+  expect(updatedAt).toEqual(order.updatedAt);
 });
 
 test('the team may choose today, a closed day and a full time, but nothing that is over', async () => {

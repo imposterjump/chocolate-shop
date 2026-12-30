@@ -342,14 +342,14 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 **Empty shop:** the numbers show 0, the chart keeps its axes and says `admin.dash.empty`.
 
 ### 4.3 Orders · `/admin/orders` · owner and staff
-**For:** the next thing to do. **IDs:** `FR-AOR-01` to `11`.
+**For:** the next thing to do, and an answer for whoever calls. **IDs:** `FR-AOR-01` to `13`.
 
 1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email; the empty field says so), owner: "Export all": the file has every order, whatever is searched for.
-2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. A search answers in the same order.
+2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. A search answers in the same order, page by page, and the tabs work in it too.
 3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
 4. From 1280 px the details open beside the list, below that on their own page, with an arrow back to the list before the title. So have one client, one chocolate and "What to prepare".
 
-**Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button**, always in reach at the lower edge · the last note for the team · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
+**Details, in the order of need:** number, client with **All orders of this client**, phone (tap to call, WhatsApp), email, due time, status and, when it is over, since when, then when it was placed · **the next step as one large button**, always in reach at the lower edge · the last note for the team · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Edit details", "Cancel order", "Change status", "Print" · payment, emails with "Send again", history, note for the team.
 
 | State | Shows |
 |---|---|
@@ -362,7 +362,9 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | Bringing back a cancelled order | Takes the items out of stock again. If something is gone: `errors.OUT_OF_STOCK`. Code and time are used again even if they are full by now, and the page says so |
 | Taking on an order that waits for payment | `admin.change.unpaid` |
 | "Change status" or "Edit details" with something missing | The button is never grey. It says what is missing, and goes to the first field that is wrong. The buttons of a long dialog stay in reach at its lower edge |
-| Cancelling | A dialog: the items go back into stock, the customer is told, a paid order must be given back |
+| **Cancelling, for somebody who calls** | A button of its own as long as the order is not over, for owner and staff. "Cancelled" is not in "Change status", so there is one way. It asks once and says where the box is by now (`admin.cancel.out`, `admin.cancel.ready`), that the chocolates go back into stock, and for a paid order who gives the money back: the staff read that the owner does it. "Tell the customer" is ticked |
+| All orders of this client | The list with "7 orders of Omar Khalil" above it and **Show all**. The address holds the id of the client, never a name or a phone number. Tabs and pages stay with this client. The staff have it too, the list of clients stays closed to them |
+| Something was corrected | The history names what: address, phone, time, branch. Never what stood there before |
 
 **What to make** `/admin/orders/prepare?day=2026-12-28`: per item the total number, then all names in chocolate with their order number. Made for printing.
 

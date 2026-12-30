@@ -67,8 +67,25 @@ test('all: what has to be made stands before what is on its way, also in a searc
   expect(made.slice(0, 30)).toEqual(upwards(2000, 30));
   expect(made.slice(30, 60).toSorted()).toEqual(upwards(3000, 30)); // due at the same moment
   expect(made.slice(60)).toEqual([1000, 1001, 1002, 4000, 5000]);
-  const found = await numbers({ q: sample.contactName });
-  expect(found).toEqual({ all: first.all, pages: 1 });
+  expect(await numbers({ q: sample.contactName })).toEqual(first);
+  expect(await numbers({ q: sample.contactName, page: '2' })).toEqual(second);
+  expect(await numbers({ q: sample.contactName, tab: 'out' })).toEqual({ all: [1000, 1001, 1002], pages: 1 });
+});
+
+test('all orders of one client: in the same order, page by page, with the tabs, and nobody else', async () => {
+  const { id: other } = await db.customer.create({ data: { name: 'Lina', email: 'lina@test.example' } });
+  await given('NEW', 3, 1000);
+  await given('DELIVERED', PAGE_SIZE, 2000);
+  await given('NEW', 2, 3000, { customerId: other });
+  const client = sample.customerId;
+  const [first, second] = [await numbers({ client }), await numbers({ client, page: '2' })];
+  expect([...first.all, ...second.all]).toEqual([...upwards(1000, 3), ...upwards(2000, PAGE_SIZE).reverse()]);
+  expect([first.pages, second.pages]).toEqual([2, 2]);
+  expect(await numbers({ client, tab: 'new' })).toEqual({ all: upwards(1000, 3), pages: 1 });
+  expect(await numbers({ client: other })).toEqual({ all: [3000, 3001], pages: 1 });
+  expect((await listOrders(readWhere({ client: other }))).count).toBe(2);
+  expect(await numbers({ client: 'nobody' })).toEqual({ all: [], pages: 1 });
+  expect((await numbers({ client: "' or 1=1" })).all).toHaveLength(PAGE_SIZE); // no id: the beginning
 });
 
 test('all: exactly one page still to do, and none at all', async () => {

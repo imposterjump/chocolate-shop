@@ -151,6 +151,8 @@
     "search": "Number, name, phone",
     "empty": "No orders here yet.",
     "late": "late",
+    "ofClient": "{count, plural, one {# order} other {# orders}} of {name}",
+    "showAll": "Show all",
     "prepare": "To make on {day}",
     "list": "What to make",
     "nothing": "Nothing to make on this day."
@@ -178,6 +180,8 @@
     "change": "Change status",
     "print": "Print",
     "edit": "Edit details",
+    "allOf": "All orders of this client",
+    "placed": "Placed {when}",
     "history": "History",
     "internal": "Note for the team",
     "addNote": "Add note",
@@ -198,8 +202,6 @@
     "sameTime": "The customer hears nothing, the time stays the same.",
     "newTime": "New time",
     "unpaid": "The customer has not paid. If you take it on, it becomes a cash order.",
-    "cancel": "The chocolates go back into stock.",
-    "cancelPaid": "The chocolates go back into stock. The customer has paid, so give the money back.",
     "back": "The chocolates are taken out of stock again.",
     "full": "This time was already full.",
     "code": "The discount code was already used up.",
@@ -207,10 +209,28 @@
     "keep": "Leave it",
     "done": "Done."
   },
+  "cancel": {
+    "stock": "The chocolates go back into stock.",
+    "giveBack": "The customer has paid, so give the money back.",
+    "ownerGivesBack": "The customer has paid. The owner gives the money back.",
+    "out": "It is on its way already.",
+    "ready": "It is ready at the branch already.",
+    "done": "The order is cancelled."
+  },
   "log": {
     "status": "{who}: {from} → {to}",
     "placed": "{who} placed the order",
     "edit": "{who} changed the details",
+    "changed": {
+      "time": "time",
+      "branch": "branch",
+      "address": "address",
+      "driverNote": "note for the driver",
+      "name": "name",
+      "phone": "phone",
+      "email": "email",
+      "receiver": "who receives it"
+    },
     "note": "{who}: {text}",
     "paid": "Payment received",
     "payFailed": "Payment declined",

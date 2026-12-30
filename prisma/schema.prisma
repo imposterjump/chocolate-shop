@@ -82,7 +82,7 @@ enum PaymentStatus {
 enum OrderEventType {
   STATUS
   PAYMENT
-  EDIT // address, phone or time were changed
+  EDIT // address, phone or time were changed. message = the names of what was changed, with spaces between them
   NOTE
   NOTIFICATION // an email. message = its key in email.json: received, way, ready, delivered, pickedUp, cancelled, time, team
 }

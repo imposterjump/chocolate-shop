@@ -75,8 +75,9 @@ test('nothing moves under the thumb: not the page, not the row', async ({ page }
   const more = page.locator('.stock > li').getByRole('button', { name: 'One more' });
   await more.first().click(); // now the bar is there
   const edge = (await bar(page).boundingBox())?.y ?? 0;
-  // All at one moment: other tests add chocolates at the end of the list and take them away again
-  const where = () => more.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+  // All at one moment, and only the six of the shop: other tests add some at the end of the list and take them away again
+  const where = () =>
+    more.evaluateAll((all) => all.slice(0, 6).map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
   const seen = (await where()).filter(({ bottom }) => bottom <= edge);
   expect(seen.length).toBeGreaterThan(2);
   for (const { x, y } of seen) {

@@ -17,7 +17,7 @@ import { type Shown, useMove } from './use-move';
 /** One of the statuses it can get, and what that brings with it, as the server sees it (rules/status.ts). */
 export type Choice = {
   to: OrderStatus;
-  hints: ('unpaid' | 'cancel' | 'cancelPaid' | 'back')[];
+  hints: ('unpaid' | 'back')[];
   needsNewTime: boolean;
   /** What the customer can hear of it: something in any case, only that there is a new time, or nothing */
   news: 'always' | 'newTime' | null;
@@ -25,7 +25,7 @@ export type Choice = {
 
 type Props = TimesFor & { order: Shown; isPickup: boolean; choices: Choice[]; now: Date };
 
-/** Any status, also backwards, with a note and, where it is needed, a new time (FR-AOR-04). */
+/** Any status but "Cancelled", also backwards, with a note and, where it is needed, a new time (FR-AOR-04). */
 export function ChangeStatus({ order, isPickup, choices, days, first, present, now }: Props) {
   const t = useTranslations();
   // Undefined: closed. It keeps the order as it was when it was opened. If a colleague is faster, nothing disappears while

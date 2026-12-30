@@ -17,30 +17,32 @@ export async function waitingOrder(data: Partial<Prisma.OrderUncheckedCreateInpu
     data: { email: contact.contactEmail, name: contact.contactName, phone: contact.contactPhone, locale: 'en' },
   });
   const due = Date.now() + 26 * 3_600_000;
-  return db.order.create({
-    data: {
-      ...contact,
-      token,
-      idempotencyKey: token,
-      customerId: customer.id,
-      status: 'AWAITING_PAYMENT',
-      locale: 'en',
-      emirate: 'DUBAI',
-      area: 'Al Safa',
-      addressLine: 'Street 12, Villa 3',
-      dueFrom: new Date(due),
-      dueUntil: new Date(due + 3 * 3_600_000),
-      subtotalFils: 15_500,
-      deliveryFeeFils: 3000,
-      totalFils: 18_500,
-      vatRateBps: 0,
-      vatFils: 0,
-      paymentMethod: 'CARD',
-      paymentExpiresAt: new Date(Date.now() + 30 * 60_000),
-      payments: { create: { provider: 'demo', providerRef: randomUUID(), amountFils: 18_500 } },
-      ...data,
-    },
-  });
+  const create = () =>
+    db.order.create({
+      data: {
+        ...contact,
+        token,
+        idempotencyKey: token,
+        customerId: customer.id,
+        status: 'AWAITING_PAYMENT',
+        locale: 'en',
+        emirate: 'DUBAI',
+        area: 'Al Safa',
+        addressLine: 'Street 12, Villa 3',
+        dueFrom: new Date(due),
+        dueUntil: new Date(due + 3 * 3_600_000),
+        subtotalFils: 15_500,
+        deliveryFeeFils: 3000,
+        totalFils: 18_500,
+        vatRateBps: 0,
+        vatFils: 0,
+        paymentMethod: 'CARD',
+        paymentExpiresAt: new Date(Date.now() + 30 * 60_000),
+        payments: { create: { provider: 'demo', providerRef: randomUUID(), amountFils: 18_500 } },
+        ...data,
+      },
+    });
+  return create().catch(create); // the number is drawn, and now and then it belongs to another order: the shop draws again too
 }
 
 /** A chocolate of the test's own. Hidden, unless the test says otherwise. */

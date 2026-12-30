@@ -17,6 +17,22 @@ type Input = {
   now: Date;
 };
 
+/** What the history calls each field. Only the names are written down, never what stood there: that is personal. */
+const NAMES = {
+  emirate: 'address',
+  area: 'address',
+  addressLine: 'address',
+  driverNote: 'driverNote',
+  branchId: 'branch',
+  contactName: 'name',
+  contactPhone: 'phone',
+  contactEmail: 'email',
+  recipientName: 'receiver',
+  recipientPhone: 'receiver',
+} as const;
+type Field = keyof typeof NAMES;
+export type Changed = (typeof NAMES)[Field] | 'time';
+
 /**
  * Corrects where an order goes, who gets it and when (FR-AOR-09), as long as it is not finished. A delivery stays a
  * delivery and a pickup a pickup. The team may choose a time that is full, closed or less than 24 hours away.
@@ -45,20 +61,31 @@ async function edit(tx: Db, input: Input, newTime: Awaited<ReturnType<typeof rea
   const timeChanged = Boolean(
     newTime && (+newTime.dueFrom !== +order.dueFrom || +newTime.dueUntil !== +order.dueUntil),
   );
+  const data = {
+    ...('branchId' in to
+      ? { branchId: to.branchId }
+      : { emirate: to.emirate, area: to.area, addressLine: to.line, driverNote: to.note ?? null }),
+    contactName: contact.name,
+    contactEmail: contact.email,
+    contactPhone: contact.phone,
+    recipientName: contact.recipient?.name ?? null,
+    recipientPhone: contact.recipient?.phone ?? null,
+  } satisfies Partial<Record<Field, unknown>>;
+  const isNew = ([field, value]: [string, unknown]) => value !== order[field as Field];
+  const names = Object.entries(data)
+    .filter(isNew)
+    .map(([field]): Changed => NAMES[field as Field]);
+  const changed = new Set(timeChanged ? [...names, 'time' as const] : names);
+  if (changed.size === 0) return { timeChanged }; // "Save" without having changed anything
   await tx.order.update({
     where: { id: orderId },
     data: {
-      ...('branchId' in to
-        ? { branchId: to.branchId }
-        : { emirate: to.emirate, area: to.area, addressLine: to.line, driverNote: to.note ?? null }),
-      contactName: contact.name,
-      contactEmail: contact.email,
-      contactPhone: contact.phone,
-      recipientName: contact.recipient?.name ?? null,
-      recipientPhone: contact.recipient?.phone ?? null,
+      ...data,
       ...newTime,
       ...(timeChanged && { timeChangedAt: now }),
-      events: { create: { type: 'EDIT', by: by.type, actorId: by.userId, createdAt: now } },
+      events: {
+        create: { type: 'EDIT', by: by.type, actorId: by.userId, message: [...changed].join(' '), createdAt: now },
+      },
     },
   });
   return { timeChanged };

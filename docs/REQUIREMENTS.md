@@ -54,7 +54,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-12 | Name in chocolate, on the boxes where the owner allows it, free: up to 20 characters, Arabic or English, no emoji. Greeting card: up to 200 characters | C (length: A) |
 | BR-13 | Quantity per line: 1 to 50, and never more than the stock. In the list all boxes of one chocolate count together, also those with a name | A |
 | BR-14 | The driver needs at least one UAE mobile number. The buyer's own number may be foreign if a recipient with a UAE mobile is given. A pickup needs no driver, so any number will do | A |
-| BR-15 | The team can move an order to any status, also backwards. Only "Waiting for payment" cannot be chosen, it belongs to the payment. Every change is recorded with name and time. A customer can cancel only until preparation starts | B |
+| BR-15 | The team can move an order to any status, also backwards. Only "Waiting for payment" cannot be chosen, it belongs to the payment. "Cancelled" has a button of its own, and a delivered order goes back a step first (FR-AOR-12). Every change is recorded with name and time. A customer can cancel only until preparation starts | B |
 | BR-16 | An order keeps the names, prices and address from the moment it was placed | A |
 | BR-17 | **Landing page:** up to 4 boxes take turns, in the order the owner gave them (place 1 to 4). Only items whose cover photo has no background. A sold-out box is skipped. Is only one left, it stands without taking turns. Are all sold out, they are all shown and say so | C |
 | BR-18 | The Shop page shows all visible items: those with a place first, in that order, then the others, oldest first. Sold-out items stay where they are | A |
@@ -267,18 +267,18 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
 | FR-AOR-01 | M | List sorted by when each order is due, with what to make, number and client, pickup or emirate, total, status, **when it was placed and delivered** *(P5C-07)* | What has to be made stands on top, then what is on its way or waits for its payment, finished orders at the end. "All" really shows all, page by page. Card orders that wait for payment appear only there, without a next step. *(P5C-07):* sorted by due, placed, delivered or total, in both directions. Filter by status, date and place. Search by number, name, phone, email or area, every word in any order. It says how many it found |
-| FR-AOR-02 | M | Everything about one order in one place | On top when it was placed, and the email beside the phone *(P5C-06)*. Items, extras and their texts, the name in chocolate in large letters, address with map link or "Pickup" with the name of the branch, phone, payment, amount to collect, history |
+| FR-AOR-02 | M | Everything about one order in one place | On top when it was placed, and the email beside the phone. Items, extras and their texts, the name in chocolate in large letters, address with map link or "Pickup" with the name of the branch, phone, payment, amount to collect, history |
 | FR-AOR-03 | M | One button for the next step | "Start preparing", "Send out", "Mark as delivered". For a pickup "Mark as ready", "Mark as picked up" |
-| FR-AOR-04 | M | Change to any status, only cancelling has its own way (`FR-AOR-12`) *(P5C-06)* | Optional note, checkbox "Tell the customer", rules from `BR-15`. Going back from "On the way" or "Delivered" asks for the new time |
+| FR-AOR-04 | M | Change to any status, only cancelling has its own way (`FR-AOR-12`) | Optional note, checkbox "Tell the customer", rules from `BR-15`. Going back from "On the way" or "Delivered" asks for the new time |
 | FR-AOR-05 | M | New orders arrive by themselves | Within 15 seconds, without losing the place in the list. "Sound for new orders" can be switched on |
 | FR-AOR-06 | M | Print an order slip | Without any price when someone else receives the order. If that person pays, only "Collect in cash 353". The slip of a pickup says so in large letters |
 | FR-AOR-07 | M | Two people, one order | The second one sees what the first one changed instead of overwriting it |
 | FR-AOR-08 | M | Mark a payment as given back (owner) | Recorded in the history |
-| FR-AOR-09 | M | Edit address, phone, time, for a pickup the branch | Recorded in the history. The customer sees the new time (`FR-ORD-08`). Items cannot be changed, and a delivery does not become a pickup or the other way round |
+| FR-AOR-09 | M | Edit address, phone, time, for a pickup the branch | Recorded in the history, which names what was changed and never what stood there before. The customer sees the new time (`FR-ORD-08`). Items cannot be changed, and a delivery does not become a pickup or the other way round |
 | FR-AOR-10 | S | Preparation list for a day | Every item with the total number to make, and all names in chocolate |
 | FR-AOR-11 | S | Note for the team | Never visible to the customer |
-| FR-AOR-12 | M | **Cancel an order for somebody who calls** *(P5C-06)* | A button of its own, for owner and staff, until the order is delivered. Asks once and says what happens to stock and money, "Tell the customer" is ticked, a note is possible. Giving card money back stays with the owner (`FR-AOR-08`) |
-| FR-AOR-13 | M | All orders of this client, from one order *(P5C-06)* | For staff too. Their list of clients stays closed |
+| FR-AOR-12 | M | **Cancel an order for somebody who calls** | A button of its own, for owner and staff, until the order is delivered. Asks once and says what happens to stock and money, "Tell the customer" is ticked, a note is possible. Giving card money back stays with the owner (`FR-AOR-08`) |
+| FR-AOR-13 | M | All orders of this client, from one order | For staff too. Their list of clients stays closed |
 
 ### Clients, stock
 

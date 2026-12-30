@@ -1,10 +1,12 @@
 import { getLocale, getTranslations } from 'next-intl/server';
+import { TextLink } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import { Link } from '@/i18n/navigation';
 import { nameIn } from '@/lib/item';
 import { sayWhere, type Where } from '@/lib/order-desk';
 import { isOver } from '@/lib/status';
 import { whenText } from '@/lib/when';
+import { apart } from '@/lib/words';
 import { listOrders } from '@/server/queries/order-desk';
 import { Pager } from '../pager';
 import { Table } from '../table';
@@ -14,12 +16,18 @@ import { Tabs } from './tabs';
 /** The orders of one tab, or what a search has found. What is still to do stands on top (FR-AOR-01). */
 export async function OrderList({ where, open }: { where: Where; open?: number }) {
   const now = new Date();
-  const [t, locale, { orders, pages }] = await Promise.all([getTranslations(), getLocale(), listOrders(where)]);
-  const { tab, page, q } = where;
+  const { page, q, client } = where;
+  const [t, locale, { orders, count, pages }] = await Promise.all([getTranslations(), getLocale(), listOrders(where)]);
   const columns = (['due', 'make', 'order', 'total', 'status'] as const).map((name) => t(`admin.orders.${name}`));
   return (
     <div className="orders">
-      <Tabs tab={tab} />
+      <Tabs where={where} />
+      {client && (
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-5">
+          {orders[0] && t('admin.orders.ofClient', { count, name: apart(orders[0].contactName) })}
+          <TextLink href="/admin/orders">{t('admin.orders.showAll')}</TextLink>
+        </p>
+      )}
       {orders.length > 0 ? (
         <Table columns={columns}>
           {orders.map((order) => {
@@ -65,7 +73,7 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
       ) : (
         <p className="mt-6">{q ? t('admin.none', { query: q }) : t('admin.orders.empty')}</p>
       )}
-      {!q && <Pager page={page} pages={pages} hrefOf={(page) => `/admin/orders${sayWhere({ tab, page })}`} />}
+      <Pager page={page} pages={pages} hrefOf={(page) => `/admin/orders${sayWhere({ ...where, page })}`} />
     </div>
   );
 }

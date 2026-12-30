@@ -19,6 +19,14 @@ export function dayTitle(t: Translator, locale: Locale, day: string, now: Date):
   return listWords([day === today ? t('common.when.todayTitle') : name, showShortDay(day, locale)], locale);
 }
 
+/** "today, 2 pm", "yesterday, 9 am", "28 December, 2 pm": when something has happened. */
+export function momentText(t: Translator, locale: Locale, moment: Date, now: Date): string {
+  const day = dubaiDay(moment);
+  const today = dubaiDay(now);
+  const past = day === addDays(today, -1) ? t('common.when.yesterday') : showDay(day, locale, now);
+  return listWords([day === today ? t('common.when.today') : past, showClock(dubaiMinute(moment), locale)], locale);
+}
+
 /** "today", "tomorrow", "on 2 January", inside a sentence. */
 export function dayText(t: Translator, locale: Locale, day: string, now: Date): string {
   const today = dubaiDay(now);
