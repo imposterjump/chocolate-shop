@@ -22,6 +22,12 @@ test('the list tells what matters about each chocolate, and shows no price where
   await expect(row(empty.nameEn)).not.toContainText('Free'); // that is what a price of 0 is called in the shop
 });
 
+test('a chocolate tells how often it was ordered', async ({ page }) => {
+  await page.goto('/en/admin/items');
+  await page.getByRole('link', { name: 'The Rose Box' }).click();
+  await expect(page.getByText(/^[\d,]+ sold in [\d,]+ orders?$/)).toBeVisible();
+});
+
 test('a removed chocolate comes back hidden', async ({ page }) => {
   const { id, nameEn } = await chocolate({ archivedAt: new Date() });
   made.push(id);

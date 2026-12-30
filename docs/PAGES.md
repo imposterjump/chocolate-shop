@@ -358,7 +358,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | Name and sentence | English and Arabic side by side, the Arabic field right-to-left |
 | Price and stock | Price, old price, in stock, warn at |
 | In the shop | Visible · place on the landing page (Not there, 1, 2, 3, 4, and where the box goes that stands there) · "A name can be written in chocolate" · Contains (seven checkboxes) · Best within (weeks) · web address |
-| Figures | "84 sold in 61 orders" |
+| Figures | "84 sold in 61 orders" (`admin.edit.figures`), beside the title. Missing until something was sold |
 
 At the end of the page: "Remove this chocolate". One bar at the lower edge, empty until something has changed: "2 unsaved changes", "Photo removed. Undo", Discard, **Save**. Leaving with changes asks first. "Back" cannot be asked about: the next page says that the changes wait, and they are there again when one returns. "Discard" can be undone. Without any other change a photo that was never saved goes without "Undo", because there is no bar.
 

@@ -30,6 +30,7 @@ test.afterAll(() => db.$disconnect());
 
 test('a new chocolate: what is wrong stands beside its field, and saved it has its own page', async ({ page }) => {
   await page.goto('/en/admin/items/new');
+  await expect(page.getByText('sold in')).toHaveCount(0);
   const name = `Test ${randomUUID().slice(0, 8)}`;
   await field(page, 'Name (English)').fill('Tset');
   await field(page, 'Web address').focus(); // only looked at: it still follows the name
@@ -438,6 +439,7 @@ test('a change that was taken back does not come to life when somebody else has 
   await save(page);
   await expect(bar(page)).toContainText('while you had it open');
   await expect(bar(page)).toContainText('1 unsaved change');
+  await expect(field(page, 'In stock')).toHaveValue('12'); // what the shop has now comes a moment after its answer
   await bar(page).getByRole('button', { name: 'Save anyway' }).click();
   await says(page, 'Saved');
   expect(await now()).toMatchObject({ priceFils: 16000, stock: 12, slug: `${id}-new` });
@@ -460,6 +462,7 @@ test('what was sold while one typed a number stays sold', async ({ page }) => {
   await expect(field(page, 'In stock')).toHaveValue('40');
   await save(page);
   await says(page, '3 were sold meanwhile. Now 37.');
+  await expect(field(page, 'In stock')).toHaveValue('37');
   expect(await now()).toMatchObject({ stock: 37 });
 
   // One is broken, and just as many are sold: the page opens with the number that was typed, it is a change all the same

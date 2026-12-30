@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, test } from 'vitest';
 import type { OrderStatus } from '@/generated/prisma/enums';
 import type { CartLine } from '@/lib/types';
 import { db } from '@/server/db';
+import { countSold } from '@/server/queries/items';
 import { getAttention, getFigures, getMostOrdered } from '@/server/queries/reports';
 import { changeStatus } from '@/server/services/status';
 import { closeShop, givenItem, givenOrder, givenShop, line, NOW, SARA } from './shop';
@@ -110,6 +111,16 @@ test('most ordered: boxes with their extras, and in how many orders. Two lines o
     [never.id, 0, 0, 0],
   ]);
   expect((await getMostOrdered(30, NOW))[0]?.id).toBe(other.id);
+});
+
+test('one chocolate counts since the beginning, without what was cancelled or never paid', async () => {
+  expect(await countSold(box.id)).toEqual({ sold: 0, orders: 0 });
+  await order('2024-02-29T10:00', [line(box, 2), line(box, 1, { extras: [{ extraId: ribbon }] })]);
+  await order('2026-12-28T10:00', [line(box), line(await givenItem(50), 5)]);
+  await move((await order('2026-12-28T10:00', [line(box, 7)])).id, 'NEW', 'CANCELLED');
+  const waiting = await order('2026-12-28T11:00', [line(box, 9)]);
+  await db.order.update({ where: { id: waiting.id }, data: { status: 'AWAITING_PAYMENT', paymentMethod: 'CARD' } });
+  expect(await countSold(box.id)).toEqual({ sold: 4, orders: 2 });
 });
 
 test('a chocolate that was removed stays in the list as long as it was sold', async () => {

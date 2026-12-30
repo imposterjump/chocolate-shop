@@ -23,6 +23,15 @@ export const getItemToEdit = cache((id: string) =>
 );
 export type ItemToEdit = NonNullable<Awaited<ReturnType<typeof getItemToEdit>>>;
 
+/** How often it was ordered since the beginning: boxes, and in how many orders (FR-AMN-07). */
+export async function countSold(id: string) {
+  const [all] = await db.$queryRaw<[{ sold: number; orders: number }]>`
+    SELECT coalesce(sum(i.quantity), 0)::int AS sold, count(DISTINCT i."orderId")::int AS orders
+    FROM "OrderItem" i JOIN "Order" o ON o.id = i."orderId"
+    WHERE i."productId" = ${id} AND o.status NOT IN ('CANCELLED', 'AWAITING_PAYMENT')`;
+  return all;
+}
+
 /** The chocolates that have a place on the landing page. */
 export const listPlaces = () =>
   db.product.findMany({

@@ -224,7 +224,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P5-00 | A public address to try the shop on a phone · 2026-12-30 | | S | 1× |
 | [x] | P5A-01 | Queries for the figures · 2026-12-30 | FR-ADB-01, 04, 05, 06, BR-21 | M | 1× |
 | [x] | P5A-02 | Dashboard · 2026-12-30 | FR-ADB-01 to 06 | L | 1× |
-| [ ] | P5A-03 | "84 sold in 61 orders" on each chocolate | FR-AMN-07 | S | 1× |
+| [x] | P5A-03 | "84 sold in 61 orders" on each chocolate · 2026-12-30 | FR-AMN-07 | S | 1× |
 | [ ] | P5A-04 | Export | FR-EXP-01, NFR-OPS-03 | M | 2× |
 | [ ] | P5B-01 | Team | FR-ASE-06 | M | 2× |
 | [ ] | P5-01 | Loops 1 to 3 | NFR-UX-03, 04, 05 | S | 1× |

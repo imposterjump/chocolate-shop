@@ -289,7 +289,7 @@
     "weeks": "Best within (weeks)",
     "address": "Web address",
     "addressHint": "Links that were shared before will stop working.",
-    "figures": "{sold} sold in {orders, plural, one {# order} other {# orders}}",
+    "figures": "{sold, number} sold in {orders, plural, one {# order} other {# orders}}",
     "needed": "The shop needs this.",
     "missing": "To show it in the shop, it still needs: {list}.",
     "noPhoto": "No photo yet. The shop shows only its background.",

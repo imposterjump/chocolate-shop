@@ -28,6 +28,8 @@ import { Texts } from './texts';
 type Props = {
   /** Null: a new one */
   item: ItemToEdit | null;
+  /** "84 sold in 61 orders", if there was one */
+  figures?: string;
   places: Record<number, string>;
 };
 
@@ -35,7 +37,7 @@ type Props = {
  * One chocolate, one form, one "Save". Only what somebody has changed is kept here, everything else is what the server
  * said last. So if two people work on the same chocolate, "Save anyway" replaces only the fields that one has touched.
  */
-export function Editor({ item, places }: Props) {
+export function Editor({ item, figures, places }: Props) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -185,6 +187,7 @@ export function Editor({ item, places }: Props) {
       <div className="sheet" inert={isFixed}>
         <div className="sheet-head">
           <h1>{title}</h1>
+          {figures && <p className="text-muted">{figures}</p>}
         </div>
         <Photos key={round} photos={fields.photos} onChange={changePhotos} onRemove={remove} />
         <GroundChoice value={fields.ground} onChange={(ground) => change({ ground })} />
