@@ -39,7 +39,7 @@ test('found from the menu or the footer, with Arabic digits too, and a wrong pai
 }) => {
   const { number, contactEmail, token } = await given();
   await page.goto('/en/about', { waitUntil: 'networkidle' });
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Find my order' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'My orders' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Find my order');
   const find = page.getByRole('main').getByRole('button', { name: 'Find my order' });
   const refusal = page.locator('form [role=alert]');
@@ -64,7 +64,7 @@ test('an unknown link and an unknown page lead there', async ({ page }) => {
     '/en/track',
   );
   await page.goto('/ar/nothing');
-  await expect(page.getByRole('main').getByRole('link', { name: 'أين طلبي؟' })).toHaveAttribute('href', '/ar/track');
+  await expect(page.getByRole('main').getByRole('link', { name: 'طلباتي' })).toHaveAttribute('href', '/ar/track');
 });
 
 test('an order for tomorrow stands on the landing page, and the boxes take turns behind it', async ({

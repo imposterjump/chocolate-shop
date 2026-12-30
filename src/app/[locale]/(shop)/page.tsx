@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
+import { Contact } from '@/components/shop/contact';
 import { Welcome } from '@/components/shop/entry/welcome';
 import { WelcomeBack } from '@/components/shop/entry/welcome-back';
 import { Grid } from '@/components/shop/grid';
 import { Running } from '@/components/shop/order/running';
 import { Refresh } from '@/components/shop/refresh';
-import { WhatsApp } from '@/components/shop/whatsapp';
 import { WhoWeAre } from '@/components/shop/who-we-are';
 import { OurBoxes } from '@/components/stage/our-boxes';
 import { Empty } from '@/components/ui/empty';
@@ -64,7 +64,7 @@ export default async function Home({ searchParams }: PageProps<'/[locale]'>) {
         ) : (
           <div className="mt-6">
             <Empty title={t('empty')}>
-              <WhatsApp className="text-link" />
+              <Contact className="text-link" />
             </Empty>
           </div>
         )}

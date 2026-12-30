@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Icon } from '@/components/ui/icon';
 import { usePathname } from '@/i18n/navigation';
-import type { Account } from './account-link';
+import type { Props } from './phone-menu';
 
 /** Only for whoever opens it. Without a connection there is no menu, and the line at the top of the page says why. */
 const load = () =>
@@ -13,7 +13,7 @@ const load = () =>
     () => undefined,
   );
 
-export function MenuButton({ account }: { account?: Account }) {
+export function MenuButton(props: Props) {
   const t = useTranslations('common.nav');
   const [Menu, setMenu] = useState<Awaited<ReturnType<typeof load>>>();
   const page = usePathname();
@@ -55,7 +55,7 @@ export function MenuButton({ account }: { account?: Account }) {
       >
         <Icon name="menu" className="size-6" />
       </button>
-      {Menu && <Menu account={account} onClose={() => setMenu(undefined)} />}
+      {Menu && <Menu {...props} onClose={() => setMenu(undefined)} />}
     </>
   );
 }

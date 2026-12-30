@@ -70,15 +70,19 @@ test('nobody can choose more than there are, and hears why', async ({ page }) =>
   await expect(add(page)).toHaveAccessibleName('Add to cart AED 420');
 });
 
-test('the open menu stands alone, without the button behind its glass', async ({ page }) => {
+test('a tap beside the open menu closes it, and presses nothing', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 901, 'Wide screens have no menu');
   await page.goto(ROSE);
-  const add = page.getByText(/^Add to cart/); // by its text: everything outside of a dialog has no role
+  const { x = 0, y = 0, width = 0, height = 0 } = (await add(page).boundingBox()) ?? {};
+  const tap = () => page.mouse.click(x + width / 2, y + height / 2);
+  const menu = page.getByRole('dialog', { name: 'Navigation' });
   await page.getByRole('button', { name: 'Open navigation' }).click();
-  await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
-  await expect(add).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(add).toBeVisible();
+  await expect(menu).toBeVisible();
+  await tap();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(ROSE);
+  await tap();
+  await expect(page).toHaveURL('/en/cart');
 });
 
 /** As if somebody had pressed the plus so often already and come back to this page. */

@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { chocolate, db } from './database';
+import { chocolate, db, waitingOrder } from './database';
 import { choose, kept } from './kept-cart';
 import { stateOf } from './team';
 import { rememberShop, set } from './whole-shop';
@@ -153,8 +153,24 @@ test.describe('what the owner sets for the whole shop', () => {
     await db.branch.updateMany({ data: { isActive: false } });
     await page.reload();
     await expect(main).toContainText('We cannot offer a delivery time at the moment.');
-    await expect(main.getByRole('link', { name: '+971 4 123 4567' })).toBeVisible();
+    await expect(main.getByRole('link', { name: '+971 4 000 0000' })).toBeVisible();
     await expect(button).toHaveCount(0);
+  });
+
+  test('a shop without WhatsApp: there is still somebody to call, in the menu, in the footer, on an order', async ({
+    page,
+  }) => {
+    await set({ whatsapp: null });
+    const order = await waitingOrder({ status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null });
+    await page.goto(`/en/orders/${order.token}`);
+    for (const place of ['#help', '.footer']) {
+      await expect(page.locator(place).locator('a[href="tel:+97140000000"]')).toBeVisible();
+    }
+    await page.locator('.menu-button').click();
+    await expect(page.locator('.menu a[href="tel:+97140000000"]')).toBeVisible();
+    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+    await db.order.delete({ where: { id: order.id } });
+    await db.customer.delete({ where: { id: order.customerId } });
   });
 
   test('orders paused: the cart keeps everything and says so instead of "Checkout"', async ({ page }) => {

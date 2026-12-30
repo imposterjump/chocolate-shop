@@ -5,8 +5,8 @@ import { ThemeSwitch } from '@/components/ui/theme-switch';
 import { Link } from '@/i18n/navigation';
 import { getAccountLink } from '@/server/queries/account-link';
 import { getSettings } from '@/server/queries/settings';
-import { AccountLink } from './account-link';
-import { WhatsApp } from './whatsapp';
+import { Contact } from './contact';
+import { SignInLink } from './sign-in-link';
 import { Wordmark } from './wordmark';
 
 type Props = {
@@ -19,7 +19,7 @@ export async function Footer({ isShort }: Props) {
     getTranslations('common.footer'),
     getTranslations('common.nav'),
     getSettings(),
-    !isShort && getAccountLink(),
+    isShort ? undefined : getAccountLink(),
   ]);
   const legal = (
     <>
@@ -40,9 +40,9 @@ export async function Footer({ isShort }: Props) {
       <Wordmark className="text-ink [--fs:23px] max-md:basis-full rtl:[--fs:28px]" />
       <nav className="words md:ms-auto">
         <Link href="/about">{nav('about')}</Link>
-        <Link href="/track">{nav('find')}</Link>
-        {account && <AccountLink account={account}>{nav(account.name ? 'orders' : 'signIn')}</AccountLink>}
-        <WhatsApp />
+        <Link href={account?.name ? '/account' : '/track'}>{nav('orders')}</Link>
+        {account && !account.name && <SignInLink>{nav('signIn')}</SignInLink>}
+        <Contact />
         {legal}
       </nav>
       <div className="words basis-full">

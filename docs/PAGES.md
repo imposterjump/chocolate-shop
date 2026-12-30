@@ -45,11 +45,11 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Focus.** After a page change the focus goes to the `h1`. After an error it goes to the first wrong field. After something closes it returns to where it came from.
 
-**Header.** Start: Chocolates (leads to the grid on the home page), About us, and before them an arrow back on a chocolate and in the cart. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of items in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
+**Header.** Start: Shop (leads to the grid on the home page), My orders, About us, and before them an arrow back on a chocolate and in the cart. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of items in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
 
-**Phone menu.** Takes the place of the slab. Chocolates, About us, Find my order, Sign in or "Your orders", low on the screen where the thumb is. Then language, light or dark, "Stop the movement". Scene `home&nav=1`.
+**Phone menu.** A plain list that hangs from the header, on paper, one row below the other: Shop, My orders, About us, "Sign in" or the first name, WhatsApp and "Call us" side by side, the other language, "Dark mode" and "Movement" with a switch each. The page stays visible below. A tap beside it, Escape, "Close" and the Back button of Android close it, a switch does not. The scene `home&nav=1` of the preview shows the old one, which filled the whole screen ([UX-LOOPS](design/UX-LOOPS.md#chocolate-loops-i-j-and-k--2026-12-27--design-preview)).
 
-**Footer.** Wordmark · About us, Find my order, WhatsApp, Refunds, Privacy, Terms · language, light or dark, "Stop the movement" · licence and tax number in small text once they exist. Checkout and card page: only Refunds, Privacy, Terms.
+**Footer.** Wordmark · About us, My orders, "Sign in" for whoever is not, WhatsApp, "Call us" (on wide screens the number itself, nobody can press a call there), Refunds, Privacy, Terms · language, light or dark, "Stop the movement" · licence and tax number in small text once they exist. Checkout and card page: only Refunds, Privacy, Terms.
 
 **Inside Instagram, TikTok or Facebook** Google refuses to sign in. The page recognises these apps (`FR-ENT-08`): guest first, and instead of the Google button `home.welcome.inApp` with "Copy link".
 
@@ -238,7 +238,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 
 Stage with the first chocolate of the order. On the slab: "Order 481042" · "Thank you, Sara" (the first time) or the current state in words · the expected time · the four steps as thin lines (Received, Being prepared, On the way, Delivered) · **Tell me when it leaves**. For a pickup: "You can pick it up tomorrow between 4 pm and 7 pm" · Received, Being prepared, Ready for you, Picked up · **Tell me when it is ready**.
 
-On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with name and address of the chosen branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp and "Cancel order" · for guests **Save this order to your account**.
+On paper: **Your order** with all lines, texts and amounts, "Print receipt" · **Delivering to** (for a pickup **Pick it up at**, with name and address of the chosen branch and "Open the map"), and how it is paid · **Need to change something?** with WhatsApp, "Call us" and "Cancel order", a line below the status leads there · for guests **Save this order to your account**.
 
 **The cart is emptied here**, not when "Place order" is pressed: when the page shows the order that was placed from this cart and it no longer waits for payment. What was added to the cart since stays in it. Another, older order leaves the cart alone.
 
@@ -426,6 +426,7 @@ One thing has one name, everywhere.
 | English | Arabic | Not |
 |---|---|---|
 | Chocolates | الشوكولاتة | Menu, Products, Collection |
+| Shop, in the menu | تسوّق | Menu, Available items: "menu" is also what one presses to open it |
 | item, items (in the cart) | قطعة، قطع | product, article |
 | pieces (inside a box), "A box of 15 pieces" | حبة، حبات، «علبة من 15 حبة» | items, size |
 | Cart | السلة | Bag, Basket |
@@ -451,6 +452,7 @@ One thing has one name, everywhere.
 | Waiting for payment | بانتظار الدفع | Pending |
 | Order it again | اطلبها مجددًا | Reorder |
 | Find my order | أين طلبي؟ | Track |
+| My orders, in the menu | طلباتي | Track, History |
 | Tell me when it leaves, Tell me when it is ready | أخبرني عند خروج الطلب، أخبرني عندما يجهز الطلب | Enable notifications |
 | Stop the movement | إيقاف الحركة | Pause animations |
 

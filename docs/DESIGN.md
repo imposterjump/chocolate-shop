@@ -403,7 +403,7 @@ Compare with `.slab` in the preview when porting: it is the source.
 |---|--:|---|
 | Welcome, item, order on wide screens, shelf | 7 px | Only liquid behind it: stay clear |
 | The same on phones | 26 px | The piece passes behind it while scrolling |
-| Cart, phone menu | 30 px, on phones `--smoke: .6` | A whole chocolate can lie behind them |
+| Cart | 30 px, on phones `--smoke: .6` | A whole chocolate can lie behind them |
 
 ### Where glass is allowed
 1. One slab per stage.
@@ -423,7 +423,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - **Two of our `@utility` on one element must not contradict each other.** Tailwind sorts them itself, so nobody knows which one wins. An exception belongs into the same utility and weighs more there, like `&:not([data-small])` in `table.css`.
 - **A picture of a whole page can lose the sign of a price**, if its letters depend on the width of the window (`vw`): in Edge 3 of 64 pictures, and none when only the window was taken (**checked**). For such a picture the browser changes its window for a moment. People never see it. Look at the window before you search for a mistake.
 - **Parts that are loaded when they are needed can fail to arrive.** With `next/dynamic` the whole page then breaks and the error page stands there, also without a connection (**checked**). So the phone menu catches it: nothing opens, the page stays, and the line "You are offline" says why. The next press tries again.
-- **A link within the page leaves the focus behind** in Next.js, and does not even scroll when the address already is the same, for example "Chocolates" pressed for the second time. `focus-on-change.tsx` does both for every link.
+- **A link within the page leaves the focus behind** in Next.js, and does not even scroll when the address already is the same, for example "Shop" pressed for the second time. `focus-on-change.tsx` does both for every link.
 - **When the device takes the graphics away and gives them back**, the old WebGL canvas says that it is well again, but whatever is copied from it is empty (**checked** in Edge). `gpu.ts` begins again with a new one. `WEBGL_lose_context` does not show this, the test ends the graphics process of the browser. A picture of the whole page (`fullPage`) makes the same happen.
 - During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 
@@ -540,12 +540,13 @@ Days, times, emirates.
 - Minus, number, plus. 44 px targets, no box. As soon as the limit is reached the plus turns pale like the minus at 1, and the reason stands above the bar: "Only 2 boxes left". The bar grows upwards, so nothing moves under the thumb, and the slab has room below its last line, so the reason covers nothing when one has scrolled to the end (only text at 200% can need two lines for it, and then the line above is hidden until one takes one less). What the page says already is not told twice, only screen readers hear it.
 
 ### Header
-- Start: Chocolates, About us, and before them an arrow back where one looks at a single thing: a chocolate, the cart. Middle: wordmark. End: language, sign in (or the first name), "Cart" with the bag. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
+- Start: Shop, My orders, About us, and before them an arrow back where one looks at a single thing: a chocolate, the cart. Middle: wordmark. End: language, sign in (or the first name), "Cart" with the bag. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
 - On a stage it is transparent, with a soft veil of `air` behind it. Once scrolled it becomes glass, and paper glass after the stage has gone.
 - **The bag** is drawn: a box of 22 × 18 px with a line of 1.5 px and a round handle, and the number of items stands in it. Empty: nothing. Three digits make it wider, never the number smaller. "Cart 2" had read like a second cart.
 - Phone: arrow back, menu, wordmark, bag. The first page has no arrow and has room for the other language and "Sign in" instead. What is drawn (arrow, menu, bag) can be pressed on 44 × 44 px. It leaves while reading on and returns with the first move upwards. It never leaves while something in it has the focus.
 - Checkout and card: only the way back and the wordmark.
-- **Phone menu:** takes the place of the slab, like the cart: glass on a stage, solid paper elsewhere. Four large links in the display font **stand low, near the thumb**, then a thin line and three small choices: language, light or dark, "Stop the movement". Focus moves in and comes back.
+- **Phone menu:** a list that hangs from the header, on paper, never glass, because a page lies behind it. Rows of 48 px with a thin line between them, in the ordinary font, pages a little stronger than the rest. The two switches are square like everything else. It comes out from under the header in 0.25 s and ends where its rows end, so the page stays visible below. "Close" stands where the button was that opened it. Focus moves in, stays in, and comes back.
+- **Large letters:** the header stays one line, so its letters and drawings grow only as far as the window is wide (`--rem` in `header.css`).
 
 ### Cart
 - **Takes the place of the slab. It never lies on top of it.**

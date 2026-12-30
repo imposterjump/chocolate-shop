@@ -143,10 +143,7 @@ test('the details: one line each, and changed they stand everywhere', async ({ p
   await expect(main(page)).toContainText('+971 55 765 4321');
   await expect(main(page).getByRole('status').getByText('Saved.')).toBeVisible();
   if (isMobile) await page.locator('.menu-button').click();
-  const mine = isMobile
-    ? page.locator('.menu').getByRole('link', { name: 'Your orders' })
-    : page.locator('header').getByRole('link', { name: 'Layla' });
-  await expect(mine).toBeVisible();
+  await expect(page.locator(isMobile ? '.menu' : 'header').getByRole('link', { name: 'Layla' })).toBeVisible();
   expect(await db.customer.findUnique({ where: { id: lina.id } })).toMatchObject({ phone: '+971557654321' });
 });
 

@@ -92,13 +92,14 @@
   }
 }
 
-/* As large as the screen, but only its two children can be touched: the name of the shop stays usable */
+/* The menu of a phone. "Close" stands in the header, the list hangs from it. Between the two nothing is in the way of
+   the name of the shop and the cart */
 @utility menu {
   position: fixed;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 31;
   display: grid;
-  grid-template: var(--head) minmax(0, 1fr) / 100%;
+  grid-template: var(--head) auto / 100%;
   pointer-events: none;
 
   > * {
@@ -110,36 +111,47 @@
     margin: var(--roof) var(--gut) 0;
   }
 
-  &[data-starting-style] > .menu-panel {
-    transform: translateX(calc(var(--way) * -60px));
+  /* It comes out from under the header */
+  > :last-child {
+    overflow: clip;
+  }
+
+  &[data-starting-style] .menu-list {
+    transform: translateY(-100%);
   }
 }
 
-@utility menu-panel {
-  --blur: 30px;
-  --smoke: 0.6;
-  min-height: 0;
-  transition: transform 0.55s var(--ease);
-
-  &.slab {
-    margin: 0 8px 8px;
-  }
-}
-
-/* The links stand low, near the thumb. Their auto margin, not justify-content: that makes the first ones unreachable
-   on a low screen */
-@utility menu-words {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  height: 100%;
-  padding: 34px max(24px, var(--side)) calc(10px + var(--safe));
+@utility menu-list {
+  max-height: calc(100svh - var(--head));
+  padding-inline: var(--gut);
   overflow: auto;
-}
+  overscroll-behavior: contain;
+  border-block: 1px solid var(--line);
+  background: var(--paper);
+  transition: transform 0.25s var(--ease);
 
-/* The menu takes the place of what stood there. There is never more than one slab of glass */
-:root:has(.menu) .slab:not(.menu-panel) {
-  visibility: hidden;
+  > * {
+    min-height: 48px;
+    border-top: 1px solid var(--line);
+  }
+
+  > :first-child {
+    border: 0;
+  }
+
+  > a {
+    display: flex;
+    align-items: center;
+  }
+
+  > .words > * {
+    min-height: 47px; /* and its line */
+  }
+
+  > a:not([lang]),
+  > .words {
+    font-weight: 500;
+  }
 }
 
 @utility footer {

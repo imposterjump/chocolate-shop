@@ -1,12 +1,11 @@
 {
   "messages": "Messages",
   "nav": {
-    "chocolates": "Chocolates",
+    "shop": "Shop",
     "about": "About us",
-    "find": "Find my order",
     "signIn": "Sign in",
     "enter": "Sign in",
-    "orders": "Your orders",
+    "orders": "My orders",
     "cart": "Cart",
     "cartCount": "{count, plural, =0 {Cart} one {Cart, # item} other {Cart, # items}}",
     "back": "Back",
@@ -20,6 +19,7 @@
     "otherLanguage": "عربي",
     "dark": "Dark mode",
     "light": "Light mode",
+    "movement": "Movement",
     "stop": "Stop the movement",
     "start": "Start the movement"
   },

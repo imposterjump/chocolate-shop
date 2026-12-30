@@ -77,6 +77,8 @@ The client said: *"the most important thing for me is the mobile layout because 
 | **j** White and dark chocolate | **P1:** the stage was dark in both modes. On an iPhone the white bar of the browser stood above a dark stage and looked like a mistake, and light mode had nothing of the white and blush the client had chosen. Two inks and two kinds of buttons on one page | **Light mode flows in white chocolate, dark mode in dark chocolate.** One ink and one button per mode, on stage and paper. The glass is clear over white and smoked over dark. Switching melts one into the other |
 | **k** Two fresh readers | One reader walked as the client and as each customer, one checked every rule of the server. **P1:** no card page. No "Today" among the days. A line with a name could not be corrected. An emptied cart still showed totals and "Checkout". The admin had no "Sign out". **P2:** the same chocolate up to three times on the home page. The logo crossed a bright fold and was hard to read for a moment (3.3 to 1) | Card page with "Change order" and "Pay cash on delivery instead". Today, with "Too late" and "Too early" as reasons. "Edit" and "Save changes". An emptied cart keeps only "Undo". Name, language, light or dark, "Sign out" in the admin. No chocolate twice. A soft veil behind the header. The rules for the server went into [ARCHITECTURE 7](../ARCHITECTURE.md#7-core-algorithms) |
 
+**No longer so since 2026-12-30:** the links of the menu stood low, near the thumb (loop i). On their own phone the client found that menu "extremely big" and asked for a list from the top. Its last row ends at two thirds of the screen, so the thumb still reaches everything (P5C-03).
+
 **Checks after loop k**
 
 | Check | Result |

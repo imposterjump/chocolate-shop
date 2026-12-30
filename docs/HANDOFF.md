@@ -241,11 +241,10 @@ Is this what you approved, and what can we still take away? Nothing waits for th
 | 1 | The first screen shows a box, its name and its price. That we deliver, and where, stands further down | Is one short line missing there? | Leave it calm. The page of every chocolate already says that we deliver and how long it takes |
 | 2 | Very bright or very dark liquid makes the slab of glass nearly disappear for a moment | Fine, or a little more edge? | Fine. The words on it stay readable at every moment, that is measured |
 | 3 | The names of the four boxes stand above their lines only on wide screens. A phone shows only the lines | Fine? | Yes. The name of the box that stands there is written large |
-| 4 | An open phone menu lies over the box, which shines through the glass | Should the box step back too? | Leave it |
-| 5 | "Not found" is a plain page | Or a stage with a chocolate? | Plain. Hardly anybody sees it |
-| 6 | A shared link shows a chocolate on a calm ground in its colours, not the name of the shop | Fine? | Yes. WhatsApp writes the name beside it |
-| 7 | Before anybody types, the plaque in "Make it a gift" shows a pale example, "Sara", as in the preview | Empty instead? | Leave it. The field beside it now says "For example Sara" |
-| 8 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
+| 4 | "Not found" is a plain page | Or a stage with a chocolate? | Plain. Hardly anybody sees it |
+| 5 | A shared link shows a chocolate on a calm ground in its colours, not the name of the shop | Fine? | Yes. WhatsApp writes the name beside it |
+| 6 | Before anybody types, the plaque in "Make it a gift" shows a pale example, "Sara", as in the preview | Empty instead? | Leave it. The field beside it now says "For example Sara" |
+| 7 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
 
 **Different from the preview, on purpose:** single chocolates are drawn larger, so that they weigh as much as a box; the boxes have the approved size · the chocolate on its own page is a little smaller on phones, so that the 24 hours are seen without scrolling · darker lines below the boxes and a veil above the title, both so that one can read them · "Only 3 boxes left" instead of "Only 3 left", because 15 pieces are in a box · no sizes.
 

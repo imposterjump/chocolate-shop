@@ -1,12 +1,11 @@
 {
   "messages": "رسائل",
   "nav": {
-    "chocolates": "الشوكولاتة",
+    "shop": "تسوّق",
     "about": "من نحن",
-    "find": "أين طلبي؟",
     "signIn": "تسجيل الدخول",
     "enter": "دخول",
-    "orders": "طلباتك",
+    "orders": "طلباتي",
     "cart": "السلة",
     "cartCount": "{count, plural, zero {السلة} one {السلة، قطعة واحدة} two {السلة، قطعتان} few {السلة، # قطع} many {السلة، # قطعة} other {السلة، # قطعة}}",
     "back": "رجوع",
@@ -20,6 +19,7 @@
     "otherLanguage": "English",
     "dark": "الوضع الداكن",
     "light": "الوضع الفاتح",
+    "movement": "الحركة",
     "stop": "إيقاف الحركة",
     "start": "تشغيل الحركة"
   },

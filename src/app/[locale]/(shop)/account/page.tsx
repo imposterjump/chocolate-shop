@@ -81,7 +81,7 @@ export default async function Account({ searchParams }: PageProps<'/[locale]/acc
             <Codes codes={codes} now={now} />
           </section>
         )}
-        <section>
+        <section id="me" className="scroll-mt-(--head)">
           <h2 className="display">{t('account.details.title')}</h2>
           <Details
             name={customer?.name ?? user.name}

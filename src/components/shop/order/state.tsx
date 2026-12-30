@@ -4,14 +4,15 @@ import { getTranslations } from 'next-intl/server';
 import { LinkButton } from '@/components/ui/link-button';
 import { clientTexts } from '@/i18n/client-texts';
 import { isInAppBrowser } from '@/lib/in-app-browser';
-import { STEPS, stepOf, wordFor } from '@/lib/status';
+import { isOver, STEPS, stepOf, wordFor } from '@/lib/status';
 import { firstName } from '@/lib/words';
 import { pushKey } from '@/server/notifications/push';
 import type { FullOrder } from '@/server/queries/orders';
 import { newsOf } from '@/server/rules/news';
 import { Again } from '../again';
-import { Contact } from './contact';
+import { Contact } from '../contact';
 import { Finish } from './finish';
+import { helpTitle } from './help';
 import { newsWords } from './news-words';
 import { Notify } from './notify';
 
@@ -52,8 +53,8 @@ export async function State({ order }: { order: FullOrder }) {
         </NextIntlClientProvider>
       )}
       {news === 'late' && (
-        <div className="mt-5">
-          <Contact hasCall />
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
+          <Contact className="text-link" />
         </div>
       )}
       {news === 'over' && (
@@ -79,6 +80,13 @@ export async function State({ order }: { order: FullOrder }) {
             <Finish token={order.token} />
           </NextIntlClientProvider>
         </div>
+      )}
+      {at >= 0 && !isOver(status) && news !== 'late' && (
+        <p className="mt-3">
+          <a href="#help" className="text-link">
+            {t(helpTitle(status))}
+          </a>
+        </p>
       )}
     </div>
   );

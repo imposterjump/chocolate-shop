@@ -56,7 +56,7 @@ test('it is glass as soon as something passes underneath, and solid for whoever 
   }
 });
 
-test('"Chocolates" leads to the chocolates, also when it is pressed again', async ({ page }) => {
+test('"Shop" leads to the chocolates, also when it is pressed again', async ({ page }) => {
   await page.goto('/en');
   const grid = page.locator('#all');
   await grid.evaluate((grid) => grid.style.setProperty('padding-bottom', '900px')); // longer than any screen
@@ -64,7 +64,7 @@ test('"Chocolates" leads to the chocolates, also when it is pressed again', asyn
     await scroll(page, 0);
     if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
     const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
-    await frame.getByRole('link', { name: 'Chocolates' }).click();
+    await frame.getByRole('link', { name: 'Shop' }).click();
     await expect.poll(() => grid.evaluate((grid) => grid.getBoundingClientRect().top), time).toBeLessThan(90);
     await expect(grid).toBeFocused(); // the keyboard and the screen reader go on there
   }
@@ -74,7 +74,7 @@ test('the Back button returns from the chocolates to where one was', async ({ pa
   await page.goto('/en');
   if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
   const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
-  await frame.getByRole('link', { name: 'Chocolates' }).click();
+  await frame.getByRole('link', { name: 'Shop' }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
   await page.goBack();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
@@ -85,7 +85,7 @@ for (const way of ['Back button', 'arrow'])
     await page.goto('/en');
     if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
     const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
-    await frame.getByRole('link', { name: 'Chocolates' }).click();
+    await frame.getByRole('link', { name: 'Shop' }).click();
     await expect(page).toHaveURL(/#all$/);
     const place = () => page.evaluate(() => scrollY);
     await expect.poll(place).toBeGreaterThan(300);
@@ -142,7 +142,7 @@ test('whatever is pressed shows that its page is on the way, and the menu waits 
   });
   const menu = page.getByRole('dialog', { name: 'Navigation' });
   if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
-  const link = page.getByRole(isPhone(page) ? 'dialog' : 'banner').getByRole('link', { name: 'Chocolates' });
+  const link = page.getByRole(isPhone(page) ? 'dialog' : 'banner').getByRole('link', { name: 'Shop' });
   await link.click();
   await expect(link.locator('.progress')).toBeVisible();
   arrives();
@@ -183,7 +183,7 @@ test('light at first, also on a dark device, then dark: at once and remembered, 
   await expect(footer.getByRole('button', { name: 'Dark mode' })).toBeHidden();
 });
 
-test('the phone menu takes the place of the slab and gives it back', async ({ page }) => {
+test('the phone menu is a list that hangs from the header, and the page stays visible below', async ({ page }) => {
   test.skip(!isPhone(page), 'Wide screens have no menu');
   await page.goto('/en/style/stage');
   const slab = page.locator('.stage .slab h1');
@@ -191,20 +191,31 @@ test('the phone menu takes the place of the slab and gives it back', async ({ pa
   const menu = page.getByRole('dialog', { name: 'Navigation' });
 
   await button.click();
-  await expect(menu.getByRole('link')).toHaveText(['Chocolates', 'About us', 'Find my order', 'Sign in', 'عربي']);
-  await expect(slab).toBeHidden();
-  expect(await menu.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  await expect(menu.getByRole('link')).toHaveText([
+    'Shop',
+    'My orders',
+    'About us',
+    'Sign in',
+    'WhatsApp',
+    /^Call us/,
+    'عربي',
+  ]);
+  await expect(slab).toBeVisible();
+  // The keyboard goes round inside it
+  for (let n = 0; n < 12; n++) {
+    expect(await menu.evaluate((element) => element.contains(document.activeElement)), `${n} times Tab`).toBe(true);
+    await page.keyboard.press('Tab');
+  }
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
-  await expect(slab).toBeVisible();
   await expect(button).toBeFocused();
 
   await button.click();
   await menu.getByRole('button', { name: 'Close' }).click();
-  await expect(slab).toBeVisible();
+  await expect(menu).toBeHidden();
 
   await button.click();
-  await menu.getByRole('link', { name: 'Chocolates' }).click();
+  await menu.getByRole('link', { name: 'Shop' }).click();
   await expect(page).toHaveURL(/\/en#all$/);
   await expect(menu).toBeHidden();
 
@@ -214,18 +225,45 @@ test('the phone menu takes the place of the slab and gives it back', async ({ pa
   await expect(menu).toBeHidden();
 });
 
-test('the switches in the phone menu stand on one line, also before the last font has arrived', async ({ page }) => {
+test('each switch in the phone menu works at once, says how it is, and leaves the menu open', async ({ page }) => {
   test.skip(!isPhone(page), 'Wide screens have no menu');
-  await page.setViewportSize({ width: 360, height: 600 });
+  await page.goto('/en/style/stage');
+  await page.getByRole('button', { name: 'Open navigation' }).click();
+  const menu = page.getByRole('dialog', { name: 'Navigation' });
+  const [dark, movement] = ['Dark mode', 'Movement'].map((name) => menu.getByRole('checkbox', { name }));
+  if (!dark || !movement) throw new Error('not there');
+  await expect(dark).not.toBeChecked();
+  await expect(movement).toBeChecked();
+  await menu.getByText('Dark mode').click(); // the whole row can be pressed
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(dark).toBeChecked();
+  await movement.press('Space');
+  await expect(page.locator('html')).toHaveClass(/still/);
+  await expect(movement).not.toBeChecked();
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('contentinfo').getByRole('button', { name: 'Start the movement' })).toBeVisible();
+});
+
+test('the phone menu leaves some of the page free at 360 x 600, and scrolls on a phone on its side', async ({
+  page,
+}) => {
+  test.skip(!isPhone(page), 'Wide screens have no menu');
   for (const lang of ['en', 'ar']) {
+    await page.setViewportSize({ width: 360, height: 600 });
     await page.goto(`/${lang}/style/stage`);
-    await page.route(/\.woff2/, () => {}); // what is not there yet never comes
     await page.locator('.menu-button').click();
-    const words = page.locator('.menu .words > *');
-    await expect(words).toHaveCount(3);
-    const lines = await words.evaluateAll((all) => all.map((word) => word.getBoundingClientRect().top));
-    expect(new Set(lines).size).toBe(1);
-    await page.unroute(/\.woff2/);
+    const rows = page.locator('.menu-list > *');
+    await expect(rows).toHaveCount(8);
+    const heights = await rows.evaluateAll((all) => all.map((row) => row.getBoundingClientRect().height));
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(48);
+    const list = page.locator('.menu-list');
+    await expect.poll(async () => (await list.boundingBox())?.y).toBeGreaterThan(50); // it has slid down
+    const { y = 0, height = 0 } = (await list.boundingBox()) ?? {};
+    expect(y + height).toBeLessThan(540);
+    await page.setViewportSize({ width: 664, height: 390 });
+    await rows.last().scrollIntoViewIfNeeded();
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
   }
 });
 

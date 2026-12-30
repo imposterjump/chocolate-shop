@@ -208,11 +208,11 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ORD-02 | M | A clear moment of success after ordering | "Thank you, Sara", when it arrives or can be picked up. The cart is empty again |
 | FR-ORD-03 | M | The status updates by itself | Within 30 seconds |
 | FR-ORD-04 | M | **My orders, without an account too** *(P5C-05)* | A device remembers the last ten orders placed on it for 90 days: the running ones on top, earlier ones below with "Order it again". Any other one is found with its number and email and joins them: limited per address, a wrong pair gives one neutral answer. "Forget them on this device" and signing out clear it |
-| FR-ORD-05 | M | "Need to change something?" | WhatsApp and "Call us", and "Cancel order" until preparation starts. Asks once, then confirms. Later the heading is "Do you have a question?". A link below the status leads there *(P5C-03)* |
+| FR-ORD-05 | M | "Need to change something?" | WhatsApp and "Call us", and "Cancel order" until preparation starts. Asks once, then confirms. Later the heading is "Do you have a question?". A link below the status leads there |
 | FR-ORD-06 | M | Printable receipt | Tax invoice layout when a tax number is set |
 | FR-ORD-07 | M | A guest is invited to keep the order by signing in | One quiet block under the details |
 | FR-ORD-08 | M | A changed time is said openly | "The time has changed. Your order now arrives today between 7 pm and 10 pm." The page never shows a time that has passed as if it were still coming |
-| FR-ORD-09 | M | Somebody to call, where people need it *(P5C-03)* | WhatsApp and "Call us" in the menu, in the footer, in My orders and on every order. On wide screens the number itself, because nobody can press a call there |
+| FR-ORD-09 | M | Somebody to call, where people need it | WhatsApp and "Call us" in the menu, in the footer, on every order, and in My orders *(P5C-05)*. On wide screens the number itself, because nobody can press a call there |
 
 ### Account
 
@@ -243,8 +243,8 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-LNG-03 | M | Switching the language stays on the page | Cart and typed text are kept |
 | FR-LNG-04 | M | Light and dark mode | **Light:** white chocolate with ribbons of milk chocolate. **Dark:** dark chocolate. Light until the visitor chooses, whatever the device says, and the choice is remembered. No flash while loading. Switch in the footer and in the phone menu; the page melts from one into the other |
 | FR-LNG-05 | M | Every device: phones first, also lying on their side, folding phones, tablets, computers, from 320 to 2560 pixels wide | No sideways scrolling, nothing cut off, targets of at least 44 pixels, the main action visible without scrolling, except on a phone lying on its side. `npm run test:layout` in 13 sizes |
-| FR-LNG-06 | M | "Stop the movement" | In the footer, and as a switch in the phone menu *(P5C-03)*. Works at once, is remembered, stops the boxes too. The device setting for reduced motion is respected without asking |
-| FR-LNG-07 | M | Menu on phones: a list from the top *(P5C-03)* | On paper, one row below the other: Shop, My orders, About us, Sign in (or the first name), WhatsApp and Call us, the other language, "Dark mode" and "Movement" with a switch each. The page stays visible below. A tap beside it, Escape and "Close" close it, a switch does not |
+| FR-LNG-06 | M | "Stop the movement" | In the footer, and as a switch in the phone menu. Works at once, is remembered, stops the boxes too. The device setting for reduced motion is respected without asking |
+| FR-LNG-07 | M | Menu on phones: a list from the top | On paper, one row below the other: Shop, My orders, About us, Sign in (or the first name), WhatsApp and Call us, the other language, "Dark mode" and "Movement" with a switch each. The page stays visible below. A tap beside it, Escape and "Close" close it, a switch does not |
 | FR-LNG-08 | M | **A way back** | An arrow at the start of the header, on every phone page but the first, on wide screens on a chocolate and in the cart. It leads to the page one came from, at the same place, otherwise to all chocolates. In the admin from one order, client or chocolate to its list |
 
 ---

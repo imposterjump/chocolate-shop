@@ -3,10 +3,11 @@ import { Back } from '@/components/ui/back';
 import { LanguageLink } from '@/components/ui/language-link';
 import { Link } from '@/i18n/navigation';
 import { getAccountLink } from '@/server/queries/account-link';
-import { AccountLink } from './account-link';
 import { CartLink } from './cart/cart-link';
+import { Contact } from './contact';
 import { HeaderFrame } from './header-frame';
 import { MenuButton } from './menu-button';
+import { SignInLink } from './sign-in-link';
 import { Wordmark } from './wordmark';
 
 type Props = {
@@ -20,7 +21,7 @@ const WIDE = 'nav-link max-md:hidden';
 const FIRST = 'nav-link max-md:not-group-data-[at=first]:hidden';
 
 export async function Header({ back }: Props) {
-  const [t, account] = await Promise.all([getTranslations('common.nav'), !back && getAccountLink()]);
+  const [t, account] = await Promise.all([getTranslations('common.nav'), back ? undefined : getAccountLink()]);
   return (
     <HeaderFrame>
       <nav aria-label={t('label')} className={PART}>
@@ -31,10 +32,15 @@ export async function Header({ back }: Props) {
         ) : (
           <>
             <Back to="/#all" className="group-data-[at=first]:hidden md:hidden md:group-data-[at=close]:grid" />
-            <MenuButton account={account || undefined} />
+            <MenuButton account={account}>
+              <Contact />
+            </MenuButton>
             <LanguageLink className={`${FIRST} md:hidden max-[359px]:hidden`} />
             <Link href="/#all" className={WIDE}>
-              {t('chocolates')}
+              {t('shop')}
+            </Link>
+            <Link href={account?.name ? '/account' : '/track'} className={WIDE}>
+              {t('orders')}
             </Link>
             <Link href="/about" className={WIDE}>
               {t('about')}
@@ -46,10 +52,12 @@ export async function Header({ back }: Props) {
       {!back && (
         <div className={`${PART} justify-end`}>
           <LanguageLink className={WIDE} />
-          {account && (
-            <AccountLink account={account} className={account.name ? WIDE : FIRST}>
-              {account.name ? <bdi>{account.name}</bdi> : t('enter')}
-            </AccountLink>
+          {account?.name ? (
+            <Link href="/account" className={WIDE}>
+              <bdi>{account.name}</bdi>
+            </Link>
+          ) : (
+            account && <SignInLink className={FIRST}>{t('enter')}</SignInLink>
           )}
           <CartLink />
         </div>

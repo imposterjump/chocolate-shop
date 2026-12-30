@@ -17,7 +17,8 @@ test('"About us" says where, how long ahead, what it costs and when, as the owne
     - term: Times
     - definition: 10 am to 10 pm, every day
   `);
-  await expect(page.getByRole('link', { name: '+971 4 123 4567' })).toHaveAttribute('href', 'tel:+97141234567');
+  const phone = page.getByRole('main').getByRole('link', { name: '+971 4 000 0000' });
+  await expect(phone).toHaveAttribute('href', 'tel:+97140000000');
 });
 
 test('who picks it up finds every branch, and reads that it costs no fee', async ({ page }) => {

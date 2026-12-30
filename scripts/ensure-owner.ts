@@ -10,8 +10,9 @@ await db.storeSettings.upsert({
     nameEn: 'LAYL',
     nameAr: 'ليل',
     email: 'hello@example.com',
-    phone: '+97141234567',
-    whatsapp: '+971500000000',
+    // Invented, and nobody can have it. The real ones come before opening (P7-05)
+    phone: '+97140000000',
+    whatsapp: '+97140000000',
     aboutTextEn: 'We make chocolate by hand, in small batches, in Dubai.',
     aboutTextAr: 'نصنع الشوكولاتة يدويًا بكميات صغيرة في دبي.',
     emirates: ['DUBAI', 'SHARJAH', 'AJMAN'],

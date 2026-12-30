@@ -152,7 +152,16 @@
   }
 }
 
-/* "Close" stands in the place of what is before the name */
-:root:has(.menu) .header nav {
-  visibility: hidden;
+/* The open menu hangs from it: nothing shines through, and "Close" stands in the place of what is before the name */
+:root:has(.menu) .header {
+  background: var(--solid);
+  backdrop-filter: none;
+
+  &::before {
+    content: none;
+  }
+
+  nav {
+    visibility: hidden;
+  }
 }

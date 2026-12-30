@@ -134,7 +134,12 @@ for (const [name, data, words, step] of STATES) {
     else await expect(page.locator('.steps')).toHaveCount(0);
     await expect(page.getByRole('main')).toContainText('Do you have a question?');
     await expect(button(page, 'Cancel order')).toHaveCount(0);
-    await expect(slab(page).getByRole('link', { name: 'Call us' })).toHaveCount(name === 'late' ? 1 : 0);
+    // Somebody to call: always below, at once when it is late, otherwise a link under the status leads there
+    const call = 'a[href="tel:+97140000000"]';
+    await expect(page.locator('#help').locator(call)).toBeVisible();
+    await expect(slab(page).locator(call)).toHaveCount(name === 'late' ? 1 : 0);
+    const isOnItsWay = ['a new time', 'on the way'].includes(name);
+    await expect(slab(page).getByRole('link', { name: 'Do you have a question?' })).toHaveCount(isOnItsWay ? 1 : 0);
     // What was cancelled has no receipt that somebody could hand in
     await expect(page.getByRole('link', { name: 'Print receipt' })).toHaveCount(step ? 1 : 0);
   });
@@ -229,6 +234,17 @@ test('cancelled in cash: there is nothing to pay, and the way leads on', async (
   await open(page, { status: 'CANCELLED', events: event('CUSTOMER', 'CANCELLED') });
   await expect(news(page)).toContainText('There is nothing to pay.');
   await expect(slab(page).getByRole('link', { name: 'See all chocolates' })).toHaveAttribute('href', '/en#all');
+});
+
+test('from the status one link leads to whoever can change something', async ({ page }) => {
+  await open(page);
+  const help = page.locator('#help');
+  await expect(help.getByRole('heading')).not.toBeInViewport();
+  await slab(page).getByRole('link', { name: 'Need to change something?' }).click();
+  await expect(help.getByRole('heading', { name: 'Need to change something?' })).toBeInViewport({ ratio: 1 });
+  await expect(help.locator('a[href="tel:+97140000000"]')).toBeVisible();
+  await expect(help.getByRole('link', { name: 'WhatsApp' })).toBeVisible();
+  await expect(button(page, 'Cancel order')).toBeVisible();
 });
 
 test('cancel: asks once, and says what becomes of the money', async ({ page }) => {
