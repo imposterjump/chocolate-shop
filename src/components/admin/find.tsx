@@ -5,7 +5,6 @@ import { type ComponentProps, type FormEvent, type ReactNode, useState, useTrans
 import { Icon } from '@/components/ui/icon';
 import { Select } from '@/components/ui/select';
 import { useRouter } from '@/i18n/navigation';
-import { readWhere, sayWhere } from '@/lib/order-desk';
 import { typedEarly } from '@/lib/typed-early';
 
 /** What somebody types or chooses, until the address says something else: after "Back" or "Show all". */
@@ -36,8 +35,9 @@ export function Find({ path, q, hint, children }: Props) {
   const [text, setText] = useShown(q);
   const look = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const where = readWhere(Object.fromEntries(new FormData(event.currentTarget)));
-    start(() => router.push(path + sayWhere(where), { scroll: false }));
+    const asked = [...new FormData(event.currentTarget)].map(([name, value]) => [name, String(value).trim()]);
+    const query = new URLSearchParams(asked.filter(([, value]) => value)).toString(); // its .size is too young for iOS 16
+    start(() => router.push(query ? `${path}?${query}` : path, { scroll: false }));
     // The keyboard of a phone would cover what was found
     const field = document.activeElement;
     if (field instanceof HTMLInputElement && matchMedia('(hover: none)').matches) field.blur();

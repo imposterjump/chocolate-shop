@@ -3,11 +3,10 @@ import { cache } from 'react';
 import { Prisma } from '@/generated/prisma/client';
 import { startOfDays } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
-import type { Where } from '@/lib/order-desk';
 import { db } from '../db';
 import { readSearch } from '../rules/search';
 import { isThere, NOWHERE } from '../services/customers';
-import { pagesOf } from './order-desk';
+import { pageOf, pagesOf } from './order-desk';
 import { onlySales } from './shop';
 
 type Client = {
@@ -27,9 +26,10 @@ export async function countClients(now: Date, days: number) {
     db.customer.count({ where: isThere }),
     db.customer.count({ where: { ...isThere, createdAt: { gte: startOfDays(days, now) } } }),
   ]);
-  return { all, fresh, pages: pagesOf(all) };
+  return { all, fresh };
 }
 
+const THERE = Prisma.sql`c.email NOT LIKE ${`%${NOWHERE}`}`;
 /**
  * Everybody with what their orders come to. Only orders that count are counted: a cancelled one, or one that nobody has
  * paid yet, is no money that was spent.
@@ -39,19 +39,34 @@ const EVERYBODY = Prisma.sql`
       coalesce(sum(o."totalFils"), 0)::float8 AS "spentFils", max(o."placedAt") AS "lastOrder"
     FROM "Customer" c
     LEFT JOIN "Order" o ON o."customerId" = c.id AND ${onlySales}
-    WHERE c.email NOT LIKE ${`%${NOWHERE}`}`;
+    WHERE ${THERE}`;
 
-/** One page of the clients, whoever ordered last on top. */
-export function listClients({ page, q }: Where) {
+const SORTED = {
+  last: Prisma.sql`"lastOrder" DESC`,
+  '-last': Prisma.sql`"lastOrder" ASC`,
+  orders: Prisma.sql`orders DESC`,
+  '-orders': Prisma.sql`orders ASC`,
+  spent: Prisma.sql`"spentFils" DESC`,
+  '-spent': Prisma.sql`"spentFils" ASC`,
+};
+export const CLIENT_SORTS = Object.keys(SORTED) as (keyof typeof SORTED)[];
+
+/** One page of the clients, or of those a search has found, and how many there are. Who has never ordered has no last order. */
+export async function listClients({ q, sort, ...asked }: { page: number; q: string; sort: keyof typeof SORTED }) {
   const found = readSearch(q).map(({ text, digits, phone }) => {
     const [words, ...phones] = [text, digits, phone].map((one) => `%${one}%`);
     return Prisma.sql`AND (c.name ILIKE ${words} OR c.email ILIKE ${words} OR c.phone LIKE ANY (${phones}))`;
   });
-  return db.$queryRaw<Client[]>`
-    ${EVERYBODY} ${found.length > 0 ? Prisma.join(found, ' ') : Prisma.empty}
+  const those = found.length > 0 ? Prisma.join(found, ' ') : Prisma.empty;
+  const [{ count }] = await db.$queryRaw<[{ count: number }]>`
+    SELECT count(*)::int AS count FROM "Customer" c WHERE ${THERE} ${those}`;
+  const page = pageOf(asked.page, count);
+  const clients = await db.$queryRaw<Client[]>`
+    ${EVERYBODY} ${those}
     GROUP BY c.id
-    ORDER BY max(o."placedAt") DESC NULLS LAST, c."createdAt" DESC, c.id
+    ORDER BY ${SORTED[sort]} NULLS LAST, c."createdAt" DESC, c.id
     LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;
+  return { clients, count, page, pages: pagesOf(count) };
 }
 
 /** So many clients for a file, the newest first, after the one that came last. */

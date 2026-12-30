@@ -11,7 +11,7 @@ export const TABS = {
 } as const satisfies Record<string, OrderStatus>;
 export type Tab = keyof typeof TABS;
 
-/** ?sort=placed: the newest, the latest, the most on top. With a minus it is turned round. */
+/** What sorts the orders */
 export const COLUMNS = { due: 'dueFrom', placed: 'placedAt', delivered: 'deliveredAt', total: 'totalFils' } as const;
 export type By = keyof typeof COLUMNS;
 /** "next": what has to be made, then what is on its way, then what is over */
@@ -71,25 +71,19 @@ export function readWhere({ tab, page, q, client, sort, date, place }: Params): 
 }
 
 /** The same as the end of an address, without what is only the beginning. */
-export function sayWhere({ page = 1, ...where }: Partial<Where>) {
+export function sayWhere({ page = 1, ...where }: Partial<Omit<Where, 'sort'>> & { sort?: string }) {
   const params = new URLSearchParams();
   for (const name of ['q', 'client', 'tab', 'date', 'place', 'sort'] as const) {
     const value = where[name];
     if (value) params.set(name, value);
   }
   if (page > 1) params.set('page', String(page));
-  return params.size > 0 ? `?${params}` : '';
+  const query = params.toString(); // its .size is too young for iOS 16
+  return query ? `?${query}` : '';
 }
 
 /** Whoever looks for somebody wants to see their newest order first, everybody else what is next. */
 export const usualSort = ({ q, client }: Pick<Where, 'q' | 'client'>): Sort => (q || client ? 'placed' : 'next');
-
-/** What pressing a heading does: it sorts, turns that round, and then leads back to the usual order. */
-export function turn(by: By, where: Where): Sort | undefined {
-  const sort = where.sort ?? usualSort(where);
-  if (sort === by) return `-${by}`;
-  return sort === `-${by}` ? undefined : by;
-}
 
 /** Only a part of the orders is shown, and not because of a tab. */
 export const isPart = ({ q, client, date, place }: Where) => Boolean(q || client || date || place);

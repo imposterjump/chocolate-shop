@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { arrived, forgetCustomers, signedIn } from './customer';
-import { db } from './database';
+import { db, waitingOrder } from './database';
 import { openSlowly } from './slow';
 import { stateOf } from './team';
 
@@ -11,6 +11,7 @@ const code = `T${randomUUID().slice(0, 8).toUpperCase()}`;
 test.afterAll(async () => {
   await forgetCustomers();
   await db.discountCode.deleteMany({ where: { code } });
+  await db.customer.deleteMany({ where: { name: { startsWith: 'Many ' } } });
 });
 
 test('found, opened, given a code, and it stands in their account at once', async ({ page, browser, baseURL }) => {
@@ -47,4 +48,70 @@ test('found, opened, given a code, and it stands in their account at once', asyn
 
   await page.goto('/en/account');
   await expect(page.locator('main')).toContainText(code);
+});
+
+test('sorted by what they have spent, on a phone too, and a search says how many it has found', async ({
+  browser,
+  baseURL,
+  viewport,
+}) => {
+  const word = randomUUID().slice(0, 8);
+  const cash = { status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} } as const;
+  const made = [];
+  for (const [name, totalFils] of [
+    ['Aya', 20_000],
+    ['Bilal', 30_000],
+    ['Celine', 10_000],
+  ] as const) {
+    made.push(await waitingOrder({ ...cash, contactName: `${name} ${word}`, totalFils }));
+    await db.customer.update({ where: { id: made.at(-1)?.customerId }, data: { name: `${name} ${word}` } });
+  }
+  const context = await browser.newContext({ baseURL, viewport, storageState: stateOf('owner') });
+  const page = await context.newPage();
+  const names = page.locator('tbody td:first-child bdi');
+  const inOrder = (...all: string[]) => expect(names).toHaveText(all.map((name) => `${name} ${word}`));
+  await page.goto('/en/admin/clients', { waitUntil: 'networkidle' });
+  await page.getByRole('searchbox', { name: 'Search' }).fill(word);
+  await page.keyboard.press('Enter');
+  await inOrder('Celine', 'Bilal', 'Aya');
+  await expect(page.getByRole('status').filter({ hasText: word })).toHaveText(`3 clients for “\u2068${word}\u2069”`);
+  await expect(page.locator('tbody tr').first()).toContainText(made[2]?.contactEmail ?? 'missing'); // beside the phone
+  await expect(page.locator('tbody tr').first()).toContainText(/\+971 50 \d/);
+  if ((viewport?.width ?? 0) < 700) {
+    await page.getByLabel('Sort by').selectOption('Highest amount first');
+    await inOrder('Bilal', 'Aya', 'Celine');
+    await page.getByLabel('Sort by').selectOption('Lowest amount first');
+  } else {
+    await page.getByRole('columnheader', { name: 'Spent' }).getByRole('link').click();
+    await inOrder('Bilal', 'Aya', 'Celine');
+    await page.getByRole('columnheader', { name: 'Spent' }).getByRole('link').click();
+  }
+  await inOrder('Celine', 'Aya', 'Bilal');
+  await page.getByRole('link', { name: 'Show all' }).click();
+  await expect(page).toHaveURL('/en/admin/clients');
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await context.close();
+  await db.order.deleteMany({ where: { id: { in: made.map(({ id }) => id) } } });
+  await db.customer.deleteMany({ where: { id: { in: made.map(({ customerId }) => customerId) } } });
+});
+
+test('a search goes on after fifty, and its second page is still the search', async ({ browser, baseURL }) => {
+  const word = randomUUID().slice(0, 8);
+  const createdAt = new Date('2026-01-01'); // not among the new ones of the other tests
+  await db.customer.createMany({
+    data: Array.from({ length: 51 }, (_, n) => ({
+      email: `${n}-${word}@example.com`,
+      name: `Many ${word}`,
+      createdAt,
+    })),
+  });
+  const context = await browser.newContext({ baseURL, storageState: stateOf('owner') });
+  const page = await context.newPage();
+  await page.goto(`/en/admin/clients?q=${word}&sort=-spent`, { waitUntil: 'networkidle' });
+  await expect(page.locator('tbody tr')).toHaveCount(50);
+  await page.getByRole('link', { name: 'Next page' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page).toHaveURL(`/en/admin/clients?q=${word}&sort=-spent&page=2`);
+  await expect(page.getByRole('status').filter({ hasText: word })).toContainText('51 clients');
+  await context.close();
 });

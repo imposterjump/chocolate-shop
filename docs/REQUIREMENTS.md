@@ -284,7 +284,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ACL-01 | M | Number of clients, and a list with name, phone, email, orders, amount spent, last order | Search. Sorted by the last order, by orders or by the amount *(P5C-10)*, page by page |
+| FR-ACL-01 | M | Number of clients, and a list with name, phone, email, orders, amount spent, last order | Search by every word in any order, it says how many it found. Sorted by the last order, by orders or by the amount, in both directions, page by page |
 | FR-ACL-02 | M | One client: contact, orders, codes | |
 | FR-ACL-03 | M | Give a client a discount code | It appears in their account at once |
 | FR-AST-01 | M | **All stock on one page:** six rows, each with minus, number, plus | One "Save" for everything that was changed. Works with a thumb |

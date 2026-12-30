@@ -1,9 +1,8 @@
 import { afterAll, beforeEach, expect, test } from 'vitest';
 import { PAGE_SIZE } from '@/lib/limits';
-import { readWhere } from '@/lib/order-desk';
 import { db } from '@/server/db';
 import { getAccount } from '@/server/queries/account';
-import { countClients, getClient, listClients, listCodesToGive } from '@/server/queries/clients';
+import { CLIENT_SORTS, countClients, getClient, listClients, listCodesToGive } from '@/server/queries/clients';
 import { getDaysToMake, getToMake } from '@/server/queries/order-desk';
 import { giveCode } from '@/server/services/codes';
 import { deleteAccount, linkCustomer } from '@/server/services/customers';
@@ -26,8 +25,10 @@ afterAll(async () => {
 });
 const contact = (name: string, phone = '+971501234567') => ({ name, email: `${name}@test.example`, phone });
 const order = (name: string, phone?: string) => givenOrder([line(box)], { contact: contact(name, phone) });
-const list = async (where: Parameters<typeof readWhere>[0] = {}) => await listClients(readWhere(where));
-const names = async (where?: Parameters<typeof readWhere>[0]) => (await list(where)).map(({ name }) => name);
+type Asked = Partial<Parameters<typeof listClients>[0]>;
+const ask = (asked: Asked = {}) => listClients({ page: 1, q: '', sort: 'last', ...asked });
+const list = async (asked?: Asked) => (await ask(asked)).clients;
+const names = async (asked?: Asked) => (await list(asked)).map(({ name }) => name);
 
 test('a cancelled order and one that waits for its payment are no money that was spent', async () => {
   const [open, cancelled, waiting] = [await order('sara'), await order('sara'), await order('sara')];
@@ -50,6 +51,31 @@ test('whoever ordered last stands on top, and who has never ordered at the end',
   expect((await list()).at(-1)).toMatchObject({ orders: 0, spentFils: 0, lastOrder: null });
 });
 
+test('sorted by the last order, by how many there are and by what was spent, in both directions', async () => {
+  const at = async ({ id }: { id: string }, days: number, totalFils = 0) => {
+    await db.order.update({
+      where: { id },
+      data: { placedAt: new Date(+NOW + days * DAY), ...(totalFils && { totalFils }) },
+    });
+  };
+  for (const days of [1, 2, 3]) await at(await order('sara'), days);
+  await at(await order('omar', '+971509998876'), 5);
+  await at(await order('lina', '+971509998877'), 4, 90_000_000);
+  await db.customer.create({ data: { email: 'new@test.example', name: 'new' } });
+  const sorts: [(typeof CLIENT_SORTS)[number], string[]][] = [
+    ['last', ['omar', 'lina', 'sara', 'new']],
+    ['-last', ['sara', 'lina', 'omar', 'new']], // who has never ordered stands at the end, whichever way round
+    ['spent', ['lina', 'sara', 'omar', 'new']],
+    ['-spent', ['new', 'omar', 'sara', 'lina']],
+  ];
+  for (const [sort, inOrder] of sorts) expect(await names({ sort })).toEqual(inOrder);
+  expect((await names({ sort: 'orders' }))[0]).toBe('sara');
+  expect((await names({ sort: 'orders' })).at(-1)).toBe('new');
+  expect((await names({ sort: '-orders' }))[0]).toBe('new');
+  expect((await names({ sort: '-orders' })).at(-1)).toBe('sara');
+  expect(await names({ sort: 'spent', q: 'ar test' })).toEqual(['sara', 'omar']); // of those that were found
+});
+
 test('found by name, email and phone, however it is typed', async () => {
   await order('sara', '+971501112233');
   await order('omar_k', '+971509998877');
@@ -69,7 +95,7 @@ test('a guest who signs in later is one client, and a deleted account is none', 
   expect(await list()).toMatchObject([{ id: customerId, orders: 2 }]);
   expect(await countClients(new Date(), 30)).toMatchObject({ all: 1, fresh: 1 });
   await deleteAccount(db, user.id);
-  expect(await list()).toEqual([]);
+  expect(await ask()).toEqual({ clients: [], count: 0, page: 1, pages: 1 });
   expect(await countClients(new Date(), 30)).toMatchObject({ all: 0, fresh: 0 });
   expect(await getClient(customerId, 1)).toBeNull();
 });
@@ -83,10 +109,18 @@ test('page by page, and new are those of the last 30 days', async () => {
       createdAt: createdAt(n),
     })),
   });
-  expect(await countClients(now, 30)).toEqual({ all: PAGE_SIZE + 5, fresh: 3, pages: 2 });
-  const both = [...(await names()), ...(await names({ page: '2' }))];
-  expect(new Set(both).size).toBe(PAGE_SIZE + 5);
-  expect(await names({ page: '3' })).toEqual([]);
+  expect(await countClients(now, 30)).toEqual({ all: PAGE_SIZE + 5, fresh: 3 });
+  const all = { count: PAGE_SIZE + 5, pages: 2 };
+  for (const sort of CLIENT_SORTS) {
+    expect(await ask({ sort })).toMatchObject(all);
+    // None of them has ordered: then the newest stands on top, and nobody twice
+    const both = [...(await names({ sort })), ...(await names({ sort, page: 2 }))];
+    expect(both).toEqual(Array.from({ length: PAGE_SIZE + 5 }, (_, n) => `client${n}`));
+  }
+  expect(await ask({ page: 3 })).toEqual({ ...(await ask({ page: 2 })), page: 2 }); // the last one there is
+  expect(await ask({ q: 'client test' })).toMatchObject(all); // a search goes on after fifty too
+  expect(await names({ q: 'client test', page: 2 })).toHaveLength(5);
+  expect(await ask({ q: 'client49' })).toMatchObject({ count: 1, pages: 1 });
 });
 
 test('a code that is given stands in the account at once, and only once', async () => {

@@ -386,7 +386,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | Not a number | `admin.edit.countBad` in the row, nothing is saved |
 
 ### 4.5 Clients · `/admin/clients` · owner
-"214 clients, 18 of them new in the last 30 days." Table: name, contact, orders, spent, last order. Search, 50 per page, "Export all". A person who ordered as a guest and later signed in with the same email is one client. **One client:** contact, "Guest" or "Has an account", orders, codes with "Give a code". `FR-ACL-01` to `03`.
+"214 clients, 18 of them new in the last 30 days." Table: name, phone and email, orders, spent, last order, 50 per page, "Export all". Whoever ordered last stands on top; a tap on Orders, Spent or Last order sorts as in 4.3, on phones "Sort by" does. The search looks like the one of the orders and answers "2 clients for “omar”" with **Show all**. Who has never ordered stands at the end when it goes by the last order, in both directions. A person who ordered as a guest and later signed in with the same email is one client. **One client:** contact, "Guest" or "Has an account", orders, codes with "Give a code". `FR-ACL-01` to `03`.
 
 ### 4.6 Chocolates · `/admin/items` · owner
 **List:** photo, name, price, in stock, place on the landing page. "Add a chocolate", "Show removed chocolates" with "Restore". One line on top: `admin.items.text`.

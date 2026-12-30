@@ -140,6 +140,7 @@ export const PAGES = [
   },
   { name: 'slip', path: '/admin/orders/[desk]?print=1', isTeam: true, first: ['h1'] },
   { name: 'clients', path: '/admin/clients', isTeam: true, first: ['tbody tr:first-child a'] },
+  { name: 'clients-none', path: '/admin/clients?q=[long]', isTeam: true, first: ['[name=q]'] },
   { name: 'client', path: '/admin/clients/[client]', isTeam: true, first: ['h1', 'tbody tr:first-child a'] },
   { name: 'codes', path: '/admin/codes', isTeam: true, first: ['tbody tr:first-child a'] },
   { name: 'code', path: '/admin/codes', isTeam: true, press: 'tbody a', shows: '.fields' },

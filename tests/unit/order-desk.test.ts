@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { readWhere, SORTS, sayWhere, turn, usualSort } from '@/lib/order-desk';
+import { readWhere, SORTS, sayWhere, usualSort } from '@/lib/order-desk';
 
 const client = '0199f0a4-5b7c-7d1e-8f00-000000000001';
 const branch = '0199f0a4-5b7c-7d1e-8f00-000000000002';
@@ -53,23 +53,6 @@ describe('the usual order', () => {
     expect(sayWhere(read('?q=omar&sort=placed'))).toBe('?q=omar');
     expect(sayWhere(read('?sort=placed'))).toBe('?sort=placed');
   });
-});
-
-test.each([
-  ['', ['total', '-total', undefined]],
-  ['?q=omar', ['total', '-total', undefined]],
-  ['?tab=done&sort=due', ['total', '-total', undefined]],
-])('a heading sorts, turns round, and leads back: "%s"', (address, steps) => {
-  let where = read(address);
-  for (const step of steps) {
-    where = { ...where, sort: turn('total', where) };
-    expect(where.sort).toBe(step);
-  }
-});
-
-test('the heading that sorts already turns round at once', () => {
-  expect(turn('placed', read('?q=omar'))).toBe('-placed');
-  expect(turn('placed', read('?q=omar&sort=-placed'))).toBeUndefined();
 });
 
 test('every way to sort can stand in an address', () => {

@@ -87,6 +87,7 @@
   "no": "Off",
   "low": "Low",
   "soldOut": "Sold out",
+  "showAll": "Show all",
   "none": "Nothing found for “{query}”.",
   "page": {
     "before": "Previous page",
@@ -152,7 +153,6 @@
     "empty": "No orders here yet.",
     "late": "late",
     "ofClient": "{count, plural, one {# order} other {# orders}} of {name}",
-    "showAll": "Show all",
     "prepare": "To make on {day}",
     "list": "What to make",
     "nothing": "Nothing to make on this day.",
@@ -174,10 +174,10 @@
       "placed-90": "Placed, 90 days"
     },
     "place": "Goes to",
-    "everywhere": "Everywhere",
-    "sort": "Sort by"
+    "everywhere": "Everywhere"
   },
   "sort": {
+    "by": "Sort by",
     "next": "next due first",
     "due": "latest due first",
     "-due": "earliest due first",
@@ -186,7 +186,13 @@
     "delivered": "last delivered first",
     "-delivered": "first delivered first",
     "total": "highest total first",
-    "-total": "lowest total first"
+    "-total": "lowest total first",
+    "last": "newest order first",
+    "-last": "oldest order first",
+    "orders": "most orders first",
+    "-orders": "fewest orders first",
+    "spent": "highest amount first",
+    "-spent": "lowest amount first"
   },
   "next": {
     "PREPARING": "Start preparing",
@@ -293,6 +299,7 @@
     "guestHint": "They see it as soon as they sign in with this email.",
     "noOrders": "No orders yet.",
     "boxes": "Boxes",
+    "found": "{count, plural, one {# client} other {# clients}} for “{query}”",
     "search": "Name, email or phone"
   },
   "stock": {

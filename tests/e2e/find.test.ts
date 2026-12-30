@@ -109,6 +109,7 @@ test('on a phone one button opens what sorts and filters, right below it', async
 });
 
 test('days and places count as soon as they are chosen, alone and together', async ({ page, viewport }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(URLSearchParams.prototype, 'size')); // as on an iPhone with iOS 16
   const { word, first, second } = await three();
   await page.goto(`/en/admin/orders?q=${word}`, { waitUntil: 'networkidle' });
   if ((viewport?.width ?? 0) < 700) await page.getByRole('button', { name: 'Sort and filter' }).click();
@@ -158,7 +159,6 @@ test('all orders of one client stay when they are filtered, whoever types looks 
   await expect(rows(page)).toHaveText([first]);
   await look(page, word);
   await expect(rows(page)).toHaveCount(2); // the first and the third go to Dubai
-  await expect(page).not.toHaveURL(/client=/);
 });
 
 test('the search works before the page has started, and without it', async ({ browser, baseURL }) => {

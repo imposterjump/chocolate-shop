@@ -2,7 +2,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { TextLink } from '@/components/ui/link-button';
 import { Emirate } from '@/generated/prisma/enums';
 import { nameIn } from '@/lib/item';
-import { type By, DATES, type DateName, isPart, SORTS, sayWhere, turn, usualSort, type Where } from '@/lib/order-desk';
+import { type By, DATES, type DateName, isPart, SORTS, sayWhere, usualSort, type Where } from '@/lib/order-desk';
+import { headings } from '@/lib/sorting';
 import { apart, capital, listWords } from '@/lib/words';
 import { getAllBranches, listOrders } from '@/server/queries/order-desk';
 import { Choice, Find } from '../find';
@@ -25,12 +26,8 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
   const usual = usualSort(where);
   const sort = where.sort ?? usual;
 
-  /** A heading that sorts its column, and says so when it does */
-  const heading = (by: By) => ({
-    name: t(`admin.orders.${by}`),
-    href: `/admin/orders${sayWhere({ ...where, sort: turn(by, where), page: 1 })}`,
-    way: sort === by ? ('descending' as const) : sort === `-${by}` ? ('ascending' as const) : undefined,
-  });
+  const headingOf = headings(sort, usual, (sort) => `/admin/orders${sayWhere({ ...where, sort, page: 1 })}`);
+  const heading = (by: By) => headingOf(by, t(`admin.orders.${by}`));
   const word = (name: 'make' | 'order' | 'status') => t(`admin.orders.${name}`);
   const columns = [
     heading('due'),
@@ -47,7 +44,7 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
   if (client && orders[0]) what = t('admin.orders.ofClient', { count, name: apart(orders[0].contactName) });
   const none = isPart(where) ? t('admin.orders.noneFit') : t('admin.orders.empty');
   const said = count > 0 ? listWords([what, t(`admin.sort.${sort}`)], locale) : none;
-  const all = isPart(where) && <TextLink href="/admin/orders">{t('admin.orders.showAll')}</TextLink>;
+  const all = isPart(where) && <TextLink href="/admin/orders">{t('admin.showAll')}</TextLink>;
   const hasRows = count > 0;
   return (
     <div className="orders">
@@ -86,7 +83,7 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
           <div className="col-span-full @min-[43.75rem]/page:hidden">
             <Choice
               name="sort"
-              label={t('admin.orders.sort')}
+              label={t('admin.sort.by')}
               value={where.sort}
               options={SORTS.map((one) => [one === usual ? '' : one, capital(t(`admin.sort.${one}`))] as const)}
             />
