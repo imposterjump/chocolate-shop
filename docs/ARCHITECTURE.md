@@ -137,14 +137,14 @@ src/
   server/
     db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
     start.ts                  checks the environment, starts the minute timer
-    rules/                    pure functions: totals, times, codes, status, news, messages, devices, stock, shop. No database, no clock
+    rules/                    pure functions, one file per topic, for example totals, times, codes, stock. No database, no clock
     queries/                  read-only database functions, one file per area
-    services/                 change things: quote, orders, places, status, payments, stock, items, once (a save that comes twice), photos, codes, customers, devices, settings, team, limits, cleanup
-    actions/                  Server Actions of the shop: cart, checkout, payment, order, account
-    actions/admin/            Server Actions of the team: items, stock, orders, clients, codes, devices, settings, team
+    services/                 change things, one file per topic, for example quote, orders, status, payments, stock. once: a save that comes twice
+    actions/                  Server Actions of the shop, one file per page
+    actions/admin/            Server Actions of the team, one file per page. Giving a code to a client is in codes
     payments/                 provider.ts (interface), demo.ts
     notifications/            messages.ts (what an email says), layout.ts (how it looks), mail.ts, push.ts, send.ts (who hears what), later.ts
-  lib/                        small helpers: money, phone, digits, dates, times, when, words, status, contents, text, plaque, item, slug, csv, map, photo, env, key, keyboard, device, changed, result, types, limits, movement, session, connection, idle, in-turns, auth-client, cart, checkout, order-schema, code, settings, in-app-browser; ground/
+  lib/                        small helpers that server and browser share, one file per topic; ground/
   i18n/                       languages, text areas, Link and useRouter that keep the language
   generated/prisma/           generated, git-ignored
 public/                       icons, sw.js
@@ -255,7 +255,7 @@ effectsOf(order: OrderFacts, to: OrderStatus): StatusEffects                    
 // services/ : change things
 quoteCart(db, lines: CartLine[], ctx: { isPickup: boolean; code?: string; customerId?: string; phone?: string; email?: string; now: Date }): Promise<Quote>
 placeOrder(db, input: PlaceOrderInput, ctx: { customerId?: string; now: Date }): Promise<Result<{ orderId: string; number: number; token: string; isOld: boolean }>>
-changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; locale?: Locale; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[]; message: Message | null }>>   // message: what the customer hears of it
+changeStatus(db, input: { orderId: string; expected: OrderStatus; to: OrderStatus; by: Actor; when?: When; note?: string; locale?: Locale; now: Date }): Promise<Result<{ told: ('CODE_LIMIT' | 'SLOT_FULL')[]; message: ForCustomer | null }>>   // message: what the customer hears of it
 cancelByCustomer(db, token: string, now: Date): Promise<Result<{ orderId: string; wasPlaced: boolean }>>   // wasPlaced: false for one that was never paid, nobody has heard of it
 editDetails(db, input: { orderId: string; updatedAt: Date; to: Address | { branchId: string }; contact: Contact; when?: When; by: Actor; now: Date }): Promise<Result<{ timeChanged: boolean }>>
 expireUnpaidOrders(db, now: Date, orderId?: string): Promise<void>                      // all that are over, or only this one
@@ -509,7 +509,7 @@ The diagram shows the normal path. **The team may move an order to any status, f
 6. **A card order that is not `PAID` and goes to anything but `CANCELLED` becomes a cash order**, `UNPAID` (`BR-29`): one that waits for payment and is taken on by the team, one that was cancelled because nobody paid within 30 minutes, and a cancelled one whose money was given back. The page says so before.
 7. **A new time is needed** (`when` is required, otherwise `VALIDATION`) when the order goes back from `OUT_FOR_DELIVERY` or `DELIVERED`, and when it comes from `CANCELLED` or `AWAITING_PAYMENT` and is late by now. Never when it goes to `DELIVERED`. `when` sets `dueFrom`, `dueUntil` and `windowId`, and `timeChangedAt` if it is another time than before. The same happens when the team edits the time.
 8. Write an `OrderEvent` with who, from, to and the note.
-9. After the commit, the action notifies the customer if the box is ticked. **The box is only there for changes that have a message** ([12](#12-notifications)): on the way or ready, delivered or picked up, cancelled, a new time. It is ticked by default for a step forward and unticked for a correction.
+9. After the commit, the action notifies the customer if the box is ticked. **The box is only there for changes that have a message** ([12](#12-notifications)): on the way or ready, delivered or picked up, cancelled, a new time. It is always ticked at first: whoever corrects a slip takes the tick away.
 
 The team takes on or cancels an order that waits for payment: the action calls `closePayments` first, see [11](#11-payments).
 
@@ -869,7 +869,7 @@ Nobody knows how many people will come at once, for example on the evening befor
 | Nothing important lives in the memory of the app: sessions, limits, orders, bookings are in the database | A second copy can start at any time |
 | Two things may be remembered in memory, because it harms nobody if two copies differ: "Most ordered" (10 minutes) and the finished pictures for shared links (they never change, a new photo has a new key) | Everything else, also the settings, is read fresh |
 | Every page needs a fixed number of queries, however many orders or clients exist. No query inside a loop | The page of the busiest day is as fast as the first |
-| Every list in the admin is limited to 50 rows in the database (not chocolates and discount codes, a shop has few of them), every search and sort has an index | Same reason |
+| Every list in the admin is limited to 50 rows in the database (not chocolates and discount codes, a shop has few of them, and not what one day needs whole: the numbers of new orders, and what is to be prepared), every search and sort has an index | Same reason |
 | Transactions are short, lock in one order (7.4) and never wait for the network | Buyers do not wait for each other |
 | Emails, push and payment pages come after the transaction | A slow mail server never blocks a sale |
 | Photos have an address that never changes its content | Browsers and a CDN keep them, the app sends each one once |

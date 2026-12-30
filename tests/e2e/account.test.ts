@@ -198,6 +198,10 @@ test('deleted only after a question, and the order stays for the books', async (
   await button(page, 'Delete my account').click();
   await dialog.getByRole('button', { name: 'Delete my account' }).click();
   await expect(dialog).toContainText('Your account is deleted');
+  const kept = async () => (await page.context().cookies()).map(({ name }) => name);
+  await expect.poll(kept).not.toContain('last_order');
+  expect((await kept()).filter((name) => name.includes('session'))).toEqual([]);
+  await expect(dialog).toContainText('Your account is deleted'); // and it still stands there
   await dialog.getByRole('button', { name: 'See all chocolates' }).click();
   await expect(page).toHaveURL('/en');
   await expect(page.locator('.shelf .btn')).toBeVisible(); // and no "Welcome back"

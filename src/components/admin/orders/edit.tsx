@@ -20,6 +20,8 @@ import { useSayFailure } from './use-move';
 
 type Props = TimesFor & {
   order: { id: string; number: number; updatedAt: Date };
+  /** Nothing can be changed any more. If that happens while somebody types, they read it when they save */
+  isOver: boolean;
   /** The order in the shape of the checkout, so that both check the same */
   draft: Draft;
   branches: { id: string; name: string }[];
@@ -28,7 +30,7 @@ type Props = TimesFor & {
 type Typed = 'area' | 'line' | 'note' | 'name' | 'phone' | 'email' | 'otherName' | 'otherPhone';
 
 /** "Edit details": where it goes, who gets it, and when (FR-AOR-09). What is in the boxes cannot be changed. */
-export function EditDetails({ order, draft: start, branches, days, first, present, now }: Props) {
+export function EditDetails({ order, isOver, draft: start, branches, days, first, present, now }: Props) {
   const t = useTranslations();
   // Null: closed. It keeps the order as it was when it was opened, so that nobody overwrites what they have not seen
   const [open, setOpen] = useState<{ draft: Draft; updatedAt: Date } | null>(null);
@@ -46,7 +48,7 @@ export function EditDetails({ order, draft: start, branches, days, first, presen
     setIsTold(false);
     setError(undefined);
   };
-  const button = (
+  const button = !isOver && (
     <Button kind="quiet" onClick={begin}>
       {t('admin.one.edit')}
     </Button>
@@ -77,6 +79,7 @@ export function EditDetails({ order, draft: start, branches, days, first, presen
       toast(t('admin.save.saved'));
     } else {
       say(answer.error);
+      if (answer.error.code === 'STATUS_CHANGED') setOpen(null);
       if (answer.error.code === 'CHANGED_MEANWHILE') setError((said) => `${said} ${t('admin.one.openAgain')}`);
     }
   };

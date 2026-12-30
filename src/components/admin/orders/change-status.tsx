@@ -28,13 +28,15 @@ type Props = TimesFor & { order: Shown; isPickup: boolean; choices: Choice[]; no
 /** Any status, also backwards, with a note and, where it is needed, a new time (FR-AOR-04). */
 export function ChangeStatus({ order, isPickup, choices, days, first, present, now }: Props) {
   const t = useTranslations();
-  const { isMoving, error, setError, move } = useMove(order);
-  const [isOpen, setIsOpen] = useState(false);
+  // Undefined: closed. It keeps the order as it was when it was opened. If a colleague is faster, nothing disappears while
+  // somebody types: they read it when they press, and only then it closes
+  const [asked, setAsked] = useState<{ order: Shown; choices: Choice[] }>();
+  const { isMoving, error, setError, move } = useMove(asked?.order ?? order);
   const [to, setTo] = useState<OrderStatus>();
   const [note, setNote] = useState('');
   const [when, setWhen] = useState(first);
   const [tell, setTell] = useState(true);
-  const chosen = choices.find((one) => one.to === to);
+  const chosen = asked?.choices.find((one) => one.to === to);
 
   const open = () => {
     setTo(undefined);
@@ -42,15 +44,16 @@ export function ChangeStatus({ order, isPickup, choices, days, first, present, n
     setWhen(first);
     setTell(true);
     setError(undefined);
-    setIsOpen(true);
+    setAsked({ order, choices });
   };
-  const close = () => isMoving || setIsOpen(false);
+  const close = () => isMoving || setAsked(undefined);
   const change = async () => {
     if (!chosen) return setError(t('admin.change.choose'));
-    const told = await move(chosen.to, { note, tell, when: (chosen.needsNewTime && when) || undefined });
-    if (!told) return;
-    setIsOpen(false); // the status stands above, out of sight
-    const news = told.map((what) => t(`admin.change.${what === 'CODE_LIMIT' ? 'code' : 'full'}`));
+    const answer = await move(chosen.to, { note, tell, when: (chosen.needsNewTime && when) || undefined });
+    if (answer?.ok || answer?.error.code === 'STATUS_CHANGED') setAsked(undefined);
+    if (!answer?.ok) return;
+    // The status stands above, out of sight
+    const news = answer.data.told.map((what) => t(`admin.change.${what === 'CODE_LIMIT' ? 'code' : 'full'}`));
     toast([t('admin.change.done'), ...news].join(' '));
   };
   return (
@@ -58,11 +61,11 @@ export function ChangeStatus({ order, isPickup, choices, days, first, present, n
       <Button kind="quiet" onClick={open}>
         {t('admin.one.change')}
       </Button>
-      {isOpen && (
+      {asked && (
         <Dialog title={t('admin.one.change')} text={t('order.number', { number: order.number })} onClose={close}>
           <div className="grid gap-5 sm:col-span-2">
             <Options question={t('admin.change.to')}>
-              {choices.map((one) => (
+              {asked.choices.map((one) => (
                 <OptionRow
                   key={one.to}
                   type="radio"

@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Price } from '@/components/ui/price';
 
-export type Contents = {
+type Contents = {
   quantity: number;
   name: string;
   /** Null: it cannot be bought any more */

@@ -17,12 +17,12 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
 | 2 The range | **Finished on 2026-12-29**, tag `phase-2`. The rules (2A), the shop up to the cart (2B), the admin for chocolates, photos and stock (2C), four loops, the review of the whole phase | **Approved by the client on 2026-12-29.** Tested automatically and reviewed in two rounds, **not tested by hand** |
 | 3 Ordering | **Finished on 2026-12-30**, tag `phase-3`. The engine (3A), cart, checkout, card page and order page (3B), codes and settings (3C), three loops, the review of the whole phase and of its security. Open: the proof with many buyers at once (P3A-03) needs Docker | **Allowed by the client in advance on 2026-12-29:** two rounds of review, commit, go on. Tested automatically, **not tested by hand** |
-| 4 People and messages | **Started on 2026-12-30** | |
+| 4 People and messages | **Finished on 2026-12-30**, tag `phase-4`. Sign-in and account (4A), order desk and clients (4B), emails and notifications (4C), three loops, the review of the whole phase and of its security | **Open: waits for the client.** Tested automatically, **not tested by hand** |
 | 5 Figures and team | Not started | |
 | 6 Hardening | Not started | |
 | 7 Go-live | Not started. Waits for things from the client | |
 
-The tested configuration ("the starter") was moved into the project root by P0-03. Of the shop everything exists that a guest needs, of the admin sign-in, chocolates, stock, codes and settings. The team cannot see or change orders yet, that is Phase 4.
+The tested configuration ("the starter") was moved into the project root by P0-03. The shop is complete except for the real payment gateway. Of the admin the figures, the export and the page for the team are missing, that is Phase 5.
 
 ---
 
@@ -40,6 +40,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-30 | **P4-02** the end of Phase 4: `admin/orders/{change-status,edit,next-step,use-move}`, `shop/account/leave.tsx`, `shop/entry/greeted.tsx`, documents | **Security review of the whole phase: no finding.** **Phase review, 2 rounds.** Round 1: no MUST, five SHOULD, three COULD. The largest: "Change status" disappeared with everything typed when a colleague was faster. Now it stays open and says it when somebody presses, and nothing is overwritten. Also new: a test that the demonstration sign-in stops the start in production. Round 2, the last one: one MUST, which had come with a repair of round 1: a cookie deleted in the action made Next.js read the page anew, so whoever deleted their account landed on "Sign in" instead of reading that it is done. A browser test was red too. The cookie goes with the sign-out now. **Tried and taken back:** the checkout took the address only from orders with the mobile of the account, because a stranger can order as a guest with a foreign email, and their address then stands in the next checkout of that account. It protected only accounts that already had a mobile, and whoever changed theirs lost their address. **Left as it is, with a reason:** the address stands there to be seen and changed, and the owner of the email hears of the foreign order at once. Closing it completely needs a mark on the order that it was placed while signed in, so a migration |
 | 2026-12-30 | **P4-01** Three loops over the pages of Phase 4: `lib/typed-early.ts`, `admin/orders/{next-step,change-status,tell-row,time-choice,edit}.tsx`, `queries/order-desk.ts`, `admin/save-bar.tsx`, the texts and emails | An independent look at everything, repaired, looked at again (scores in [UX-LOOPS](design/UX-LOOPS.md)). **Decided:** the next step rests for 1.5 seconds after the last one, and a delivery that leaves a day early asks first, because an email cannot be taken back · what has to be made stands above what is on its way · "Order it again" works for guests, with the link of the order · an email about a cancelled order names no time and no address · the note of the team is never on the slip, which may lie beside a gift. **Found on the way:** what was typed before the page had started was lost everywhere · one test of the cart had been red since P4A-03, because no complete run in the browser came after it. **Reviewed 2×:** one serious finding (something ticked early took the name before it away), four smaller ones, all repaired. What came after the second round (the free place of the save bar, "Done.", the rest that the page itself notices) is read with P4-02 |
 | 2026-12-30 | **P4C-03** `public/sw.js`, `notifications/push.ts`, `services/devices.ts`, `rules/devices.ts`, `lib/device.ts`, `{shop/order,admin/orders}/notify.tsx` | "Tell me when it leaves" for one order, "Notify this device" for the team. The browser asks for its permission only after the tap. On a locked screen stand number and time, never a name or an amount. A message only goes to addresses of the known services of Chrome, Edge, Firefox and Safari, because our server calls what a browser has sent it. **Decided:** a customer who cancels is told as well, and so is the team (`withdrawn`) · "Send again" sends only the email · signing out forgets the device. **Not checked:** the services themselves were never called, no message has really travelled through Google, Microsoft, Mozilla or Apple. Gate 4 shows it on this PC, an iPhone needs HTTPS. **Reviewed 2×:** one serious finding and seven smaller ones, all repaired. After a failed sign-out the browser had forgotten the device and the shop had not, so it would have gone on hearing about every new order. **Found by ourselves:** a customer who signed out on a shared phone still got the message. |
 | 2026-12-30 | **P4C-02** `notifications/{send,later}.ts`, `rules/messages.ts`, `queries/whole-order.ts`, `admin/orders/send-again.tsx` | Every order tells by itself: the customer when it is there, leaves, has arrived, is cancelled or gets a new time, the shop when a new one comes. After the answer, so nobody waits for a mail server. A failure shows on the order with "Send again". **Decided:** what is not true any more is not sent · an order that the team takes on again is confirmed with "We have your order" · "Tell the customer" is ticked wherever there is something to tell, so `tellByDefault` is gone · ten seconds are the limit for a whole mail, also while it waits for a connection. **Found on the way:** `payments → later → send → orders → payments` went round in a circle and broke the build while every test was green, now the linter refuses circles · the sample orders pulled in the emails, so `npm run db:seed` did not start any more; a test loads them now the way the script does. **Reviewed 2×:** one serious finding (the sample data above) and four smaller ones, all repaired: mails could wait for half a minute, and an order that was paid in the moment of cancelling was cancelled without a word. |
@@ -283,15 +284,19 @@ Written down so that nobody believes it was.
 | `Dockerfile` and `compose.yaml`: written, never run | P0-11 |
 | Everything on a real PostgreSQL 18 server. So far a small stand-in with one connection was used, also for the photo service, the sample data and the pages of Phase 1 | P0-05 |
 | Files left open by the photo address, on Linux. Measured on Windows: none | P0-11 |
-| The password email in a real inbox (from P2C-01 on): the mail catcher runs in Docker. Until then the tests read the link | P0-05 |
+| The emails in a real mail program (Gmail, Outlook, Apple Mail), also in dark mode, and the password email in an inbox. They were only looked at as pages in Edge, and sent to a catcher of our own | P0-05, P7-03 |
+| **Signing in at Google and Apple themselves.** Without keys only our side of it was tested, against an imitation. On this PC the sample customer signs in | P7-01, Google earlier if the client has the keys |
+| **A notification that really arrives.** Everything up to the service of the browser was tested, with its answer imitated. The sound of a new order in a real kitchen | By the client with gate 4, on this PC. On phones with P7-01 |
+| The slip on real paper. Only its print view was looked at | By the client with gate 4 |
 | Two people saving the same item or the stock at the same moment, and the same save twice at once. The tests exist (`item-editor.test.ts`, `stock.test.ts`), the stand-in cannot run them and skips them | P0-05 |
 | Several buyers at the same moment. The tests exist (`many.test.ts`), the stand-in cannot run them and skips them | P3A-03, with P0-05 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping, the dark behind a dialog up to the edges of the screen, a short message above the keyboard, a photo of the editor that is held for a second and then moved. So far only phone sizes in Edge | P1-13 |
 | **A guest orders one box in under 90 seconds** (`NFR-UX-06`), by hand on a phone, twice, with a clock | P1-13 |
 | Safari and Firefox. The pages of the shop run in WebKit too (project `iphone`), and the layout of every page was measured in it once. Not in WebKit: whatever needs a photo (the turn of the boxes, the stage), and pressing and typing in the admin | On an iPhone with P1-13, Firefox with P6-05 |
 | **Phase 2 by hand.** All automated tests are green, the reviewer did two rounds, and the client approved it without trying it: the walk of [gate 2](phases/2-the-range.md#gate-2) | By the client, any time, at the latest before the shop opens |
+| **Phase 4 by hand:** the walk of [gate 4](phases/4-people-and-messages.md#gate-4). A program has walked it in real browsers, nobody by hand | By the client |
 | **Phase 3 by hand:** the walk of [gate 3](phases/3-ordering.md#gate-3), on a phone. All automated tests are green, the reviewer did two rounds | By the client, any time, at the latest before the shop opens |
-| Which apps the shop recognises as "inside Instagram and similar" | P4A-03, P6-05 |
+| Which apps the shop recognises as "inside Instagram and similar" | P6-05. The rule has its test, the apps themselves were not tried |
 | Two people changing or cancelling the same order at once, and a payment that arrives in the moment in which the time runs out. The tests exist (`status.test.ts`, `payments.test.ts`), the stand-in cannot run them and skips them | P0-05 |
 | Screen readers | P6-04 |
 | The Arabic texts, by a native reader | P6-07 |
@@ -309,9 +314,9 @@ Written down so that nobody believes it was.
 | WSL | ❌ Missing | [HANDOFF](HANDOFF.md#for-the-client-install-docker) |
 | Docker Desktop | ❌ Missing | The same. Installer 4.103.0 in `Downloads\Docker Desktop` |
 | Git repository | ✅ Created | Branch `main`, public at <https://github.com/imposterjump/chocolate-shop> since 2026-12-29. What may be pushed: [HANDOFF](HANDOFF.md#github) |
-| `.env` | ✅ Created | On this PC only. Google, Apple and notification keys stay empty until Phase 4 |
-| Google sign-in | ⏳ Phase 4 | Free. Until then a demonstration sign-in |
-| Browser notification keys (VAPID) | ⏳ Phase 4 | We create them ourselves, free |
+| `.env` | ✅ Created | On this PC only. Google and Apple stay empty until the client has the keys |
+| Google sign-in | ⏳ Waits for the client | Free, steps in [HANDOFF](HANDOFF.md#for-the-client-google-sign-in). Until then a demonstration sign-in |
+| Browser notification keys (VAPID) | ✅ Created on 2026-12-30 | In `.env` on this PC only. The server gets its own |
 | Email service, domain, server | ⏳ Phase 7 | Locally Mailpit catches every email |
 | Apple sign-in | ⏳ Phase 7 | Needs a paid membership and a real domain |
 | Card gateway | ⏳ Phase 7 | Demonstration until then |
@@ -319,6 +324,16 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2026-12-30 · Phase 4 from beginning to end
+
+**Done:** P4A-01 to P4-02, one commit each. Customers can sign in and find their orders, the team works through its orders, and every step tells the customer.
+
+**Checked at the end:** 805 unit and database tests (14 more wait for a real PostgreSQL) and 1534 browser tests: phones in both languages, desktop, the engine of the iPhone, and whole journeys that need the shop for themselves (54 are skipped where they do not apply). One of them was red once, in the engine of the iPhone: whoever went back to the first page in the moment of leaving it was greeted twice. Repaired, repeated 100 times, and the tests of account and entry once more in all four browsers. Layout and contrast of every page in both languages and modes, nothing found. 15,934 texts on glass at ten moments, the weakest contrast 4.58 (needed: 4.5). The walk of gate 4, by a program in real browsers with our own mail catcher.
+
+**Gate 4 is open.** Nothing of Phase 5 has been begun.
+
+**Not checked:** Google and Apple themselves, a notification that really arrives, emails in real mail programs, the slip on paper, a real phone. See [Not checked yet](#not-checked-yet).
 
 ### Session: 2026-12-29 · Phase 3 from beginning to end
 

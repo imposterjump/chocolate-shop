@@ -211,3 +211,9 @@ test.each([true, false])('two sign-ins at once end with one customer, a guest be
   await Promise.all([linkCustomer(db, user.id, 'en'), linkCustomer(db, user.id, 'en')]);
   expect(await db.customer.findMany({ where: { email: SARA.email } })).toMatchObject([{ userId: user.id }]);
 });
+
+test('in production the demonstration stops the start', async () => {
+  vi.stubEnv('APP_ENV', 'production');
+  vi.stubEnv('APP_URL', 'https://shop.example');
+  await expect(start({ DEMO_SIGN_IN: 'true' })).rejects.toThrow(/DEMO_SIGN_IN must be off in production/);
+});

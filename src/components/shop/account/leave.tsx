@@ -44,7 +44,8 @@ export function Leave({ isRunning }: { isRunning: boolean }) {
       setIsGone(true);
     }
     setIsBusy(false);
-    if (answer.ok) return;
+    // Nobody waits for it: it takes away the cookies, also the one of an order that was placed as a guest
+    if (answer.ok) return void authClient.signOut();
     setDialog(undefined);
     setError(answer.error.code);
   };

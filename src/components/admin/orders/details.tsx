@@ -87,29 +87,26 @@ export async function Details({ order, isOwner, back }: Props) {
           {t('admin.one.print')}
         </LinkButton>
         <ChangeStatus
-          key={`change ${status}`}
+          key={`change ${number}`}
           order={shown}
           isPickup={isPickup}
           choices={choices}
           {...times}
           now={now}
         />
-        {!isOver(status) && (
-          <EditDetails
-            key={number}
-            order={{ id, number, updatedAt: order.updatedAt }}
-            draft={draftOf(order)}
-            // Its own branch too, when that one takes no new orders any more
-            branches={[...branches, ...(order.branch && !order.branch.isActive ? [order.branch] : [])].map(
-              (branch) => ({
-                id: branch.id,
-                name: nameIn(locale, branch, ''),
-              }),
-            )}
-            {...times}
-            now={now}
-          />
-        )}
+        <EditDetails
+          key={number}
+          order={{ id, number, updatedAt: order.updatedAt }}
+          isOver={isOver(status)}
+          draft={draftOf(order)}
+          // Its own branch too, when that one takes no new orders any more
+          branches={[...branches, ...(order.branch && !order.branch.isActive ? [order.branch] : [])].map((branch) => ({
+            id: branch.id,
+            name: nameIn(locale, branch, ''),
+          }))}
+          {...times}
+          now={now}
+        />
       </div>
       <Fold
         title={t('admin.one.totals')}

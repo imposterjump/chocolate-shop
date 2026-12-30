@@ -19,8 +19,8 @@ export async function currentCustomerId() {
 
 /**
  * What the checkout already knows (FR-CHK-09): who they are, from their account, the way of their last order, and the
- * address of their last delivery to themselves. The address of a gift belongs to its receiver, and the note to the driver. Where the shop does not
- * go any more is left out, and its street with it.
+ * address of their last delivery to themselves. The address of a gift belongs to its receiver, and the note to the driver.
+ * Where the shop does not go any more is left out, and its street with it.
  */
 export async function getKnown(
   userId: string,

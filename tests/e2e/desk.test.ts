@@ -216,12 +216,45 @@ test('two people at one order: the second one reads who was faster, and nothing 
   const order = await given();
   const other = await context.newPage();
   await Promise.all([open(page, order), open(other, order)]);
-  await button(page, 'Start preparing').click();
-  await expect(button(page, 'Send out')).toBeVisible();
+  await button(page, 'Start preparing').focus();
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Send out')).toBeFocused(); // the next step is the same button
   await button(other, 'Start preparing').click();
   await expect(other.locator('.toast').getByText('changed this at')).toBeVisible();
   await expect(button(other, 'Send out')).toBeVisible();
   expect((await read(order)).events).toHaveLength(2);
+});
+
+test('a colleague is faster while a question is open: nothing typed is lost, and the answer names them', async ({
+  page,
+}) => {
+  const order = await given();
+  await open(page, order);
+  const status = (to: 'PREPARING' | 'DELIVERED') => {
+    const events = { create: { type: 'STATUS' as const, by: 'TEAM' as const, toStatus: to } };
+    return db.order.update({ where: { id: order.id }, data: { status: to, events } });
+  };
+  await button(page, 'Change status').click();
+  const question = page.getByRole('dialog', { name: 'Change status' });
+  await question.getByRole('radio', { name: 'Cancelled' }).check();
+  await question.getByLabel('Note').fill('She called');
+  await status('PREPARING');
+  await expect(page.locator('.details .bar .btn')).toHaveText('Send out', { timeout: 20_000 }); // the news is here
+  await expect(question.getByLabel('Note')).toHaveValue('She called');
+  await question.getByRole('button', { name: 'Change status' }).click();
+  await expect(page.locator('.toast').getByText('changed this at')).toBeVisible();
+  await expect(question).toHaveCount(0);
+
+  await button(page, 'Edit details').click();
+  const edit = page.getByRole('dialog', { name: 'Edit details' });
+  await edit.getByLabel('Name', { exact: true }).fill('Sara Khan');
+  await status('DELIVERED');
+  await expect(page.locator('.details .bar .btn')).toHaveCount(0, { timeout: 20_000 });
+  await expect(edit.getByLabel('Name', { exact: true })).toHaveValue('Sara Khan');
+  await edit.getByRole('button', { name: 'Save' }).click();
+  await expect(edit).toHaveCount(0);
+  await expect(button(page, 'Edit details')).toHaveCount(0);
+  expect(await read(order)).toMatchObject({ status: 'DELIVERED', contactName: order.contactName });
 });
 
 test('back from "On the way" asks for a time, and cancelling says what it brings with it', async ({ page }) => {

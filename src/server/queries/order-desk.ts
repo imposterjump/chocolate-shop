@@ -22,7 +22,7 @@ const row = {
   branch: { select: { nameEn: true, nameAr: true } },
   items: { orderBy: { id: 'asc' }, select: { id: true, quantity: true, nameEn: true, nameAr: true } },
 } satisfies Prisma.OrderSelect;
-export type OrderRow = Prisma.OrderGetPayload<{ select: typeof row }>;
+type OrderRow = Prisma.OrderGetPayload<{ select: typeof row }>;
 
 const nextDue = [{ dueFrom: 'asc' }, { id: 'asc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
 const newest = [{ placedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.OrderOrderByWithRelationInput[];

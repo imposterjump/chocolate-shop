@@ -69,7 +69,7 @@
 
 1. **Checkout filled in:** name, mobile and email from the `Customer`, so that a change in the account counts. Delivery or pickup as in the last order that was not cancelled (pickup only while it is offered, and with the branch of that order if it is still active, otherwise none is chosen). The address from the last **delivery to themselves** that was not cancelled (the address of a gift belongs to its receiver): emirate (only if still active), area, line. Never the recipient of a gift, never the note. What was typed before wins.
 2. **Codes of the account** as rows above the field, one tap applies. Those that do not fit say why with the text of their error code.
-3. **"Order it again"** (`orderAgain`, through the action `repeatOrder` for the customer and `repeatLast` for the `last_order` cookie): lines with today's prices, texts included, what is gone is named in `cart.leftOut`. Uses `quoteCart` from the quote. The cart is added to, not replaced.
+3. **"Order it again"** (`orderAgain`, through the action `repeatOrder`, with the link of the order): lines with today's prices, texts included, what is gone is named in `cart.leftOut`. Uses `quoteCart` from the quote. The cart is added to, not replaced.
 4. **Home stage state 3:** "Welcome back" once per visit (cookie `greeted`, session). **State 1** for somebody who is signed in: of all their orders the one that is due next (`getRunningOrder` knows only the cookie `last_order` so far).
 5. **Order page of a guest:** the block `order.save.*` with the sign-in buttons.
 
@@ -83,7 +83,7 @@
 
 ### P4B-01 · Order desk: list and new orders
 
-**Read:** [PAGES 4.3](../PAGES.md#43-orders--adminorders--owner-and-staff). In the preview: `orders`. **Files:** `orders/{layout,page}.tsx`, `components/admin/orders/{list,tabs,arrivals}.tsx`, `queries/order-desk.ts`
+**Read:** [PAGES 4.3](../PAGES.md#43-orders--adminorders--owner-and-staff). In the preview: `orders`. **Files:** `orders/page.tsx`, `components/admin/orders/{list,tabs,arrivals}.tsx`, `queries/order-desk.ts`
 
 1. **Tab "All"** is one list, 50 per page: three groups, one after the other. What has to be made (`NEW`, `PREPARING`) and what the team waits for (`AWAITING_PAYMENT`, `OUT_FOR_DELIVERY`) by `dueFrom`, what is over by `placedAt`, newest first. One query for each group that the page touches: a group of `n` orders is skipped if the page begins after it, and the next one fills up what is left of the 50 (changed in P4-01, before it was two groups). Other tabs: one status, 50 per page. Numbers next to the tabs from one `groupBy`, only for unfinished statuses.
 2. **Row:** due time with `whenText`, "late" once `dueUntil` is over (the **end** of the chosen time, not its start), what to make ("2 × The Evening Box"), number and name, "Pickup" with the name of the branch or the emirate, total, status with the words of `wordFor` (P3B-05). Below 700 px a block.
@@ -102,7 +102,7 @@ In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `comp
 2. Order of the blocks as in PAGES: **need first**. Next step as one large button with the words `admin.next.*`, chosen by the status it leads to: "Send out" or "Mark as ready", "Mark as delivered" or "Mark as picked up".
 3. Name in chocolate large, `dir="auto"`, body font like every word of the admin ([DESIGN](../DESIGN.md)), so that it can be copied letter by letter. Card text the same, `admin.one.blankCard` when empty.
 4. Map link (`mapLink`, P2B-04) with emirate, area and line, `rel="noreferrer"`, new tab. A pickup shows "Pickup" and the name of its branch instead, large, and its address without a link. `admin.one.pickup` still says "at the branch" and gets the name. Phone `tel:`, WhatsApp `https://wa.me/<digits>`.
-5. **Change status:** all statuses except "Waiting for payment" and the present one, note, new time when `effectsOf` asks for it. "Tell the customer" (built with P4C-02) only for changes that have a message (on the way or ready, delivered or picked up, cancelled, a new time), ticked as `effectsOf` proposes. An order that waits for payment: `closePayments` first ([ARCHITECTURE 11](../ARCHITECTURE.md#11-payments)). `STATUS_CHANGED` shows who and when, and the new state.
+5. **Change status:** all statuses except "Waiting for payment" and the present one, note, new time when `effectsOf` asks for it. "Tell the customer" (built with P4C-02) only for changes that have a message (on the way or ready, delivered or picked up, cancelled, a new time), always ticked at first. An order that waits for payment: `closePayments` first ([ARCHITECTURE 11](../ARCHITECTURE.md#11-payments)). `STATUS_CHANGED` shows who and when, and the new state.
 6. After the change the action sends the messages of 4C with `after()` (until then nothing).
 7. **Mark as given back** (owner), **one button per payment** that the query of [7.8](../ARCHITECTURE.md#78-a-payment-arrives) finds, with its amount: the action takes the id of the payment. The payment becomes `REFUNDED`, the order only if it is cancelled. Event of the type `PAYMENT`. Real money moves in the gateway's own page until Phase 7.
 8. **Note for the team:** an event `NOTE`, at most 500 characters. Never in any query of the shop.
@@ -191,14 +191,14 @@ Reviewer (up to two rounds), `/security-review`, gate, `git tag phase-4`, `HANDO
 
 | Situation | Expected | Proof |
 |---|---|---|
-| The same person as guest, with Google and with Apple's hidden address | Two clients: the hidden address is another email. Say so in the owner's guide | By hand |
-| Session ends while the checkout is open | The order goes through as a guest order with the typed data | Browser test |
+| The same person as guest, with Google and with Apple's hidden address | Two clients: the hidden address is another email. Say so in the owner's guide | By hand once Apple works (P7), the guide is P6-08 |
+| Session ends while the checkout is open | The order goes through as a guest order with the typed data | Test |
 | Signed in as team member and ordering in the shop | Works like a guest, the team account does not become a client | Test |
 | Account switched off or role changed while the admin is open | The next click counts | P2C-01 |
 | Two people work on the same order | The second is told who was faster | P4B-02 |
 | Customer opens the link of a guest order after signing in | Works, the link is the key | Browser test |
 | Mail server slow (30 s) | Nobody waits, event `failed` after 10 s | P4C-02 |
-| Email address does not exist | The mail server accepts it, the shop does not know. "Send again" and the phone number are there | Owner's guide |
+| Email address does not exist | The mail server accepts it, the shop does not know. "Send again" and the phone number are there | Owner's guide (P6-08) |
 | Arabic order, English team | Customer gets Arabic, team gets its language, names stay as typed | Test |
 | Customer chose English in the account and orders on the Arabic page | Emails in English, as they chose | Test |
 

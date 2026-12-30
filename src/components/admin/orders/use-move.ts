@@ -23,10 +23,7 @@ export function useSayFailure(setError: (text: string) => void) {
   };
 }
 
-/**
- * Changes the status of the order as this page has shown it, and answers with what the team should know of it. If somebody
- * was faster, nothing is changed.
- */
+/** Changes the status of the order as this page has shown it. If somebody was faster, nothing is changed. */
 export function useMove({ id, status: expected }: Shown) {
   const [isMoving, setIsMoving] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   const [error, setError] = useState<string>();
@@ -37,8 +34,8 @@ export function useMove({ id, status: expected }: Shown) {
     setError(undefined);
     const answer = await answerOf(moveOrder({ id, expected, to, ...more }));
     setIsMoving(false);
-    if (answer.ok) return answer.data.told;
-    say(answer.error);
+    if (!answer.ok) say(answer.error);
+    return answer;
   };
   return { isMoving, error, setError, move };
 }

@@ -20,7 +20,8 @@ import { chromium } from '@playwright/test';
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
 const BOXES = ['.shelf .btn', '.word[data-on] h2', '.word[data-on] p', '.piece', '.shelf > p', '.turns a'];
-const WELCOME = ['.slab .btn[data-kind=main]', '.piece', '.slab h2', '.slab h2 + p', '.slab .btn'];
+const slab = (title) => ['.slab .btn[data-kind=main]', '.piece', `.slab ${title}`, `.slab ${title} + p`, '.slab .btn'];
+const WELCOME = slab('h2');
 const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .option) + p'];
 const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button'] };
 
@@ -120,7 +121,7 @@ export const PAGES = [
   { name: 'not-found', path: '/nothing', status: 404, first: ['main .btn'] },
   { name: 'error', path: '/style?crash=1', status: 500, wanted: /React error #441/, first: ['main .btn'] },
   { name: 'parts', path: '/style', wanted: /products\/none/ },
-  { name: 'stage', path: '/style/stage', first: WELCOME },
+  { name: 'stage', path: '/style/stage', first: slab('h1') },
   { name: 'stage-menu', path: '/style/stage', ...MENU },
   { name: 'admin-login', path: '/admin/login', first: ['.btn', '.input'] },
   { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },

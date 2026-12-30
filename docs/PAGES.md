@@ -317,7 +317,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 |---|---|
 | No orders | `admin.orders.empty` |
 | A new order arrives | It appears in its place with a short mark, the list does not jump, the number in the sidebar changes |
-| A colleague was faster | `errors.STATUS_CHANGED` and the current state |
+| A colleague was faster | `errors.STATUS_CHANGED` and the current state. "Change status" and "Edit details" stay open with everything typed until somebody presses. Then they say it, and close if there is nothing left to save |
 | A step was just made | The button for the next one rests for a moment, so that a second tap with a full hand does not send the order out as well. Also when a colleague made it, or the phone was asleep meanwhile. An order that was just opened never rests |
 | A delivery is sent out on a day before it is due | One question, `admin.next.early`, with the time it is due, "Not yet" and "Send out", which rests for a moment too. A pickup may be ready early without a question |
 | Going back a step | "Tell the customer" is ticked wherever there is something to tell, and missing where there is nothing. From "On the way" or "Delivered" (for a pickup "Ready for pickup" or "Picked up") it asks for the new time first. If the time stays the same, the page says that the customer hears nothing |

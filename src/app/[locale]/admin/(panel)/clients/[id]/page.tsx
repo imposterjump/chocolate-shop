@@ -12,9 +12,9 @@ import { Link } from '@/i18n/navigation';
 import { sayCode } from '@/lib/code';
 import { sayItems } from '@/lib/contents';
 import { dubaiDay, showDay } from '@/lib/dates';
-import { PAGE_SIZE } from '@/lib/limits';
 import { readWhere, sayWhere } from '@/lib/order-desk';
 import { getClient, listCodesToGive } from '@/server/queries/clients';
+import { pagesOf } from '@/server/queries/order-desk';
 import { requireRole } from '@/server/session';
 
 type Props = PageProps<'/[locale]/admin/clients/[id]'>;
@@ -87,7 +87,7 @@ export default async function ClientPage(props: Props) {
         )}
         <Pager
           page={page}
-          pages={Math.ceil(_count.orders / PAGE_SIZE)}
+          pages={pagesOf(_count.orders)}
           hrefOf={(page) => `/admin/clients/${id}${sayWhere({ page })}`}
         />
       </section>
