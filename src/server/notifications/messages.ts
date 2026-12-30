@@ -1,8 +1,7 @@
 import 'server-only';
-import { createTranslator } from 'next-intl';
 import type { StoreSettings } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/routing';
-import { loadTexts } from '@/i18n/texts';
+import { textsIn } from '@/i18n/texts';
 import { contentsOf } from '@/lib/contents';
 import { dubaiDay, dubaiMinute, showClock, showDay } from '@/lib/dates';
 import { env } from '@/lib/env';
@@ -22,9 +21,6 @@ import type { Mail } from './mail';
 
 type Shop = Pick<StoreSettings, 'nameEn' | 'nameAr' | 'phone'>;
 type Told = { shop: Shop; locale: Locale; now: Date };
-
-const textsIn = async (locale: Locale): Promise<Translator> =>
-  createTranslator({ locale, messages: await loadTexts(locale) });
 
 const phone = (number: string) => html`<bdi dir="ltr">${showPhone(number)}</bdi>`;
 const typed = (text: string) => html`<bdi>${text}</bdi>`;

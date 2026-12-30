@@ -64,15 +64,17 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 
 ### P5A-04 · Export
 
-**File:** `app/api/export/[type]/route.ts` with `orders`, `clients`, `stock`
+**Files:** `app/api/export/[type]/route.ts` with `orders`, `clients`, `stock` · `server/queries/export.ts`, which columns · `server/excel.ts` and `server/zip.ts`, how such a file is written · `components/admin/export.tsx`, the link
 
-1. Owner only. `Content-Disposition: attachment; filename="orders-2026-12-28.csv"`, `Cache-Control: no-store`.
-2. Orders: one line per item, with the order's data repeated, so that Excel can filter: number, placed, due from, due until, delivery or pickup, branch, status, name, phone, email, emirate, area, address, item, quantity, name in chocolate, extras, price, line total, subtotal, discount, code, delivery, total, VAT, payment, paid. Amounts as `216.00`, times as `2026-12-28 15:10` Dubai time.
-3. Read in steps of 1,000 by `id` and stream, so that 50,000 orders do not fill the memory. `toCsv` writes a whole file with its byte order mark: split it here, so that the mark comes once and every step ends with a line break.
-4. Names of the columns in the language of the page.
-5. The buttons stand on Orders, Clients and Stock.
+1. Owner only, everybody else gets 403 and a sentence. Nobody is sent to the sign-in: the link has `download`, so that a page with something unsaved is not left, and the browser would store the sign-in as a file. `Content-Disposition: attachment; filename="orders-2026-12-28.xlsx"`, `Cache-Control: no-store`. The log says which file and to whom, never what is in it.
+2. **A real Excel file, not the CSV that was planned.** Where Windows is set to Arabic, Excel expects semicolons, and a CSV with commas opens in one single column. A file of Excel is a zip archive with a few pages of XML, and Node.js can compress, so no package is needed.
+3. **Orders** has two sheets. One line for each order: number, placed, status, due from, due until, delivered, cancelled, delivery or pickup, branch, name, phone, email, recipient, address, note for the driver, subtotal, discount, code, delivery, total, VAT, payment, paid. And one line for each chocolate in it: number, placed, status, chocolate, boxes, name in chocolate, extras, price, total. On one sheet the total of an order with two chocolates would count twice. **Clients:** as on their page, with the time since when. **Stock:** every chocolate, also the hidden and the removed ones.
+4. Amounts are numbers, times are dates in Dubai time, phone numbers and whatever customers typed are text. Titles in the language of the page, in Arabic from right to left. The titles stay in sight and have the arrows to sort and filter. For these Excel needs a hidden name (`_xlnm._FilterDatabase`), without it some versions crash when somebody sorts.
+5. Read in steps of 1,000 by `id`, up to the moment when the file was asked for, and only what is compressed already stays in memory. The answer begins when the file is ready: an error never looks like half a file.
+6. The links stand on Orders, Clients and Stock.
 
-**Tests:** opens in Excel with correct Arabic (look at it, or check the byte order mark) · a name `=HYPERLINK(…)` becomes text · quotes, commas, line breaks · staff and customers get 404.
+**Measured** in the finished app with 50,131 orders and 64,000 chocolates in them: 5.6 MB in 4 seconds, meanwhile others wait 0.1 s at most. It also runs through when the app may only use 160 MB.
+**Tests:** the files are taken apart again by a reader of their own: every column · Arabic · `=HYPERLINK(…)`, quotes, line breaks and characters that XML does not know · 1,001 orders and 1,001 clients, nobody missing and nobody twice · what the log says · the database fails · only the owner. In the browser: an unsaved number stays. By hand: every page of the files against the official schema (ISO 29500), `docs/reference/check-excel.ps1`.
 **Commit:** `P5A-04 export (FR-EXP-01)`
 
 ### P5B-01 · Team
@@ -113,7 +115,7 @@ Reviewer, gate, `git tag phase-5`, `HANDOFF.md`. Stop. **From here on everything
 | Threat | Protection | Proof |
 |---|---|---|
 | Staff reading sales or exports | Owner only | P2C-02 grows |
-| Formulas in the export | Apostrophe | P5A-04 |
+| Formulas in the export | Every text is marked as text, and no formula is ever written | P5A-04 |
 | Staff making themselves owner | Only `services/team.ts` changes roles, owner only | T9, P5B-01 |
 | Exported personal data in caches | `no-store` | Reviewer |
 
@@ -123,7 +125,7 @@ All figures come from eight queries, however long the shop has been open. **Meas
 
 ## Gate 5
 
-The owner opens the dashboard on their phone and says in ten seconds what was sold today and what needs attention. They export the orders and open them in Excel. They invite somebody, who signs in and sees only Orders and Stock.
+The owner opens the dashboard on their phone and says in ten seconds what was sold today and what needs attention. They export the orders, open them in Excel and **sort by a column** (no Excel on this PC, nobody has tried it). They invite somebody, who signs in and sees only Orders and Stock.
 
 ## Traps
 

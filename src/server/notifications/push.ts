@@ -1,9 +1,8 @@
 import 'server-only';
-import { createTranslator } from 'next-intl';
 import webpush, { WebPushError } from 'web-push';
 import type { PushSubscription } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/routing';
-import { loadTexts } from '@/i18n/texts';
+import { textsIn } from '@/i18n/texts';
 import { env } from '@/lib/env';
 import type { Translator } from '@/lib/types';
 import { whenText } from '@/lib/when';
@@ -56,8 +55,7 @@ async function push(devices: PushSubscription[], number: number, words: (t: Tran
   await Promise.all(
     devices.map(async ({ id, locale, endpoint, p256dh, auth }) => {
       try {
-        const t = createTranslator({ locale, messages: await loadTexts(locale) });
-        const { path, ...rest } = words(t, locale);
+        const { path, ...rest } = words(await textsIn(locale), locale);
         const dir = locale === 'ar' ? 'rtl' : 'ltr';
         const note = { ...rest, url: `/${locale}/${path}`, tag: `order ${number}`, lang: locale, dir };
         await webpush.sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(note), options);

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Export } from '@/components/admin/export';
 import { Find } from '@/components/admin/find';
 import { Pager } from '@/components/admin/pager';
 import { Table } from '@/components/admin/table';
@@ -35,6 +36,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/[locale]
         <h1>{t('nav.clients')}</h1>
         {count.all > 0 && (
           <>
+            <Export what="clients" />
             <Find path="/admin/clients" q={q} hint={t('clients.search')} />
             <p className="basis-full text-muted">{t('clients.sentence', { count: count.all, fresh: count.fresh })}</p>
           </>

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Export } from '@/components/admin/export';
 import { StockForm, type StockNote } from '@/components/admin/stock/form';
 import { Empty } from '@/components/ui/empty';
 import { nameIn } from '@/lib/item';
 import { listStock } from '@/server/queries/items';
 import { isRare } from '@/server/rules/shop';
-import { requireRole } from '@/server/session';
+import { may, requireRole } from '@/server/session';
 
 const noteOf = (item: { isVisible: boolean; stock: number; lowStockAt: number }): StockNote | undefined => {
   if (!item.isVisible) return 'items.hidden';
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function StockPage() {
-  await requireRole('staff');
+  const user = await requireRole('staff');
   const [t, locale, items] = await Promise.all([getTranslations('admin'), getLocale(), listStock()]);
   const rows = items.map((item) => ({
     id: item.id,
@@ -27,7 +28,7 @@ export default async function StockPage() {
     stock: item.stock,
     note: noteOf(item),
   }));
-  if (rows.length > 0) return <StockForm rows={rows} />;
+  if (rows.length > 0) return <StockForm rows={rows}>{may(user, 'owner') && <Export what="stock" />}</StockForm>;
   return (
     <div className="sheet">
       <h1>{t('nav.stock')}</h1>

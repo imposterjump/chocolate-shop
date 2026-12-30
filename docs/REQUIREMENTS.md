@@ -316,7 +316,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ADB-04 | M | Most ordered: number sold, in how many orders, sales | All items |
 | FR-ADB-05 | M | Orders by status, average order | |
 | FR-ADB-06 | M | Period: 14, 30 or 90 days | |
-| FR-EXP-01 | M | Export orders, order items, clients, items and stock as CSV | Opens in Excel with correct Arabic |
+| FR-EXP-01 | M | Export orders, order items, clients, items and stock to Excel | Opens with correct Arabic and each value in its column, also where Windows is set to Arabic |
 
 ---
 

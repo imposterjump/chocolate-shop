@@ -101,7 +101,7 @@ flowchart LR
 Everything marked **M** in [REQUIREMENTS.md](REQUIREMENTS.md). In short:
 
 - **Shop:** welcome with Google, Apple or guest · home with four boxes that take turns and all six chocolates · item with name in chocolate, ribbon and card · cart · checkout with delivery or pickup, day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
-- **Admin:** dashboard · orders · clients · stock · chocolates with photos · discount codes · settings (delivery, pickup, times, extras, shop, team) · CSV export.
+- **Admin:** dashboard · orders · clients · stock · chocolates with photos · discount codes · settings (delivery, pickup, times, extras, shop, team) · export to Excel.
 - **Everywhere:** Arabic and English, light and dark, every screen size with phones first, emails and browser notifications.
 
 What was planned once and removed because the shop has six items is listed in [REQUIREMENTS 6](REQUIREMENTS.md#6-left-out-on-purpose).

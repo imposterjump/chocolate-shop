@@ -22,7 +22,7 @@ So never write "tested" or "works" without saying by whom. What nobody has check
 4. As the owner: pause the shop, make a code, change a branch.
 5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Every email can be read at `localhost:8025`.
 
-On their phone they open the copy of `npm run phone`, from anywhere, with its own mailbox instead of `localhost:8025`. They got the addresses and the owner's password on 2026-12-30, see [What runs on this PC](#what-runs-on-this-pc).
+On their phone they open the copy of `npm run phone`, from anywhere, with its own mailbox instead of `localhost:8025`. It is closed at the moment, see [What runs on this PC](#what-runs-on-this-pc).
 
 ---
 
@@ -35,7 +35,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, and on each chocolate how often it was sold (P5A-03). The export and the page for the team are still missing in the admin |
+| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), and the export to Excel (P5A-04). The page for the team is still missing in the admin |
 | 6 Hardening | Not started |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 
@@ -52,7 +52,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | `/en/style` | Every finished part of the design in every state. Development only |
 | `/en/style/stage`, `/en/style/admin` | The stage with every photo and ground, the frame of the admin with sample data. At the end of Phase 4 the shop has 36 of 40 and the admin 34, our target is 34 ([UX-LOOPS](design/UX-LOOPS.md)) |
 
-**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos and how often it was sold. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard: sales, what needs attention, most ordered. The export and the page for the team come with the rest of Phase 5. Staff see Orders and Stock only.
+**`/en/admin`: sign in with `OWNER_EMAIL` and `OWNER_PASSWORD` from `.env`.** Orders: the list, one order, what to prepare. Clients: who they are, what they ordered, giving them a code. Chocolates: the list and the page of each one with its photos and how often it was sold. Stock: all numbers on one page. Discount codes: what each one does, how often it was used and what it gave away. Settings: pause, delivery, branches, times, extras, the shop. Dashboard: sales, what needs attention, most ordered. "Export" on Orders, Clients and Stock gives an Excel file. The page for the team comes with the rest of Phase 5. Staff see Orders and Stock only.
 
 | | |
 |---|---|
@@ -69,11 +69,11 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**[P5A-04](phases/5-figures-and-team.md#p5a-04--export), then the rest of Phase 5 with its tests.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
+**[P5B-01](phases/5-figures-and-team.md#p5b-01--team), then the rest of Phase 5 with its tests.** On 2026-12-30 the client approved the foundation with Docker and Phase 4, both still untested by hand, and let Phase 5 begin.
 
 **Then [their first feedback](FEEDBACK.md).** They wrote it on 2026-12-30 and decided the order themselves: first finish the phase, then apply it. It needs no further yes. An independent agent compares it with the shop first, as they asked, and says what is right and what would be better. Phase 6 begins only when they say so.
 
-**After every finished task** bring their copy up to date with `npm run phone` and tell them what is new. What they say works leaves the list above.
+**When their feedback is built,** open the copy for their phone again with `npm run phone` and send them the new addresses. They had it closed on 2026-12-30 to free the PC "until we … apply new changes and make a new one". What they say works leaves the list above.
 
 **They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
@@ -122,7 +122,7 @@ For the real address both lines are added once more with `https://` and the doma
 | Docker Desktop | Installed on 2026-12-30 (engine 29.10.2, Compose 5.8.1, WSL 3.0.5). A terminal that was open before does not know `docker`: `export PATH="/c/Program Files/Docker/Docker/resources/bin:$PATH"` |
 | `shop-db-1`, `shop-mail-1` | PostgreSQL 18.7 on 5432, mailbox on `localhost:8025`. They start again by themselves with Docker |
 | `shop-app-1` | **The finished shop, on port 3000**, left running so that the client can try it. It is the build of the last commit and does not follow changes in the code |
-| `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. After a finished task `npm run phone` brings it up to date, address and data stay. The name and the password of its owner stand in `.env.phone`, never print them into a document. The addresses end when Docker or the PC restarts, then `npm run phone` gives new ones to send. **It is theirs while they try it: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
+| `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. **Closed since 2026-12-30, as they wished**, the data are kept. `npm run phone` opens it again in the newest state, with new addresses to send. The name and the password of its owner stand in `.env.phone` and stay the same, never print them into a document. The addresses end when Docker or the PC restarts. **While they try it, it is theirs: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
 | Databases | `shop`: the samples (6 chocolates, 40 orders), clean. `shop_test`: only for `npm run check`, emptied by every run. `fill_test`: 50,000 invented orders to measure with, `npm run db:fill` makes it anew |
 | `.env` | Complete for this PC: secret, owner, keys for notifications (made on 2026-12-30). Google and Apple are empty. Never print it. `owner:ensure` advises to remove `OWNER_PASSWORD`: on this PC it stays, the browser tests and the sign-in need it |
 

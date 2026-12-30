@@ -125,7 +125,7 @@ whenText(t: Translator, locale, time: { from: Date; until: Date }, now: Date): s
 
 **`slug.ts`** · `slugify('Pistachio & orange blossom')` → `pistachio-orange-blossom`. Only `a-z 0-9 -`, at most 60 characters. Without any Latin letter: `item`.
 
-**`csv.ts`** · `toCsv(rows: (string | number | null)[][]): string`: byte order mark, comma, CRLF, quotes doubled. A **text** that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading apostrophe (numbers do not).
+**`csv.ts`** (gone since P5A-04, the export is a real Excel file) · `toCsv(rows: (string | number | null)[][]): string`: byte order mark, comma, CRLF, quotes doubled. A **text** that starts with `=`, `+`, `-`, `@`, tab or carriage return gets a leading apostrophe (numbers do not).
 
 **Commit:** `P0-06 helpers for money, phones, dates and CSV (BR-01, 14, 24)`
 

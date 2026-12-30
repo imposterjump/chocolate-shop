@@ -6,6 +6,7 @@ import { sayWhere, type Where } from '@/lib/order-desk';
 import { pushKey } from '@/server/notifications/push';
 import { getNewNumbers, type TeamOrder } from '@/server/queries/order-desk';
 import { may, type User } from '@/server/session';
+import { Export } from '../export';
 import { Find } from '../find';
 import { Arrivals, Sound } from './arrivals';
 import { Details } from './details';
@@ -17,6 +18,7 @@ type Props = { where: Where; order?: TeamOrder; user: User };
 /** The list, and beside it the order that is open. On a phone, and up to 1280 px, only one of the two. */
 export async function Desk({ where, order, user }: Props) {
   const [t, numbers] = await Promise.all([getTranslations('admin'), getNewNumbers()]);
+  const isOwner = may(user, 'owner');
   const Title = order ? 'p' : 'h1'; // the title of the page is then the order
   return (
     <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'admin', 'order', 'checkout')}>
@@ -24,6 +26,7 @@ export async function Desk({ where, order, user }: Props) {
         <div className="sheet-head">
           <Title className="sheet-title">{t('nav.orders')}</Title>
           <TextLink href="/admin/orders/prepare">{t('orders.list')}</TextLink>
+          {isOwner && <Export what="orders" />}
           <div className="flex flex-wrap gap-x-4 *:min-h-11 *:gap-2 *:border-t-0">
             <Sound />
             {pushKey && <Notify pushKey={pushKey} userId={user.id} />}
@@ -32,7 +35,7 @@ export async function Desk({ where, order, user }: Props) {
         </div>
         <div className="desk">
           <OrderList where={where} open={order?.number} />
-          {order && <Details order={order} isOwner={may(user, 'owner')} back={`/admin/orders${sayWhere(where)}`} />}
+          {order && <Details order={order} isOwner={isOwner} back={`/admin/orders${sayWhere(where)}`} />}
         </div>
         <Arrivals numbers={numbers} />
       </div>

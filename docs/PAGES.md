@@ -332,7 +332,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 **Slip** (print): number, due time, items, texts, recipient, address, note for the driver. Never the note of the team: the slip may lie beside a gift. No prices when someone else receives the order. If that person pays, one line only, "Collect in cash 353". For a pickup "Pickup" and the name of the branch in large letters instead of an address: the kitchen has to know where to bring it.
 
 ### 4.4 Stock · `/admin/stock` · owner and staff
-**For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export" (P5A-04). `FR-AST-01` to `04`.
+**For:** all numbers on one page. Six rows and no word of explanation: picture, name, "Low", "Sold out" or "not in the shop", minus, number, plus. A changed row says what the number was, in the same place. **One bar with "3 unsaved changes", Discard, Save** for the whole page. Owner: "Export". `FR-AST-01` to `04`.
 
 | State | Shows |
 |---|---|

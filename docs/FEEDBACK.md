@@ -22,6 +22,10 @@ And a little later:
 
 > Also, in the chocolates page, I think it's better when I press on it, and it loads like the 6 chocolates. But we have like a plus and minus button that I can add from cart from outside instead of checking the actual details. Maybe I'm a daily customer that orders a lot or whatever, so I don't need to press on the actual item and then add to cart. Maybe I can add more than one from this page and then remove if I want. Like for example in Talabat and stuff like that. But make it like look very classy and unique and clean. If you cannot fit it inside the UI, then don't do it. And also, it doesn't make sense that in the homepage we are displaying all the items and we are also displaying it in the chocolates too. So maybe we can display in the homepage the 4 boxes and maybe the most ordered items or whatever, and then after those two, see more options that opens the chocolate page maybe. So I think the user experience still needs some work. So give this also to the judge agent and make him revise the user journey and user experience and see if what I'm saying is correct or not.
 
+And:
+
+> also make the timer between boxes switching 40 percent less or half the duration. since no desc or anything to read it doesnt have to take all that, and on the phone there is no like timer or indicator when it will switch to the others like the web so also fix that.
+
 ### What they ask for
 
 Built after Phase 5, as they wrote. **None of it is begun.** An independent agent compares every point with the shop first, then the last column names the task.
@@ -47,3 +51,4 @@ Built after Phase 5, as they wrote. **None of it is begun.** An independent agen
 | 17 | Shop, all chocolates | Plus and minus on each chocolate, so that somebody who orders often fills the cart without opening one. Classy and clean, and **only if it fits into the look** | |
 | 18 | Shop, first page | It shows all six, and "Chocolates" shows the same again. Their idea: the four boxes, then what is ordered most, then "see more", which opens a page with all of them | |
 | 19 | Shop | The whole way of a customer through the shop is looked at again, by the independent agent | |
+| 20 | Shop, first screen | The boxes change after about half the time, today 6.5 seconds. On the phone one sees when the next one comes, as on the laptop. Checked: the lines are there on the phone too, but not while an order or the welcome stands in front of the boxes (see 14) | |

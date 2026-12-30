@@ -136,6 +136,7 @@ src/
   components/admin/           frame, sidebar, table, save bar, the question before leaving
   server/
     db.ts  auth.ts  session.ts  storage.ts  share-picture.ts  log.ts
+    excel.ts  zip.ts          the files of the export
     start.ts                  checks the environment, starts the minute timer
     rules/                    pure functions, one file per topic, for example totals, times, codes, stock. No database, no clock
     queries/                  read-only database functions, one file per area
@@ -203,7 +204,7 @@ export const settle = async <T>(work: () => Promise<T>): Promise<Result<T>>   //
 
 8. **Server Components by default.** Add `'use client'` only to the smallest part that needs it.
 9. **Files stay short.** Above about 250 lines, split by responsibility.
-10. **No Route Handler where an action works.** Route Handlers exist only for sign-in, health, uploads, photos, the payment webhook and CSV export.
+10. **No Route Handler where an action works.** Route Handlers exist only for sign-in, health, uploads, photos, the payment webhook and the export.
 11. **No file imports itself in a circle.** The build orders the parts differently from the tests, so only the build breaks. Biome refuses it (`noImportCycles`). That is why the whole order with everything in it is read in `queries/whole-order.ts`, and why `notifications/later.ts` loads what sends only when something is sent.
 
 12. **A page can be used before it has started.** Between the first picture and the start of React somebody already types, ticks and scrolls, on a slow phone for seconds. A field that keeps its value in React takes over what already stands in it (`lib/typed-early.ts`), and nothing scrolls or focuses on arrival unless a link was pressed. `tests/e2e/slow.ts` holds the scripts back, so that a test can type in between.
@@ -816,7 +817,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Our server calls an address that a browser has sent (notifications) | Only `https` at the services of the known browsers (`rules/devices.ts`), never a port or an address of our own network. At most 10 devices for each order or person, 60 new ones in 10 minutes per address |
 | Harmful uploads | Decoded and re-encoded, own file names, served with the right type and `nosniff` |
 | Injected scripts | React escapes output. Content-Security-Policy with a nonce. A CDN is told not to change a page (`CDN-Cache-Control`). No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
-| Formula injection in exports | Cells starting with `= + - @` get a leading apostrophe |
+| Formula injection in exports | The files are real Excel files. Every text is marked as text in them, and no formula is ever written |
 | Cross-site requests | Server Actions check the origin; cookies are `HttpOnly`, `SameSite=Lax`, `Secure` in production |
 | Location, camera, microphone | Never asked for. `Permissions-Policy: geolocation=(), camera=(), microphone=()` |
 | Stolen or fake sign-ins | Google and Apple through Better Auth with `state` and PKCE. Accounts are linked by **verified** email only. Return addresses (`?next=`) are accepted only when they start with one `/` |
@@ -964,7 +965,7 @@ Traps:
 ## 19. Backup, export, moving
 
 - **Backup:** `npm run backup` runs `pg_dump -Fc` inside the database container and packs the photo folder into `backups/<date>/`. In production it runs every night, keeps 14 copies, and one copy leaves the server. A backup counts only after a restore was tried: Phase 6 does that.
-- **Export for the owner:** orders with their items, clients, and stock as CSV, from the admin. UTF-8 with a byte order mark, so Excel shows Arabic correctly.
+- **Export for the owner:** orders and what is in them, clients, and stock as Excel files, from the admin. No CSV, because Excel puts one with commas into a single column where Windows is set to Arabic. `server/excel.ts` writes the file itself. Whoever changes it checks the result against the official schema (ISO 29500) with `docs/reference/check-excel.ps1`, which also says where the schema comes from: Excel forgives nothing and only says that the file is broken.
 - **To another PostgreSQL, on a server or in a cloud:** create it with version 18 or newer (a dump does not go back to an older one), `pg_dump` here, `pg_restore` there, change `DATABASE_URL`, copy the photos. No code change: the app knows its database only through this one setting (**checked**: one finished build, started with two databases). Phase 6 tries the whole way with real data.
 - **To Microsoft SQL Server:** possible, because Prisma supports it, but it is a small project. Enums and the lists (allergens, emirates, closed dates) need another form, the raw SQL in 7.4 needs a T-SQL version, and all migrations start again. PostgreSQL already is a full SQL server, so there is no technical need to switch.
 
@@ -974,7 +975,7 @@ Traps:
 
 | Kind | Tool | What it proves |
 |---|---|---|
-| Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates, CSV |
+| Unit | Vitest | Pure rules: every worked example of [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules), the 24 hours, codes, statuses, phones, digits, dates |
 | Integration | Vitest and a real PostgreSQL database `shop_test`, created by itself at the first run | Services: ordering, stock, codes, statuses, roles, linking a guest to a login |
 | End to end | Playwright | Whole journeys in a browser, by touch on a phone size first (390 × 664, English and Arabic), then with a mouse on 1280 × 720. All other sizes are measured by `test:layout`. `team.setup.ts` signs in an owner, somebody of the staff and a customer once for all tests, and `database.ts` makes and takes away what a test needs. So they write into the database of the app: never point them at real data. What changes the shop for everybody, or really sells boxes, runs alone and after all others: the files of `ALONE` in `playwright.config.ts` |
 | Accessibility | axe inside Playwright, plus `npm run test:layout` and `test:glass` | No serious problem on any page, in both themes. axe cannot judge text over a moving picture, the pixel test can |

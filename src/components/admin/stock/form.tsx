@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Step } from '@/components/ui/quantity';
 import { Thumb } from '@/components/ui/thumb';
 import { toast } from '@/components/ui/toast';
@@ -31,7 +31,7 @@ const PLACE = 'sent stock';
 const DAY = 24 * 60 * 60_000; // the shop knows a key for much longer, see once.ts
 
 /** The stock of all chocolates in one form (FR-AST-01). */
-export function StockForm({ rows }: { rows: Row[] }) {
+export function StockForm({ rows, children }: { rows: Row[]; children: ReactNode }) {
   const t = useTranslations('admin');
   const locale = useLocale();
   const router = useRouter();
@@ -130,6 +130,7 @@ export function StockForm({ rows }: { rows: Row[] }) {
       <div className="sheet">
         <div className="sheet-head">
           <h1>{t('nav.stock')}</h1>
+          {children}
         </div>
         <ul className="stock">
           {rows.map(({ id, name, photo, stock, note }) => {
