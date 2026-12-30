@@ -10,6 +10,8 @@ import { useEnding } from './use-ending';
 type Props<Fields> = {
   /** What the shop has now */
   saved: Fields;
+  /** What the server gave this page, as it came. Null for something new */
+  shown: object | null;
   /** Of this page, under it what is not saved waits in this tab */
   place: string;
   /** For what is said about it on another page */
@@ -23,7 +25,7 @@ type Props<Fields> = {
  * and stock count boxes, they need more than this.
  * Only what somebody has changed is kept here, everything else is what the server said last.
  */
-export function useForm<Fields extends object>({ saved, place, name, list }: Props<Fields>) {
+export function useForm<Fields extends object>({ saved, shown, place, name, list }: Props<Fields>) {
   const t = useTranslations('admin.save');
   const [edits, setEdits] = useState<Partial<Fields>>({});
   const [wasChecked, setWasChecked] = useState(false); // nobody is told off before pressing "Save"
@@ -66,7 +68,7 @@ export function useForm<Fields extends object>({ saved, place, name, list }: Pro
     setRefusal(undefined);
     setWasChecked(false);
   };
-  const { isEnding, tell, askAgain } = useEnding(place, reset);
+  const { isEnding, tell, askAgain } = useEnding(place, shown, reset);
   const isBusy = isSaving || isEnding;
   // Everything was taken back by hand, or the shop has it all
   if (count === 0 && !isBusy && (refusal || wasChecked || isSent)) reset();

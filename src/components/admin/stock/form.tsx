@@ -73,7 +73,7 @@ export function StockForm({ rows, children }: { rows: Row[]; children: ReactNode
     setRefusal(undefined);
     setWasChecked(false);
   };
-  const { isEnding, tell, askAgain } = useEnding<News[]>(PLACE, (news) => {
+  const { isEnding, tell, askAgain } = useEnding<News[]>(PLACE, rows, (news) => {
     reset();
     setNews(news);
   });

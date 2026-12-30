@@ -35,6 +35,7 @@ export function SettingsForm({ saved, dueOn }: Props) {
   const place = 'unsaved settings';
   const { fields, touched, wasChecked, isFixed, change, submit, bar } = useForm({
     saved,
+    shown: saved,
     place,
     name: t('nav.settings'),
   });

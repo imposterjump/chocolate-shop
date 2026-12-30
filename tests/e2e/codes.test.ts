@@ -52,6 +52,7 @@ test('a new code: the sentence on top says what it does, and it stands in the li
   await field(page, 'Switched on').uncheck();
   await save(page);
   await says(page, 'Saved');
+  await expect(page.locator('.bar')).toBeEmpty();
   await page.goto('/en/admin/codes');
   const row = page.getByRole('row').filter({ hasText: code });
   await expect(row).toContainText('15% off, at most AED 60, once per client');

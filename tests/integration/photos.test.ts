@@ -249,3 +249,15 @@ async function everything() {
   const folders = await readdir(`${env.UPLOADS_DIR}/products`).catch(() => []);
   return { folders, rows: await db.productImage.count() };
 }
+
+test('however many arrive at once, two are worked on at a time: the pages need threads too', async () => {
+  const file = await sharp(brown).jpeg().toBuffer();
+  let most = 0;
+  const look = setInterval(() => {
+    const { process } = sharp.counters(); // "queue" as well would count a photo twice while it moves from one to the other
+    most = Math.max(most, process);
+  }, 1);
+  await Promise.all(Array.from({ length: 6 }, () => saved(file)));
+  clearInterval(look);
+  expect(most).toBe(2);
+});

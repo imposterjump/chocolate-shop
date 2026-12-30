@@ -1,6 +1,7 @@
 import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { goSilent, waitInVain } from './silence';
+import { watch, weakSignal } from './slow';
 import { stateOf } from './team';
 
 test.use({ storageState: stateOf('staff') }); // the stock belongs to the whole team
@@ -56,15 +57,13 @@ test('nothing moves under the thumb: not the page, not the row', async ({ page }
   const more = page.locator('.stock > li').getByRole('button', { name: 'One more' });
   await more.first().click(); // now the bar is there
   const edge = (await bar(page).boundingBox())?.y ?? 0;
-  const seen = [];
-  for (const button of await more.all()) {
-    const box = await button.boundingBox();
-    if (box && box.y + box.height <= edge) seen.push({ button, box });
-  }
+  // All at one moment: other tests add chocolates at the end of the list and take them away again
+  const where = () => more.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON() as DOMRect));
+  const seen = (await where()).filter(({ bottom }) => bottom <= edge);
   expect(seen.length).toBeGreaterThan(2);
-  for (const { button, box } of seen) {
-    await page.mouse.click(box.x + 20, box.y + 20); // click() of the button would scroll by itself
-    expect(await button.boundingBox()).toEqual(box);
+  for (const { x, y } of seen) {
+    await page.mouse.click(x + 20, y + 20); // click() of the button would scroll by itself
+    expect((await where()).slice(0, seen.length)).toEqual(seen);
   }
 });
 
@@ -343,6 +342,40 @@ test('no answer, and then "Discard": the page shows what the shop has', async ({
   await expect(bar(page)).toBeEmpty();
   await expect(rose.field).toHaveValue('28');
   await expect(rose.field).not.toHaveAttribute('readonly');
+});
+
+test('on a weak signal nobody can type over the old number after "Save"', async ({ page }) => {
+  const [rose] = (await open(page, 14)) as [Row];
+  await rose.field.fill('30');
+  const seen = await watch(rose.field);
+  await weakSignal(page);
+  await save(page);
+  await says(page, 'Saved');
+  await expect(bar(page)).toBeEmpty();
+  await rose.more.click(); // counted from what was saved
+  await expect.poll(seen).toEqual(['30', '31']);
+});
+
+test('the line goes silent after "Saved": the buttons come back, and "Discard" shows what the shop has', async ({
+  page,
+}) => {
+  const [rose] = (await open(page, 14)) as [Row];
+  await page.clock.install();
+  await rose.field.fill('30');
+  const change = await weakSignal(page, 1000);
+  await save(page);
+  await says(page, 'Saved');
+  const busy = bar(page).locator('[aria-busy]');
+  await expect(busy).toBeVisible();
+  await page.clock.fastForward(16_000);
+  await expect(busy).toHaveCount(0);
+  await expect(rose.field).toHaveAttribute('readonly'); // the page still knows only the old number
+  await bar(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(busy).toBeVisible(); // it asks the shop
+  await change(-1);
+  await expect(bar(page)).toBeEmpty();
+  await rose.more.click();
+  await expect(rose.field).toHaveValue('31');
 });
 
 test('a chocolate that was removed meanwhile is named, the others are saved', async ({ page }) => {

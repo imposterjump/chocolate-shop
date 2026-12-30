@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type Page, type Route, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { goSilent, waitInVain } from './silence';
+import { watch, weakSignal } from './slow';
 import { stateOf } from './team';
 
 test.use({ storageState: stateOf('owner') });
@@ -495,6 +496,20 @@ test('signed out or without a connection: nothing that was typed is lost', async
   await save(page);
   await says(page, 'Saved');
   await expect(bar(page)).toBeEmpty();
+});
+
+test('on a weak signal nobody can type over the old number after "Save"', async ({ page }) => {
+  const { now } = await open(page);
+  const stock = field(page, 'In stock');
+  await stock.fill('31');
+  const seen = await watch(stock);
+  await weakSignal(page);
+  await save(page);
+  await says(page, 'Saved');
+  await expect(bar(page)).toBeEmpty();
+  await expect(page.locator('.sheet[inert]')).toHaveCount(0);
+  expect((await now()).stock).toBe(31);
+  expect(await seen()).toEqual(['31']);
 });
 
 test('removing asks first, leads to the list, and can be undone there', async ({ page }) => {

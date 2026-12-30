@@ -35,7 +35,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), and the export to Excel (P5A-04). The page for the team is still missing in the admin |
+| **5 Figures and team** | **Begun on 2026-12-30.** Done: a public address to try the shop on a phone (P5-00), the queries (P5A-01) and the page (P5A-02) of the dashboard, on each chocolate how often it was sold (P5A-03), and the export to Excel (P5A-04), two repairs found while testing (P5-01). The page for the team is still missing in the admin |
 | 6 Hardening | Not started |
 | 7 Go-live | Not started. Most of it waits for things from the client |
 

@@ -97,7 +97,7 @@ export function Editor({ item, figures, places }: Props) {
     setGone(undefined);
     setWasChecked(false);
   };
-  const { isEnding, tell, askAgain } = useEnding<string>(place, (id) => {
+  const { isEnding, tell, askAgain } = useEnding<string>(place, item, (id) => {
     reset();
     if (!item) router.replace(`/admin/items/${id}`);
   });

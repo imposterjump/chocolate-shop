@@ -7,7 +7,7 @@ import type { PhotoRow } from '@/server/services/photos';
 type Answer = Result<PhotoRow>;
 type Listener = { onProgress: (percent: number) => void; onAnswer: (answer: Answer) => void };
 
-/** Two at a time: the server needs much memory for each. */
+/** Two at a time, as the server works on them: the others would only wait there. */
 const inTurn = inTurns(2);
 
 /** With XMLHttpRequest, because fetch does not say how much has been sent. */

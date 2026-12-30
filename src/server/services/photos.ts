@@ -2,6 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import type { ProductImage } from '@/generated/prisma/client';
+import { inTurns } from '@/lib/in-turns';
 import { UPLOAD_MAX_BYTES } from '@/lib/limits';
 import { photoWidths } from '@/lib/photo';
 import { fail, ok, type Result } from '@/lib/result';
@@ -10,14 +11,17 @@ import { storage } from '../storage';
 
 export type PhotoRow = ProductImage;
 
-sharp.concurrency(1); // one processor core per upload, otherwise the shop waits while the owner adds photos
+// The shop does not wait while photos come in: one processor core for each, and two at a time, whoever sends them. Node.js
+// has four threads for slow work, and every page needs one to be compressed
+sharp.concurrency(1);
+const inTurn = inTurns(2);
 
 const open = (file: Buffer) => sharp(file, { limitInputPixels: 50_000_000, failOn: 'error' });
 
 /** Checks a picture, writes it in all its sizes and remembers it. It belongs to no item yet, that happens on "Save". */
 export async function savePhoto(db: Db, file: Buffer): Promise<Result<PhotoRow>> {
   if (file.length > UPLOAD_MAX_BYTES) return fail({ code: 'VALIDATION', field: 'size' });
-  const photo = await prepare(file).catch(() => null); // sharp throws when the file is no picture
+  const photo = await inTurn(() => prepare(file)).catch(() => null); // sharp throws when the file is no picture
   if (!photo) return fail({ code: 'VALIDATION', field: 'file' });
 
   const { sizes, ...facts } = photo;

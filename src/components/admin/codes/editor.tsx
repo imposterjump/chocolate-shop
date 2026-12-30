@@ -25,6 +25,7 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
   const place = `unsaved code ${code?.id ?? 'new'}`;
   const { fields, newId, wasChecked, refusal, isFixed, change, submit, bar } = useForm({
     saved: fieldsOf(code),
+    shown: code,
     place,
     name: title,
     list: code ? undefined : LIST,
