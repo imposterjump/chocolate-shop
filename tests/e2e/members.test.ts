@@ -93,6 +93,8 @@ test('pressed twice: what was wanted stays, and the page says who is what now', 
   const layla = await account(`twice-${test.info().project.name}`, 'owner');
   made.push(layla.email);
   await page.goto('/en/admin/settings', { waitUntil: 'networkidle' });
+  // One's own line stands last: it grows as soon as there is a second owner, and would move those below it
+  await expect(team(page).locator('details').last()).toContainText('Owner, you');
   const hers = person(page, layla.email);
   await hers.locator('summary').click();
   for (const [button, next, now] of [

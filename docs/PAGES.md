@@ -393,7 +393,7 @@ One page, one Save. `FR-ASE-01` to `07`. Branches, times and extras are one line
 4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days, each says how many orders it has, and one without a date is not saved.
 5. **Extras:** name, price, question for the customer, on or off.
 6. **Shop:** names, phone, WhatsApp, email and its language, tax number with what it does, trade licence, About text in both languages.
-7. **Team:** one line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet, and "you" at one's own. It opens to change the role, switch off, send a new link. Whoever has not chosen a password yet has "Take back the invitation" instead of "Switch off". "Invite someone" below. These act at once and do not wait for Save, the answer says who is what now ("Mona is staff now."), and the button rests for a moment: the opposite stands in its place. The last owner is protected, and whoever changes their own account is asked first. `FR-ASE-06`.
+7. **Team:** one line for each, with name, email, role, and a word if somebody is switched off or has not chosen a password yet, and "you" at one's own, which stands last: it grows as soon as there is a second owner, and would push the others under the finger. It opens to change the role, switch off, send a new link. Whoever has not chosen a password yet has "Take back the invitation" instead of "Switch off". "Invite someone" below. These act at once and do not wait for Save, the answer says who is what now ("Mona is staff now."), and the button rests for a moment: the opposite stands in its place. The last owner is protected, and whoever changes their own account is asked first. `FR-ASE-06`.
 
 ---
 

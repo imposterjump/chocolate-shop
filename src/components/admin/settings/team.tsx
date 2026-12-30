@@ -22,6 +22,8 @@ export function Team({ people, me, language }: Props) {
   const locale = useLocale();
   // Whoever is taken off the list makes the others move up under the finger. A new round closes them all
   const [round, setRound] = useState(0);
+  // One's own line last: with a second owner it grows by two buttons, and would push those of others under the finger
+  const lines = people.toSorted((a, b) => Number(a.id === me) - Number(b.id === me));
   // Whoever was only invited does not count yet, the server says the same
   const owners = people.filter(({ role, banned, hasPassword }) => role === 'owner' && !banned && hasPassword);
   const change = ({ id, name }: Member, label: string, news: Partial<Pick<Member, 'role' | 'banned'>>) => {
@@ -43,7 +45,7 @@ export function Team({ people, me, language }: Props) {
       <h2 id="team">{t('admin.team.title')}</h2>
       <p className="text-muted mb-3">{t('admin.team.hint')}</p>
       <div className="[&>.fold+.fold]:border-t-0">
-        {people.map((person) => {
+        {lines.map((person) => {
           const { id, name, email, role, banned, hasPassword } = person;
           const isLast = owners.length === 1 && owners[0]?.id === id;
           const isMe = id === me;
@@ -78,7 +80,7 @@ export function Team({ people, me, language }: Props) {
                     action={() => takeBack({ id })}
                     isOver={t('admin.team.over', { name: apart(name) })}
                     onDone={() => {
-                      setRound(round + 1);
+                      setRound((n) => n + 1);
                       toast(t('admin.team.takenBack', { name: apart(name) }));
                       focusOn('#team'); // the line with the button is gone
                     }}

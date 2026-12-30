@@ -1,4 +1,5 @@
 import 'server-only';
+import type { OrderStatus, PaymentStatus } from '@/generated/prisma/enums';
 import type { Locale } from '@/i18n/routing';
 import { textsIn } from '@/i18n/texts';
 import { nameIn } from '@/lib/item';
@@ -25,6 +26,14 @@ async function* inSteps<Row extends { id: string }>(read: (last?: string) => Pro
 const after = (last?: string) => (last ? { id: { lt: last } } : {});
 const NEWEST = { orderBy: { id: 'desc' }, take: STEP } as const;
 
+type Paid = { status: OrderStatus; paymentStatus: PaymentStatus; payments: { status: PaymentStatus }[] };
+/** What stands under "Paid". Money that came too late leaves its order cancelled and unpaid, but it is here. */
+function paidOf({ status, paymentStatus, payments }: Paid) {
+  if (paymentStatus !== 'UNPAID') return paymentStatus;
+  const came = (['PAID', 'REFUNDED'] as const).find((one) => payments.some(({ status }) => status === one));
+  return came ?? (status === 'CANCELLED' ? null : 'UNPAID'); // "Not yet" would wait for money that never comes
+}
+
 /** The orders on one sheet, what is in them on another. Together, the total of an order with two chocolates would count twice. */
 export async function exportOrders(locale: Locale) {
   const t = await textsIn(locale);
@@ -32,7 +41,11 @@ export async function exportOrders(locale: Locale) {
   const branch = { select: { nameEn: true, nameAr: true } };
   const placedAt = { lte: new Date() }; // what arrives while the first sheet is read is not on the second one either
   const orders = inSteps((last) =>
-    db.order.findMany({ where: { placedAt, ...after(last) }, ...NEWEST, include: { branch } }),
+    db.order.findMany({
+      where: { placedAt, ...after(last) },
+      ...NEWEST,
+      include: { branch, payments: { select: { status: true } } },
+    }),
   );
   const items = inSteps((last) =>
     db.orderItem.findMany({
@@ -79,8 +92,10 @@ export async function exportOrders(locale: Locale) {
         [
           t('admin.file.paid'),
           'text',
-          // "Not yet" would wait for money that never comes
-          (o) => (o.status === 'CANCELLED' && o.paymentStatus === 'UNPAID' ? '' : t(`admin.file.${o.paymentStatus}`)),
+          (o) => {
+            const paid = paidOf(o);
+            return paid && t(`admin.file.${paid}`);
+          },
         ],
       ],
       orders,

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { auth } from '@/server/auth';
 import { db } from '@/server/db';
 import { log } from '@/server/log';
 import { sendMail } from '@/server/notifications/mail';
@@ -60,6 +61,16 @@ test('the link ends after 24 hours', async () => {
   await db.verification.updateMany({ ...link, data: { expiresAt: new Date(Date.now() - 1000) } });
   expect((await call('/reset-password', { newPassword: 'somebody-elses-password', token })).status).toBe(400);
   expect((await signIn(people.staff)).status).toBe(200);
+});
+
+test('after 30 days one signs in again, however often the shop was used meanwhile', async () => {
+  const theirs = { where: { user: { email: people.staff } } };
+  await db.session.deleteMany(theirs);
+  const headers = new Headers({ cookie: (await signIn(people.staff)).cookie });
+  const expiresAt = new Date(Date.now() + 48 * 3_600_000); // signed in 28 days ago
+  await db.session.updateMany({ ...theirs, data: { expiresAt } });
+  expect(await auth.api.getSession({ headers })).toMatchObject({ user: { email: people.staff } });
+  expect(await db.session.findFirst(theirs)).toMatchObject({ expiresAt });
 });
 
 test('nobody learns whether an email belongs to the team, and customers get no password', async () => {

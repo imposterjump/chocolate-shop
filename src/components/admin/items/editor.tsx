@@ -28,7 +28,7 @@ import { Texts } from './texts';
 type Props = {
   /** Null: a new one */
   item: ItemToEdit | null;
-  /** "84 sold in 61 orders", if there was one */
+  /** "84 sold so far, in 61 orders", if something was sold */
   figures?: string;
   places: Record<number, string>;
 };

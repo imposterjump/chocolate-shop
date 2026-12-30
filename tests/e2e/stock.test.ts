@@ -59,10 +59,11 @@ test('a sign-in that has ended meanwhile: they are told, and what they typed sta
   expect((await page.request.post('/api/auth/sign-in/email', { data: me, headers })).ok()).toBe(true);
   const [rose] = (await open(page, 14)) as [Row];
   await rose.field.fill('20');
+  await page.waitForLoadState('networkidle'); // the page asks for its numbers once more while it opens
   await db.session.deleteMany({ where: { user: { email: me.email } } }); // the owner gave them another role
   await save(page);
   await expect(bar(page)).toContainText('You are signed out');
-  await expect(bar(page)).toContainText('Sign in, then save here.');
+  await expect(bar(page)).toContainText('Sign in, then go on here.');
   await expect(rose.field).toHaveValue('20');
   await expect(page).toHaveURL('/en/admin/stock');
   expect(await rose.now()).toBe(14);
@@ -377,11 +378,12 @@ test('the line goes silent after "Saved": the buttons come back, and "Discard" s
   page,
 }) => {
   const [rose] = (await open(page, 14)) as [Row];
+  await page.waitForLoadState('networkidle');
   await page.clock.install();
   await rose.field.fill('30');
-  const change = await weakSignal(page, 1000);
+  const change = await weakSignal(page, 2000);
   await save(page);
-  await says(page, 'Saved');
+  await expect(page.locator('.toast')).toContainText('Saved', { timeout: 15_000 }); // on such a line every byte takes its time
   const busy = bar(page).locator('[aria-busy]');
   await expect(busy).toBeVisible();
   await page.clock.fastForward(16_000);

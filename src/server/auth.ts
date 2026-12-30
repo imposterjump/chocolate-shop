@@ -52,7 +52,8 @@ export const auth = betterAuth({
     log: (level, message, error) =>
       log[level](error instanceof Error ? traceOf(error) : {}, traceOf(new Error(message)).reason),
   },
-  session: { expiresIn: 30 * DAY, updateAge: DAY },
+  // Then one signs in again. Renewed here, a stolen cookie would work for as long as it is used
+  session: { expiresIn: 30 * DAY, disableSessionRefresh: true },
   // Counts are kept in the database: in memory they would not work with two copies of the app.
   // The library allows 3 sign-ins in 10 seconds per address. That is right for passwords, but phones in one
   // mobile network share an address, so Google and Apple need more room.

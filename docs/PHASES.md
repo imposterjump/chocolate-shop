@@ -229,7 +229,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P5A-04 | Export · 2026-12-30 | FR-EXP-01, NFR-OPS-03 | M | 2× |
 | [x] | P5B-01 | Team · 2026-12-30 | FR-ASE-06 | M | 2× |
 | [x] | P5-01 | Loops 1 to 3 · 2026-12-30 | NFR-UX-03, 04, 05 | S | 1× |
-| [ ] | P5-02 | Phase review, gate 5, hand over | | S | phase |
+| [x] | P5-02 | Phase review, gate 5, hand over · 2026-12-30, let through in advance, not tested by hand | | S | phase |
 
 ### Phase 5C: The first feedback
 

@@ -189,7 +189,7 @@ test('an order with everything, and below it what is in it', async () => {
         'On the plaque': 'مبروك',
         Extras: 'Gift ribbon, Card: With love',
         Price: 100,
-        'Price of the extras': 18,
+        'Extras price': 18,
         Total: 236,
         Sales: 236,
       },
@@ -200,7 +200,7 @@ test('an order with everything, and below it what is in it', async () => {
         'On the plaque': undefined,
         Extras: undefined,
         Price: 150,
-        'Price of the extras': 0,
+        'Extras price': 0,
         Total: 150,
         Sales: 150,
       },
@@ -245,6 +245,16 @@ test('what is no sale: its total stays, and the column "Sales" adds up to what t
     'Waiting for payment': 'Not yet',
     Cancelled: undefined,
   });
+});
+
+test('money that came too late stands under "Paid", although its order counts as unpaid', async () => {
+  const { id } = await givenOrder([line(await givenItem(100))]);
+  const payment = { provider: 'demo', providerRef: 'too late', amountFils: 13_000, status: 'PAID' as const };
+  const data = { status: 'CANCELLED', paymentMethod: 'CARD', payments: { create: payment } } as const;
+  await db.order.update({ where: { id }, data });
+  expect((await open('orders')).Orders).toMatchObject([{ Status: 'Cancelled', Paid: 'Yes', Sales: 0 }]);
+  await db.payment.updateMany({ where: { orderId: id }, data: { status: 'REFUNDED' } });
+  expect((await open('orders')).Orders).toMatchObject([{ Status: 'Cancelled', Paid: 'Given back' }]);
 });
 
 test('when an order was cancelled stands in its own column, and the time that was moved in none', async () => {
