@@ -10,10 +10,12 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 
 ## Status
 
+**The whole project is untested by hand.** Everything below was tested by programs and read by AI reviewers, no person has tried it ([HANDOFF](HANDOFF.md#not-tested-by-hand)).
+
 | Phase | State | Gate |
 |---|---|---|
 | Planning | Finished on 2026-12-28 | **Look approved by the client on 2026-12-28.** An executor agent builds it since then |
-| 0 Foundation | **Started on 2026-12-28.** What needs Docker is left open on the client's word: P0-05 for real, P0-11, the reviewer on the whole phase, P0-13 | Open |
+| 0 Foundation | **Finished on 2026-12-30**, tag `phase-0`. Everything that needs no Docker since 2026-12-28, then PostgreSQL 18, the whole shop in Docker, a fresh copy from nothing, the review of the whole phase | **Open: waits for the client.** Tested automatically, **not tested by hand** |
 | 1 The look | **Finished on 2026-12-29**, tag `phase-1`. It began before gate 0, on the client's word: "continue next phase". Open: P1-13, real phones | The client looks at it by hand later. On their word Phase 2 does not wait |
 | 2 The range | **Finished on 2026-12-29**, tag `phase-2`. The rules (2A), the shop up to the cart (2B), the admin for chocolates, photos and stock (2C), four loops, the review of the whole phase | **Approved by the client on 2026-12-29.** Tested automatically and reviewed in two rounds, **not tested by hand** |
 | 3 Ordering | **Finished on 2026-12-30**, tag `phase-3`. The engine (3A), cart, checkout, card page and order page (3B), codes and settings (3C), three loops, the review of the whole phase and of its security. The proof with many buyers at once (P3A-03) followed the same day, on the real PostgreSQL | **Allowed by the client in advance on 2026-12-29:** two rounds of review, commit, go on. Tested automatically, **not tested by hand** |
@@ -30,7 +32,7 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | What | Why | Who can solve it | Since |
 |---|---|---|---|
-| P1-13 | One iPhone and one Android phone of the client. Phase 1 ends without it on their word, they look at it by hand later | Client | 2026-12-27 |
+| P1-13, and the 90 seconds by hand of P3-01 | One iPhone and one Android phone of the client. Phase 1 ends without it on their word, they look at it by hand later | Client | 2026-12-27 |
 | P7-01 to P7-05 | Domain, server, email service, Apple membership, gateway, photos, legal texts. Full list in [PRD 8](PRD.md#8-what-we-need-from-the-client) | Client | 2026-12-27 |
 
 ---
@@ -39,6 +41,8 @@ The tested configuration ("the starter") was moved into the project root by P0-0
 
 | Date | What | Note |
 |---|---|---|
+| 2026-12-30 | **P0-12, P0-13** the end of Phase 0: `.dockerignore`, `next.config.ts`, `compose.yaml`, `package.json`, `.env.example`, `code-reviewer.md`, the plan of P7-01, HANDOFF written anew | **A fresh copy in an empty folder, with nothing but the instructions:** `owner:ensure` and `db:seed` failed, because nothing had made the Prisma client yet. `db:deploy` does it now, tried again from nothing. There 819 tests are green, and of the browser tests on a phone only those for notifications are red, because a fresh `.env` has no keys for them (now said in `.env.example`). **Phase review, 2 rounds.** Round 1: one MUST: the image for migrations contained the sign-ins of the browser tests (`test-results`). It had not left this PC, and the sign-ins were worth nothing any more. Six SHOULD: `/_next/image` drew new pictures for anybody, although no page uses it (now 404) · the health check of the database could say yes before it lets anybody in · four gaps in the plan for the server, the largest: a plain `docker compose up -d` with a broken migration leaves **no shop at all**, tried in a second, empty shop, and with `migrate` alone first the old one keeps running · Docker reads `$` and `#` in `.env` differently from Node.js. All repaired. Not changed: a time limit for connections, it has to be tried in a rush first (P6-01). Round 2: PASS. The checklist of the reviewer now asks about images, start, stop and updates |
+| 2026-12-30 | **P0-11** `compose.yaml`, `Dockerfile`: the whole shop in Docker | It was built and started at the first try. All seven proofs of the task hold: same chocolates and photos, photos are made on Alpine Linux, not root (`1000`), no `.env` inside, a missing secret ends it with a readable message, everything comes back after `docker compose restart` and after a restart of Docker Desktop, without the database the health check says 503 and recovers by itself. **Found and repaired:** Docker ended the app 3 seconds after asking it to stop, so a request that took longer got no answer. Now it may take 30 seconds. The mail catcher starts again by itself too. 500 photo downloads broken off in the middle leave no file open. **The load test again (P3A-07), against the app in Docker:** 200 people, 50 pages a second, **95% within 80 ms**, 99% within 112 ms, the same while 200 orders come in, no page failed, 150 orders for 150 boxes and 50 times `OUT_OF_STOCK`. **Reviewed 2×, together with the whole of Phase 0, see P0-13** |
 | 2026-12-30 | **P0-05** PostgreSQL 18.7 and Mailpit in Docker, `tests/e2e/changes.test.ts`, without `scripts/stand-in-db.mjs` and `tests/integration/stand-in.ts` | The client installed WSL and restarted, Docker Desktop 29.10.2 came from the installer that was checked on 2026-12-28. All migrations, the owner (twice) and the samples run. **819 unit and database tests, none skipped any more**, among them the 14 that had waited: two people saving, cancelling or paying at the same moment. **1533 of 1535 browser tests green at the first try.** The other two were tests that looked too early: "Saved" of the save before was still there, and two places on a page were measured while its prices arrived. Repaired, 15 repeats each. The emails arrive in the mailbox. **The browser tests write into the database of the app**, so they ran against databases of their own, and the samples stayed clean |
 | 2026-12-30 | **P3A-03, the proof:** `tests/integration/many.test.ts` on a real PostgreSQL 18.7 | **20 runs in a row are green**, in two databases side by side, without a deadlock. The very first run was red twice (T2, T11): the tests wanted answers that are equal to the letter, but exactly one of them says `isOld: false`, on purpose, because that one sends the emails. Corrected in the test, the shop was right. **The counter-proof, three runs each:** without the lock on the boxes, or on the time, the tests turn red; with `FOR UPDATE` on the time the database reports a deadlock, as ARCHITECTURE 7.4 says. Without the lock on the code they **stayed green**: all ten buyers wanted the same chocolate and already waited for each other there. Now each has another one, and the missing lock is noticed. **Reviewer, round 2 of 2:** no MUST, two SHOULD, both repaired and proven with a missing lock: the code (T5, found by us at the same time), and the 50 buyers (T1), who all wanted a delivery at one time and so already waited for each other there. Now they pick up. They also sent one order five times at once through the real action: one order, one box, one email. Known and left: whoever sends several cash orders in the same moment can get past the limit of three open ones (BR-25), up to the limit of requests |
 | 2026-12-30 | **P4-02** the end of Phase 4: `admin/orders/{change-status,edit,next-step,use-move}`, `shop/account/leave.tsx`, `shop/entry/greeted.tsx`, documents | **Security review of the whole phase: no finding.** **Phase review, 2 rounds.** Round 1: no MUST, five SHOULD, three COULD. The largest: "Change status" disappeared with everything typed when a colleague was faster. Now it stays open and says it when somebody presses, and nothing is overwritten. Also new: a test that the demonstration sign-in stops the start in production. Round 2, the last one: one MUST, which had come with a repair of round 1: a cookie deleted in the action made Next.js read the page anew, so whoever deleted their account landed on "Sign in" instead of reading that it is done. A browser test was red too. The cookie goes with the sign-out now. **Tried and taken back:** the checkout took the address only from orders with the mobile of the account, because a stranger can order as a guest with a foreign email, and their address then stands in the next checkout of that account. It protected only accounts that already had a mobile, and whoever changed theirs lost their address. **Left as it is, with a reason:** the address stands there to be seen and changed, and the owner of the email hears of the foreign order at once. Closing it completely needs a mark on the order that it was placed while signed in, so a migration |
@@ -241,6 +245,8 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Tried | Why it failed | Instead |
 |---|---|---|---|
+| 2026-12-30 | Updating the shop with a plain `docker compose up -d` | It takes the old app away first and runs the migration afterwards. With a broken one nobody answers any more | `docker compose run --rm migrate && docker compose up -d --no-deps app` (P7-01) |
+| 2026-12-30 | Trusting eight green race tests | Two of them stayed green without the lock they were written for: all buyers wanted the same time or the same box and already waited for each other there | Take the lock away once in a copy, and look whether the test turns red |
 | 2026-12-29 | Editor, answer of a save lost: the browser works out from version, stock and last refusal whether it was saved | Three corrections, and each review found the next gap: 45 or 50 instead of 30 boxes, a chocolate twice, a change thrown away while the page said "Saved" | A key for every save (`services/once.ts`). Only the shop knows what it has saved |
 | 2026-12-29 | The server of `@electric-sql/pglite-socket` as the stand-in for tests that have a database client of their own | It passes on every message at once. As soon as one of ten clients used a transaction, 202 of 1,200 answers belonged to somebody else | `scripts/stand-in-db.mjs` |
 | 2026-12-29 | **`uploads/` in `.gitignore`**, meant for the folder with the photos (P2C-05) | It also hid `src/app/api/uploads`. The linter did not read it and Git would never have saved it: on this PC everything worked, on any other the photos could not have been uploaded | A slash in front: `/uploads/`. After adding a folder, `git status` must show it |
@@ -282,15 +288,15 @@ Written down so that nobody believes it was.
 
 | What | Checked in |
 |---|---|
-| `Dockerfile` and `compose.yaml`: written, never run | P0-11 |
-| Files left open by the photo address, on Linux. Measured on Windows: none | P0-11 |
 | The emails in a real mail program (Gmail, Outlook, Apple Mail), also in dark mode, and the password email in an inbox. They were looked at as pages in Edge, and they arrive in the mailbox on this PC (Mailpit) | P7-03 |
-| **Signing in at Google and Apple themselves.** Without keys only our side of it was tested, against an imitation. On this PC the sample customer signs in | P7-01, Google earlier if the client has the keys |
+| **Signing in at Google and Apple themselves.** Without keys only our side of it was tested, against an imitation. On this PC the sample customer signs in | P7-02, Google earlier if the client has the keys |
 | **A notification that really arrives.** Everything up to the service of the browser was tested, with its answer imitated. The sound of a new order in a real kitchen | By the client with gate 4, on this PC. On phones with P7-01 |
 | The slip on real paper. Only its print view was looked at | By the client with gate 4 |
 | **Everything on a real phone:** movement, glass, bars while typing, the iPhone's home line, swiping, the dark behind a dialog up to the edges of the screen, a short message above the keyboard, a photo of the editor that is held for a second and then moved. So far only phone sizes in Edge | P1-13 |
 | **A guest orders one box in under 90 seconds** (`NFR-UX-06`), by hand on a phone, twice, with a clock | P1-13 |
 | Safari and Firefox. The pages of the shop run in WebKit too (project `iphone`), and the layout of every page was measured in it once. Not in WebKit: whatever needs a photo (the turn of the boxes, the stage), and pressing and typing in the admin | On an iPhone with P1-13, Firefox with P6-05 |
+| **The whole project by hand.** Nobody has tried any phase, only programs and AI reviewers have | By the client, the list stands in [HANDOFF](HANDOFF.md#not-tested-by-hand) |
+| **Docker on a real Linux server**, updates behind Caddy, a first start on another PC. On this PC: five first starts with nothing there, and a fresh copy | P7-01 |
 | **Phase 2 by hand.** All automated tests are green, the reviewer did two rounds, and the client approved it without trying it: the walk of [gate 2](phases/2-the-range.md#gate-2) | By the client, any time, at the latest before the shop opens |
 | **Phase 4 by hand:** the walk of [gate 4](phases/4-people-and-messages.md#gate-4). A program has walked it in real browsers, nobody by hand | By the client |
 | **Phase 3 by hand:** the walk of [gate 3](phases/3-ordering.md#gate-3), on a phone. All automated tests are green, the reviewer did two rounds | By the client, any time, at the latest before the shop opens |
@@ -321,6 +327,16 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2026-12-30, second half · Docker, the end of Phase 0, hand-over
+
+**Done:** The client installed WSL and restarted, Docker Desktop followed. P3A-03, P0-05, P0-11, P0-12 and P0-13, one commit each, the last three together. Then the hand-over to another agent, on the client's word: "update all docs esp the handoff.md because another agent will take over so make sure that all ur knowledge is present in the docs. Still mark the whole project as untested manually".
+
+**Checked, by programs only:** 819 unit and database tests, none skipped. Browser tests against PostgreSQL: all four groups before the last changes of the packaging (1470 passed, 54 do not apply), phone in English, the engine of the iPhone and the whole journeys once more on the final build (587 and 65 passed, none red). Layout, contrast and glass were measured at the end of P4-02, no page has changed since. 200 people at once, a broken migration, five first starts, a fresh copy. An agent that knew nothing of the project read the documents and named 25 places that were wrong, missing or would have failed when copied. All corrected, and the commands under "How to test here" in HANDOFF were copied and tried.
+
+**Stopped at:** gates 0 and 4. Nothing of Phase 5 has been begun.
+
+**Not checked:** anything by hand, a real phone, a real server. See [Not checked yet](#not-checked-yet).
 
 ### Session: 2026-12-30 · Phase 4 from beginning to end
 

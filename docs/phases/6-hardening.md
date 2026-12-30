@@ -16,7 +16,8 @@
 2. `npm run test:load`: 200 people looking around for 5 minutes, 500 orders in 5 minutes (by script on the same database, as in P3A-07), one owner working in the admin meanwhile. Target: 95% under 500 ms, no lost order, memory stays level.
 3. **Two copies:** start a second app container from the same image on port 3001 with the same `.env`. Put visitors on both. Sign in on one, work on the other. Run T1 from **two processes at the same time**, and one order in the browser on each port. The minute timer runs in both: no order expires twice.
 4. Query log: no page above eight queries, none without an index (`EXPLAIN`), no query in a loop.
-5. Slow query? First an index, then a better query, a cache last.
+5. The database accepts connections and never answers: today pages and `/api/health` wait for ever. Try `connectionTimeoutMillis` in `server/db.ts`, with a rush of orders beside it, whose waiting must not become an error.
+6. Slow query? First an index, then a better query, a cache last.
 
 **If the target is missed:** write down where the time goes before changing anything.
 

@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, backup, restore
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load. Still to come: fill (P5A-01), backup, restore (Phase 6)
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -594,9 +594,9 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 
 **Access checks.** A cookie check in `proxy.ts` would not be secure, so there is none. Every admin page and every action calls `requireRole('staff')` or `requireRole('owner')` from `server/session.ts` itself. There must always be at least one active owner: `services/team.ts` locks the rows of all owners who are not switched off, counts them, then changes one. Two owners who remove each other at the same moment cannot both succeed.
 
-**Inside Instagram, TikTok and Facebook** Google refuses to sign in ([its rule](https://developers.googleblog.com/en/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/), error `disallowed_useragent`), and a page cannot force the phone to open Safari or Chrome. `lib/in-app-browser.ts` recognises these apps by the user agent (`Instagram`, `FBAN`, `FBAV`, `TikTok`, `musical_ly`, `BytedanceWebview`, and `; wv)` on Android), and the slab shows the guest first and "Copy link" (`FR-ENT-08`). The list is from memory and must be tried on real phones in Phase 4. If it guesses wrong, nothing is lost: guests can do everything. The cart lies in that app's own storage and does not move to Safari.
+**Inside Instagram, TikTok and Facebook** Google refuses to sign in ([its rule](https://developers.googleblog.com/en/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/), error `disallowed_useragent`), and a page cannot force the phone to open Safari or Chrome. `lib/in-app-browser.ts` recognises these apps by the user agent (`Instagram`, `FBAN`, `FBAV`, `TikTok`, `musical_ly`, `BytedanceWebview`, and `; wv)` on Android), and the slab shows the guest first and "Copy link" (`FR-ENT-08`). The list is from memory and must be tried on real phones (P6-05, nobody has done it yet). If it guesses wrong, nothing is lost: guests can do everything. The cart lies in that app's own storage and does not move to Safari.
 
-**Google:** works on this PC with the redirect address `http://localhost:3000/api/auth/callback/google`.
+**Google:** needs no HTTPS on this PC, the redirect address is `http://localhost:3000/api/auth/callback/google`. Never tried against Google itself, the keys are missing.
 **Apple:** does not work on localhost and needs HTTPS, a paid Apple Developer membership, a Service ID, Team ID, Key ID and a `.p8` key. The client secret is a token that lasts at most 6 months, so `server/apple-secret.ts` signs a new one for 180 days at every start. **The app has to be started again at least every 180 days.** `https://appleid.apple.com` is in `trustedOrigins`. Apple sends the name and email only the first time.
 **A provider without credentials:** the button is hidden. With `DEMO_SIGN_IN=true`, which is refused in production, a sample customer can sign in. Its button gives way to the one of Google, its address stays as long as the switch is on. It never signs in somebody of the team. The app refuses to start with `DEMO_SIGN_IN` in production.
 
@@ -917,11 +917,13 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 
 ## 18. Docker and commands
 
-[compose.yaml](../compose.yaml) and [Dockerfile](../Dockerfile) are a **draft**: Docker is not installed on this PC yet, so they have not been run. Phase 0 makes them work. What they contain was tested without Docker: the build without settings, the finished package, the database migration, the owner script.
+[compose.yaml](../compose.yaml) and [Dockerfile](../Dockerfile) run on this PC since 2026-12-30 (P0-11). The image of the app has 325 MB, the one for migrations and the owner script 2.2 GB, because it holds all packages. The app needs 75 MB of memory when it starts and about 170 MB with 200 visitors.
 
 Traps:
 
 - `next build` copies a `.env` it finds into the finished package. `.dockerignore` keeps it out of the image; never remove that line.
+- **`stop_grace_period: 30s` must stay at the app and the database.** Next.js answers every open request before it ends, but Docker cut it off after 3 seconds here, and whoever was ordering in that moment got no answer (**checked**: a page that had to wait 6 seconds came complete, and nobody new was let in).
+- **Whatever holds a secret or a sign-in has to stand in `.gitignore` and in `.dockerignore`.** The image for migrations copies the whole folder: until 2026-12-30 the sign-ins of the browser tests were inside.
 - `.gitattributes` with `* text=auto eol=lf`. Windows line endings break shell scripts inside containers.
 - PostgreSQL 18 wants the volume at `/var/lib/postgresql`, not `.../data`.
 - `outputFileTracingIncludes` for `sharp` in `next.config.ts` must stay. Without it the finished package starts normally and fails at the first photo upload (**checked**).
@@ -933,14 +935,14 @@ Traps:
 | Command | Does |
 |---|---|
 | `docker compose up -d` | Database and mail |
-| `npm run dev` | The app with live reload. Creates the Prisma client first. Another port: `npm run dev -- -p 3001` |
+| `npm run dev` | The app with live reload. Creates the Prisma client first. Another port: `npm run dev -- -p 3001`, and the same port in `APP_URL`, otherwise nobody can sign in |
 | `npm run build` then `npm start` | The finished app without Docker, the same package the image contains. The port follows `APP_URL` |
 | `docker compose --profile app up --build` | Everything in Docker, like production |
 | `npm run check` | Prisma client, route types, format, lint, types, unit and integration tests. **Run before every hand-over** |
 | `npm run fix` | Repairs format and simple lint findings |
 | `npm run test:unit` / `test:int` / `test:e2e` / `test:load` | One kind of test |
 | `npm run db:migrate -- --name <what>` | Create and apply a migration |
-| `npm run db:deploy` | Apply the migrations that exist, as production does |
+| `npm run db:deploy` | Create the Prisma client, which a fresh copy does not have yet, and apply the migrations that exist, as production does |
 | `npm run db:seed` / `db:reset` | Sample data / **deletes everything**, then tables, settings, owner and sample data. Prisma asks an agent for the client's yes each time |
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
@@ -951,7 +953,7 @@ Traps:
 
 `shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.
 
-**Still to be written:** `backup`, `restore` in Phase 6. Everything else exists.
+**Still to be written:** `scripts/fill.ts` in P5A-01, `backup` and `restore` in Phase 6. Everything else exists.
 
 ---
 

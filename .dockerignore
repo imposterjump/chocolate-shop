@@ -8,6 +8,9 @@ node_modules
 .agent
 uploads
 backups
+# The browser tests keep the sign-in of the owner in here
+test-results
+playwright-report
 docs
 # The build checks every .ts file. These two import from tests/, which is not in the image
 tests

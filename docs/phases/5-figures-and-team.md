@@ -18,16 +18,16 @@
 type Period = 14 | 30 | 90;                                   // days, today included
 getFigures(period, now): Promise<{ todayFils; todayOrders; salesFils; orders; averageFils; clients; newClients }>
 getSalesPerDay(period, now): Promise<{ day: string; fils: number; orders: number }[]>    // every day, also those with 0
-getMostOrdered(period, now): Promise<{ id; name; sold; orders; salesFils }[]>            // all items, also those with 0
+getMostOrdered(period, now): Promise<{ id; name; sold; orders; salesFils }[]>            // all items, also those with 0. salesFils: boxes and extras, before the discount of the order, without delivery
 getByStatus(now): Promise<Record<OrderStatus, number>>         // unfinished and those placed today
 getAttention(now): Promise<{ stock: …[]; mails: …[]; refunds: …[] }>
 ```
 
 1. **Sales** = `totalFils` of orders that are neither `CANCELLED` nor `AWAITING_PAYMENT`, by the Dubai day of `placedAt`. In SQL: `("placedAt" + interval '4 hours')::date`, because the column holds UTC. The filter uses `placedAt` itself (`>=` start of the first day), so that the index works.
 2. Average = sales ÷ orders, rounded to 25 fils, 0 without orders.
-3. `newClients`: first order in the period.
-4. **Attention:** items at or below their warning level, sold out first · failed emails of the last 14 days without a later success of the same order and the same `message` · payments to give back as defined in [7.8](../ARCHITECTURE.md#78-a-payment-arrives).
-5. Look at each query with `EXPLAIN ANALYZE` on the filled database of `scripts/fill.ts`: 50,000 orders with items over 12 months, straight SQL, a few seconds, only for a database whose name ends with `_test`. Expected: each under 100 ms. If the two attention queries read whole tables, add **partial indexes** by migration (`OrderEvent WHERE failed`, `Payment ("orderId") WHERE status = 'PAID'`).
+3. `clients` are all clients, `newClients` those with `createdAt` in the period: the same as on the page Clients (`countClients`), so that the two never disagree.
+4. **Attention:** items at or below their warning level, sold out first · failed emails of the last 14 days without a later success of the same order and the same `message` · payments to give back as defined in [7.8](../ARCHITECTURE.md#78-a-payment-arrives), that is `listRefunds()` in `queries/payments.ts`.
+5. Look at each query with `EXPLAIN ANALYZE` on the filled database of `scripts/fill.ts`. **It does not exist yet, write it here**, and fill a database of its own, `fill_test`: `shop_test` is emptied by every check. It makes 50,000 orders with items over 12 months, straight SQL, a few seconds, only for a database whose name ends with `_test`. Expected: each under 100 ms. If the two attention queries read whole tables, add **partial indexes** by migration (`OrderEvent WHERE failed`, `Payment ("orderId") WHERE status = 'PAID'`).
 
 **Tests:** order at 23:59 and at 00:01 Dubai time · cancelled and unpaid do not count · an order brought back counts again, on its first day · empty database · days without orders · sold and "in how many orders" with two lines of the same item in one order.
 **Commit:** `P5A-01 queries for the figures (FR-ADB-01, 04, 05)`
@@ -41,6 +41,7 @@ In the preview: `dashboard`, `dashboard&table=1`. **Files:** `(panel)/page.tsx`,
 3. **Needs attention** disappears when it is empty. Each line leads to the place where it is fixed.
 4. **Chart:** Recharts, loaded only here and only when it is needed ([ARCHITECTURE 13](../ARCHITECTURE.md#13-freshness), "Page weight"). One series in `--chart`, bars up to 24 px with rounded tops, value only on the highest day, tooltip on hover and focus, time from the start side in both languages. **"Show as table"** is a real table and what screen readers get.
 5. 90 days on a phone: bars per week instead of per day (sum in the browser).
+6. **While orders are paused the dashboard says so** on top, with the way to the switch in the settings. Otherwise an owner forgets it (came up in Phase 3).
 
 **Edge cases:** first day (0 everywhere, `admin.dash.empty`) · one single order · one day with 50 times more than the others · 1,000,000 AED · reduced motion (no growing bars).
 **Commit:** `P5A-02 dashboard (FR-ADB-01 to 06)`
@@ -68,7 +69,7 @@ In the editor (`admin.edit.figures`): since the beginning, all orders except `CA
 **Read:** [PAGES 4.8, block 6](../PAGES.md#48-settings--adminsettings--owner). In the preview: `settings`. **File:** `services/team.ts`
 
 1. List: name, email, role, `admin.team.isOff`. Each action works at once, not with Save.
-2. **Invite:** name, email, role. New person: `auth.api.createUser` without a password, `emailVerified: true`, then the link. The email is `email.invite` as long as the person has no `Account` row with `providerId = 'credential'`, afterwards `email.password`. The email belongs to a customer already: the role changes, the link is sent.
+2. **Invite:** name, email, role. New person: `auth.api.createUser` without a password, `emailVerified: true`, then the link. The email is `email.invite` as long as the person has no `Account` row with `providerId = 'credential'`, afterwards `email.password`. Both exist since P4C-01: `passwordMail('invite' or 'password', …)` in `notifications/messages.ts`. The email belongs to a customer already: the role changes, the link is sent.
 3. **Change the role, switch off:** in one transaction lock all active owners (`SELECT … WHERE role = 'owner' AND NOT banned ORDER BY id FOR NO KEY UPDATE`), count, refuse with `LAST_OWNER`, change. End the person's sessions, remove their devices.
 4. **Send a new link:** as "Forgot password".
 5. An owner can change themselves only as long as another owner is left. They are asked first.

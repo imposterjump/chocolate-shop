@@ -1,4 +1,4 @@
-# DRAFT: never run yet, see compose.yaml. The build needs internet access, because the fonts are downloaded.
+# The build needs internet access, because the fonts are downloaded
 FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./

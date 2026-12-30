@@ -4,7 +4,7 @@ Working rules for every agent in this project. Short on purpose, the details are
 
 ## What this is
 
-An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 pieces with one price. Delivered, or picked up at the branch without a fee, **never earlier than 24 hours after ordering**. Arabic and English, light and dark. Customers order as a guest or with Google or Apple, and pay in cash or by card; the team works in an admin area. One Next.js app holds both, with PostgreSQL, in Docker. It runs on this PC for now and must be able to move to a server without changes in the code.
+An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 pieces with one price. Delivered, or picked up at one of the branches without a fee, **never earlier than 24 hours after ordering**. Arabic and English, light and dark. Customers order as a guest or with Google or Apple, and pay in cash or by card; the team works in an admin area. One Next.js app holds both, with PostgreSQL, in Docker. It runs on this PC for now and must be able to move to a server without changes in the code.
 
 **What the client asked for, and what every decision is measured by:**
 
@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: Phase 4 is finished and waits at gate 4 for the client.** The look (Phase 1), the range with its admin (Phase 2), ordering (Phase 3), and accounts, order desk and messages (Phase 4) are built and tested automatically. Nobody has tried them by hand yet, and the check on real phones is open. Phase 0 is finished except for what needs Docker, the client installs that later. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phases 0 to 4 are finished and wait for the client (gates 0 and 4).** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), and accounts, order desk and messages (4) are built. **The whole project is untested by hand:** only programs and AI reviewers have tested it, no person, and no real phone. Figures and team (5), hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 
@@ -42,7 +42,7 @@ npm run db:deploy          # tables
 npm run owner:ensure       # settings and first owner
 npm run db:seed            # sample chocolates
 
-# every day
+# every day. If the finished shop runs in Docker, it holds port 3000: docker compose --profile app stop app
 docker compose up -d && npm run dev    # shop localhost:3000, admin localhost:3000/en/admin, mail localhost:8025
 npm run check              # before every commit: format, lint, types, texts, documents, tests
 npm run fix                # repairs what can be repaired automatically

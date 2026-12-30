@@ -2,21 +2,42 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2026-12-30, at the end of Phase 4.*
+*Last update: 2026-12-30, after Phase 4 and after Docker. Written for an agent that has seen nothing of this before.*
+
+**Contents:** [Not tested by hand](#not-tested-by-hand) · [Where we are](#where-we-are) · [Next step](#next-step) · [What runs on this PC](#what-runs-on-this-pc) · [How to test here](#how-to-test-here) · [How the client works](#how-the-client-works) · [GitHub](#github) · [Allowed](#what-the-client-allowed) · [Decided](#decided-do-not-ask-do-not-change) · [Open questions](#open-questions-for-the-client) · [Known gaps](#known-gaps-left-on-purpose) · [The preview](#how-to-look-at-the-preview) · [Good to know](#good-to-know)
+
+---
+
+## Not tested by hand
+
+**The whole project, Phases 0 to 4, has never been tried by a person.** It was tested by programs (unit, database and browser tests, measurements of layout, contrast and speed) and read by AI reviewers, two rounds for every phase. That is all. The client knows it and wants it to stand here.
+
+So never write "tested" or "works" without saying by whom. What nobody has checked at all stands in [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet): a real phone, Google and Apple themselves, a notification that really arrives, emails in Gmail or Outlook, a slip on paper, the Arabic by a native reader, a real card.
+
+**What the client should try**, on their phone if possible. A line leaves this list only when they have said that it works:
+
+1. As a customer: look around, find a gift for tomorrow, type a name.
+2. As the owner: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
+3. As a customer: the walk of [gate 3](phases/3-ordering.md#gate-3), and one order against the clock, 90 seconds are the goal.
+4. As the owner: pause the shop, make a code, change a branch.
+5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Every email can be read at `localhost:8025`.
+
+How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--real-phones).
 
 ---
 
 ## Where we are
 
-| Phase | State |
+| Phase | State. **None of it is tested by hand** |
 |---|---|
-| 0 Foundation | Docker is there since 2026-12-30, everything runs against PostgreSQL 18 (P0-05). **Open:** P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
+| **0 Foundation** | **Finished on 2026-12-30**, tag `phase-0`, waits at gate 0 for the client's yes. PostgreSQL 18 and the whole shop run in Docker (P0-05, P0-11), a fresh copy starts with nothing but the instructions, the reviewer did both rounds |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
-| **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29. Not tested by hand:** all automated tests are green and the reviewer did both rounds, but the client has not tried it yet. All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
-| **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. **Not tested by hand.** Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
-| **4 People and messages** | **Finished**, tag `phase-4`, **waits at gate 4 for the client's yes. Not tested by hand.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
-
-**To look at:** `npm run dev`, then
+| **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29.** All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
+| **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
+| **4 People and messages** | **Finished**, tag `phase-4`, **waits at gate 4 for the client's yes.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
+| 5 Figures and team | Not started. Dashboard, export and the page for the team are missing in the admin |
+| 6 Hardening | Not started |
+| 7 Go-live | Not started. Most of it waits for things from the client |
 
 | Address | What |
 |---|---|
@@ -47,21 +68,37 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Next step
 
-**Stop: gate 4. Phase 5 begins only after the client's yes.** Show them the result, answer their questions, wait. After the yes: [P5A-01](phases/5-figures-and-team.md#p5a-01--queries-for-the-figures). They want the shop live on **15 January 2027**.
+**Stop: gates 0 and 4 wait for the client.** On 2026-12-30 they asked for this hand-over, but they have not said yes to Phase 4 yet. Ask once, for both gates: "May Phase 4 and the foundation with Docker count as approved, untested by hand, and may Phase 5 begin?" After the yes: [P5A-01](phases/5-figures-and-team.md#p5a-01--queries-for-the-figures).
 
-**Phases 2 to 4 are still to be tried by hand by the client**, on their phone if possible:
+**They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
-1. As a customer: look around, find a gift for tomorrow, type a name.
-2. As the owner: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
-3. As a customer: the walk of [gate 3](phases/3-ordering.md#gate-3), and one order against the clock, 90 seconds are the goal.
-4. As the owner: pause the shop, make a code, change a branch.
-5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Every email can be read at `localhost:8025`.
+1. **The payment gateway** is the largest risk, its approval can take weeks. Has the store sent the form? Which provider is it? If it comes late, the shop opens with cash, and cards are switched on afterwards.
+2. A yes to the server (question 5 below) and the domain.
+3. The real name, logo, photos, prices, branches and legal texts.
+4. Half an hour with one iPhone and one Android phone (P1-13, and again in Phase 6).
+5. Somebody who grew up with Arabic and reads all texts aloud (P6-07).
+6. A yes to downloading the screen reader NVDA (P6-04).
 
-How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--real-phones).
+**Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
+
+### What the form of the payment gateway was told
+
+On 2026-12-29 the client sent a photo of the technical form that the store has to fill in, and got these answers to copy. **Whoever changes one of them has to tell the gateway.**
+
+| Question | Answer |
+|---|---|
+| Go-live | 15 January 2027 |
+| Kinds of payment | All: card, Samsung Pay, Apple Pay, on **the gateway's own payment page** (hosted). No card number ever reaches our server |
+| IP address of the test server | "Will be provided". **We still owe it**, it exists only with the server (P7-01) |
+| Transactions a month | The client's own estimate, it stands on their form |
+| Cart software | Built for this shop with Next.js 16.5.3, no Shopify, WooCommerce or Magento |
+| Hosting | Microsoft Azure, UAE North, Dubai, **planned**: our suggestion, nobody has confirmed or ordered it |
+| System, web server, language | Ubuntu Server 26.04 LTS, Caddy 2.11 in front of Node.js 26, TypeScript 6.0 |
+| Own programs and interfaces allowed? | Yes, full control of the server |
 
 ### For the client: Google sign-in
 
-About ten minutes, free of charge. Until then the shop shows only "Continue as Omar (sample)", and everything else works.
+About ten minutes, free of charge. Until then the shop shows only "Continue as Omar (sample)". Nothing else waits for it.
 
 1. Open [console.cloud.google.com](https://console.cloud.google.com) with the Google account of the shop and make a new project with the name of the shop.
 2. **OAuth consent screen:** type "External", the name of the shop, an email for questions. Under scopes only `email`, `profile` and `openid`.
@@ -71,13 +108,66 @@ About ten minutes, free of charge. Until then the shop shows only "Continue as O
 
 For the real address both lines are added once more with `https://` and the domain (Phase 7). Apple needs a paid membership and HTTPS, so it comes only then too.
 
-**Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
+---
+
+## What runs on this PC
+
+| | |
+|---|---|
+| Docker Desktop | Installed on 2026-12-30 (engine 29.10.2, Compose 5.8.1, WSL 3.0.5). A terminal that was open before does not know `docker`: `export PATH="/c/Program Files/Docker/Docker/resources/bin:$PATH"` |
+| `shop-db-1`, `shop-mail-1` | PostgreSQL 18.7 on 5432, mailbox on `localhost:8025`. They start again by themselves with Docker |
+| `shop-app-1` | **The finished shop, on port 3000**, left running so that the client can try it. It is the build of the last commit and does not follow changes in the code |
+| Databases | `shop`: the samples (6 chocolates, 40 orders), clean. `shop_test`: only for `npm run check`, emptied by every run |
+| `.env` | Complete for this PC: secret, owner, keys for notifications (made on 2026-12-30). Google and Apple are empty. Never print it. `owner:ensure` advises to remove `OWNER_PASSWORD`: on this PC it stays, the browser tests and the sign-in need it |
+
+**Before `npm run dev` or `npm start`:** `docker compose --profile app stop app`, otherwise port 3000 is taken. `npm run dev` then moves to 3001 by itself, and sign-in fails there, because `APP_URL` says 3000. **To show the client the newest state again:** `docker compose --profile app up --build -d`.
+
+**This PC is not only ours.** Other projects run on it, one of them has used 17 GB of memory. Never stop a program you did not start, stop your own by their process number. When tests fail in groups with time-outs, look at the free memory first.
+
+---
+
+## How to test here
+
+`npm run check` takes about two minutes and uses `shop_test` alone. **Never two of them at once**, they share that database, and the tests `messages` and `devices` use port 1026. Not during a build either, both write the Prisma client.
+
+**The browser tests, `test:layout` and `test:glass` write into the database of the app they look at.** So give them a shop of their own. After `npm run build`, in Git Bash, from the project folder, **everything in one call**: the next call has forgotten the `export`, and the tests would run against the shop of the client.
+
+```bash
+export PATH="/c/Program Files/Docker/Docker/resources/bin:$PATH"
+export DATABASE_URL="postgresql://shop:shop@localhost:5432/trial?sslmode=disable" APP_URL=http://localhost:3001 UPLOADS_DIR="$TEMP/trial-photos"
+npm run db:deploy && npm run owner:ensure && npm run db:seed
+node scripts/start.mjs > "$TEMP/trial-app.txt" 2>&1 & APP=$!                    # the port follows APP_URL
+until curl -sf localhost:3001/api/health; do sleep 1; done                      # otherwise Playwright builds and starts one itself
+npx playwright test --project=phone-en --project=phone-ar --project=desktop-en --project=iphone --workers=4 --output="$TEMP/trial-1"
+npx playwright test --project=alone --project=alone-ar --project=alone-desktop --project=alone-iphone --no-deps --workers=1 --output="$TEMP/trial-2"
+kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
+```
+
+- The two runs take 13 and 4 minutes, so start the call in the background.
+- **`--output` must stay.** Without it every run empties `test-results`, and there lie the sign-ins of the team that the second run needs.
+- To save time, run the second line at the same time from a **copy of the folder** with its own build, port and database, and there `--project=team` once before.
+- One file only: the same call with `npx playwright test desk --project=phone-en --output=…` in the middle. The sign-in of the team comes along by itself, only not with `--no-deps`.
+- `test:layout` and `test:glass` look at every page and need 15 minutes and more: split them by name, `npm run test:layout -- "^admin"`. The names stand in `scripts/pages.mjs`.
+- **While tests or a build run, change nothing they read:** no source during `npm run build`, no `tests/e2e` and `scripts/pages.mjs` during a browser run, no new build under a running app.
+- **A browser test that is red once** is either a real fault or a test that looks too early. Unpack its `trace.zip` and read the times before you change anything. Both have happened. Typical: a message "Saved" that is still there from the save before (wait until the bar is empty), two places measured one after the other while the page is still filling, a dialog found by its role alone (the toast has the role `dialog` too, so name the dialog).
+- **A race is only proven when its test turns red without the lock.** Try it in a copy. On 2026-12-30 two of eight tests stayed green without the lock they were written for, because the buyers already waited for each other somewhere else.
+- **Reviewers** get the task, the round, what is new, and which ports and databases are yours. Tell them every time: change nothing, build nothing, and never call `npx` or `npm` in a folder without `node_modules`, because it downloads. It happened twice.
+
+---
+
+## How the client works
+
+- They write short messages in plain English, sometimes from another device while you work. A question about progress wants a short answer: what is done, what runs, what is needed from them.
+- They want to be asked rarely and all at once, with a recommendation. Whatever is not theirs to decide: decide it, write it down, go on.
+- When something has to be copied somewhere (a form, an email), give it as one block to copy, without comments in between.
+- They want speed, and they want honesty: say what is not tested, correct yourself when a number was wrong.
+- They decide on gates and dates. They are not a programmer on this project: no file names and no jargon in messages to them.
 
 ---
 
 ## GitHub
 
-**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. Phases 1 to 4 are online. In the middle of a phase: ask.
+**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 4 are online. In the middle of a phase: ask.
 
 - **The ready-made skills are not part of it**, not even in old commits: other people wrote them, and most do not say that they may be published. They lie in this folder all the same, `.gitignore` names what is left out. Ours are `agents/code-reviewer.md`, `code-review` and `update-docs`.
 - The history was written anew for that. The old one with the skills is kept on this PC as `refs/backup/before-publishing`. So push only `git push origin main`, **never `--all`, `--mirror` or `--tags`**. The tag of a phase goes up by its name: `git push origin phase-1`.
@@ -92,9 +182,11 @@ For the real address both lines are added once more with `https://` and the doma
 | 2026-12-28 | A git repository in this folder · `npm ci` · downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world` · adapting the skills `code-review` and `update-docs` |
 | 2026-12-29 | After Phase 1, when every automated test is green: a new public repository on GitHub and the push, or a branch on this PC. Then Phase 2 without waiting at gate 1. All other gates still wait |
 | 2026-12-29 | Gate 2: Phase 2 is approved without a test by hand, and Phase 3 may begin |
-| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 2 to 4 |
+| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 4 |
 | 2026-12-29 | Downloading WebKit for the browser tests. It is installed on this PC |
 | 2026-12-29 | Gate 3 in advance: when Phase 3 is finished, two rounds of review, commit, and Phase 4 may begin without waiting |
+| 2026-12-30 | Docker Desktop installed with the checked installer, after they had installed WSL and restarted: "can u take over from here" |
+| 2026-12-30 | This hand-over: finish the Docker tests, bring all documents up to date, commit. **Another agent goes on** |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -125,16 +217,19 @@ Those for Phase 3 were answered on 2026-12-29, see "Decided" above. None of the 
 | 3 | The real name, logo, six items and photos. An open box must show its 15 pieces, our samples show 9 | Placeholders until then | Phase 7 |
 | 4 | What must somebody say who picks up an order? Now the number is enough | Number **and** name. The number cannot be guessed any more, but it can be overheard. A sentence for the team, nothing in the code waits for it | Opening |
 | 5 | Where will the shop run? For the form of the payment gateway we suggested a server at Microsoft Azure in Dubai, nobody has confirmed it | That one | Phase 7, better now: the gateway wants its address |
+| 6 | At the checkout Dubai is chosen already. With none chosen nobody sends a box to the wrong emirate, but everybody has one tap more | Leave it | Opening |
+| 7 | The boxes behind an order that is on its way go on taking turns, although another one was ordered | Leave it | – |
+| 8 | **May the leftovers on this PC be deleted?** A copy of the test tool `vitest` (48 MB) that a reviewer downloaded without asking, in the cache of npm, folder `_npx/69c381f8ad94b576`. And about 1,300 folders of sample photos in `uploads/products` (120 MB) from test databases that no longer exist; the 14 that the table `ProductImage` names have to stay | Yes, both. **Not without their word**, they were asked about the first one on 2026-12-30 | – |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 
 ### About the look, when the client has seen Phase 1
 
-Is this what you approved, and what can we still take away? Nothing waits for these answers. Before Phase 3 they save work, because its pages use the same parts.
+Is this what you approved, and what can we still take away? Nothing waits for these answers.
 
 | # | On the page now | The question | Our suggestion |
 |--:|---|---|---|
-| 1 | The first screen shows a box, its name and its price. That we deliver, and where, comes further down with Phase 2 | Is one short line missing there? | Leave it calm. The page of every chocolate already says that we deliver and how long it takes |
+| 1 | The first screen shows a box, its name and its price. That we deliver, and where, stands further down | Is one short line missing there? | Leave it calm. The page of every chocolate already says that we deliver and how long it takes |
 | 2 | Very bright or very dark liquid makes the slab of glass nearly disappear for a moment | Fine, or a little more edge? | Fine. The words on it stay readable at every moment, that is measured |
 | 3 | The names of the four boxes stand above their lines only on wide screens. A phone shows only the lines | Fine? | Yes. The name of the box that stands there is written large |
 | 4 | An open phone menu lies over the box, which shines through the glass | Should the box step back too? | Leave it |
@@ -144,6 +239,22 @@ Is this what you approved, and what can we still take away? Nothing waits for th
 | 8 | To take away, if anything: the name of the shop in the footer, the reference number on the error page | One of them? | The name can go. With the number we find the error in the log |
 
 **Different from the preview, on purpose:** single chocolates are drawn larger, so that they weigh as much as a box; the boxes have the approved size · the chocolate on its own page is a little smaller on phones, so that the 24 hours are seen without scrolling · darker lines below the boxes and a veil above the title, both so that one can read them · "Only 3 boxes left" instead of "Only 3 left", because 15 pieces are in a box · no sizes.
+
+---
+
+## Known gaps, left on purpose
+
+Found, thought through and not closed. Whoever wants to close one reads the reason first.
+
+| Gap | Why it stays |
+|---|---|
+| A stranger can order as a guest with somebody else's email. The address of that order then stands in the next checkout of that person's account | It is there to be seen and changed, and the owner of the email hears of the order at once. Closing it needs a mark "was signed in" on the order, so a migration. A half solution was tried and taken back ([PROGRESS](PROGRESS.md), P4-02) |
+| Several cash orders sent in the very same moment can get past "three open ones" (`BR-25`) | Only on purpose, the limit of requests ends it at about seven, and the team sees them. No extra lock for that |
+| Whoever has "Change status" open while a cancelled order runs out of time reads "Something is missing" | Opening it again solves it |
+| A database that accepts and never answers makes pages wait for ever | Written into P6-01, a time limit has to be tried in a rush first |
+| If the token of Apple gets older than 180 days, Apple refuses. It is made when the app starts | Every release starts the app. It stands in P7-02 |
+| The page of a card payment keeps the language of the order | A real gateway does the same. Looked at again with P7-04 |
+| Small things about the pages, all P3 | "Open" in [UX-LOOPS](design/UX-LOOPS.md), Phases 3 and 4 |
 
 ---
 
@@ -158,13 +269,11 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 ## Good to know
 
 - **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknown are real phones, above all Safari on an iPhone.
-- **Before a commit that changes a page:** `npm run check`, then a finished build (`npm run build`, `npm start`) and against it `npm run test:e2e`, `npm run test:layout` and, when something on a stage changed, `npm run test:glass`. Pictures in all sizes, languages and modes: `npm run shots`.
+- **Before a commit that changes a page:** `npm run check`, then a finished build and against it the browser tests, `npm run test:layout` and, when something on a stage changed, `npm run test:glass`, all of them in [a shop of their own](#how-to-test-here). Pictures in all sizes, languages and modes: `npm run shots`.
 - **A test that has never failed proves nothing.** Break the rule on purpose, once, and look whether a test turns red. In Phase 1 this found more than ten tests that would have let a mistake pass. Unknown addresses and errors behave differently in development mode: break and test them on a finished build.
 - **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer).
 - **Join commands with care:** `check && git add -A; git commit` commits even when the check fails. It happened once. Use `&&` up to the end.
 - **Stopping the app on Windows:** ending the shell that runs `npm run dev` can leave its child on port 3000. It still answers, but every page that is not built yet becomes a 500 ("worker exited with code 3221225794"), and `npm run test:e2e` then tests that instead of the finished build. Find out who listens on port 3000 and stop that process.
 - Git Bash does not hand `TZ=America/New_York` or a path like `/app` to Windows programs unchanged. PowerShell does.
-- **The browser tests write into the database of the app.** Give them one of their own, so that the samples stay clean: `DATABASE_URL=…/trial`, `UPLOADS_DIR` in a temporary folder, then migrate, owner, samples, `npm start`.
-- **Tests that fail in groups with time-outs** usually mean a busy PC. All browser tests at once need about 5 GB of free memory.
 - `npm run db:reset` deletes everything in the local database. Prisma asks an agent for the client's yes each time. You hardly ever need it.
 - Check the documents after changing them: `node docs/reference/check-docs.mjs`.

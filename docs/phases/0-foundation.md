@@ -227,17 +227,17 @@ The client gave three new rules on 2026-12-28, after P0-10 and P1-05 were built:
 
 ### P0-11 · Docker for real
 
-`Dockerfile` and `compose.yaml` are drafts, because Docker was missing when they were written. Make them work and remove the word "DRAFT". Change as little as possible.
+`Dockerfile` and `compose.yaml` were written before Docker was there. Make them work, change as little as possible.
 
 | Prove | How |
 |---|---|
 | The whole system starts | Stop `npm run dev`. `docker compose --profile app up --build -d`. `docker compose ps`: app healthy. `localhost:3000/en` shows the same list **with the same photos** |
 | Photos work on Alpine Linux | `docker compose exec app node -e "require('sharp')({create:{width:2400,height:3200,channels:3,background:'red'}}).avif().toBuffer().then(b=>console.log(b.length))"` prints a number |
 | It does not run as root | `docker compose exec app id -u` prints `1000` |
-| No secrets inside | `docker run --rm --entrypoint sh shop-app -c "ls -a /app"` shows no `.env` |
+| No secrets inside | `docker run --rm --entrypoint sh shop-app -c "ls -a /app"` shows no `.env`, and the same with `shop-migrate` no `.env` and no `test-results` |
 | It refuses bad settings | `docker compose run --rm -e BETTER_AUTH_SECRET= app` ends with a readable message, not with a running app |
 | It comes back | `docker compose restart`, then restart Docker Desktop: healthy again, data and photos still there |
-| Orderly stop | `docker compose stop app` takes less than 10 seconds |
+| Orderly stop | `docker compose stop app` takes about a second when nothing is open. A page that is waiting for the database at that moment still arrives complete |
 
 Write into ARCHITECTURE 18 what was different from the draft.
 

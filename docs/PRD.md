@@ -24,7 +24,7 @@ The brand name "LAYL / ليل" is a placeholder.
 
 | Goal | We know it is reached when |
 |---|---|
-| **It belongs in the hand** | On a phone every page answers its question before anything is scrolled, and the next step waits under the thumb (`NFR-UX-08`). Proven on a real iPhone and a real Android phone in every phase |
+| **It belongs in the hand** | On a phone every page answers its question before anything is scrolled, and the next step waits under the thumb (`NFR-UX-08`). To be proven on a real iPhone and a real Android phone. **Until 2026-12-30 nobody has done that** |
 | **Ordering feels effortless** | A guest orders a box in under 90 seconds, a returning customer in under 30 (`NFR-UX-06`) |
 | **It feels like a luxury house, not like a template** | The client approved the look on 2026-12-28, in light and in dark. The real app must equal it at the end of Phase 1. Every page group goes through at least three improvement loops |
 | **The owner needs no developer for daily work** | Prices, photos, stock, codes, delivery rules and texts are changed in the admin, also from a phone |
@@ -192,7 +192,7 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 |---|---|---|
 | One iPhone and one mid-range Android phone in the same Wi-Fi, for half an hour | End of Phase 1, then at every gate | Nobody has seen the moving ground on a real phone |
 | **Names and addresses of the branches**, in both languages | Phase 7 | Three invented ones in the samples, on the client's word. Without a branch the shop offers delivery only |
-| Google sign-in details (a free Google Cloud project; I will describe the steps) | Phase 4 | A demo sign-in on this PC |
+| Google sign-in details (a free Google Cloud project, steps in [HANDOFF](HANDOFF.md#for-the-client-google-sign-in)) | Phase 7, any time before if they like | A demo sign-in on this PC |
 | The six real items: names, prices, allergens, shelf life, in both languages | Useful from Phase 2, required for Phase 7 | Six sample items |
 | **Photos without background**, see the [photo guide](DESIGN.md#photo-guide-for-the-owner) | Useful from Phase 2, required for Phase 7 | Ten rendered pictures |
 | Emirates, delivery times, orders per time, who drives | Useful from Phase 3 | A-07, A-08 |
@@ -212,7 +212,7 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 | Photos come with backgrounds or in different light | The still piece on the moving ground is the whole idea; without cut-outs it is lost | Photo guide, automatic framing, and a decent look for normal photos. Best answer: one photographer, one afternoon, one set-up |
 | **Safari on the iPhone behaves differently from every test tool.** Since iOS 26 it colours its own bars by itself and can leave fixed bars in the wrong place after typing | The most important button sits where nobody expects it | Bars that belong to the page instead of floating over it, a real iPhone from Phase 1 on, WebKit in the automatic tests |
 | **Visitors from Instagram and TikTok** stay inside those apps, where Google refuses to sign in | A dead end on the first tap | Guest first there, and one line how to open the page in Safari or Chrome (`FR-ENT-08`) |
-| The moving ground is heavy for old phones | Slow, warm phones | Low resolution, 30 pictures a second, pauses out of sight, freezes on slow devices, can be switched off. Tested on a real mid-range phone in Phase 1, not at the end |
+| The moving ground is heavy for old phones | Slow, warm phones | Low resolution, 30 pictures a second, pauses out of sight, freezes on slow devices, can be switched off. **Still to be tested on a real mid-range phone** (P1-13), so far only slowed down in a browser |
 | Chocolate melts on the way in summer | Bad deliveries, whatever the software does | Cool transport and realistic windows. To be settled with the driver before launch |
 | The gateway or Apple takes weeks to approve | Launch waits | Launch with cash and Google. Both are switches |
 | Emails land in spam | Customers think the order failed | A real sending service with a verified domain. The order page never depends on email |
@@ -231,7 +231,7 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 
 **Rules and tools.** [UAE design system, dirham symbol](https://designsystem.gov.ae/docs/patterns/currency-symbol), [Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/), [Docker's licence terms](https://docs.docker.com/subscription/desktop-license/), [WSL](https://learn.microsoft.com/en-us/windows/wsl/install), [Better Auth, Sign in with Apple](https://www.better-auth.com/docs/authentication/apple).
 
-**Phones.** Mostly reports of developers, not official statements of Apple. To be confirmed on a real iPhone in Phase 1.
+**Phones.** Mostly reports of developers, not official statements of Apple. To be confirmed on a real iPhone (P1-13), nobody has done it yet.
 - Safari on iOS 26 ignores `theme-color` and colours its bars by itself: [Apple forum](https://developer.apple.com/forums/thread/801239), [Ben Frain](https://benfrain.com/ios26-safari-theme-color-tab-tinting-with-fixed-position-elements/), WebKit reports [301756](https://bugs.webkit.org/show_bug.cgi?id=301756) and [302272](https://bugs.webkit.org/show_bug.cgi?id=302272).
 - Fixed bars in the wrong place after typing or below the new bars: Apple forum [800125](https://developer.apple.com/forums/thread/800125) and [800798](https://developer.apple.com/forums/thread/800798), WebKit report [292603](https://bugs.webkit.org/show_bug.cgi?id=292603).
 - Google refuses sign-in inside other apps: [Google's announcement](https://developers.googleblog.com/en/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/), [Auth0's explanation](https://auth0.com/blog/google-blocks-oauth-requests-from-embedded-browsers/), [the error in practice](https://community.auth0.com/t/google-social-error-for-web-login-from-embedded-browsers/110494).

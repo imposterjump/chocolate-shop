@@ -16,7 +16,7 @@ The order of work. This file holds the overview, the way of working and the list
 | **1 The look** | The approved preview as a real app: home stage with the four boxes, one chocolate, the frames of shop and admin, **on your own phone** | [phases/1-the-look.md](phases/1-the-look.md) | One iPhone and one Android phone |
 | **2 The range** | Looking around works completely. The owner manages chocolates, photos and stock | [phases/2-the-range.md](phases/2-the-range.md) | Real items and photos help |
 | **3 Ordering** | The whole way from the cart to the order page, delivered or picked up. Codes and settings | [phases/3-ordering.md](phases/3-ordering.md) | Answers to the [open questions](HANDOFF.md#open-questions-for-the-client) |
-| **4 People and messages** | Google sign-in, account, the order desk, emails, notifications | [phases/4-people-and-messages.md](phases/4-people-and-messages.md) | Google sign-in details |
+| **4 People and messages** | Google sign-in, account, the order desk, emails, notifications | [phases/4-people-and-messages.md](phases/4-people-and-messages.md) | Google sign-in details, by Phase 7 |
 | **5 Figures and team** | Dashboard, exports, team | [phases/5-figures-and-team.md](phases/5-figures-and-team.md) | |
 | **6 Hardening** | Proof that it is fast, safe and usable by everyone. A guide for the owner | [phases/6-hardening.md](phases/6-hardening.md) | Someone who reads the Arabic aloud |
 | **7 Go-live** | The real shop, online | [phases/7-go-live.md](phases/7-go-live.md) | Domain, server, gateway, Apple, photos, legal texts |
@@ -109,6 +109,8 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 ## All tasks
 
+**[x] means: built, tested by programs, read by the reviewer. It does not mean that a person has tried it.** Nobody has, for the whole project ([HANDOFF, Not tested by hand](HANDOFF.md#not-tested-by-hand)).
+
 **Size:** S, M, L compare the tasks with each other. **Review:** how many rounds at least. "–" means nothing to review.
 
 ### Phase 0: Foundation
@@ -126,9 +128,9 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | [x] | P0-09 | Sample data · 2026-12-28 | | M | 1× |
 | [x] | P0-10 | The list of six · 2026-12-28 | | S | 1× |
 | [x] | P0-14 | One box of 15, pickup, 24 hours: the data and the contracts, new rules of the client · 2026-12-28 | BR-30, 31 | M | 2× |
-| [ ] | P0-11 | Docker for real | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
-| [~] | P0-12 | Reviewer tried out, two old skills adapted. *The skills are adapted (2026-12-28). The reviewer on the whole phase comes after P0-11* | NFR-MNT-02, NFR-REL-06 | S | – |
-| [ ] | P0-13 | Phase review, gate 0, hand over | NFR-MNT-04 | S | phase |
+| [x] | P0-11 | Docker for real · 2026-12-30 | NFR-OPS-01, 02, NFR-REL-03 | M | 1× |
+| [x] | P0-12 | Reviewer tried out, two old skills adapted · 2026-12-28 and 30 | NFR-MNT-02, NFR-REL-06 | S | – |
+| [x] | P0-13 | Phase review, gate 0, hand over · 2026-12-30, **waits for the client's yes** | NFR-MNT-04 | S | phase |
 
 ### Phase 1: The look
 
@@ -176,7 +178,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
 | [x] | P3A-00 | Several branches · 2026-12-29 | BR-31 | S | 1× |
-| [x] | P3A-01 | Quote | FR-CRT-05, 06, BR-13 | M | 2× |
+| [x] | P3A-01 | Quote · 2026-12-29 | FR-CRT-05, 06, BR-13 | M | 2× |
 | [x] | P3A-02 | Place an order, delivery or pickup · 2026-12-29 | BR-08, 11, 14, 16, 23, 25 to 27, 31, FR-PAY-01 | L | 2× |
 | [x] | P3A-03 | Many at the same moment. Written 2026-12-29, proven on PostgreSQL 18 · 2026-12-30 | NFR-SCL-02, NFR-REL-01, FR-DSC-05 | M | 2× |
 | [x] | P3A-04 | Change a status, cancel · 2026-12-29 | BR-09, 10, 15, 29 | M | 2× |

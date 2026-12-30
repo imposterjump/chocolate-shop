@@ -1,4 +1,3 @@
-# DRAFT: Docker was not installed when this was written, so it has never run. Phase 0 makes it work.
 # Everyday work:   docker compose up -d                      (database and mail, the app runs with `npm run dev`)
 # Whole system:    docker compose --profile app up --build
 name: shop
@@ -7,6 +6,7 @@ services:
   db:
     image: postgres:18-alpine
     restart: unless-stopped
+    stop_grace_period: 30s
     environment:
       POSTGRES_USER: shop
       POSTGRES_PASSWORD: ${DB_PASSWORD:-shop}
@@ -14,13 +14,14 @@ services:
     volumes: ["db:/var/lib/postgresql"] # Postgres 18 and newer: not .../data
     ports: ["127.0.0.1:5432:5432"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop -d shop"] # without -h it says yes before it lets anybody in
       interval: 5s
       timeout: 3s
       retries: 20
 
   mail: # catches every email, inbox at http://localhost:8025
     image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
     ports: ["127.0.0.1:8025:8025", "127.0.0.1:1025:1025"]
 
   migrate: # brings the database up to date and creates the first owner, then stops
@@ -37,6 +38,7 @@ services:
     profiles: [app]
     build: { context: ., target: app }
     restart: unless-stopped
+    stop_grace_period: 30s # whoever is ordering gets the answer first. Without this line Docker ended the app after 3 seconds
     env_file: .env
     environment:
       DATABASE_URL: postgresql://shop:${DB_PASSWORD:-shop}@db:5432/shop

@@ -39,4 +39,4 @@ The look was approved by the client on 2026-12-28 and is ported, not redesigned.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA. Text on the moving stage keeps 4.5 to 1 at every moment. The movement can be stopped by hand and stops by itself for whoever asks for less of it. Every swipe has a button that does the same. The whole purchase works with the keyboard and with a screen reader, in both languages.
+WCAG 2.2 AA. Text on the moving stage keeps 4.5 to 1 at every moment. The movement can be stopped by hand and stops by itself for whoever asks for less of it. Every swipe has a button that does the same. The whole purchase must work with the keyboard and with a screen reader (the screen reader is still to be tried, P6-04), in both languages.
