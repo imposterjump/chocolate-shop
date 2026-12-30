@@ -74,7 +74,7 @@ test('signing in at the checkout loses nothing, and the shop knows the name', as
   await page.goto('/en/about');
   if (isMobile) await page.locator('.menu-button').click();
   const frame = page.locator(isMobile ? '.menu' : 'header');
-  await expect(frame.getByRole('link', { name: 'Omar' })).toHaveAttribute('href', /^\/en\/account/);
+  await expect(frame.getByRole('link', { name: 'Omar' })).toHaveAttribute('href', '/en/account#me');
   await expect(frame.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
   for (const [from, to] of [
     ['/en/sign-in?next=/cart', '/en/cart'], // signed in already

@@ -49,7 +49,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | `/en/orders` | My orders: those that this device remembers, and any other one with its number and email |
 | `/en/sign-in`, `/en/account` | "Continue as Omar (sample)" signs in a sample customer: codes, orders, details, "Order it again" |
 | `/en/admin` | The dashboard of the owner. The staff land on their orders |
-| `/en/admin/orders`, `/en/admin/clients` | The order desk with the next step as one button, "What to prepare" with its slips, and everybody who has ordered |
+| `/en/admin/orders`, `/en/admin/clients` | The order desk with the next step as one button, "What to make" with its slips, and everybody who has ordered |
 | `/en/about`, `/en/refunds`, `/en/privacy`, `/en/terms` | About us, from the settings, and the legal pages, still drafts |
 | `/en/anything` | "Not found" |
 | `/en/style` | Every finished part of the design in every state. Development only |

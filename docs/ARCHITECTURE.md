@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, list, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, ground, load, fill, phone. Still to come: backup, restore (Phase 6)
+scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, icons, ground, load, load-orders, sample-order, fill, phone. Still to come: backup, restore (Phase 6)
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -507,8 +507,8 @@ The diagram shows the normal path. **The team may move an order to any status, f
 1. Lock the order, then compare its status with `expected`. Another one means that somebody was faster: `STATUS_CHANGED` with `by`, `name` and `time` of the event that led to it. `name` is empty when it was the timer or a payment. Because of the lock two people who cancel at the same time give the stock back once.
 2. **To `CANCELLED`:** set `cancelledAt`, give the stock back, items by id. The use of a code and the place in the time are free again by themselves, because both are counted from orders that are not cancelled.
 3. **From `CANCELLED` to anything else:** take the stock again with the statement from 7.4. Not enough means the change is refused, and the message names the item. Clear `cancelledAt`. A code or a time that is full by now does not stop the team: lock both rows, count, go through, and let `told` say so.
-4. **To `DELIVERED`:** set `deliveredAt`; a cash order becomes `PAID`. **Away from `DELIVERED`, also to `CANCELLED`:** clear `deliveredAt`; a cash order goes back to `UNPAID`.
-5. **Never to `AWAITING_PAYMENT`.** Only placing a card order leads there.
+4. **To `DELIVERED`:** set `deliveredAt`; a cash order becomes `PAID`. **Away from `DELIVERED`:** clear `deliveredAt`; a cash order goes back to `UNPAID`.
+5. **Never to `AWAITING_PAYMENT`:** only placing a card order leads there. **Never from `DELIVERED` to `CANCELLED`:** what was delivered goes back a step first (`FR-AOR-12`). `mayGo` in `rules/status.ts` knows both.
 6. **A card order that is not `PAID` and goes to anything but `CANCELLED` becomes a cash order**, `UNPAID` (`BR-29`): one that waits for payment and is taken on by the team, one that was cancelled because nobody paid within 30 minutes, and a cancelled one whose money was given back. The page says so before.
 7. **A new time is needed** (`when` is required, otherwise `VALIDATION`) when the order goes back from `OUT_FOR_DELIVERY` or `DELIVERED`, and when it comes from `CANCELLED` or `AWAITING_PAYMENT` and is late by now. Never when it goes to `DELIVERED`. `when` sets `dueFrom`, `dueUntil` and `windowId`, and `timeChangedAt` if it is another time than before. The same happens when the team edits the time.
 8. Write an `OrderEvent` with who, from, to and the note.
@@ -828,7 +828,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Stolen or fake sign-ins | Google and Apple through Better Auth with `state` and PKCE. Accounts are linked by **verified** email only. Return addresses (`?next=`) are accepted only when they start with one `/` |
 | Card data | Never reaches our server: the demonstration sends only the outcome, a real gateway uses its own hosted page |
 | Fake payment messages | Only the signed webhook marks an order as paid, and the amount is compared with the order |
-| Someone reads another person's order | Every query of the account filters by the signed-in customer. Actions of the order page take the token, never the id or number |
+| Someone reads another person's order | Every query of the account filters by the signed-in customer, or by the tokens in the cookie of this device, which are as good as the links to those orders. Actions of the order page take the token, never the id or number |
 | Addresses that make the database fail | PostgreSQL cannot hold the character with the number 0. And Next.js breaks at a `%` that stands for nothing. `proxy.ts` answers both with 400 for every page (a file or `/api` answers 500, without harm), and the zod schemas refuse texts that contain that character |
 | Leaked secrets | Only in `.env` (git-ignored) or the host's secret store. The app checks its environment at startup and never logs it |
 | Personal data in logs | Log order numbers and ids, never names, phones, emails or addresses. Next.js prints the errors of pages by itself, so pages are asked for with slugs, ids and tokens only; errors of actions pass through `wire.ts` |

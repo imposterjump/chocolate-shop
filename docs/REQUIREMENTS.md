@@ -10,8 +10,6 @@ What the finished shop must do, and how we know it does. Every requirement has a
 >
 > **One word, two meanings.** An **item** is one thing in the cart. A box of 15 pieces is **one** item. "Pieces" is only used for the chocolates inside. Customers read "4 boxes", «4 علب», never "items" or «قطع»: next to "a box of 15 pieces" that sounds like pieces.
 
-> **A task in brackets behind a row, like *(P5C-05)*:** the client changed it on 2026-12-30, after using the shop for the first time ([FEEDBACK](FEEDBACK.md)). It says what they want now. The shop does it as soon as that task is marked as done, and then the brackets go.
-
 ---
 
 ## 1. Roles

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { canGoBack } from './focus-on-change';
+import { goBack } from './focus-on-change';
 import { Icon } from './icon';
 
 type Props = {
@@ -20,9 +20,7 @@ export function Back({ to, className = '' }: Props) {
     <Link
       href={here === to ? '/' : to}
       onNavigate={(event) => {
-        if (!canGoBack(here)) return;
-        event.preventDefault();
-        router.back();
+        if (goBack(here, router)) event.preventDefault();
       }}
       aria-label={t('back')}
       className={`icon-link ${className}`}

@@ -112,20 +112,36 @@ for (const way of ['Back button', 'arrow'])
     await expect.poll(place).toBe(before);
   });
 
-test('whoever came with a link gets to all chocolates with the arrow, and whoever begins there to the first page', async ({
+test('the arrow leads back to where one was, also when it is pressed while the page still glides in', async ({
+  page,
+}) => {
+  await page.goto('/en/shop', { waitUntil: 'networkidle' });
+  await page.addStyleTag({ content: '::view-transition-group(*) { animation-duration: 3s !important }' });
+  await scroll(page, 150);
+  await page.locator('.list').getByRole('link').nth(2).click();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Our chocolates');
+  await page.waitForTimeout(500);
+  const box = await arrow(page).boundingBox();
+  await page.mouse.click((box?.x ?? 0) + 20, (box?.y ?? 0) + 20); // click() would wait until nothing moves any more
+  await expect(page).toHaveURL('/en/shop');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(150);
+});
+
+test('whoever came with a link gets to all chocolates with the arrow, from there to the first page, and never in a circle', async ({
   page,
 }) => {
   for (const [lang, name] of [
     ['en', 'Back'],
     ['ar', 'رجوع'],
   ] as const) {
-    await page.goto(`/${lang}/shop/the-rose-box`);
-    await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
-    await expect(page).toHaveURL(`/${lang}/shop`);
-    await page.reload(); // as with a link to this page
-    if (!isPhone(page)) continue; // there the name of the shop leads to it
-    await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
-    await expect(page).toHaveURL(`/${lang}`);
+    const arrow = page.getByRole('banner').getByRole('link', { name, exact: true });
+    for (const address of ['shop/the-rose-box', 'cart', 'shop']) {
+      await page.goto(`/${lang}/${address}`);
+      if (address !== 'shop') await arrow.click();
+      await expect(page).toHaveURL(`/${lang}/shop`);
+      await arrow.click();
+      await expect(page).toHaveURL(`/${lang}`);
+    }
   }
 });
 
@@ -147,6 +163,18 @@ test('the arrow stays in the shop, also in a browser that cannot say what lies b
   expect(await page.evaluate(() => 'navigation' in window)).toBe(false);
   await thereBackAndArrow(page);
   await expect(page).toHaveURL('/en/shop');
+
+  // Two pages back at once: what was skipped is not taken for a page of the shop that lies before
+  await page.goto('data:text/html,A page of somebody else');
+  await page.goto('/en/shop');
+  await page.getByRole('main').getByRole('link', { name: 'The Rose Box' }).click();
+  await expect(page).toHaveURL('/en/shop/the-rose-box');
+  await page.getByRole('banner').getByRole('link', { name: /^Cart/ }).click();
+  await expect(page).toHaveURL('/en/cart');
+  await page.evaluate(() => history.go(-2));
+  await expect(page).toHaveURL('/en/shop');
+  await arrow(page).click();
+  await expect(page).toHaveURL('/en');
 });
 
 test('the arrow stays in the language that was chosen', async ({ page }) => {

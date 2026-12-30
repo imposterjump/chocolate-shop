@@ -105,11 +105,10 @@ test('a pickup goes the same way and takes no place, also when it comes back', a
   await givenOrder([line(box)]);
   const order = await givenOrder([line(box)], { to: PICKUP });
   await db.timeWindow.update({ where: { id: 'afternoon' }, data: { maxOrders: 1 } }); // more than full
-  for (const to of ['PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'NEW'] as const) {
+  for (const to of ['PREPARING', 'OUT_FOR_DELIVERY', 'CANCELLED', 'NEW', 'DELIVERED'] as const) {
     expect(await move(order, to)).toEqual([]);
   }
   await db.branch.updateMany({ data: { isActive: false } }); // closed meanwhile, but this one still gets a new time
-  await move(order, 'OUT_FOR_DELIVERY');
   expect(await move(order, 'PREPARING', { when: LATER })).toEqual([]);
   expect(await readOrder(order.id)).toMatchObject({ windowId: 'morning', branchId: 'quoz' });
 });
@@ -183,11 +182,15 @@ test('BR-29: a card order that nobody paid becomes a cash order when the team ta
   expect(await readOrder(paid.id)).toMatchObject({ paymentMethod: 'CARD', paymentStatus: 'PAID' });
 });
 
-test('nobody chooses "waiting for payment", and an order that does not exist cannot be changed', async () => {
+test('nobody chooses "waiting for payment", cancels what was delivered, or changes an order that does not exist', async () => {
   const order = await givenOrder([line(box)]);
   const wrong = { code: 'VALIDATION', field: 'to' };
   expect(await move(order, 'AWAITING_PAYMENT')).toEqual(wrong);
   expect(await move(order, 'NEW')).toEqual(wrong);
+  await move(order, 'DELIVERED');
+  expect(await move(order, 'CANCELLED')).toEqual(wrong); // it goes back a step first (FR-AOR-12)
+  expect(await readOrder(order.id)).toMatchObject({ status: 'DELIVERED', cancelledAt: null });
+  expect(await stock()).toBe(9);
   const nobody = { orderId: 'nobody-knows', expected: 'NEW', to: 'PREPARING', by: TEAM, now: NOW } as const;
   expect(await changeStatus(db, nobody)).toEqual({ ok: false, error: { code: 'NOT_FOUND' } });
 });

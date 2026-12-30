@@ -71,7 +71,7 @@ export async function Header({ back }: Props) {
         <div className={`${PART} justify-end`}>
           <LanguageLink className={WIDE} />
           {account?.name ? (
-            <Link href="/account" className={WIDE}>
+            <Link href="/account#me" className={WIDE}>
               <bdi>{account.name}</bdi>
             </Link>
           ) : (

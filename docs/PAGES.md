@@ -10,7 +10,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 > **State of the design.** The client approved the look on 2026-12-28: the bright version is light mode, the earlier one is dark mode. All pages below **will be developed**. The client also said that *"there is still some things that will need to be removed"*. So: when in doubt between showing and leaving out, leave out, and never add a block that is not in this file.
 
-> **Being changed.** On 2026-12-30 the client used the shop for the first time. First page, header, menu, all chocolates, cart, "Find my order", the account and most of the admin change in [Phase 5C](phases/5c-first-feedback.md). This file describes what is built: each of those tasks brings its page up to date here. The preview no longer shows the target for them, [the drawings of the report](feedback/2026-12-30.md#i-pictures) do.
+> **What the preview no longer shows.** On 2026-12-30 the client used the shop for the first time. First page, header, menu, all chocolates, cart, "My orders", the account and most of the admin changed in [Phase 5C](phases/5c-first-feedback.md). For them this file and the shop itself are the target, [the drawings of the report](feedback/2026-12-30.md#i-pictures) show where they came from.
 
 ---
 
@@ -56,7 +56,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Inside Instagram, TikTok or Facebook** Google refuses to sign in. The page recognises these apps (`FR-ENT-08`): guest first, and instead of the Google button `home.welcome.inApp` with "Copy link".
 
-**Freshness.** Prices and stock are read on every visit. The open home and item page refresh every 30 seconds while visible, and so does the dashboard.
+**Freshness.** Prices and stock are read on every visit. While they are visible, these pages refresh every 30 seconds: the first page, all chocolates, one chocolate, My orders with an order on its way, the page of such an order, and the dashboard. The orders of the admin every 11 seconds.
 
 ---
 
@@ -356,7 +356,7 @@ One slab of glass on the still chocolate, as in the shop. Email, password, **Sig
 2. **Finding.** Search with its name and a lens: number, name, phone, email, and also who receives it, area and address. Every word has to be somewhere, in any order. Beside it **Date** (due today, tomorrow, in 7 days, or placed today, in the last 7, 30, 90 days) and **Goes to** (an emirate, or a branch for a pickup). What is chosen counts at once. On phones a line says how many there are and how they stand, and **"Sort and filter"** opens both and "Sort by" right below it. Everything stands in the address, so "Back", a reload and a link keep it.
 3. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. The tabs work in a search and a filter too, without numbers then: they would count something else.
 4. Table: **Due · To make · Order · Placed · Delivered · Total · Status**, 50 per page, each chocolate with its photo. A tap on Due, Placed, Delivered or Total sorts, the second one turns it round, the third leads back. What has not arrived stands below what has. A cancelled order says when, below its status. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block beside its first photo: due time and status, what to make and the total, then number, name and place, and what has happened when. Beside an open order "Placed" and "Delivered" give way, they stand in the order.
-5. From 1280 px the details open beside the list, below that on their own page, with an arrow back to the list before the title. So have one client, one chocolate and "What to prepare".
+5. From 1280 px the details open beside the list, below that on their own page, with an arrow back to the list before the title. So have one client, one chocolate and "What to make".
 
 **Details, in the order of need:** number, client with **All orders of this client**, phone (tap to call, WhatsApp), email, due time, status and, when it is over, since when, then when it was placed · **the next step as one large button**, always in reach at the lower edge · the last note for the team · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Edit details", "Cancel order", "Change status", "Print" · payment, emails with "Send again", history, note for the team.
 
@@ -493,7 +493,7 @@ One thing has one name, everywhere.
 | Checkout | إتمام الطلب | Payment |
 | Place order | تأكيد الطلب | Submit, Confirm |
 | Continue as guest | المتابعة كضيف | Skip |
-| Sign in, Sign out | تسجيل الدخول، تسجيل الخروج | Log in, Login |
+| Sign in, Sign out | تسجيل الدخول، تسجيل الخروج. In the header, where there is little room, «دخول» | Log in, Login |
 | Make it a gift | اجعلها هدية | Personalise |
 | Gift ribbon, Greeting card | شريط هدية، بطاقة تهنئة | Add-ons |
 | Sold out | نفدت الكمية | Out of stock, Unavailable |
@@ -546,7 +546,7 @@ Described above and built from the same parts. **Draw it in the running app, on 
 | **Time** at the checkout | "As soon as possible, today by 3:10 pm" | The same row with "The earliest time, tomorrow between 4 pm and 7 pm" |
 | Pickup on the order page, in the admin, on the slip | missing | The same places with other words, see 3.7 and 4.3 |
 | One item in the admin | photos, background, sizes | All blocks of the table in 4.6 |
-| Settings | without extras, closed days, About text | All seven blocks of 4.8 |
+| Settings | without extras, closed days, About text | All six blocks of 4.8 |
 | Dashboard | sample figures | "Orders by status", failed emails, payments to give back as well, the line while the shop is paused, weeks instead of days on a phone |
 | Closed days, paused shop, offline, changed price, "Take 2", expired payment | missing | The state tables above |
 | Bars at checkout and on the card page | `position: fixed` | `position: sticky`, see [DESIGN, traps](DESIGN.md#technical-traps) |

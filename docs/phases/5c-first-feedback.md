@@ -121,7 +121,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-09 · The dashboard in cream cards
 
-**Report:** [1](../feedback/2026-12-30.md#1-the-admin-opens-on-a-dashboard), gap 25. **Skill:** `dataviz`. **Files:** `components/admin/dashboard/`, `queries/reports.ts`, `lib/{chart,limits,order-list}.ts`, `dashboard.css`, `chart.css`
+**Report:** [1](../feedback/2026-12-30.md#1-the-admin-opens-on-a-dashboard), gap 25. **Skill:** `dataviz`. **Files:** `components/admin/dashboard/`, `queries/reports.ts`, `lib/{chart,limits,order-desk}.ts`, `dashboard.css`, `chart.css`
 
 1. Today · 7 days · 30 days · 90 days · All. It opens on 7 days.
 2. Cream cards of different sizes on white, as in the drawing: **sales**, compared with the time before · **orders**, how many of them cancelled · **average order** · **clients**.
@@ -184,7 +184,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 ## Ready for many
 
 - Every new sort and filter is looked at with `EXPLAIN` on 50,000 orders, under 100 ms.
-- The first page asks the database for at most the ten orders of the cookie, in one question, and for nothing when there is no cookie.
+- The first page asks the database for at most the ten orders of the cookie, in one question, or two when none of them is still to come, and for nothing when there is no cookie.
 - The list of all chocolates comes finished from the server, only the numbers of the cart follow.
 
 ## Gate 5C

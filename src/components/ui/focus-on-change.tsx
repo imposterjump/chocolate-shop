@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
 
 /** The place the address names, or the title of the page */
@@ -11,25 +11,33 @@ export function focusOn(hash: string) {
   return goal;
 }
 
-/** From where one came to a page the last time. "Back" does not count: this is where "Back" leads from it. */
-const from: Record<string, string> = {};
-/** How many pages of this document lie behind this one. "Forward" counts as back, which only makes the arrow too careful. */
-let steps = 0;
 /**
- * Whether "Back" leads from here to another page of the shop. Never from the cart or an order into the checkout: that one
- * leads here again, or is over. An older browser cannot say itself that nothing lies before this page. There the count is
- * all we have, and it does not notice several pages at once, or one that was replaced.
+ * The pages of this document that lie behind this one, the last one at the end.
+ * Undefined: the arrow has led on instead of back, the next page begins anew.
  */
-export const canGoBack = (here: string) =>
-  steps > 0 &&
-  !(/^\/(cart|orders)/.test(here) && from[here]?.startsWith('/checkout')) &&
-  (!('navigation' in window) || window.navigation.canGoBack);
+let behind: string[] | undefined = [];
+/**
+ * To the page one came from. False when the shop has none, or when it is the checkout and one is in the cart or at an
+ * order: that one leads here again, or is over. Then whoever asks leads on, and what lies behind is forgotten, because it
+ * would only lead here again, round in a circle. An older browser cannot say itself that nothing lies before this page.
+ * There the list is all we have, and it does not notice that a page was replaced.
+ */
+export function goBack(here: string, router: { back: () => void }) {
+  const last = behind?.at(-1);
+  const isOver = /^\/(cart|orders)/.test(here) && last?.startsWith('/checkout');
+  const isThere = Boolean(last) && !isOver && (!('navigation' in window) || window.navigation.canGoBack);
+  if (isThere) router.back();
+  else behind = undefined;
+  return isThere;
+}
 
 /** Whoever pressed a link goes on at its goal, with the keyboard and the screen reader too. */
 export function FocusOnChange() {
   const page = usePathname();
   const last = useRef(page);
-  const back = useRef('');
+  const shown = useRef(page);
+  const popped = useRef('');
+  const isBack = useRef(false);
   const places = useRef<Record<string, number>>({}); // how far down one was on each page when one left it
 
   useEffect(() => {
@@ -38,11 +46,11 @@ export function FocusOnChange() {
     const leave = () => {
       places.current[last.current] = scrollY;
     };
-    const goBack = () => {
+    const pop = () => {
       leave();
-      back.current = location.pathname;
+      popped.current = location.pathname;
     };
-    addEventListener('popstate', goBack, { signal });
+    addEventListener('popstate', pop, { signal });
     // Within the page: Next.js leaves the focus behind, and does not even scroll when the address already is the same
     const jump = (event: MouseEvent) => {
       leave();
@@ -57,15 +65,24 @@ export function FocusOnChange() {
     return () => stay.abort();
   }, []);
 
-  useEffect(() => {
+  // As soon as the page stands. The effect below waits until it has glided in, and a quick finger on the arrow does not
+  useLayoutEffect(() => {
     if (last.current === page) return;
-    const isBack = back.current === location.pathname;
-    if (!isBack) from[page] = last.current;
-    steps = isBack ? Math.max(0, steps - 1) : steps + 1;
+    isBack.current = popped.current === location.pathname;
+    popped.current = '';
+    // "Back" may skip several pages. One that is not in the list lies ahead: that was "Forward"
+    const known = isBack.current && behind ? behind.lastIndexOf(page) : -1;
+    if (known < 0) behind?.push(last.current);
+    else behind?.splice(known);
+    behind ??= [];
     last.current = page;
-    back.current = '';
+  }, [page]);
+
+  useEffect(() => {
+    if (shown.current === page) return;
+    shown.current = page;
     const place = places.current[page];
-    if (!isBack) focusOn(location.hash);
+    if (!isBack.current) focusOn(location.hash);
     else if (place !== undefined) {
       scrollTo(0, place); // the browser does this too, but too early if the page had to be asked for once more
       if (location.hash) requestAnimationFrame(() => scrollTo(0, place)); // it goes to the # after that

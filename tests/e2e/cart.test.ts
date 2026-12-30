@@ -49,6 +49,31 @@ test('the arrow of the cart never leads back to the checkout, also after a line 
   await expect(page).toHaveURL('/en/shop');
 });
 
+test('after the checkout and more shopping neither the arrow nor Escape ends there or in a circle', async ({
+  page,
+  isMobile,
+}) => {
+  await kept(page, [{ slug: ROSE }]);
+  await page.goto('/en/shop', { waitUntil: 'networkidle' });
+  await inHeader(page, 'Cart, 1 box').click();
+  await page.getByRole('link', { name: 'Checkout' }).click();
+  await page.getByRole('link', { name: 'Back to cart' }).click();
+  await page.getByRole('link', { name: 'Continue shopping' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Our chocolates');
+  await inHeader(page, 'Cart, 1 box').click();
+  for (const [title, address] of [
+    ['Your cart', '/en/shop'],
+    ['Our chocolates', '/en/cart'],
+    ['Your cart', '/en/shop'],
+    ['Our chocolates', '/en'],
+  ] as const) {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    if (title === 'Your cart' && !isMobile) await page.keyboard.press('Escape');
+    else await arrow(page).click();
+    await expect(page).toHaveURL(address);
+  }
+});
+
 test('after a look at the checkout and "Back", the arrow leads to the chocolate one came from', async ({ page }) => {
   await page.goto(`/en/shop/${ROSE}`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /^Add to cart/ }).click();

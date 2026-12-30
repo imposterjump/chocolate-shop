@@ -6,7 +6,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'rea
 import { changeCart, readCart, useCart } from '@/components/shop/cart/use-cart';
 import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
-import { canGoBack } from '@/components/ui/focus-on-change';
+import { goBack } from '@/components/ui/focus-on-change';
 import { Note } from '@/components/ui/note';
 import { Price } from '@/components/ui/price';
 import { Quantity } from '@/components/ui/quantity';
@@ -110,7 +110,10 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
     changeCart({ lines: next, last: stage });
     forget(key);
     setIsLeaving(true);
-    if (isChange) return canGoBack(`/shop/${slug}`) ? router.back() : router.replace('/cart');
+    if (isChange) {
+      if (!goBack(`/shop/${slug}`, router)) router.replace('/cart');
+      return;
+    }
     ringAround(document.querySelector('.stage'));
     leaving.current = setTimeout(() => router.push('/cart'), isCalm() ? 0 : 900);
   };

@@ -6,7 +6,7 @@ import { Piece } from '@/components/stage/piece';
 import { Stage } from '@/components/stage/stage';
 import { Travels } from '@/components/stage/travels';
 import { Bar } from '@/components/ui/bar';
-import { canGoBack } from '@/components/ui/focus-on-change';
+import { goBack } from '@/components/ui/focus-on-change';
 import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
 import type { Cart as Stored } from '@/lib/cart';
@@ -50,8 +50,7 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   // As the arrow in the header does
   const onKey = useEffectEvent(({ key }: KeyboardEvent) => {
     if (key !== 'Escape' || document.querySelector('.menu')) return;
-    if (canGoBack('/cart')) router.back();
-    else router.push('/shop');
+    if (!goBack('/cart', router)) router.push('/shop');
   });
   useEffect(() => {
     const press = (event: KeyboardEvent) => onKey(event);

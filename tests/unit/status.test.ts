@@ -43,8 +43,6 @@ function expected(from: OrderStatus, to: OrderStatus, { paymentMethod, paymentSt
     case 'PREPARING > CANCELLED':
     case 'OUT_FOR_DELIVERY > CANCELLED':
       return { ...NOTHING, stock: 'GIVE_BACK' };
-    case 'DELIVERED > CANCELLED':
-      return { ...NOTHING, stock: 'GIVE_BACK', payment: cash('UNPAID') };
     case 'DELIVERED > NEW':
     case 'DELIVERED > PREPARING':
     case 'DELIVERED > OUT_FOR_DELIVERY':
@@ -71,7 +69,8 @@ describe('what a change of status brings with it (BR-15)', () => {
         for (const payment of PAYMENTS) {
           for (const isLate of [false, true]) {
             const change = () => effectsOf({ status: from, ...payment, isLate }, to);
-            if (from === to || to === 'AWAITING_PAYMENT') expect(change).toThrow();
+            const isRefused = from === to || to === 'AWAITING_PAYMENT' || (from === 'DELIVERED' && to === 'CANCELLED');
+            if (isRefused) expect(change).toThrow();
             else expect(change()).toEqual(expected(from, to, payment, isLate));
           }
         }

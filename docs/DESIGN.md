@@ -161,17 +161,17 @@ Most customers hold a phone in one hand. Every page is designed there first and 
 ```
 Home                One chocolate       Cart                Checkout
 ┌───────────────┐   ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
-│ =   LAYL  Cart│   │ =   LAYL  Cart│   │ =   LAYL  Cart│   │ Back    LAYL  │
+│= LAYL Sign in▯│   │ ← =  LAYL   ▯ │   │ ← =  LAYL   ▯ │   │ Back    LAYL  │
 │The Evening Box│   │               │   │┌─────────────┐│   │ Checkout      │
-│  one sentence │   │     piece     │   ││Your cart   X││   │ 2 boxes   Show│
+│  one sentence │   │     piece     │   ││Your cart    ││   │ 2 boxes   Show│
 │               │   │    ○  ○  ○    │   ││1 more and …_││   │[Delivery 30  ]│
 │               │   │┌─────────────┐│   ││▫ name    175││   │[Pickup   Free]│
 │     box       │   ││ Name        ││   ││  ribbon −1+ ││   │ When should   │
 │               │   ││15 pieces 165││   ││▫ name    140││   │ it arrive?    │
 │┌─────────────┐│   ││ 24 hours …  ││   ││         −1+ ││   │ ◉ Tomorrow …  │
-││━━ ── ── ── ⏸││   ││ Make a gift+││   ││▫ name    155││   │ ○ A day and … │
-││ 165   [See] ││   │├─────────────┤│   │├─────────────┤│   ├───────────────┤
-│└─────────────┘│   ││−1+ [Add 165]││   ││500[Checkout]││   │ 353 [Place…]  │
+││━━ ── ── ── ⏸││   ││ Make a gift+││   │├─────────────┤│   │ ○ A day and … │
+││ 165   [See] ││   │├─────────────┤│   ││500[Checkout]││   ├───────────────┤
+│└─────────────┘│   ││−1+ [Add 165]││   ││ Continue sh…││   │ 353 [Place…]  │
 └───────────────┘   └┴─────────────┴┘   └┴─────────────┴┘   └───────────────┘
 ```
 
@@ -207,7 +207,7 @@ Hero (home)                     Item, sign-in, order            Cart
 
 | Width | Changes |
 |---|---|
-| up to 599 px | **The starting point.** One column. The slab stands on the lower part of the stage, 8 px from the edges. Grid with 2 columns, delivery and pickup side by side, days in 3 and times in 2 columns. Header: menu, wordmark, cart. The four boxes are lines without names |
+| up to 599 px | **The starting point.** One column. The slab stands on the lower part of the stage, 8 px from the edges. Grid with 2 columns, delivery and pickup side by side, days in 3 and times in 2 columns. Header: arrow back, menu, wordmark, bag. The four boxes are lines without names |
 | 600 to 900 px | The same with more room |
 | 901 to 1199 px | Slab beside the piece, at least 400 px wide. Grid with 3 columns |
 | 1200 px and more | Full layout, the names of the boxes stand above their lines |
@@ -279,12 +279,12 @@ The interface has no colour of its own. Colour comes from the chocolate. All tok
 
 ### Neutral
 - **Paper** (`paper`): the page. Pure white, never cream. Near-black with a trace of brown in dark mode.
-- **Tile** (`tile`): the floor under each chocolate in the grid, empty states, the open order in the list of the admin.
+- **Tile** (`tile`): the floor under each chocolate in the grid, the cards of the dashboard, empty states, the open order in the list of the admin.
 - **Line** (`line`) for dividers, **Field** (`field`) for borders of inputs and quiet buttons, **Muted** (`muted`) for secondary text.
 
 ### On the stage
 - **Air** (`air`): the calm distance above the liquid, and the soft veil behind words that stand directly on it.
-- **Pane** (`pane`): the tint of the glass, 46% in light mode, 36% in dark mode, 60% on phones where the cart or the menu covers a chocolate.
+- **Pane** (`pane`): the tint of the glass, 46% in light mode, 36% in dark mode, 60% on phones where the cart covers a chocolate.
 - **Solid** (`solid`): the bar at the lower edge of a slab, and the whole slab where a browser cannot draw glass.
 
 ### The grounds
@@ -481,7 +481,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - It carries the photo's description as `alt`.
 
 ### Slab
-- A look, not a component: the class `slab` on any element, together with a second one for its place (`slab-side`, `panel`, `shelf`, `menu`).
+- A look, not a component: the class `slab` on any element, together with a second one for its place (`slab-side`, `panel`, `shelf`, `cart`).
 - Padding 42 px, on phones 22 px and 8 px away from the edges of the screen. One title, one sentence, one main action.
 - Slides in with `transform` only.
 
@@ -646,7 +646,7 @@ The look stands or falls with the photos. This list goes to the photographer.
 - **Don't** make the liquid splash, drip over the page edge or react wildly to the pointer. It is slow and heavy.
 - **Don't** use gradient text, neon glows, coloured stripes on boxes, small capital labels above headings, or numbered sections "01, 02, 03".
 - **Don't** put cards inside cards, or boxes around things that space already separates.
-- **Don't** use a flat cream or beige page. Paper is white. Cream exists only as white chocolate that flows, on a stage, and under a chocolate in the grid.
+- **Don't** use a flat cream or beige page. Paper is white. Cream exists only as white chocolate that flows, on a stage, under a chocolate in the grid, and under the numbers of the dashboard.
 - **Don't** add a row of icons at the bottom of the phone, a round floating button or a chat bubble.
 - **Don't** hide something behind hovering. Phones cannot hover.
 - **Don't** open popups on arrival, for the newsletter, for notifications or for anything else.

@@ -7,7 +7,7 @@ import type { Actor, When } from '@/lib/types';
 import type { Database, Db } from '../db';
 import { getTimes } from '../queries/times';
 import { type ForCustomer, messageOf } from '../rules/messages';
-import { effectsOf } from '../rules/status';
+import { effectsOf, mayGo } from '../rules/status';
 import { findTime, teamMayChoose } from '../rules/times';
 import { lockTime } from './places';
 import { giveBackStock, takeStock } from './stock';
@@ -36,7 +36,7 @@ export async function changeStatus(
   input: Input,
 ): Promise<Result<{ told: Told[]; message: ForCustomer | null }>> {
   const { expected, to, when, now } = input;
-  if (to === expected || to === 'AWAITING_PAYMENT') return fail({ code: 'VALIDATION', field: 'to' });
+  if (!mayGo(expected, to)) return fail({ code: 'VALIDATION', field: 'to' });
   const newTime = when && (await readTime(when, now));
   if (when && !newTime) return fail({ code: 'SLOT_UNAVAILABLE' });
   return settle(() => db.$transaction((tx) => change(tx, input, newTime)));
