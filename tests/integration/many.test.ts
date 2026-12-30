@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest';
+import { afterAll, beforeEach, expect, test } from 'vitest';
 import { newKey } from '@/lib/key';
 import type { PlaceOrderInput } from '@/lib/types';
 import { db } from '@/server/db';
@@ -7,17 +7,11 @@ import { placeOrder } from '@/server/services/orders';
 import { cancelByCustomer } from '@/server/services/status';
 import { adjustStock } from '@/server/services/stock';
 import { closeShop, givenCode, givenItem, givenShop, HOME, line, NOW, orderInput, PICKUP } from './shop';
-import { isStandIn } from './stand-in';
 
 // Everything here happens at the same moment, each call with its own connection. If one run in twenty fails, there is a
 // mistake, not bad luck
 
-let isAlone = false;
-beforeAll(async () => {
-  isAlone = await isStandIn();
-});
-beforeEach(async ({ skip }) => {
-  skip(isAlone, 'needs a real PostgreSQL');
+beforeEach(async () => {
   await givenShop();
 });
 afterAll(async () => {
@@ -50,25 +44,36 @@ const stockOf = async ({ id }: { id: string }) => (await db.product.findUniqueOr
 
 test('T1: 50 buyers and 10 boxes make 10 orders', async () => {
   const box = await givenItem(100);
-  const answers = await order(50, (n) => orderInput([line(box)], { contact: person(n) }));
+  // Pickups. Deliveries of one time would already wait for each other there
+  const answers = await order(50, (n) => orderInput([line(box)], { to: PICKUP, contact: person(n) }));
   expect(countOf(answers)).toEqual({ placed: 10, OUT_OF_STOCK: 40 });
   expect([await stockOf(box), await db.order.count(), await db.customer.count()]).toEqual([0, 10, 10]);
 });
 
-test('T2: the same key five times is one order and five equal answers', async () => {
+/** Everybody gets the same order, and only one of them is told that it is new: that one sends the emails. */
+async function expectOneOrder(answers: Awaited<ReturnType<typeof placeOrder>>[]) {
+  const [order, ...more] = await db.order.findMany({ select: { id: true, number: true, token: true } });
+  expect(more).toEqual([]);
+  const same = { orderId: order?.id, number: order?.number, token: order?.token };
+  for (const answer of answers) expect(answer).toMatchObject({ ok: true, data: same });
+  expect(answers.filter((answer) => answer.ok && !answer.data.isOld)).toHaveLength(1);
+}
+
+test('T2: the same key five times is one order, and everybody gets it', async () => {
   const input = await orderInput([line(await givenItem(100))]);
   const answers = await atOnce(5, () => placeOrder(db, input, { now: NOW }));
-  expect(answers[0]?.ok).toBe(true);
-  for (const answer of answers) expect(answer).toEqual(answers[0]);
-  expect(await db.order.count()).toBe(1);
+  await expectOneOrder(answers);
 });
 
 test('T5: the last use of a code is given once', async () => {
-  const box = await givenItem(100, { stock: 100 });
   await givenCode('LAST', { usageLimit: 1 });
-  const answers = await order(10, (n) => orderInput([line(box)], { code: 'LAST', contact: person(n) }));
+  // Another chocolate for each. With the same one they would already wait for each other at its stock
+  const answers = await order(10, async (n) => {
+    const box = await givenItem(100, { stock: 1 });
+    return orderInput([line(box)], { to: PICKUP, code: 'LAST', contact: person(n) });
+  });
   expect(countOf(answers)).toEqual({ placed: 1, CODE_LIMIT: 9 });
-  expect(await stockOf(box)).toBe(99); // whoever was refused has taken nothing
+  expect(await db.product.count({ where: { stock: 1 } })).toBe(9); // whoever was refused has taken nothing
 });
 
 test('T6: the last place of a time is given once, and pickups need none', async () => {
@@ -83,10 +88,7 @@ test('T11: the same key twice, for the last box and the last use of a code: both
   const box = await givenItem(100, { stock: 1 });
   await givenCode('LAST', { usageLimit: 1 });
   const input = await orderInput([line(box)], { code: 'LAST' });
-  const [first, second] = await atOnce(2, () => placeOrder(db, input, { now: NOW }));
-  expect(first).toMatchObject({ ok: true });
-  expect(second).toEqual(first);
-  expect(await db.order.count()).toBe(1);
+  await expectOneOrder(await atOnce(2, () => placeOrder(db, input, { now: NOW })));
 });
 
 test('two first orders of the same person make one customer', async () => {

@@ -62,12 +62,12 @@ The client wants several branches (2026-12-29), planned was one. **Read:** `BR-3
 
 | Test | Setup | Expected |
 |---|---|---|
-| **T1** | 50 buyers, 10 in stock | exactly 10 orders, 40 × `OUT_OF_STOCK`, stock 0 |
-| **T2** | the same key 5 times | one order, five equal answers |
-| **T5** | a code with one use left, 10 buyers | one order with the discount, 9 × `CODE_LIMIT` |
+| **T1** | 50 buyers, 10 in stock, all of them pickups (deliveries of one time already wait for each other there) | exactly 10 orders, 40 × `OUT_OF_STOCK`, stock 0 |
+| **T2** | the same key 5 times | one order, everybody gets it, and exactly one answer says that it is new (`isOld: false`): that one sends the emails |
+| **T5** | a code with one use left, 10 buyers, **each with another chocolate** (otherwise they already wait for each other at its stock, and the lock of the code is never needed) | one order with the discount, 9 × `CODE_LIMIT` |
 | **T6** | a time with 1 place, 5 deliveries and 3 pickups | one delivery, 4 × `SLOT_FULL`, all 3 pickups |
 | **T11** | the same key twice, 1 in stock, code with one use | one order, both answers show it |
-| Crossed | 40 orders of the same two items for the same time, half of them in the opposite order, **half of them pickups** | no deadlock (`40P01`), stock fits. This is the test for "every lock is `FOR NO KEY UPDATE`" in [7.4](../ARCHITECTURE.md#74-placing-an-order): change one to `FOR UPDATE` once and see it turn red |
+| Crossed | 40 orders of the same two items for the same time, half of them in the opposite order, **half of them pickups** | no deadlock (`40P01`), stock fits. This is the test for "every lock is `FOR NO KEY UPDATE`" in [7.4](../ARCHITECTURE.md#74-placing-an-order): change the one of the time (`places.ts`) to `FOR UPDATE` once and see it turn red |
 | Mixed | 100 orders, cancellations, stock edits **and `saveItem` on the same items** at random, fixed seed | at the end: stock = start + edits + given back − ordered, for every item |
 
 Run the file 20 times in a row. If one run fails, there is a mistake, not bad luck. Prisma turns a refused unique index into `P2002` and a deadlock into `P2034`: only the first is expected here, for the key and, very rarely, for a number that was drawn twice.
