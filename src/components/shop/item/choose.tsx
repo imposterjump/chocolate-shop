@@ -107,7 +107,7 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
     document.cookie = `${ENTRY.name}=1; path=/; max-age=${ENTRY.maxAge}; samesite=lax`;
     forget(key);
     setIsLeaving(true);
-    if (isChange) return canGoBack() ? router.back() : router.replace('/cart');
+    if (isChange) return canGoBack(`/shop/${slug}`) ? router.back() : router.replace('/cart');
     ringAround(document.querySelector('.stage'));
     leaving.current = setTimeout(() => router.push('/cart'), isCalm() ? 0 : 900);
   };

@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 901;
 const top = (page: Page) => page.locator('.header').evaluate((header) => header.getBoundingClientRect().bottom);
+const arrow = (page: Page) => page.getByRole('banner').getByRole('link', { name: 'Back', exact: true });
 const scroll = (page: Page, y: number) => page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), y);
 
 test('on a phone the header leaves while reading on and returns with the first move up', async ({ page }) => {
@@ -79,22 +80,54 @@ test('the Back button returns from the chocolates to where one was', async ({ pa
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
-test('from a chocolate the Back button returns to where one was among them', async ({ page }) => {
+for (const way of ['Back button', 'arrow'])
+  test(`from a chocolate the ${way} returns to where one was among them`, async ({ page }) => {
+    await page.goto('/en');
+    if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
+    const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
+    await frame.getByRole('link', { name: 'Chocolates' }).click();
+    await expect(page).toHaveURL(/#all$/);
+    const place = () => page.evaluate(() => scrollY);
+    await expect.poll(place).toBeGreaterThan(300);
+    const before = (await place()) - 60;
+    await page.evaluate((y) => scrollTo(0, y), before);
+    await page.locator('#all').getByRole('link').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    if (way === 'arrow') await arrow(page).click();
+    else await page.goBack();
+    await expect(page).toHaveURL(/#all$/);
+    await page.waitForTimeout(300); // the browser goes to the # by itself, and that is not it
+    expect(await place()).toBe(before);
+  });
+
+test('whoever came with a link gets to all chocolates with the arrow, in both languages', async ({ page }) => {
+  for (const [lang, name] of [
+    ['en', 'Back'],
+    ['ar', 'رجوع'],
+  ] as const) {
+    await page.goto(`/${lang}/shop/the-rose-box`);
+    await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(`/${lang}#all`);
+  }
+});
+
+test('the first page has "Sign in" and the other language, all others have the arrow on a phone', async ({ page }) => {
+  const header = page.getByRole('banner');
+  const [signIn, language] = ['Sign in', 'عربي'].map((name) => header.getByRole('link', { name, exact: true }));
+  if (!signIn || !language) throw new Error('not there');
   await page.goto('/en');
-  if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
-  const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
-  await frame.getByRole('link', { name: 'Chocolates' }).click();
-  await expect(page).toHaveURL(/#all$/);
-  const place = () => page.evaluate(() => scrollY);
-  await expect.poll(place).toBeGreaterThan(300);
-  const before = (await place()) - 60;
-  await page.evaluate((y) => scrollTo(0, y), before);
-  await page.locator('#all').getByRole('link').first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
-  await page.goBack();
-  await expect(page).toHaveURL(/#all$/);
-  await page.waitForTimeout(300); // the browser goes to the # by itself, and that is not it
-  expect(await place()).toBe(before);
+  await expect(arrow(page)).toBeHidden();
+  await expect(signIn).toBeVisible();
+  await expect(language).toBeVisible();
+  await page.goto('/en/about');
+  await expect(arrow(page)).toBeVisible({ visible: isPhone(page) });
+  await expect(signIn).toBeVisible({ visible: !isPhone(page) });
+  await expect(language).toBeVisible({ visible: !isPhone(page) });
+  // Where one looks at a single thing, wide screens have it too
+  for (const address of ['/en/shop/the-rose-box', '/en/cart']) {
+    await page.goto(address);
+    await expect(arrow(page)).toBeVisible();
+  }
 });
 
 test('whatever is pressed shows that its page is on the way, and the menu waits for it', async ({ page }) => {

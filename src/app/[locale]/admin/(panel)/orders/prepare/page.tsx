@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
 import { PrintButton } from '@/components/shop/order/print';
-import { TextLink } from '@/components/ui/link-button';
+import { Back } from '@/components/ui/back';
 import { Link } from '@/i18n/navigation';
 import { dubaiDay, showDay, showWeekday } from '@/lib/dates';
 import { nameIn } from '@/lib/item';
@@ -56,14 +56,12 @@ export default async function PreparePage({ searchParams }: PageProps<'/[locale]
   return (
     <div className="sheet work">
       <div className="sheet-head">
+        <Back to="/admin/orders" className="me-1.5 print:hidden" />
         <h1>
           {t('orders.prepare', {
             day: listWords([showWeekday(chosen, locale), showDay(chosen, locale, now)], locale),
           })}
         </h1>
-        <span className="print:hidden">
-          <TextLink href="/admin/orders">{t('orders.back')}</TextLink>
-        </span>
         <PrintButton>{t('one.print')}</PrintButton>
       </div>
       {open.length > 0 && (

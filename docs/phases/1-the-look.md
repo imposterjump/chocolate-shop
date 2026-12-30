@@ -14,7 +14,7 @@
 ## Rules for all parts of this phase
 
 - **Folders:** `components/stage` (Ground, Stage, Piece, Boxes) · `components/ui` (everything else without business rules) · `components/shop`, `components/admin` (frames). File names in small letters with dashes, one component per file, a named export.
-- **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` in the file of its kind beside it: `parts.css`, `forms.css` (P1-02), `stage.css` (P1-04), `frame.css` (P1-06), `boxes.css` (P1-08). One file for everything would be too long.
+- **Styling:** Tailwind classes with our tokens. All tokens are in `src/app/globals.css`. Something that needs more than about ten classes and appears often becomes an `@utility` in the file of its kind beside it: `parts.css`, `forms.css` (P1-02), `stage.css` (P1-04), `frame.css` (P1-06, the header in `header.css` since P5C-02), `boxes.css` (P1-08). One file for everything would be too long.
 - **Server first:** `'use client'` only where the browser has to react: state, focus, observers, storage. For example fields with state, dialog, toast, phone menu, header, ground, boxes, theme and movement, `error.tsx`, the offline line, choosing a quantity, `Refresh`, `SaveBar`. As small as possible: the page around them stays a server component.
 - **Texts** come from `messages`. Client components get theirs through `clientTexts('common', 'errors', …)` in the layout. "Missing message" usually means an area is not named there.
 - **Props are few.** A part takes what its uses need today. No `variant` with six values, no `className` passed through "in case".
@@ -111,7 +111,7 @@
 1. `getSettings()` reads the one row, wrapped in React `cache()` so that one page asks once.
 2. **Wordmark** is the only place that shows the name. It comes from the settings.
 3. **Header, three forms:** *full* (Chocolates → `/#all`, About us · wordmark · language, Sign in, Cart), *back* (checkout), *change* (card page). A prop, no reading of the address. On a stage transparent with a veil of `air`; after 24 px of scrolling glass, `solid` for whoever asks for less transparency. A link to the address that is already there (`/#all` for the second time) has to scroll too. Phones: it leaves when scrolling down more than 8 px, returns with the first move up, never leaves while the focus is inside or the menu is open. Use one scroll listener, `passive`, and a class. No state per pixel.
-4. **"Cart 2"** comes with P3B-01, where the cart exists. Until then the language stands in its place on phones.
+4. **The number of items in the cart** comes with P3B-01, where the cart exists, since [P5C-02](5c-first-feedback.md#p5c-02--header-arrow-bag-sign-in) in a drawn bag.
 5. **Language:** a plain `<a hreflang>` to the same address in the other language, with the query string ([ARCHITECTURE 9](../ARCHITECTURE.md#9-languages-numbers-dates)).
 6. **Theme:** next-themes. The switch runs inside `document.startViewTransition` when it exists and motion is allowed. Update `<meta name="theme-color">` (`#fffaf3`, `#050202`) and the grounds at the same time.
 7. **Phone menu:** a Base UI dialog in the place of the slab, loaded on demand. Order and position from PAGES. Escape, "Close" and the Back button of Android (`CloseWatcher`, other browsers do not offer that) bring back what was there, the menu itself takes the focus and gives it back to the menu button. A phone that is turned and becomes wider than 900 px closes it.

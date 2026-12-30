@@ -1,7 +1,7 @@
-import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
+import { Back } from '@/components/ui/back';
+import { LanguageLink } from '@/components/ui/language-link';
 import { Link } from '@/i18n/navigation';
-import { ENTRY } from '@/lib/entry';
 import { getAccountLink } from '@/server/queries/account-link';
 import { AccountLink } from './account-link';
 import { CartLink } from './cart/cart-link';
@@ -14,22 +14,29 @@ type Props = {
   back?: { href: string; text: string };
 };
 
+const PART = 'flex items-center gap-5.5 md:gap-7.5';
+const WIDE = 'nav-link max-md:hidden';
+// A phone has room for them only where no arrow stands
+const FIRST = 'nav-link max-md:not-group-data-[at=first]:hidden';
+
 export async function Header({ back }: Props) {
-  const [t, kept, account] = await Promise.all([getTranslations('common.nav'), cookies(), !back && getAccountLink()]);
+  const [t, account] = await Promise.all([getTranslations('common.nav'), !back && getAccountLink()]);
   return (
     <HeaderFrame>
-      <nav aria-label={t('label')} className="flex items-center gap-7.5">
+      <nav aria-label={t('label')} className={PART}>
         {back ? (
           <Link href={back.href} className="nav-link">
             {back.text}
           </Link>
         ) : (
           <>
+            <Back to="/#all" className="group-data-[at=first]:hidden md:hidden md:group-data-[at=close]:grid" />
             <MenuButton account={account || undefined} />
-            <Link href="/#all" className="nav-link max-md:hidden">
+            <LanguageLink className={`${FIRST} md:hidden max-[359px]:hidden`} />
+            <Link href="/#all" className={WIDE}>
               {t('chocolates')}
             </Link>
-            <Link href="/about" className="nav-link max-md:hidden">
+            <Link href="/about" className={WIDE}>
               {t('about')}
             </Link>
           </>
@@ -37,10 +44,14 @@ export async function Header({ back }: Props) {
       </nav>
       <Wordmark className="text-center [--fs:25px] md:[--fs:29px] rtl:[--fs:32px] rtl:md:[--fs:36px]" />
       {!back && (
-        <div className="flex items-center justify-end gap-7.5">
-          <CartLink isFirstVisit={!kept.has(ENTRY.name)}>
-            {account && <AccountLink account={account} className="nav-link max-md:hidden" />}
-          </CartLink>
+        <div className={`${PART} justify-end`}>
+          <LanguageLink className={WIDE} />
+          {account && (
+            <AccountLink account={account} className={account.name ? WIDE : FIRST}>
+              {account.name ? <bdi>{account.name}</bdi> : t('enter')}
+            </AccountLink>
+          )}
+          <CartLink />
         </div>
       )}
     </HeaderFrame>

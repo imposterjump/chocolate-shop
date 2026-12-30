@@ -15,7 +15,7 @@ test('the owner sees seven pages, staff two, and the number of new orders is pla
   await page.goto(`${SAMPLE}?orders=100`);
   await expect(pages(page)).toHaveText([
     'Dashboard',
-    'Orders100',
+    'Orders100 new',
     'Clients',
     'Stock',
     'Chocolates',

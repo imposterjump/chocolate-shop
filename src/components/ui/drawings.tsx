@@ -17,6 +17,10 @@ const DRAWINGS = {
       />
     ),
   },
+  back: {
+    box: '0 0 24 24',
+    path: <path {...LINE} strokeWidth="1.75" d="M19.500 12h-15M10.500 6l-6 6 6 6" />,
+  },
   menu: {
     box: '0 0 24 24',
     path: <path stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" d="M4 9h16M4 15.500h11" />,

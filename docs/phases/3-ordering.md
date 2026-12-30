@@ -140,8 +140,8 @@ Who it is is hashed in the key (HMAC with SHA-256 and the app's secret): the tab
 5. **Remove** keeps the row's height: `cart.removed` and "Undo". Focus goes to "Undo".
 6. **Problems on the line** as in the table of PAGES, with their one button. `Checkout` with an open problem: `cart.problem.first`, scroll, focus.
 7. **Add to cart** on the item page: ring, then `router.push('/cart')`. `?line=<id>` fills the item page, `replaceLine`, back.
-8. "Close" and Escape go back in history if the visitor came from the shop, otherwise to `/`.
-9. Header: "Cart 2" from the same store. On phones it takes the place of the language, which moves into the menu. After ordering, signing in or adding: cookie `entry`.
+8. The arrow in the header ("Close" until [P5C-02](5c-first-feedback.md#p5c-02--header-arrow-bag-sign-in)) and Escape go back in history if the visitor came from the shop, otherwise to all chocolates.
+9. Header: the number of items from the same store. After ordering, signing in or adding: cookie `entry`.
 
 **Measured:** four rows without scrolling at 390 × 664, six at 1440 × 900. Put both into `test:layout`.
 **Edge cases:** 30 lines · name of 60 characters with three extras · all lines removed one after the other · two tabs · storage full or forbidden (works until the tab is closed, no error) · price changed since adding · language changed with an open cart · no answer from the server (`cart.offline`, rows stay).

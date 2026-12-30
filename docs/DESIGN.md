@@ -540,19 +540,20 @@ Days, times, emirates.
 - Minus, number, plus. 44 px targets, no box. As soon as the limit is reached the plus turns pale like the minus at 1, and the reason stands above the bar: "Only 2 boxes left". The bar grows upwards, so nothing moves under the thumb, and the slab has room below its last line, so the reason covers nothing when one has scrolled to the end (only text at 200% can need two lines for it, and then the line above is hidden until one takes one less). What the page says already is not told twice, only screen readers hear it.
 
 ### Header
-- Start: Chocolates, About us. Middle: wordmark. End: language, sign in (or the first name), "Cart 2" with a plain number. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
+- Start: Chocolates, About us, and before them an arrow back where one looks at a single thing: a chocolate, the cart. Middle: wordmark. End: language, sign in (or the first name), "Cart" with the bag. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
 - On a stage it is transparent, with a soft veil of `air` behind it. Once scrolled it becomes glass, and paper glass after the stage has gone.
-- Phone: menu, wordmark, cart. On the very first visit the language takes the place of the empty cart. It leaves while reading on and returns with the first move upwards. It never leaves while something in it has the focus.
+- **The bag** is drawn: a box of 22 × 18 px with a line of 1.5 px and a round handle, and the number of items stands in it. Empty: nothing. Three digits make it wider, never the number smaller. "Cart 2" had read like a second cart.
+- Phone: arrow back, menu, wordmark, bag. The first page has no arrow and has room for the other language and "Sign in" instead. What is drawn (arrow, menu, bag) can be pressed on 44 × 44 px. It leaves while reading on and returns with the first move upwards. It never leaves while something in it has the focus.
 - Checkout and card: only the way back and the wordmark.
 - **Phone menu:** takes the place of the slab, like the cart: glass on a stage, solid paper elsewhere. Four large links in the display font **stand low, near the thumb**, then a thin line and three small choices: language, light or dark, "Stop the movement". Focus moves in and comes back.
 
 ### Cart
 - **Takes the place of the slab. It never lies on top of it.**
-- Head: title and "Close" in one row, under it the free-delivery sentence whose underline fills up. Together at most 92 px.
+- Head: the title, under it the free-delivery sentence whose underline fills up. Together at most 92 px. The way out is the arrow in the header.
 - **One row per item, 56 to 60 px high:** picture 56 px without a box; name and price on the first line, details and quantity on the second. Thin line between rows. Details may wrap once.
 - Foot: the total with its small explanation, "Checkout" beside it. **No subtotal, no delivery row, no VAT line.** They stand at checkout.
 - Longer than the space: the list scrolls inside, head and foot stay. `overscroll-behavior: contain`.
-- Focus goes to its heading. Escape and "Close" bring back what was there. A removed line keeps its height as "The Evening Box removed. Undo" until the cart is closed.
+- Focus goes to its heading. Escape and the arrow bring back what was there. A removed line keeps its height as "The Evening Box removed. Undo" until the cart is closed.
 - Measured in the preview: 4 rows at 390 × 664 without scrolling, 6 at 1440 × 900.
 
 ### Last look (checkout on phones)
@@ -612,7 +613,7 @@ The look stands or falls with the photos. This list goes to the photographer.
 - **Do** test text against the worst moment of the movement, in both modes.
 
 ### Don't:
-- **Don't** put pills, bubbles or circles around numbers. A count is plain text: "Cart 2", "Orders 5". The client named this one explicitly.
+- **Don't** put pills, bubbles or circles around numbers. A count is plain text, "5 new", and in the header it stands in the drawn bag. The client named this one explicitly.
 - **Don't** add sections, bands, recommendations or badges to the home page. It was "too crowded" once.
 - **Don't** let anything change by itself, except the boxes on the home page: no other sliders, no rotating banners, no counters running up.
 - **Don't** copy Cartier: no red and gold, no panthers, no borrowed photos, texts or page layouts. We took one idea, not their brand.

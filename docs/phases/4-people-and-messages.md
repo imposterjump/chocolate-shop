@@ -98,7 +98,7 @@
 
 In the preview: `orders&pane=open`. **Files:** `orders/[number]/page.tsx`, `components/admin/orders/{details,change-status,history}.tsx`, `server/actions/admin/orders.ts`
 
-1. The page shows list and details side by side from 1280 px. Below that the list is hidden and "Back to orders" leads to it. Same parts, no second route.
+1. The page shows list and details side by side from 1280 px. Below that the list is hidden and an arrow leads back to it. Same parts, no second route.
 2. Order of the blocks as in PAGES: **need first**. Next step as one large button with the words `admin.next.*`, chosen by the status it leads to: "Send out" or "Mark as ready", "Mark as delivered" or "Mark as picked up".
 3. Name in chocolate large, `dir="auto"`, body font like every word of the admin ([DESIGN](../DESIGN.md)), so that it can be copied letter by letter. Card text the same, `admin.one.blankCard` when empty.
 4. Map link (`mapLink`, P2B-04) with emirate, area and line, `rel="noreferrer"`, new tab. A pickup shows "Pickup" and the name of its branch instead, large, and its address without a link. `admin.one.pickup` still says "at the branch" and gets the name. Phone `tel:`, WhatsApp `https://wa.me/<digits>`.

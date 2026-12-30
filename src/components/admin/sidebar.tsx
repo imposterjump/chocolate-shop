@@ -63,7 +63,7 @@ export function Sidebar({ role, name, newOrders, at, children }: Who & { childre
           return (
             <Link key={page} href={href} aria-current={isHere ? 'page' : undefined} ref={isHere ? center : undefined}>
               {t(`nav.${page}`)}
-              {page === 'orders' && newOrders > 0 && <b>{newOrders}</b>}
+              {page === 'orders' && newOrders > 0 && <b>{t('nav.new', { count: newOrders })}</b>}
             </Link>
           );
         })}

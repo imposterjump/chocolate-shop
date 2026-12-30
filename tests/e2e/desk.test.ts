@@ -388,7 +388,7 @@ test('on a phone the order stands alone and begins at its top, beside the list n
   await expect(page.locator('.details')).toBeVisible();
   await expect(list).toBeHidden();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await page.getByRole('link', { name: 'Back to orders' }).click();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(list).toBeVisible();
 
   await page.setViewportSize({ width: 1440, height: 900 });

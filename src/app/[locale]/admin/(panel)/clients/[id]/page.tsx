@@ -6,7 +6,7 @@ import { Status } from '@/components/admin/orders/status';
 import { Pager } from '@/components/admin/pager';
 import { Reach } from '@/components/admin/reach';
 import { Table } from '@/components/admin/table';
-import { TextLink } from '@/components/ui/link-button';
+import { Back } from '@/components/ui/back';
 import { Price } from '@/components/ui/price';
 import { Link } from '@/i18n/navigation';
 import { sayCode } from '@/lib/code';
@@ -47,13 +47,13 @@ export default async function ClientPage(props: Props) {
   ];
   return (
     <div className="sheet">
-      <p>
-        <TextLink href="/admin/clients">{t('admin.clients.back')}</TextLink>
-      </p>
       <div className="wrap-anywhere">
-        <h1>
-          <bdi>{name}</bdi>
-        </h1>
+        <div className="flex items-center gap-4">
+          <Back to="/admin/clients" />
+          <h1>
+            <bdi>{name}</bdi>
+          </h1>
+        </div>
         <p className="text-muted">{t(userId ? 'admin.clients.signedIn' : 'admin.clients.guest')}</p>
         {phone && <Reach phone={phone} />}
         <p>

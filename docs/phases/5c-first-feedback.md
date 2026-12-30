@@ -38,7 +38,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ### P5C-02 · Header: arrow, bag, "Sign in"
 
-**Report:** [3](../feedback/2026-12-30.md#3-a-way-back), [12](../feedback/2026-12-30.md#12-the-number-on-the-cart). **Files:** `components/shop/header.tsx`, `components/shop/cart/cart-link.tsx`, `components/ui/back.tsx`, `focus-on-change.tsx`, `frame.css`, `components/admin/sidebar.tsx`
+**Report:** [3](../feedback/2026-12-30.md#3-a-way-back), [12](../feedback/2026-12-30.md#12-the-number-on-the-cart). **Files:** `components/shop/header.tsx`, `components/shop/cart/cart-link.tsx`, `components/ui/back.tsx`, `focus-on-change.tsx`, `header.css`, `components/admin/sidebar.tsx`
 
 1. **An arrow** at the start of the header on every phone page except the first, on wide screens on a chocolate and in the cart. It leads to the page one came from, at the same place. Nothing there: to all chocolates. Never back into the checkout. In the admin it leads from one order, client or chocolate to its list.
 2. **A drawn bag** with the number in it, nothing in it when the cart is empty. Wide screens write "Cart" before it. Screen readers hear "Cart, 2 items". In the admin "Orders 5" becomes "5 new".

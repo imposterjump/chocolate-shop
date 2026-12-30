@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { Back } from '@/components/ui/back';
 import { TextLink } from '@/components/ui/link-button';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from '@/i18n/navigation';
@@ -186,6 +187,7 @@ export function Editor({ item, figures, places }: Props) {
     <form onSubmit={save} onKeyDown={goOn} noValidate>
       <div className="sheet" inert={isFixed}>
         <div className="sheet-head">
+          <Back to="/admin/items" className="me-1.5" />
           <h1>{title}</h1>
           {figures && <p className="text-muted">{figures}</p>}
         </div>

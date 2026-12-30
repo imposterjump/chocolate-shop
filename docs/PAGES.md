@@ -45,7 +45,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Focus.** After a page change the focus goes to the `h1`. After an error it goes to the first wrong field. After something closes it returns to where it came from.
 
-**Header.** Start: Chocolates (leads to the grid on the home page), About us. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart 2". Phones: menu button, wordmark, cart (on the very first visit, while the cart is empty, the other language instead); it leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
+**Header.** Start: Chocolates (leads to the grid on the home page), About us, and before them an arrow back on a chocolate and in the cart. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of items in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
 
 **Phone menu.** Takes the place of the slab. Chocolates, About us, Find my order, Sign in or "Your orders", low on the screen where the thumb is. Then language, light or dark, "Stop the movement". Scene `home&nav=1`.
 
@@ -157,7 +157,7 @@ Nothing below the stage except the footer. The browser's title and the picture f
 
 Stage with the chocolate added last. The slab is as high as its content. On phones it stands at the lower edge, on wide screens it hangs under the header at the end side and is at most as high as the window.
 
-1. "Your cart", "Close", which returns to where one came from, but never into the checkout. Under it one line: "2 more items and delivery is free", with a thin line that fills up.
+1. "Your cart". The arrow in the header and Escape return to where one came from. Under the title one line: "2 more items and delivery is free", with a thin line that fills up.
 2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: the name in chocolate, a card with its words, the other extras, separated by commas, nothing if there are none. They may take two lines, a card with words three, never more. The name is a link that opens the item for changing.
 3. At the lower edge: **the total** and **Checkout**. The small words say what is in it: "Total with delivery", "Total with discount", "Total with delivery and discount". Only "Total" when delivery is free or pickup was chosen at the checkout.
 
@@ -312,7 +312,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email; the empty field says so), owner: "Export all": the file has every order, whatever is searched for.
 2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. A search answers in the same order.
 3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
-4. From 1280 px the details open beside the list, below that on their own page with "Back to orders".
+4. From 1280 px the details open beside the list, below that on their own page, with an arrow back to the list before the title. So have one client, one chocolate and "What to prepare".
 
 **Details, in the order of need:** number, client, phone (tap to call, WhatsApp) and due time · **the next step as one large button**, always in reach at the lower edge · the last note for the team · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Change status", "Print" · "Edit details" · payment, emails with "Send again", history, note for the team.
 

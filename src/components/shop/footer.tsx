@@ -41,7 +41,7 @@ export async function Footer({ isShort }: Props) {
       <nav className="words md:ms-auto">
         <Link href="/about">{nav('about')}</Link>
         <Link href="/track">{nav('find')}</Link>
-        {account && <AccountLink account={'name' in account ? { name: nav('orders') } : account} />}
+        {account && <AccountLink account={account}>{nav(account.name ? 'orders' : 'signIn')}</AccountLink>}
         <WhatsApp />
         {legal}
       </nav>

@@ -97,7 +97,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ENT-01 | M | **Nobody is asked on arrival.** "Sign in" stands at the top and opens the choice of Google, Apple or guest *(P5C-02, P5C-05)* | On phones at the top of the first page and in the menu, on wide screens in the header of every page. Also in My orders and at the checkout. Whoever does not press it is a guest. A sign-in that fails comes back to the choice |
+| FR-ENT-01 | M | **Nobody is asked on arrival.** "Sign in" stands at the top and opens the choice of Google, Apple or guest *(P5C-05)* | On phones at the top of the first page and in the menu, on wide screens in the header of every page. Also in My orders and at the checkout. Whoever does not press it is a guest. A sign-in that fails comes back to the choice |
 | FR-ENT-02 | M | A guest needs nothing *(P5C-05)* | No data is asked before the checkout. "Continue as guest" beside the choice leads back to where one came from |
 | FR-ENT-03 | M | Sign in with Google | Works on localhost and in production. Cancelling returns to the same page with a calm message |
 | FR-ENT-04 | M | Sign in with Apple | Works on a public HTTPS address. Without its keys the button is hidden |
@@ -155,7 +155,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-CRT-08 | M | Empty cart | "Your cart is empty" and the way to the chocolates. No total and no "Checkout" |
 | FR-CRT-09 | M | Change a line | Its name opens the item with everything filled in. "Save changes" replaces the line instead of adding one |
 | FR-CRT-10 | M | The cart names what many people may not eat *(P5C-04)* | One line for everything in it: "Contains milk, soy and nuts." |
-| FR-CRT-11 | M | The number on the cart reads as what is in it *(P5C-02)* | A drawn bag with the number inside, none when it is empty. Screen readers hear "Cart, 2 items" |
+| FR-CRT-11 | M | The number on the cart reads as what is in it | A drawn bag with the number inside, none when it is empty. Screen readers hear "Cart, 2 items" |
 
 ### Checkout
 
@@ -245,7 +245,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-LNG-05 | M | Every device: phones first, also lying on their side, folding phones, tablets, computers, from 320 to 2560 pixels wide | No sideways scrolling, nothing cut off, targets of at least 44 pixels, the main action visible without scrolling, except on a phone lying on its side. `npm run test:layout` in 13 sizes |
 | FR-LNG-06 | M | "Stop the movement" | In the footer, and as a switch in the phone menu *(P5C-03)*. Works at once, is remembered, stops the boxes too. The device setting for reduced motion is respected without asking |
 | FR-LNG-07 | M | Menu on phones: a list from the top *(P5C-03)* | On paper, one row below the other: Shop, My orders, About us, Sign in (or the first name), WhatsApp and Call us, the other language, "Dark mode" and "Movement" with a switch each. The page stays visible below. A tap beside it, Escape and "Close" close it, a switch does not |
-| FR-LNG-08 | M | **A way back** *(P5C-02)* | An arrow at the start of the header, on every phone page but the first, on wide screens on a chocolate and in the cart. It leads to the page one came from, at the same place, otherwise to all chocolates. In the admin from one order, client or chocolate to its list |
+| FR-LNG-08 | M | **A way back** | An arrow at the start of the header, on every phone page but the first, on wide screens on a chocolate and in the cart. It leads to the page one came from, at the same place, otherwise to all chocolates. In the admin from one order, client or chocolate to its list |
 
 ---
 
@@ -256,7 +256,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
 | FR-ADM-01 | M | Separate sign-in at `/admin/login` with email and password | Customers cannot enter. "Forgot password" works |
-| FR-ADM-02 | M | Sidebar: Dashboard, Orders, Clients, Stock, Chocolates, Discount codes, Settings | "5 new" next to "Orders" *(P5C-02)*. On phones the same list as in the shop *(P5C-08)* |
+| FR-ADM-02 | M | Sidebar: Dashboard, Orders, Clients, Stock, Chocolates, Discount codes, Settings | "5 new" next to "Orders". On phones the same list as in the shop *(P5C-08)* |
 | FR-ADM-03 | M | Works on a phone and a tablet | Every daily task can be done on a 390-pixel screen |
 | FR-ADM-04 | M | Mistakes can be undone | "Undo" for small actions. A question only before things that cannot be undone |
 | FR-ADM-05 | M | Unsaved changes are protected | A warning before leaving, and what failed is said in words |

@@ -1,0 +1,158 @@
+/* What stands at the top of every page of the shop */
+
+@utility wordmark {
+  @apply wide-touch;
+
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-end: -0.3em; /* the space after the last letter would push the name out of the middle */
+  font-family: var(--font-bodoni), var(--font-amiri), serif;
+  font-size: calc(var(--fs) * var(--k));
+  font-variation-settings: "opsz" 18;
+  line-height: 1;
+  letter-spacing: 0.3em;
+
+  [dir="rtl"] & {
+    --rail: -11px; /* below the last letter, not through it */
+    margin: 0;
+    letter-spacing: 0;
+  }
+
+  /* A long name goes over two lines, so that it fits between the menu and the cart */
+  &[data-long] {
+    --fs: 17px;
+    display: inline-block;
+    align-content: center;
+    margin: 0;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+}
+
+/* Words in the header. The line comes when it is meant */
+@utility nav-link {
+  @apply text-link;
+
+  font-weight: 400;
+  white-space: nowrap;
+  background-size: 0 1px;
+
+  @media (hover: hover) {
+    &:hover {
+      background-size: 100% 1px;
+    }
+  }
+}
+
+/* A drawing to tap: as large as a finger, and it takes no more room than the drawing */
+@utility icon-link {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-width: 44px;
+  height: 44px;
+  margin: -10px;
+
+  @media (forced-colors: active) {
+    background: Canvas; /* the browser puts such a plate only behind words */
+  }
+}
+
+/* The drawn bag with the number in it: 100 make it wider, never the number smaller */
+@utility bag {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: --spacing(5.5);
+  height: --spacing(4.75);
+  margin-top: --spacing(1.6);
+  padding-inline: --spacing(0.8);
+  border: 1.5px solid;
+  font: 600 0.875em / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    width: --spacing(2.5);
+    height: --spacing(1.6);
+    border: inherit;
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0; /* rule-ok: the handle of a bag */
+  }
+}
+
+/* Sticky, not fixed, for the same reason as the bar at the lower edge. It takes no room: a stage begins under it at the
+   very top, and a page on paper leaves it free (utility page) */
+@utility header {
+  --glass: color-mix(in srgb, var(--paper) 94%, transparent);
+  /* One line, however large somebody has set the letters: they and the drawings grow only as far as the window is wide.
+     On a phone all of it stands in the menu as well, and there in full size */
+  --rem: min(1rem, 5.6vw);
+  --spacing: calc(var(--rem) / 4);
+  font-size: var(--rem);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: 16px;
+  height: var(--head);
+  margin-bottom: calc(-1 * var(--head));
+  padding: var(--roof) var(--gut) 0;
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition:
+    transform 0.4s var(--ease),
+    background 0.3s;
+
+  /* On a stage: glass once something scrolls underneath, before that only a veil in the colour of the distance. It ends
+     above the words of the stage, otherwise their letters would be paler at the top */
+  :root:has(.stage) &:not(.past) {
+    --glass: rgb(var(--pane) / 0.62);
+
+    &:not(.scrolled) {
+      background: none;
+      backdrop-filter: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 -14px;
+        z-index: -1;
+        background: linear-gradient(rgb(var(--air) / 0.6) 40%, transparent);
+        pointer-events: none;
+      }
+    }
+  }
+
+  @media (width >= 901px) {
+    --rem: min(1rem, 1.9vw);
+  }
+
+  /* Where there is no glass, nothing shines through */
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--solid);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--solid);
+    backdrop-filter: none;
+  }
+
+  /* Not under an open menu, whose "Close" stands on its glass: the page behind it moves when the phone is turned */
+  @media (width < 901px) {
+    :root:not(:has(.menu)) &.away:not(:has(:focus-visible)) {
+      transform: translateY(-101%);
+    }
+  }
+}
+
+/* "Close" stands in the place of what is before the name */
+:root:has(.menu) .header nav {
+  visibility: hidden;
+}

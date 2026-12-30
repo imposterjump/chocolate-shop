@@ -1,7 +1,8 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Amounts } from '@/components/shop/order/amounts';
+import { Back } from '@/components/ui/back';
 import { Fold } from '@/components/ui/fold';
-import { LinkButton, TextLink } from '@/components/ui/link-button';
+import { LinkButton } from '@/components/ui/link-button';
 import { OrderStatus } from '@/generated/prisma/enums';
 import { EMPTY } from '@/lib/checkout';
 import { dubaiDay } from '@/lib/dates';
@@ -54,11 +55,11 @@ export async function Details({ order, isOwner, back }: Props) {
   return (
     <section className="details" aria-labelledby="order">
       <ToTop key={number} />
-      <span className="xl:hidden">
-        <TextLink href={back}>{t('admin.orders.back')}</TextLink>
-      </span>
       <div className="wrap-anywhere">
-        <h1 id="order">{t('order.number', { number })}</h1>
+        <div className="flex items-center gap-4">
+          <Back to={back} className="xl:hidden" />
+          <h1 id="order">{t('order.number', { number })}</h1>
+        </div>
         <p>
           <bdi>{contactName}</bdi>
         </p>

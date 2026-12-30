@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "orders": "Orders",
+    "new": "{count} new",
     "clients": "Clients",
     "stock": "Stock",
     "items": "Chocolates",
@@ -149,7 +150,6 @@
     "notifyIphone": "On an iPhone, tap Share, then “Add to Home Screen”, open the shop from there and sign in.",
     "search": "Number, name, phone",
     "empty": "No orders here yet.",
-    "back": "Back to orders",
     "late": "late",
     "prepare": "To make on {day}",
     "list": "What to make",
@@ -236,7 +236,6 @@
     "signedIn": "Has an account",
     "give": "Give a code",
     "codes": "Discount codes",
-    "back": "Back to clients",
     "empty": "Your first client appears with the first order.",
     "choose": "Choose a code",
     "missing": "Choose a code first.",

@@ -6,8 +6,8 @@ import { Piece } from '@/components/stage/piece';
 import { Stage } from '@/components/stage/stage';
 import { Travels } from '@/components/stage/travels';
 import { Bar } from '@/components/ui/bar';
-import { cameFrom, canGoBack } from '@/components/ui/focus-on-change';
-import { LinkButton, TextLink } from '@/components/ui/link-button';
+import { canGoBack } from '@/components/ui/focus-on-change';
+import { LinkButton } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
 import type { Cart as Stored } from '@/lib/cart';
 import { readDraft } from '@/lib/checkout';
@@ -45,10 +45,11 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
     forget('left out');
     for (const { id } of readCart().lines) forget(`choice ${id}`);
   }, []);
-  // Never back to the checkout: its "Back to cart" would lead here again
-  const close = () => (canGoBack() && !cameFrom('/cart')?.startsWith('/checkout') ? router.back() : router.push('/'));
+  // As the arrow in the header does
   const onKey = useEffectEvent(({ key }: KeyboardEvent) => {
-    if (key === 'Escape' && !document.querySelector('.menu')) close();
+    if (key !== 'Escape' || document.querySelector('.menu')) return;
+    if (canGoBack('/cart')) router.back();
+    else router.push('/#all');
   });
   useEffect(() => {
     const press = (event: KeyboardEvent) => onKey(event);
@@ -70,7 +71,6 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
         <section className="slab cart">
           <header>
             <h1 className="display">{t(isRead && rows.length === 0 ? 'cart.emptyTitle' : 'cart.title')}</h1>
-            <TextLink onClick={close}>{t('common.nav.close')}</TextLink>
             {!isEmpty && !isPickup && <Way quote={quote} />}
           </header>
           {isRead && leftOut && (

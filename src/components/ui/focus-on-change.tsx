@@ -11,12 +11,17 @@ export function focusOn(hash: string) {
   return goal;
 }
 
+/** From where one came to a page the last time. "Back" does not count: this is where "Back" leads from it. */
 const from: Record<string, string> = {};
-/** From where one came to this page the last time, "Back" does not count: that is where "Back" leads from it. */
-export const cameFrom = (page: string) => from[page];
 let hasMoved = false;
-/** Whether "Back" leads to another page of the shop. A browser that cannot say it knows only: this document has had two. */
-export const canGoBack = () => hasMoved && (!('navigation' in window) || window.navigation.canGoBack);
+/**
+ * Whether "Back" leads from here to another page of the shop. Never from the cart or an order into the checkout: that one
+ * leads here again, or is over. A browser that cannot say more knows only that this document has had two pages.
+ */
+export const canGoBack = (here: string) =>
+  hasMoved &&
+  !(/^\/(cart|orders)/.test(here) && from[here]?.startsWith('/checkout')) &&
+  (!('navigation' in window) || window.navigation.canGoBack);
 
 /** Whoever pressed a link goes on at its goal, with the keyboard and the screen reader too. */
 export function FocusOnChange() {

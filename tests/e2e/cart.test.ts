@@ -11,14 +11,11 @@ const line = (page: Page, name: string | RegExp) => lines(page).filter({ hasText
 const total = (page: Page) => page.locator('.total');
 const inHeader = (page: Page, name: string) => page.locator('.header').getByRole('link', { name, exact: true });
 const button = (page: Page, name: string) => page.locator('.cart').getByRole('button', { name, exact: true });
+const arrow = (page: Page) => inHeader(page, 'Back');
 
-test('added, the cart opens. The same box adds up, and Back and "Close" return', async ({ page }) => {
-  await page.context().clearCookies({ name: 'entry' }); // all other tests know the shop already
+test('added, the cart opens. The same box adds up, and Back and the arrow return', async ({ page }) => {
   await page.goto(`/en/shop/${ROSE}`);
-  // A phone has room for one of the two: on the first visit the language, until something is in the cart
-  const isPhone = (page.viewportSize()?.width ?? 0) < 901;
-  await expect(inHeader(page, 'عربي')).toBeVisible();
-  await expect(inHeader(page, 'Cart')).toHaveCount(isPhone ? 0 : 1);
+  await expect(inHeader(page, 'Cart')).toBeVisible();
   await page.getByRole('button', { name: /^Add to cart/ }).click();
   await expect(page).toHaveURL('/en/cart');
   await expect(page.getByRole('heading', { level: 1, name: 'Your cart' })).toBeFocused();
@@ -26,20 +23,20 @@ test('added, the cart opens. The same box adds up, and Back and "Close" return',
   await expect(total(page)).toContainText('AED 185');
   await expect(total(page).locator('small')).toHaveText('Total with delivery');
   await expect(page.locator('.way')).toHaveText('3 more items and delivery is free');
-  await expect(inHeader(page, 'Cart 1')).toBeVisible();
+  await expect(inHeader(page, 'Cart, 1 item')).toBeVisible();
 
-  await button(page, 'Close').click();
+  await arrow(page).click();
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
   await page.getByRole('button', { name: 'One more' }).click();
   await page.getByRole('button', { name: /^Add to cart/ }).click();
-  await expect(inHeader(page, 'Cart 3')).toBeVisible();
+  await expect(inHeader(page, 'Cart, 3 items')).toBeVisible();
   await expect(lines(page)).toHaveCount(1);
   await expect(line(page, 'The Rose Box').locator('output')).toHaveText('3');
   await page.goBack();
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
 });
 
-test('"Close" never leads back to the checkout, also after a line was changed', async ({ page }) => {
+test('the arrow of the cart never leads back to the checkout, also after a line was changed', async ({ page }) => {
   await kept(page, [{ slug: ROSE }]);
   await page.goto('/en/cart', { waitUntil: 'networkidle' });
   await page.getByRole('link', { name: 'Checkout' }).click();
@@ -48,17 +45,17 @@ test('"Close" never leads back to the checkout, also after a line was changed', 
   await page.getByRole('button', { name: 'One more' }).click();
   await page.getByRole('button', { name: /^Save changes/ }).click();
   await expect(page).toHaveURL('/en/cart');
-  await button(page, 'Close').click();
-  await expect(page).toHaveURL('/en');
+  await arrow(page).click();
+  await expect(page).toHaveURL('/en#all');
 });
 
-test('after a look at the checkout and "Back", "Close" leads to the chocolate one came from', async ({ page }) => {
+test('after a look at the checkout and "Back", the arrow leads to the chocolate one came from', async ({ page }) => {
   await page.goto(`/en/shop/${ROSE}`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /^Add to cart/ }).click();
   await page.getByRole('link', { name: 'Checkout' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
   await page.goBack();
-  await button(page, 'Close').click();
+  await arrow(page).click();
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
 });
 
@@ -161,7 +158,7 @@ test('it survives a reload and the other language', async ({ page }) => {
   await page.goto('/ar/cart');
   await expect(line(page, 'علبة الورد')).toContainText(/«.?سارة.?»/); // it keeps its own direction, with signs that nobody sees
   await expect(total(page)).toContainText('الإجمالي مع التوصيل');
-  await expect(inHeader(page, 'السلة 1')).toBeVisible();
+  await expect(inHeader(page, 'السلة، قطعة واحدة')).toBeVisible();
 });
 
 let made: { hidden: string; old: string } | undefined;
@@ -304,7 +301,25 @@ test('two tabs agree', async ({ page, context }) => {
   await line(other, 'The Rose Box').getByRole('button', { name: 'One less' }).click();
   await expect(line(page, 'The Rose Box')).toHaveCount(0);
   await expect(total(page)).toContainText('AED 195');
-  await expect(inHeader(page, 'Cart 1')).toBeVisible();
+  await expect(inHeader(page, 'Cart, 1 item')).toBeVisible();
+});
+
+test('the bag in the header holds 150 items too, and never touches the name of the shop', async ({ page }) => {
+  await kept(
+    page,
+    [ROSE, EVENING, 'the-garden-box'].map((slug) => ({ slug, quantity: 50 })),
+  );
+  for (const width of [320, 360, 1440]) {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto('/en/cart');
+    const [bag, name] = await Promise.all([
+      inHeader(page, 'Cart, 150 items').locator('.bag').boundingBox(),
+      page.locator('.header .wordmark').boundingBox(),
+    ]);
+    if (!bag || !name) throw new Error('not there');
+    expect(bag.x).toBeGreaterThan(name.x + name.width + 8);
+    expect(bag.x + bag.width).toBeLessThanOrEqual(width);
+  }
 });
 
 test('a browser that keeps nothing: the cart works as long as the tab is open', async ({ page }) => {
@@ -395,5 +410,5 @@ test('Escape closes the cart, but an open menu first. Whoever came straight here
     await expect(page).toHaveURL('/en/cart');
   }
   await page.keyboard.press('Escape');
-  await expect(page).toHaveURL('/en');
+  await expect(page).toHaveURL('/en#all');
 });

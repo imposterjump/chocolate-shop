@@ -238,7 +238,7 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
 | [x] | P5C-01 | Light first, four seconds, a clearer line · 2026-12-30 | FR-LNG-04, FR-HOM-02 | S | 1× |
-| [ ] | P5C-02 | Header: arrow, bag, "Sign in" | FR-LNG-08, FR-CRT-11, FR-ENT-01 | M | 1× |
+| [x] | P5C-02 | Header: arrow, bag, "Sign in" · 2026-12-30 | FR-LNG-08, FR-CRT-11, FR-ENT-01 | M | 1× |
 | [ ] | P5C-03 | The menu, the words, somebody to call | FR-LNG-06, 07, FR-ORD-05, 09 | M | 1× |
 | [ ] | P5C-04 | Shop page with plus and minus, first page, "Continue shopping" | FR-LST-01 to 03, FR-HOM-04, FR-CRT-01, 10 | L | 1× |
 | [ ] | P5C-05 | My orders, and the boxes always stay. **Then the copy for their phone** | FR-HOM-01, 08, FR-ENT-01, 02, FR-ORD-04, FR-ACC-01 | L | 2× |

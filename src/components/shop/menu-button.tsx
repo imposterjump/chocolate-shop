@@ -51,7 +51,7 @@ export function MenuButton({ account }: { account?: Account }) {
         aria-expanded={isOpen}
         onPointerDown={load}
         onClick={open}
-        className="menu-button md:hidden"
+        className="menu-button icon-link md:hidden"
       >
         <Icon name="menu" className="size-6" />
       </button>

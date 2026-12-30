@@ -49,12 +49,11 @@ export default function PhoneMenu({ account, onClose }: { account?: Account; onC
                 {link('/#all', t('chocolates'))}
                 {link('/about', t('about'))}
                 {link('/track', t('find'))}
-                {account &&
-                  ('name' in account ? (
-                    link('/account', t('orders'))
-                  ) : (
-                    <AccountLink account={account} className={LARGE} />
-                  ))}
+                {account && (
+                  <AccountLink account={account} className={LARGE}>
+                    {t(account.name ? 'orders' : 'signIn')}
+                  </AccountLink>
+                )}
               </nav>
               <div className="words border-hair border-t pt-2 font-medium *:min-h-12">
                 <LanguageLink />
