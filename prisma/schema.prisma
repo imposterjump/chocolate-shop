@@ -297,6 +297,8 @@ model Order {
   pushDevices      PushSubscription[]
 
   @@index([status, dueFrom])
+  @@index([status, deliveredAt])
+  @@index([totalFils])
   @@index([dueFrom])
   @@index([placedAt])
   @@index([customerId, placedAt])

@@ -55,6 +55,12 @@
     flex: 1;
   }
 
+  /* Lists ask it how many letters fit side by side, however large these are. Not a part of the page itself: Safari lays out
+     a new container once without what is in it, and the page would lose its place */
+  > main {
+    container: page / inline-size;
+  }
+
   .bar {
     --bar-pad: max(20px, var(--side));
     flex-wrap: wrap;

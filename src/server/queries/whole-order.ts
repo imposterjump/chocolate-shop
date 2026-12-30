@@ -1,5 +1,7 @@
 import 'server-only';
 import type { Prisma } from '@/generated/prisma/client';
+import type { PhotoInfo } from '@/lib/photo';
+import { db } from '../db';
 
 /**
  * All that belongs to an order. It stands alone, because the emails need it as well: they are sent by services that the
@@ -16,3 +18,15 @@ export const everything = {
   payments: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
   branch: true,
 } satisfies Prisma.OrderInclude;
+
+/** The photos as they were when it was ordered. As long as an order shows them, nobody removes them (services/cleanup.ts). */
+export async function getPhotosOf({
+  items,
+}: {
+  items: { imageKey: string | null }[];
+}): Promise<Record<string, PhotoInfo>> {
+  const keys = items.flatMap(({ imageKey }) => imageKey ?? []);
+  const select = { key: true, width: true, height: true, blurDataUrl: true, isCutout: true };
+  const photos = await db.productImage.findMany({ where: { key: { in: keys } }, select });
+  return Object.fromEntries(photos.map((photo) => [photo.key, photo]));
+}

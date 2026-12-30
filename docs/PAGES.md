@@ -323,7 +323,7 @@ Plain text on paper, at most 65 characters wide. **About us:** the owner's text,
 
 ## 4. Admin
 
-Quiet paper pages in the same type and colours, without glass and movement. **Every page checks the role on the server.** Every page works on a phone: tables become blocks, the main button stays reachable, nothing important scrolls sideways.
+Quiet paper pages in the same type and colours, without glass and movement. **Every page checks the role on the server.** Every page works on a phone: tables become blocks, the main button stays reachable, nothing important scrolls sideways. A list that can grow longer than one page can be searched and sorted, a short one stays as it is.
 
 ### 4.1 Sign in · `/admin/login`
 Email, password, **Sign in**, "Forgot password?", the other language. "Forgot password" has a way back. One neutral message for every failure. Staff land on Orders, owners on the Dashboard. A customer who is signed in sees `admin.login.noAccess`. `FR-ADM-01`.
@@ -344,16 +344,19 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 ### 4.3 Orders · `/admin/orders` · owner and staff
 **For:** the next thing to do, and an answer for whoever calls. **IDs:** `FR-AOR-01` to `13`.
 
-1. Title, "Sound for new orders", "Notify this device", search (number, name, phone, email; the empty field says so), owner: "Export all": the file has every order, whatever is searched for.
-2. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. A search answers in the same order, page by page, and the tabs work in it too.
-3. Table: **Due · To make · Order · Total · Status**, 50 per page. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block: due time and status on top, what to make, then number, name and total.
-4. From 1280 px the details open beside the list, below that on their own page, with an arrow back to the list before the title. So have one client, one chocolate and "What to prepare".
+1. Title, "What to make", "Sound for new orders", "Notify this device", owner: "Export all": the file has every order, whatever is searched for.
+2. **Finding.** Search with its name and a lens: number, name, phone, email, and also who receives it, area and address. Every word has to be somewhere, in any order. Beside it **Date** (due today, tomorrow, in 7 days, or placed today, in the last 7, 30, 90 days) and **Goes to** (an emirate, or a branch for a pickup). What is chosen counts at once. On phones a line says how many there are and how they stand, and **"Sort and filter"** opens both and "Sort by" right below it. Everything stands in the address, so "Back", a reload and a link keep it.
+3. Tabs with plain numbers: All, New, Preparing, Out or ready, Done, Cancelled. **The page opens on "All", with what has to be made on top:** new ones and those in preparation, the next due first. Then what is on its way, ready, or waits for its payment, then the finished ones, the newest first. The tabs work in a search and a filter too, without numbers then: they would count something else.
+4. Table: **Due · To make · Order · Placed · Delivered · Total · Status**, 50 per page, each chocolate with its photo. A tap on Due, Placed, Delivered or Total sorts, the second one turns it round, the third leads back. What has not arrived stands below what has. A cancelled order says when, below its status. "Pickup" with the name of the branch, or the emirate, stands small under the number. On phones each order is a block beside its first photo: due time and status, what to make and the total, then number, name and place, and what has happened when. Beside an open order "Placed" and "Delivered" give way, they stand in the order.
+5. From 1280 px the details open beside the list, below that on their own page, with an arrow back to the list before the title. So have one client, one chocolate and "What to prepare".
 
 **Details, in the order of need:** number, client with **All orders of this client**, phone (tap to call, WhatsApp), email, due time, status and, when it is over, since when, then when it was placed · **the next step as one large button**, always in reach at the lower edge · the last note for the team · what to make, with the name in chocolate in large letters and in its own direction · address with map link and note for the driver, or "Pickup" with the name of the branch · amount to collect (`BR-29`; "Paid by card. Nothing to collect." otherwise) · "Edit details", "Cancel order", "Change status", "Print" · payment, emails with "Send again", history, note for the team.
 
 | State | Shows |
 |---|---|
 | No orders | `admin.orders.empty` |
+| After a search or a filter | "7 orders for “omar”, newest first" and **Show all**. While it looks, the old list stays and the thin line runs, new rows fade in |
+| Nothing fits | `admin.orders.noneFit` and **Show all** |
 | A new order arrives | It appears in its place with a short mark, the list does not jump, the number in the sidebar changes |
 | A colleague was faster | `errors.STATUS_CHANGED` and the current state. "Change status" and "Edit details" stay open with everything typed until somebody presses. Then they say it, and close if there is nothing left to save |
 | A step was just made | The button for the next one rests for a moment, so that a second tap with a full hand does not send the order out as well. Also when a colleague made it, or the phone was asleep meanwhile. An order that was just opened never rests |
@@ -363,7 +366,7 @@ Email, password, **Sign in**, "Forgot password?", the other language. "Forgot pa
 | Taking on an order that waits for payment | `admin.change.unpaid` |
 | "Change status" or "Edit details" with something missing | The button is never grey. It says what is missing, and goes to the first field that is wrong. The buttons of a long dialog stay in reach at its lower edge |
 | **Cancelling, for somebody who calls** | A button of its own as long as the order is not over, for owner and staff. "Cancelled" is not in "Change status", so there is one way. It asks once and says where the box is by now (`admin.cancel.out`, `admin.cancel.ready`), that the chocolates go back into stock, and for a paid order who gives the money back: the staff read that the owner does it. "Tell the customer" is ticked |
-| All orders of this client | The list with "7 orders of Omar Khalil" above it and **Show all**. The address holds the id of the client, never a name or a phone number. Tabs and pages stay with this client. The staff have it too, the list of clients stays closed to them |
+| All orders of this client | The list with "7 orders of Omar Khalil, newest first" above it and **Show all**. The address holds the id of the client, never a name or a phone number. Tabs, filters and pages stay with this client, a search looks among all orders again. The staff have it too, the list of clients stays closed to them |
 | Something was corrected | The history names what: address, phone, time, branch. Never what stood there before |
 
 **What to make** `/admin/orders/prepare?day=2026-12-28`: per item the total number, then all names in chocolate with their order number. Made for printing.

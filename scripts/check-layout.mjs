@@ -8,7 +8,7 @@
 //   npm run test:layout                  all pages of pages.mjs
 //   npm run test:layout -- "item|menu"   only these
 import { inspect, inspectFirst, inspectPhone } from './inspect.mjs';
-import { BASE, onEveryPage, open } from './pages.mjs';
+import { BASE, onEveryPage, open } from './open.mjs';
 
 // Phones upright and on their side (what a browser really shows while its own bars are visible, not the size of the
 // glass), a small tablet or an opened folding phone, a tablet, the smallest window with the wide layout, computers. Two of

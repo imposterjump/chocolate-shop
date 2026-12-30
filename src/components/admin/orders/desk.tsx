@@ -7,7 +7,6 @@ import { pushKey } from '@/server/notifications/push';
 import { getNewNumbers, type TeamOrder } from '@/server/queries/order-desk';
 import { may, type User } from '@/server/session';
 import { Export } from '../export';
-import { Find } from '../find';
 import { Arrivals, Sound } from './arrivals';
 import { Details } from './details';
 import { OrderList } from './list';
@@ -31,7 +30,6 @@ export async function Desk({ where, order, user }: Props) {
             <Sound />
             {pushKey && <Notify pushKey={pushKey} userId={user.id} />}
           </div>
-          <Find path="/admin/orders" q={where.q} hint={t('orders.search')} />
         </div>
         <div className="desk">
           <OrderList where={where} open={order?.number} />

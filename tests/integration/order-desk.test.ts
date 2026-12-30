@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, expect, test } from 'vitest';
 import type { OrderStatus } from '@/generated/prisma/enums';
+import { atDubai } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
 import { readWhere } from '@/lib/order-desk';
 import { db } from '@/server/db';
@@ -7,7 +8,7 @@ import { getNewNumbers, getOrderForTeam, listOrders } from '@/server/queries/ord
 import { getOrderByToken } from '@/server/queries/orders';
 import { addNote } from '@/server/services/status';
 import { invite, removePeople } from './people';
-import { closeShop, givenItem, givenOrder, givenShop, line, NOW } from './shop';
+import { closeShop, givenItem, givenOrder, givenShop, line, NOW, PICKUP } from './shop';
 
 // What the team sees first: every order in its place, and a search that finds it
 
@@ -40,7 +41,7 @@ async function given(status: OrderStatus, count: number, from: number, more: obj
   });
 }
 const numbers = async (where: Parameters<typeof readWhere>[0] = {}) => {
-  const { orders, pages } = await listOrders(readWhere(where));
+  const { orders, pages } = await listOrders(readWhere(where), NOW);
   return { all: orders.map(({ number }) => number), pages };
 };
 const upwards = (from: number, count: number) => Array.from({ length: count }, (_, n) => from + n);
@@ -49,14 +50,14 @@ test('all: what is still to do by the time it is due, then what is over, across 
   await given('NEW', 60, 1000);
   await given('DELIVERED', 60, 2000);
   const pages = [];
-  for (const page of ['1', '2', '3', '4']) pages.push(await numbers({ page }));
-  expect(pages.map(({ all }) => all.length)).toEqual([PAGE_SIZE, PAGE_SIZE, 20, 0]);
+  for (const page of ['1', '2', '3']) pages.push(await numbers({ page }));
+  expect(pages.map(({ all }) => all.length)).toEqual([PAGE_SIZE, PAGE_SIZE, 20]);
   expect(pages[0]?.pages).toBe(3);
   const delivered = upwards(2000, 60).reverse(); // the newest first
   expect(pages.flatMap(({ all }) => all)).toEqual([...upwards(1000, 60), ...delivered]);
 });
 
-test('all: what has to be made stands before what is on its way, also in a search', async () => {
+test('all: what has to be made stands before what is on its way, in a search only if somebody asks for it', async () => {
   await given('OUT_FOR_DELIVERY', 3, 1000);
   await given('PREPARING', 30, 2000);
   await given('NEW', 30, 3000, { dueFrom: new Date(+NOW + 100 * HOUR) });
@@ -67,25 +68,38 @@ test('all: what has to be made stands before what is on its way, also in a searc
   expect(made.slice(0, 30)).toEqual(upwards(2000, 30));
   expect(made.slice(30, 60).toSorted()).toEqual(upwards(3000, 30)); // due at the same moment
   expect(made.slice(60)).toEqual([1000, 1001, 1002, 4000, 5000]);
-  expect(await numbers({ q: sample.contactName })).toEqual(first);
-  expect(await numbers({ q: sample.contactName, page: '2' })).toEqual(second);
-  expect(await numbers({ q: sample.contactName, tab: 'out' })).toEqual({ all: [1000, 1001, 1002], pages: 1 });
+  const q = sample.contactName;
+  expect(await numbers({ q, sort: 'next' })).toEqual(first);
+  expect(await numbers({ q, sort: 'next', page: '2' })).toEqual(second);
+  expect(await numbers({ q, tab: 'out' })).toEqual({ all: [1002, 1001, 1000], pages: 1 }); // the newest first
 });
 
-test('all orders of one client: in the same order, page by page, with the tabs, and nobody else', async () => {
+test('all orders of one client: the newest first, page by page, with the tabs, and nobody else', async () => {
   const { id: other } = await db.customer.create({ data: { name: 'Lina', email: 'lina@test.example' } });
   await given('NEW', 3, 1000);
   await given('DELIVERED', PAGE_SIZE, 2000);
   await given('NEW', 2, 3000, { customerId: other });
   const client = sample.customerId;
   const [first, second] = [await numbers({ client }), await numbers({ client, page: '2' })];
-  expect([...first.all, ...second.all]).toEqual([...upwards(1000, 3), ...upwards(2000, PAGE_SIZE).reverse()]);
+  const all = [...first.all, ...second.all];
+  expect(all.slice(0, PAGE_SIZE - 3)).toEqual(upwards(2003, PAGE_SIZE - 3).reverse());
+  expect(all.slice(PAGE_SIZE - 3).toSorted()).toEqual([...upwards(1000, 3), ...upwards(2000, 3)]); // placed at the same moments
   expect([first.pages, second.pages]).toEqual([2, 2]);
-  expect(await numbers({ client, tab: 'new' })).toEqual({ all: upwards(1000, 3), pages: 1 });
-  expect(await numbers({ client: other })).toEqual({ all: [3000, 3001], pages: 1 });
-  expect((await listOrders(readWhere({ client: other }))).count).toBe(2);
+  expect(await numbers({ client, tab: 'new' })).toEqual({ all: upwards(1000, 3).reverse(), pages: 1 });
+  expect(await numbers({ client: other })).toEqual({ all: [3001, 3000], pages: 1 });
+  expect((await listOrders(readWhere({ client: other }), NOW)).count).toBe(2);
   expect(await numbers({ client: 'nobody' })).toEqual({ all: [], pages: 1 });
   expect((await numbers({ client: "' or 1=1" })).all).toHaveLength(PAGE_SIZE); // no id: the beginning
+});
+
+test('a page that is gone, because colleagues have begun its orders, is the last one there is', async () => {
+  await given('NEW', PAGE_SIZE + 1, 1000);
+  const second = await listOrders(readWhere({ tab: 'new', page: '2' }), NOW);
+  expect(second).toMatchObject({ page: 2, pages: 2, orders: [{ number: 1000 + PAGE_SIZE }] });
+  await db.order.update({ where: { number: 1000 }, data: { status: 'PREPARING' } });
+  const { page, pages, orders } = await listOrders(readWhere({ tab: 'new', page: '2' }), NOW);
+  expect([page, pages, orders.map(({ number }) => number)]).toEqual([1, 1, upwards(1001, PAGE_SIZE)]);
+  expect(await listOrders(readWhere({ tab: 'done', page: '7' }), NOW)).toMatchObject({ page: 1, pages: 1, orders: [] });
 });
 
 test('all: exactly one page still to do, and none at all', async () => {
@@ -167,4 +181,134 @@ test('what the team notes for itself is on its own page, and never on the one of
   expect(forCustomer?.events.map(({ type }) => type)).toEqual(['STATUS']);
   expect(JSON.stringify(forCustomer)).not.toContain('Call first');
   await removePeople();
+});
+
+/** Orders without boxes that differ in what the list can be sorted and filtered by. */
+async function several(orders: Record<number, object>) {
+  const { id: _, items: __, events: ___, ...order } = sample;
+  await db.order.createMany({
+    data: Object.entries(orders).map(([number, more]) => ({
+      ...order,
+      number: Number(number),
+      token: `token-${number}`,
+      idempotencyKey: `key-${number}`,
+      ...more,
+    })),
+  });
+}
+const days = (n: number) => new Date(+NOW + n * 24 * HOUR);
+
+test('sorted by when they are due, placed and delivered and by their total, each both ways', async () => {
+  await several({
+    1001: { dueFrom: days(1), placedAt: days(-1), totalFils: 300 },
+    1002: { status: 'DELIVERED', dueFrom: days(-1), placedAt: days(-4), deliveredAt: days(-1), totalFils: 900 },
+    1003: { status: 'DELIVERED', dueFrom: days(-3), placedAt: days(-5), deliveredAt: days(0), totalFils: 100 },
+    1004: { status: 'CANCELLED', dueFrom: days(2), placedAt: days(-2), cancelledAt: days(-1), totalFils: 500 },
+  });
+  const cases: [string, number[]][] = [
+    ['due', [1004, 1001, 1002, 1003]],
+    ['-due', [1003, 1002, 1001, 1004]],
+    ['placed', [1001, 1004, 1002, 1003]],
+    ['-placed', [1003, 1002, 1004, 1001]],
+    // Whichever way round: what has not arrived stands below, the newest first
+    ['delivered', [1003, 1002, 1001, 1004]],
+    ['-delivered', [1002, 1003, 1001, 1004]],
+    ['total', [1002, 1004, 1001, 1003]],
+    ['-total', [1003, 1001, 1004, 1002]],
+    ['next', [1001, 1004, 1002, 1003]],
+    ['toString', [1001, 1004, 1002, 1003]],
+  ];
+  for (const [sort, all] of cases) expect((await numbers({ sort })).all, sort).toEqual(all);
+  expect((await numbers({ sort: '-total', tab: 'done' })).all).toEqual([1003, 1002]);
+  expect((await numbers({ sort: 'delivered', tab: 'new' })).all).toEqual([1001]);
+});
+
+test('sorted across the pages, also where what has arrived ends in the middle of one', async () => {
+  await given('NEW', PAGE_SIZE, 1000);
+  await given('DELIVERED', 10, 2000);
+  await db.$executeRaw`UPDATE "Order" SET "deliveredAt" = "placedAt" WHERE status = 'DELIVERED'`;
+  const [first, second] = [await numbers({ sort: '-delivered' }), await numbers({ sort: '-delivered', page: '2' })];
+  expect(first.pages).toBe(2);
+  const others = upwards(1000, PAGE_SIZE).reverse();
+  expect([...first.all, ...second.all]).toEqual([...upwards(2000, 10), ...others]);
+});
+
+test('due or placed on some days, which begin and end at midnight in Dubai', async () => {
+  const [first, last] = [0, 24 * 60 - 1];
+  const on = (due: string, dueMinute: number, placed: string, placedMinute: number) => ({
+    dueFrom: atDubai(due, dueMinute),
+    placedAt: atDubai(placed, placedMinute),
+  });
+  await several({
+    1001: on('2026-12-27', last, '2026-12-21', last),
+    1002: on('2026-12-28', first, '2026-12-22', first),
+    1003: on('2026-12-28', last, '2026-12-28', first),
+    1004: on('2026-12-29', first, '2026-11-29', first),
+    1005: on('2027-01-03', last, '2026-11-28', last),
+    1006: on('2027-01-04', first, '2026-09-30', first),
+    1007: on('2027-01-05', first, '2026-09-29', last),
+  });
+  const cases: [string, number[]][] = [
+    ['due-today', [1002, 1003]],
+    ['due-tomorrow', [1004]],
+    ['due-7', [1002, 1003, 1004, 1005]],
+    ['placed-today', [1003]],
+    ['placed-7', [1002, 1003]],
+    ['placed-30', [1002, 1003, 1001, 1004]],
+    ['placed-90', [1002, 1003, 1001, 1004, 1005, 1006]],
+    ['yesterday', upwards(1001, 7)],
+  ];
+  for (const [date, all] of cases) expect((await numbers({ date })).all.toSorted(), date).toEqual(all.toSorted());
+});
+
+test('by where they go, and together with days, a tab, a client and a search', async () => {
+  const pickup = await givenOrder([line(await givenItem(100))], { to: PICKUP });
+  await several({
+    1001: { totalFils: 100 },
+    1002: { emirate: 'SHARJAH', totalFils: 200 },
+    1003: { emirate: 'SHARJAH', totalFils: 300, status: 'PREPARING', placedAt: days(-40), contactName: 'Omar' },
+  });
+  const all = async (where: Parameters<typeof readWhere>[0]) => (await numbers(where)).all;
+  expect(await all({ place: 'DUBAI' })).toEqual([1001]);
+  expect(await all({ place: 'quoz' })).toEqual([pickup.number]);
+  expect(await all({ place: 'nowhere' })).toEqual([]);
+  expect(await all({ place: "' or 1=1" })).toHaveLength(4); // neither an emirate nor an id: the beginning
+  expect(await all({ place: 'SHARJAH', sort: 'total' })).toEqual([1003, 1002]);
+  expect(await all({ place: 'SHARJAH', date: 'placed-30' })).toEqual([1002]);
+  expect(await all({ place: 'SHARJAH', tab: 'preparing' })).toEqual([1003]);
+  expect(await all({ place: 'SHARJAH', q: 'omar', sort: '-total' })).toEqual([1003]);
+  expect(await all({ place: 'DUBAI', q: 'omar' })).toEqual([]);
+  expect(await all({ place: 'SHARJAH', client: sample.customerId, date: 'due-tomorrow' })).toHaveLength(2);
+  expect((await listOrders(readWhere({ place: 'SHARJAH' }), NOW)).count).toBe(2);
+});
+
+test('found by several words in any order: names, area, address, number and phone', async () => {
+  await several({
+    1001: { contactName: 'Omar Khalil', area: 'Al Barsha', addressLine: 'Street 4, Villa 44' },
+    1002: { contactName: 'Sara', contactPhone: '+971559876543', recipientName: 'Omar Haddad', area: 'Jumeirah' },
+    1003: { contactName: 'عمر خليل', area: 'الصفا' },
+  });
+  const cases: [string, number[]][] = [
+    ['omar khalil', [1001]],
+    ['Khalil  OMAR', [1001]],
+    ['omar', [1001, 1002]],
+    ['barsha', [1001]],
+    ['omar jumeirah', [1002]],
+    ['villa 44', [1001]],
+    ['omar 1002', [1002]],
+    ['1001 omar', [1001]],
+    ['omar 055987', [1002]],
+    ['خليل عمر', [1003]],
+    ['omar nobody', []],
+    ['omar %', []],
+  ];
+  for (const [q, found] of cases) expect((await numbers({ q })).all.toSorted(), q).toEqual(found);
+});
+
+test('a search that finds more than one page', async () => {
+  await given('DELIVERED', PAGE_SIZE + 5, 1000, { contactName: 'Omar' });
+  await given('NEW', 5, 2000);
+  const [first, second] = [await numbers({ q: 'omar' }), await numbers({ q: 'omar', page: '2' })];
+  expect([...first.all, ...second.all]).toEqual(upwards(1000, PAGE_SIZE + 5).reverse()); // the newest first
+  expect(first.pages).toBe(2);
 });

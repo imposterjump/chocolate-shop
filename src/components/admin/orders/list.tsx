@@ -1,77 +1,123 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { TextLink } from '@/components/ui/link-button';
-import { Price } from '@/components/ui/price';
-import { Link } from '@/i18n/navigation';
+import { Emirate } from '@/generated/prisma/enums';
 import { nameIn } from '@/lib/item';
-import { sayWhere, type Where } from '@/lib/order-desk';
-import { isOver } from '@/lib/status';
-import { whenText } from '@/lib/when';
-import { apart } from '@/lib/words';
-import { listOrders } from '@/server/queries/order-desk';
+import { type By, DATES, type DateName, isPart, SORTS, sayWhere, turn, usualSort, type Where } from '@/lib/order-desk';
+import { apart, capital, listWords } from '@/lib/words';
+import { getAllBranches, listOrders } from '@/server/queries/order-desk';
+import { Choice, Find } from '../find';
 import { Pager } from '../pager';
 import { Table } from '../table';
-import { Status } from './status';
+import { Filter } from './filter';
+import { Row } from './row';
 import { Tabs } from './tabs';
 
-/** The orders of one tab, or what a search has found. What is still to do stands on top (FR-AOR-01). */
+/** Search, what else narrows the orders down, the tabs, and the orders. What is next stands on top (FR-AOR-01). */
 export async function OrderList({ where, open }: { where: Where; open?: number }) {
   const now = new Date();
-  const { page, q, client } = where;
-  const [t, locale, { orders, count, pages }] = await Promise.all([getTranslations(), getLocale(), listOrders(where)]);
-  const columns = (['due', 'make', 'order', 'total', 'status'] as const).map((name) => t(`admin.orders.${name}`));
+  const { tab, q, client, date, place } = where;
+  const [t, locale, branches, { orders, photos, count, page, pages }] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    getAllBranches(),
+    listOrders(where, now),
+  ]);
+  const usual = usualSort(where);
+  const sort = where.sort ?? usual;
+
+  /** A heading that sorts its column, and says so when it does */
+  const heading = (by: By) => ({
+    name: t(`admin.orders.${by}`),
+    href: `/admin/orders${sayWhere({ ...where, sort: turn(by, where), page: 1 })}`,
+    way: sort === by ? ('descending' as const) : sort === `-${by}` ? ('ascending' as const) : undefined,
+  });
+  const word = (name: 'make' | 'order' | 'status') => t(`admin.orders.${name}`);
+  const columns = [
+    heading('due'),
+    word('make'),
+    word('order'),
+    heading('placed'),
+    heading('delivered'),
+    heading('total'),
+    word('status'),
+  ];
+
+  let what = t('admin.orders.count', { count });
+  if (q) what = t('admin.orders.countFor', { count, query: apart(q) });
+  if (client && orders[0]) what = t('admin.orders.ofClient', { count, name: apart(orders[0].contactName) });
+  const none = isPart(where) ? t('admin.orders.noneFit') : t('admin.orders.empty');
+  const said = count > 0 ? listWords([what, t(`admin.sort.${sort}`)], locale) : none;
+  const all = isPart(where) && <TextLink href="/admin/orders">{t('admin.orders.showAll')}</TextLink>;
+  const hasRows = count > 0;
   return (
     <div className="orders">
+      <Find path="/admin/orders" q={q} hint={t('admin.orders.search')}>
+        <Filter
+          isFiltered={Boolean(date || place || where.sort)}
+          line={
+            <>
+              <span role="status" className={isPart(where) ? 'basis-full wrap-anywhere' : ''}>
+                {hasRows && said}
+              </span>
+              {hasRows && all}
+            </>
+          }
+        >
+          <Choice
+            name="date"
+            label={t('admin.orders.date')}
+            value={date}
+            options={[
+              ['', t('admin.orders.anyTime')],
+              ...(Object.keys(DATES) as DateName[]).map((one) => [one, t(`admin.orders.dates.${one}`)] as const),
+            ]}
+          />
+          <Choice
+            name="place"
+            label={t('admin.orders.place')}
+            value={place}
+            options={[
+              ['', t('admin.orders.everywhere')],
+              ...Object.values(Emirate).map((one) => [one, t(`common.emirate.${one}`)] as const),
+              ...branches.map((one) => [one.id, `${t('checkout.way.pickup')}, ${nameIn(locale, one, '')}`] as const),
+            ]}
+          />
+          {/* Wide screens have headings for it */}
+          <div className="col-span-full @min-[43.75rem]/page:hidden">
+            <Choice
+              name="sort"
+              label={t('admin.orders.sort')}
+              value={where.sort}
+              options={SORTS.map((one) => [one === usual ? '' : one, capital(t(`admin.sort.${one}`))] as const)}
+            />
+          </div>
+        </Filter>
+        <input type="hidden" name="tab" value={tab ?? ''} />
+        <input type="hidden" name="client" value={client ?? ''} />
+      </Find>
       <Tabs where={where} />
-      {client && (
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-5">
-          {orders[0] && t('admin.orders.ofClient', { count, name: apart(orders[0].contactName) })}
-          <TextLink href="/admin/orders">{t('admin.orders.showAll')}</TextLink>
-        </p>
-      )}
-      {orders.length > 0 ? (
+      {/* On a phone it stands above, beside "Sort and filter" */}
+      <p
+        className={`${hasRows ? '@max-[43.75rem]/page:hidden' : ''} ${isPart(where) || !hasRows ? 'mt-4 flex flex-wrap items-baseline gap-x-5' : 'sr-only'}`}
+      >
+        <span role="status" className="wrap-anywhere">
+          {said}
+        </span>
+        {all}
+      </p>
+      {hasRows && (
         <Table columns={columns}>
-          {orders.map((order) => {
-            const { id, number, status, dueFrom, dueUntil, items, branch, emirate, contactName, totalFils } = order;
-            const place = branch
-              ? `${t('checkout.way.pickup')}, ${nameIn(locale, branch, '')}`
-              : emirate && t(`common.emirate.${emirate}`);
-            return (
-              <tr key={id} id={`order-${number}`} data-open={number === open || undefined}>
-                <td>
-                  <Link
-                    href={`/admin/orders/${number}${sayWhere(where)}`}
-                    scroll={false}
-                    aria-current={number === open || undefined}
-                    className="block first-letter:uppercase"
-                  >
-                    {whenText(t, locale, { from: dueFrom, until: dueUntil }, now)}
-                    <span className="sr-only">{`, ${t('order.number', { number })}`}</span>
-                  </Link>
-                  {!isOver(status) && dueUntil <= now && <b className="text-danger">{t('admin.orders.late')}</b>}
-                </td>
-                <td>
-                  {items.map((item) => (
-                    <span key={item.id} className="block">
-                      {`${item.quantity} × ${nameIn(locale, item, '')}`}
-                    </span>
-                  ))}
-                </td>
-                <td>
-                  <bdi dir="ltr">{number}</bdi> <span className="wrap-anywhere">{contactName}</span>
-                  <small className="text-muted block text-sm">{place}</small>
-                </td>
-                <td>
-                  <Price fils={totalFils} />
-                </td>
-                <td>
-                  <Status status={status} isPickup={branch !== null} />
-                </td>
-              </tr>
-            );
-          })}
+          {orders.map((order) => (
+            <Row
+              key={order.id}
+              order={order}
+              photos={photos}
+              href={`/admin/orders/${order.number}${sayWhere(where)}`}
+              isOpen={order.number === open}
+              now={now}
+            />
+          ))}
         </Table>
-      ) : (
-        <p className="mt-6">{q ? t('admin.none', { query: q }) : t('admin.orders.empty')}</p>
       )}
       <Pager page={page} pages={pages} hrefOf={(page) => `/admin/orders${sayWhere({ ...where, page })}`} />
     </div>

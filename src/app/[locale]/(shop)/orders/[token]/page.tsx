@@ -17,7 +17,8 @@ import { TextLink } from '@/components/ui/link-button';
 import { Thumb } from '@/components/ui/thumb';
 import { contentsOf } from '@/lib/contents';
 import { goalTitle, isOver, stepOf } from '@/lib/status';
-import { getOrderByToken, getPhotosOf } from '@/server/queries/orders';
+import { getOrderByToken } from '@/server/queries/orders';
+import { getPhotosOf } from '@/server/queries/whole-order';
 import { payWord } from '@/server/rules/news';
 
 const read = cache((token: string) => getOrderByToken(token, new Date()));

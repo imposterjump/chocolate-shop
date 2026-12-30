@@ -1,7 +1,7 @@
 import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
 import { atDubai } from '@/lib/dates';
-import { momentText, whenText as withOneLineTimes } from '@/lib/when';
+import { momentText, shortWhen, whenText as withOneLineTimes } from '@/lib/when';
 import commonAr from '../../messages/ar/common.json';
 import common from '../../messages/en/common.json';
 
@@ -38,4 +38,15 @@ test('when something has happened: today and yesterday by name, the year only if
   expect(says('2026-12-26T19:59:00Z')).toBe('26 December, 11:59 pm');
   expect(says('2025-12-28T10:00:00Z')).toBe('28 December 2025, 2 pm');
   expect(says('2026-12-27T05:00:00Z', ar, 'ar')).toBe('أمس، 9 ص');
+});
+
+test('in a narrow column: the day and the time, in short words', () => {
+  const says = (day: string, t = en, locale: 'en' | 'ar' = 'en') =>
+    shortWhen(t, locale, afternoon(day), now).replaceAll('\u00a0', ' ').replace('\u2060', '');
+  expect(says('2026-12-27')).toBe('yesterday, 4 – 7 pm');
+  expect(says('2026-12-28')).toBe('today, 4 – 7 pm');
+  expect(says('2026-12-31')).toBe('31 Dec, 4 – 7 pm');
+  expect(says('2027-01-02')).toBe('2 Jan 2027, 4 – 7 pm');
+  expect(says('2026-12-29', ar, 'ar')).toBe('غدًا، 4 – 7 م');
+  expect(says('2026-12-31', ar, 'ar')).toBe('31 ديسمبر، 4 – 7 م');
 });

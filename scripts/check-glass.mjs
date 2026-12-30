@@ -5,7 +5,8 @@
 //
 //   npm run test:glass                 all views
 //   npm run test:glass -- "item|menu"  only these
-import { onEveryPage, open, PAGES, settled } from './pages.mjs';
+import { onEveryPage, open, settled } from './open.mjs';
+import { PAGES } from './pages.mjs';
 
 const MOMENTS = [3, 21, 44, 68, 97, 131, 172, 215, 268, 333]; // seconds
 const LIMIT = 4.5;

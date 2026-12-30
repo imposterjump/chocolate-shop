@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { fillCart, open, PAGES } from '../../scripts/pages.mjs';
+import { fillCart, open } from '../../scripts/open.mjs';
+import { PAGES } from '../../scripts/pages.mjs';
 import { stateOf } from './team';
 
 for (const one of PAGES) {

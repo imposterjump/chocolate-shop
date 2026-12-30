@@ -1,30 +1,88 @@
 'use client';
 
-import Form from 'next/form';
 import { useLocale, useTranslations } from 'next-intl';
+import { type ComponentProps, type FormEvent, type ReactNode, useState, useTransition } from 'react';
+import { Icon } from '@/components/ui/icon';
+import { Select } from '@/components/ui/select';
+import { useRouter } from '@/i18n/navigation';
+import { readWhere, sayWhere } from '@/lib/order-desk';
+import { typedEarly } from '@/lib/typed-early';
 
-/** The search of a list, which says what it can look for. What was looked for stands in the address, so that "Back" and a reload keep it. */
-export function Find({ path, q, hint }: { path: string; q: string; hint: string }) {
+/** What somebody types or chooses, until the address says something else: after "Back" or "Show all". */
+function useShown(asked: string) {
+  const [shown, setShown] = useState(asked);
+  const [known, setKnown] = useState(asked);
+  if (known !== asked) {
+    setKnown(asked);
+    setShown(asked);
+  }
+  return [shown, setShown] as const;
+}
+
+type Props = {
+  path: string;
+  q: string;
+  /** What it can look for */
+  hint: string;
+  children?: ReactNode;
+};
+
+/** The search of a list, and what else narrows it down. All of it stands in the address, so that "Back" and a reload keep it. */
+export function Find({ path, q, hint, children }: Props) {
   const t = useTranslations('admin');
+  const locale = useLocale();
+  const router = useRouter();
+  const [isLooking, start] = useTransition();
+  const [text, setText] = useShown(q);
+  const look = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const where = readWhere(Object.fromEntries(new FormData(event.currentTarget)));
+    start(() => router.push(path + sayWhere(where), { scroll: false }));
+    // The keyboard of a phone would cover what was found
+    const field = document.activeElement;
+    if (field instanceof HTMLInputElement && matchMedia('(hover: none)').matches) field.blur();
+  };
   return (
-    <Form
-      action={`/${useLocale()}${path}`}
-      role="search"
-      className="w-full min-[900px]:w-auto min-[900px]:max-w-65 min-[900px]:flex-[1_1_11rem]"
-    >
-      {/* key: an empty search shows an empty field again */}
-      <input
-        key={q}
-        type="search"
-        name="q"
-        defaultValue={q}
-        maxLength={100}
-        placeholder={hint}
-        aria-label={t('search')}
-        autoComplete="off"
-        enterKeyHint="search"
-        className="input text-ellipsis min-[900px]:px-2"
-      />
-    </Form>
+    <search>
+      <form
+        action={`/${locale}${path}`}
+        autoComplete="off" // the address says what stands here, not what the browser remembers
+        onSubmit={look}
+        // What is chosen counts at once. A moment later: what was typed or chosen before the page has started tells itself
+        // field by field, and all of it counts
+        onChange={({ target, currentTarget }) =>
+          target instanceof HTMLSelectElement && setTimeout(() => currentTarget.requestSubmit())
+        }
+        className="find"
+      >
+        <label className="grid gap-1.5 text-[.9375rem]">
+          <span className="font-medium @max-[43.75rem]/page:sr-only">{t('search')}</span>
+          <span className="relative">
+            <Icon name="lens" className="absolute inset-y-0 start-3.5 my-auto size-[18px]" />
+            <input
+              ref={typedEarly}
+              type="search"
+              name="q"
+              value={text}
+              onChange={({ target }) => setText(target.value)}
+              maxLength={100}
+              placeholder={hint}
+              enterKeyHint="search"
+              className="input ps-11 text-ellipsis"
+            />
+          </span>
+        </label>
+        {children}
+        {isLooking && <i className="progress" />}
+      </form>
+    </search>
   );
+}
+
+type ChoiceProps = Pick<ComponentProps<typeof Select>, 'label' | 'options'> & { name: string; value?: string };
+
+/** One of a few that narrow the list down. */
+export function Choice({ value = '', ...rest }: ChoiceProps) {
+  const [shown, setShown] = useShown(value);
+  return <Select {...rest} value={shown} onChange={setShown} />;
 }

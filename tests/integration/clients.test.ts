@@ -56,6 +56,8 @@ test('found by name, email and phone, however it is typed', async () => {
   for (const q of ['SAR', 'sara@test', '050 111', '٠٥٠١١١', '00971501112', '2233', '0111'])
     expect(await names({ q })).toEqual(['sara']);
   expect(await names({ q: 'r_k' })).toEqual(['omar_k']);
+  for (const q of ['k example omar', 'omar_k 0509998877', '9998 OMAR']) expect(await names({ q })).toEqual(['omar_k']);
+  expect(await names({ q: 'omar_k 0501112233' })).toEqual([]);
   for (const q of ['%', '_', "' OR 1=1 --", '\\']) expect(await names({ q })).toEqual(q === '_' ? ['omar_k'] : []);
 });
 

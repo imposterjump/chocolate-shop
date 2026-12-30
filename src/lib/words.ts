@@ -22,5 +22,8 @@ export function shorten(text: string, max: number) {
 export const apart = (words: string) => `\u2068${words}\u2069`;
 export const quoted = (words: string, locale: Locale) => (locale === 'ar' ? `«${apart(words)}»` : `“${words}”`);
 
+/** The first letter as at the beginning of a sentence. */
+export const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1);
+
 /** "Name, Price", the same in every browser. */
 export const listWords = (words: string[], locale: Locale) => words.join(locale === 'ar' ? '، ' : ', ');

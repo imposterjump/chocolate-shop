@@ -2,7 +2,6 @@ import 'server-only';
 import type { Prisma } from '@/generated/prisma/client';
 import { PAGE_SIZE } from '@/lib/limits';
 import { Token } from '@/lib/order-schema';
-import type { PhotoInfo } from '@/lib/photo';
 import { whereOver } from '@/lib/status';
 import { db } from '../db';
 import { deviceOrders } from '../device-orders';
@@ -101,11 +100,3 @@ export async function getMyOrders(known: Known, show = STEP) {
   return { running, earlier: earlier.slice(0, show), hasMore: earlier.length > show };
 }
 export type MyOrders = Awaited<ReturnType<typeof getMyOrders>>;
-
-/** The photos as they were when it was ordered. As long as an order shows them, nobody removes them (services/cleanup.ts). */
-export async function getPhotosOf({ items }: Pick<FullOrder, 'items'>): Promise<Record<string, PhotoInfo>> {
-  const keys = items.flatMap(({ imageKey }) => imageKey ?? []);
-  const select = { key: true, width: true, height: true, blurDataUrl: true, isCutout: true };
-  const photos = await db.productImage.findMany({ where: { key: { in: keys } }, select });
-  return Object.fromEntries(photos.map((photo) => [photo.key, photo]));
-}

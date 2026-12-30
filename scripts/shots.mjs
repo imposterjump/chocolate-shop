@@ -4,7 +4,7 @@
 //   npm run shots                 every page
 //   npm run shots -- "item|menu"  only these
 import { mkdirSync } from 'node:fs';
-import { onEveryPage, open } from './pages.mjs';
+import { onEveryPage, open } from './open.mjs';
 
 const SCREENS = [
   { width: 390, height: 664 },

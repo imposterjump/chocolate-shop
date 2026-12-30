@@ -1,12 +1,12 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { sayWhere, TABS, type Tab, type Where } from '@/lib/order-desk';
+import { isPart, sayWhere, TABS, type Tab, type Where } from '@/lib/order-desk';
 import { isOver } from '@/lib/status';
 import { countOrders } from '@/server/queries/order-desk';
 
 /** All, and one for each status. How many there are is only said of what is still to do, and never of a part of the list. */
 export async function Tabs({ where }: { where: Where }) {
-  const { tab: here, q, client } = where;
+  const here = where.tab;
   const [t, counts] = await Promise.all([getTranslations('admin'), countOrders()]);
   const words = {
     new: t('status.NEW'),
@@ -25,7 +25,7 @@ export async function Tabs({ where }: { where: Where }) {
         {t('orders.all')}
       </Link>
       {tabs.map(([tab, status]) => {
-        const isSaid = !isOver(status) && !q && !client;
+        const isSaid = !isOver(status) && !isPart(where);
         const count = isSaid ? (counts.find((one) => one.status === status)?._count ?? 0) : 0;
         return (
           <Link

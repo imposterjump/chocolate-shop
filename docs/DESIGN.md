@@ -425,6 +425,7 @@ Nowhere else. No glass on tiles, dialogs, forms, the checkout or the admin.
 - **Parts that are loaded when they are needed can fail to arrive.** With `next/dynamic` the whole page then breaks and the error page stands there, also without a connection (**checked**). So the phone menu catches it: nothing opens, the page stays, and the line "You are offline" says why. The next press tries again.
 - **A link within the page leaves the focus behind** in Next.js, and does not even scroll when the address already is the same, for example "Shop" pressed for the second time. `focus-on-change.tsx` does both for every link.
 - **When the device takes the graphics away and gives them back**, the old WebGL canvas says that it is well again, but whatever is copied from it is empty (**checked** in Edge). `gpu.ts` begins again with a new one. `WEBGL_lose_context` does not show this, the test ends the graphics process of the browser. A picture of the whole page (`fullPage`) makes the same happen.
+- **After a dash a line may break, even before a space that cannot break:** "10 am –" and "1 pm" stood on two lines (**checked**). A word joiner (`\u2060`) between the two holds them together (`showTimes`).
 - During a page transition the browser swallows clicks. `::view-transition { pointer-events: none }` lets them through; it is in `globals.css`.
 
 **The turn of the boxes**
@@ -580,6 +581,8 @@ Days, times, emirates.
 - Tables with thin lines, whole row clickable, details open beside the list from 1280 px and replace it below.
 - **Numbers are plain text with a word above.** No tiles, no boxes, no arrows in circles. "Sales today" is large, the rest is normal size.
 - On phones a table row becomes a block: what it is on top, numbers below, the action at the end side. A small table of short words and numbers stays a table (`isSmall`), so that numbers can be compared downwards.
+- **A heading that sorts** has a thin line below it. The one that counts now is ink and has a small arrow. No coloured column, no pair of triangles beside every word.
+- **Search and filters** stand in one row above the tabs, each with its name. On a phone the search stays, and "Sort and filter" opens the others right below itself.
 - **One Save per page.** A bar at the lower edge shows "2 unsaved changes", Discard and Save, only when something has changed. Before that it is empty, with its line: coming up over a switch that was just pressed, "Save" would get the second tap. "Saved" and "Changes discarded. Undo" stand in its place and cover nothing.
 
 ### Charts

@@ -1,5 +1,16 @@
 import { expect, test } from 'vitest';
-import { addDays, atDubai, dayFromDb, dayToDb, dubaiDay, dubaiMinute, showClock, showDay, weekday } from '@/lib/dates';
+import {
+  addDays,
+  atDubai,
+  dayFromDb,
+  dayToDb,
+  dubaiDay,
+  dubaiMinute,
+  showClock,
+  showDay,
+  showTimes,
+  weekday,
+} from '@/lib/dates';
 
 test.each([
   ['2026-12-28T19:59:59Z', '2026-12-28', 1439],
@@ -58,4 +69,16 @@ test('a day in words, with the year only if it is another one', () => {
 
 test('the year is the one in Dubai', () => {
   expect(showDay('2027-01-02', 'en', new Date('2026-12-31T20:30:00Z'))).toBe('2 January');
+});
+
+test.each([
+  [10, 13, '10 am – 1 pm', '10 ص – 1 م'],
+  [16, 19, '4 – 7 pm', '4 – 7 م'],
+  [9, 11.5, '9 – 11:30 am', '9 – 11:30 ص'],
+  [21, 24, '9 pm – 12 am', '9 م – 12 ص'],
+])('from %d to %d o’clock in a column, in one piece', (from, until, en, ar) => {
+  const says = (locale: 'en' | 'ar') => showTimes(from * 60, until * 60, locale);
+  const whole = (words: string) => words.replaceAll(' ', '\u00a0').replace('–', '–\u2060');
+  expect(says('en')).toBe(whole(en));
+  expect(says('ar')).toBe(whole(ar));
 });

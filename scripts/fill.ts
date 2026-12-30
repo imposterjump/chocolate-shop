@@ -36,7 +36,9 @@ const steps = [
     `'number', random(100000, 999999), 'token', one.token || n, 'idempotencyKey', one."idempotencyKey" || n,
      'customerId', one."customerId" || '-' || n,
      'status', CASE WHEN n % 365 = 0 OR one.status = 'CANCELLED' THEN one.status ELSE 'DELIVERED' END,
-     'placedAt', one."placedAt" - ${back}, 'dueFrom', one."dueFrom" - ${back}, 'dueUntil', one."dueUntil" - ${back}`,
+     'placedAt', one."placedAt" - ${back}, 'dueFrom', one."dueFrom" - ${back}, 'dueUntil', one."dueUntil" - ${back},
+     'cancelledAt', one."cancelledAt" - ${back},
+     'deliveredAt', CASE WHEN n % 365 = 0 OR one.status = 'CANCELLED' THEN one."deliveredAt" ELSE one."dueFrom" - ${back} END`,
   ),
   copyOf('OrderItem', `'orderId', one."orderId" || '-' || n`, ofOrder),
   copyOf(

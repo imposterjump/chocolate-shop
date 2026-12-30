@@ -182,7 +182,7 @@
 @utility thumb {
   display: block;
   flex: none;
-  width: 64px;
+  width: var(--thumb, 64px);
   aspect-ratio: 1;
   overflow: clip;
   background: var(--tile);

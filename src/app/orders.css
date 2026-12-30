@@ -95,23 +95,52 @@
 }
 
 @utility orders {
+  --thumb: 38px; /* smaller than elsewhere, so that every row stays low */
+
   tr[data-open] {
     background: var(--tile);
   }
 
-  td {
-    vertical-align: top;
+  @container page (width >= 43.75rem) {
+    span + span > .thumb {
+      margin-top: 4px;
+    }
+  }
+
+  > .tabs {
+    margin-top: 14px;
   }
 
   tr > :first-child {
+    overflow-wrap: normal; /* a day and a time stay whole, the columns beside them give way */
     text-wrap: balance;
   }
 
-  /* Beside an open order there is no room for number and name in one line */
+  /* Beside an open order there is no room for number and name in one line, nor for what has happened when */
   @media (width >= 1280px) {
-    [data-open] > .desk > & .wrap-anywhere {
-      display: block;
+    @container page (width >= 43.75rem) {
+      [data-open] > .desk > & > search > .find {
+        grid-auto-flow: row;
+        grid-template-columns: 1fr 1fr;
+
+        > :first-child {
+          grid-column: 1 / -1;
+        }
+      }
+
+      [data-open] > .desk > & .wrap-anywhere {
+        display: block;
+      }
+
+      [data-open] > .desk > & :is(th, td):is(:nth-child(4), :nth-child(5)) {
+        display: none;
+      }
     }
+  }
+
+  /* What was not in the list before, after sorting, searching or on the next page */
+  tr {
+    animation: settle 0.4s var(--ease);
   }
 
   /* An order that has just come: a line at the side where one begins to read, for ten seconds */
@@ -119,25 +148,43 @@
     animation: arrived 10s linear both;
   }
 
-  /* When it is due and how it stands, what to make, then who and how much. Very large text: one below the other */
-  @media (width < 700px) {
-    tr {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 14px;
+  /* Beside its first photo: when it is due and how it stands, what to make and how much it costs, who gets it, then what
+     has happened when. Very large text: one below the other */
+  @container page (width < 43.75rem) {
+    span + span > .thumb {
+      display: none;
     }
 
-    td:is(:nth-child(1), :nth-child(3)) {
+    .rows tr > :is(:nth-child(1), :nth-child(2)) {
       flex: 1 1 9em;
     }
 
-    td:nth-child(2) {
+    td:nth-child(3) {
       flex-basis: 100%;
     }
 
-    td:is(:nth-child(1), :nth-child(5)) {
+    td:is(:nth-child(4), :nth-child(5)) {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    td:is(:nth-child(2), :nth-child(6)) {
       order: -1;
     }
+
+    td:is(:nth-child(1), :nth-child(7)) {
+      order: -2;
+    }
+
+    td:nth-child(7) {
+      text-align: end;
+    }
+  }
+}
+
+@keyframes settle {
+  0% {
+    opacity: 0;
   }
 }
 

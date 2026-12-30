@@ -90,6 +90,17 @@ const DRAWINGS = {
     box: '0 0 16 16',
     path: <path {...LINE} d="m3 8.500 3.500 3.500L13 4.500" />,
   },
+  lens: {
+    box: '0 0 16 16',
+    path: (
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        d="M12 7A5 5 0 1 1 2 7a5 5 0 0 1 10 0m-1.500 3.500L14 14"
+      />
+    ),
+  },
   play: {
     box: '0 0 16 16',
     path: (

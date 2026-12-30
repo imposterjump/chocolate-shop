@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import { addDays, dubaiDay, dubaiMinute, showClock, showDay, showShortDay, showWeekday } from './dates';
+import { addDays, dubaiDay, dubaiMinute, showClock, showDay, showShortDay, showTimes, showWeekday } from './dates';
 import type { Translator } from './types';
 import { listWords } from './words';
 
@@ -19,13 +19,25 @@ export function dayTitle(t: Translator, locale: Locale, day: string, now: Date):
   return listWords([day === today ? t('common.when.todayTitle') : name, showShortDay(day, locale)], locale);
 }
 
-/** "today, 2 pm", "yesterday, 9 am", "28 December, 2 pm": when something has happened. */
-export function momentText(t: Translator, locale: Locale, moment: Date, now: Date): string {
-  const day = dubaiDay(moment);
+type Month = Parameters<typeof showDay>[3];
+/** "yesterday", "today", "tomorrow", "28 December", or "28 Dec" in a narrow column. */
+function dayName(t: Translator, locale: Locale, day: string, now: Date, month?: Month): string {
   const today = dubaiDay(now);
-  const past = day === addDays(today, -1) ? t('common.when.yesterday') : showDay(day, locale, now);
-  return listWords([day === today ? t('common.when.today') : past, showClock(dubaiMinute(moment), locale)], locale);
+  if (day === today) return t('common.when.today');
+  if (day === addDays(today, -1)) return t('common.when.yesterday');
+  return day === addDays(today, 1) ? t('common.when.tomorrow') : showDay(day, locale, now, month);
 }
+
+/** "today, 2 pm", "yesterday, 9 am", "28 December, 2 pm": when something has happened. */
+export const momentText = (t: Translator, locale: Locale, moment: Date, now: Date, month?: Month): string =>
+  listWords([dayName(t, locale, dubaiDay(moment), now, month), showClock(dubaiMinute(moment), locale)], locale);
+
+/** "tomorrow, 4 – 7 pm", "2 Jan, 10 am – 1 pm": a time in a column, where whenText is too long. */
+export const shortWhen = (t: Translator, locale: Locale, { from, until }: { from: Date; until: Date }, now: Date) =>
+  listWords(
+    [dayName(t, locale, dubaiDay(from), now, 'short'), showTimes(dubaiMinute(from), dubaiMinute(until), locale)],
+    locale,
+  );
 
 /** "today", "tomorrow", "on 2 January", inside a sentence. */
 export function dayText(t: Translator, locale: Locale, day: string, now: Date): string {

@@ -37,7 +37,6 @@ export default async function ClientsPage({ searchParams }: PageProps<'/[locale]
         {count.all > 0 && (
           <>
             <Export what="clients" />
-            <Find path="/admin/clients" q={q} hint={t('clients.search')} />
             <p className="basis-full text-muted">{t('clients.sentence', { count: count.all, fresh: count.fresh })}</p>
           </>
         )}
@@ -46,7 +45,8 @@ export default async function ClientsPage({ searchParams }: PageProps<'/[locale]
         <Empty title={t('clients.empty')} />
       ) : (
         <>
-          {clients.length === 0 && q && <p>{t('none', { query: q })}</p>}
+          <Find path="/admin/clients" q={q} hint={t('clients.search')} />
+          {clients.length === 0 && q && <p className="wrap-anywhere">{t('none', { query: q })}</p>}
           {clients.length > 0 && (
             <Table columns={[t('clients.client'), t('clients.contact'), orders, spent, last]}>
               {clients.map(({ id, name, email, phone, orders: number, spentFils, lastOrder }) => (

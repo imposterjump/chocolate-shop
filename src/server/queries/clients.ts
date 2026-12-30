@@ -43,14 +43,12 @@ const EVERYBODY = Prisma.sql`
 
 /** One page of the clients, whoever ordered last on top. */
 export function listClients({ page, q }: Where) {
-  const read = readSearch(q);
-  const like = (text: string) => `%${text}%`;
-  const found =
-    'phone' in read
-      ? Prisma.sql`c.phone LIKE ${like(read.digits)} OR c.phone LIKE ${like(read.phone)}`
-      : Prisma.sql`c.name ILIKE ${like(read.words)} OR c.email ILIKE ${like(read.words)}`;
+  const found = readSearch(q).map(({ text, digits, phone }) => {
+    const [words, ...phones] = [text, digits, phone].map((one) => `%${one}%`);
+    return Prisma.sql`AND (c.name ILIKE ${words} OR c.email ILIKE ${words} OR c.phone LIKE ANY (${phones}))`;
+  });
   return db.$queryRaw<Client[]>`
-    ${EVERYBODY} AND (${found})
+    ${EVERYBODY} ${found.length > 0 ? Prisma.join(found, ' ') : Prisma.empty}
     GROUP BY c.id
     ORDER BY max(o."placedAt") DESC NULLS LAST, c."createdAt" DESC, c.id
     LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}`;

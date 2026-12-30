@@ -23,6 +23,7 @@ const none = {
   addressLine: null,
   driverNote: null,
 };
+const LONG = 'a.very.long.address.to.see.whether.it.still.fits.on.a.phone@example.com';
 const card = { paymentMethod: 'CARD', paymentStatus: 'PAID', paymentExpiresAt: null } as const;
 
 const STATES = {
@@ -31,7 +32,13 @@ const STATES = {
   late: { status: 'PREPARING', dueFrom: hours(-5), dueUntil: hours(-2) },
   moved: { ...soon, status: 'PREPARING', timeChangedAt: hours(-1) },
   ready: { ...soon, ...card, ...none, status: 'OUT_FOR_DELIVERY', branchId: branch.id, dueFrom: hours(-1) },
-  delivered: { status: 'DELIVERED', deliveredAt: hours(-3), dueFrom: hours(-5), dueUntil: hours(-2) },
+  delivered: {
+    status: 'DELIVERED',
+    deliveredAt: hours(-3),
+    dueFrom: hours(-5),
+    dueUntil: hours(-2),
+    contactEmail: LONG,
+  },
   omars: { ...soon, status: 'PREPARING', ...(omar && { customerId: omar.id }) }, // on his account page
   cancelled: { ...soon, ...card, status: 'CANCELLED', cancelledAt: hours(-1) },
 } satisfies Record<string, Prisma.OrderUncheckedUpdateInput>;
@@ -60,7 +67,7 @@ const copies = (isHeld: boolean) =>
     extras: { create: extras.map(({ id: _, orderItemId: __, ...extra }) => extra) },
   }));
 
-const links: Record<string, string> = {};
+const links: Record<string, string> = { long: LONG };
 for (const [name, state] of Object.entries(STATES)) {
   const token = `a-sample-${name}`;
   // The team sees that the customer has not got the email, and the shop has got its own
@@ -77,11 +84,13 @@ for (const [name, state] of Object.entries(STATES)) {
   const same = { ...order, ...state, ...free, windowId: null, discountCodeId: null, token, idempotencyKey: token };
   const payment = { provider: 'demo', providerRef: token, amountFils: same.totalFils, status: 'PAID' } as const;
   const payments = { create: paid ? [payment] : [] };
-  const { number } = await db.order.upsert({
-    where: { token },
-    create: { ...same, items: { create: copies(name === 'waiting') }, events, payments },
-    update: { ...state, events: { deleteMany: {}, ...events } },
-  });
+  const save = () =>
+    db.order.upsert({
+      where: { token },
+      create: { ...same, items: { create: copies(name === 'waiting') }, events, payments },
+      update: { ...state, events: { deleteMany: {}, ...events } },
+    });
+  const { number } = await save().catch(save); // two tests may ask for them at the same moment
   links[name] = token;
   if (name === 'placed') links.desk = String(number); // the team opens it by its number
 }

@@ -28,6 +28,13 @@ export function showClock(minute: number, locale: Locale): string {
   return `${hour % 12 || 12}${rest ? `:${String(rest).padStart(2, '0')}` : ''}\u00a0${half[locale]}`;
 }
 
+/** "10 am – 1 pm", "4 – 7 pm": the half of the day once, if it is the same. */
+export function showTimes(from: number, until: number, locale: Locale): string {
+  const [first, last] = [showClock(from, locale), showClock(until, locale)];
+  const [time, half] = first.split('\u00a0');
+  return `${last.endsWith(`\u00a0${half}`) ? time : first}\u00a0–\u2060\u00a0${last}`;
+}
+
 /** 600 is "10:00" in a field for a time, midnight at the end of a day is "00:00". */
 export const typeClock = (minute: number) =>
   [Math.floor(minute / 60) % 24, minute % 60].map((part) => String(part).padStart(2, '0')).join(':');
@@ -45,11 +52,11 @@ const inWords = (day: string, locale: Locale, parts: Intl.DateTimeFormatOptions)
     numberingSystem: 'latn',
   }).format(dayToDb(day));
 
-/** "28 December", with the year only if it is not this year. */
-export const showDay = (day: string, locale: Locale, now: Date) =>
+/** "28 December", with the year only if it is not this year. In a narrow column "28 Dec". */
+export const showDay = (day: string, locale: Locale, now: Date, month: 'long' | 'short' = 'long') =>
   inWords(day, locale, {
     day: 'numeric',
-    month: 'long',
+    month,
     year: day.slice(0, 4) === dubaiDay(now).slice(0, 4) ? undefined : 'numeric',
   });
 
