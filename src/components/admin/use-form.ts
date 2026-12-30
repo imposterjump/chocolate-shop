@@ -71,8 +71,9 @@ export function useForm<Fields extends object>({ saved, shown, place, name, list
   };
   const { isEnding, tell, askAgain } = useEnding(place, shown, reset);
   const isBusy = isSaving || isEnding;
-  // Everything was taken back by hand, or the shop has it all
-  if (count === 0 && !isBusy && (refusal || wasChecked || isSent)) reset();
+  const isNew = shown === null;
+  // Everything was taken back by hand, or the shop has it all. Something new still shows what it needs
+  if (count === 0 && !isBusy && (refusal || isSent || (wasChecked && !isNew))) reset();
 
   const change = (news: Partial<Fields>) => setEdits((before) => changed({ ...before, ...news }, saved));
   const discard = () => {
@@ -88,7 +89,7 @@ export function useForm<Fields extends object>({ saved, shown, place, name, list
   /** Leads to the first wrong field, or sends. True: it is saved. */
   const submit = async (event: FormEvent<HTMLFormElement>, wrong: object, send: () => Promise<Result>) => {
     event.preventDefault();
-    if (isBusy || count === 0) return false;
+    if (isBusy || (count === 0 && !isNew)) return false;
     setWasChecked(true);
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
     if (first && !isSent) {
@@ -125,6 +126,7 @@ export function useForm<Fields extends object>({ saved, shown, place, name, list
     submit,
     bar: {
       count,
+      isNew,
       isBusy,
       refusal,
       onDiscard: discard,

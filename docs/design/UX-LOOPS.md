@@ -334,8 +334,8 @@ Open: whoever is signed in sees nothing of it at the top of a phone (P3), the na
 
 ### Kept on purpose
 
-- **An order appears on the landing page only from the day before it is due**, as `FR-HOM-01` says.
-- **An order that is not paid yet says "See order" there**, not "Pay". Its page offers paying and cancelling.
+- **The first page shows the boxes, whatever is on its way** (`FR-HOM-01`). An order is one quiet word on the glass of a phone, the client had disliked it as the first thing after loading the page again.
+- **An order that is not paid yet says "One step left: payment" there**, not "Pay". Its page offers paying and cancelling.
 - **The card page keeps the language of the order.** The site of a real gateway does the same. Looked at again with P7-04.
 - **Unsaved numbers of the stock page are not kept for "Back".** They are differences. Kept for later they could count twice, and they are a few taps. The next page says that they were not saved.
 - "1 unsaved change" also when five photos have changed: it counts fields, and the photos are one.

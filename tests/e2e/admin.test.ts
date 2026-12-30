@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
+import { covered } from './covered';
 import { account, adminPages, anotherAddress, stateOf } from './team';
 
 // The sample page: a table of four clients, two notes, and a button that counts as a change
@@ -103,30 +104,17 @@ test('what has the focus never stands behind the header, by keyboard and after a
   const context = await browser.newContext({ baseURL, viewport, storageState: stateOf('owner') });
   const page = await context.newPage();
   await page.goto('/en/admin/items/new', { waitUntil: 'networkidle' });
-  // Measured, because a field can have the focus and nobody sees it
-  const hidden = (what: 'field' | 'name') =>
-    page.evaluate((what) => {
-      const [one, header] = [document.activeElement, document.querySelector('.header')];
-      if (!one || !header || one === document.body || one.closest('.header, .skip')) return '';
-      const { top, height } =
-        (what === 'name' && (one as HTMLInputElement).labels?.[0]?.getBoundingClientRect()) ||
-        one.getBoundingClientRect();
-      // As high as it is, also while it is still on its way back
-      const free = top + Math.min(height, 44) - (header as HTMLElement).offsetHeight;
-      return free < Math.min(height, 44) / 2 ? `${one.tagName} ${one.getAttribute('name') ?? one.textContent}` : '';
-    }, what);
-
   await page.getByLabel('Visible in the shop').check(); // for that it needs a name, far above
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await bar(page).getByRole('button', { name: 'Save' }).click();
   await expect(page.getByLabel('Name (English)')).toBeFocused();
-  await expect.poll(() => hidden('name')).toBe('');
+  await expect.poll(() => covered(page, 'name')).toBe('');
 
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await page.locator('main button, main a, main input').last().focus();
   for (let n = 0; n < 40; n++) {
     await page.keyboard.press('Shift+Tab');
-    await expect.poll(() => hidden('field')).toBe(''); // Safari scrolls a moment later
+    await expect.poll(() => covered(page)).toBe(''); // Safari scrolls a moment later
   }
   await context.close();
 });
@@ -134,8 +122,10 @@ test('what has the focus never stands behind the header, by keyboard and after a
 test('the bar is there as long as something is not saved', async ({ page }) => {
   await page.goto(SAMPLE);
   await expect(bar(page)).toBeEmpty();
+  await expect(bar(page)).toBeHidden();
   await note(page).fill('No nuts');
   await expect(bar(page)).toContainText('1 unsaved change');
+  await expect(bar(page)).toBeVisible();
   await page.getByRole('button', { name: 'Remove photo' }).click();
   await expect(bar(page)).toContainText('2 unsaved changes');
   await bar(page).getByRole('button', { name: 'Undo' }).click();

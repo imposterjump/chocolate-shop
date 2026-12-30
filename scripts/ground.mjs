@@ -5,7 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
-import { BASE, open } from './pages.mjs';
+import { BASE, open } from './open.mjs';
 
 const browser = await chromium.launch({ channel: 'msedge' });
 for (const theme of /** @type {const} */ (['light', 'dark'])) {
@@ -23,7 +23,7 @@ for (const theme of /** @type {const} */ (['light', 'dark'])) {
     return new Promise((done) => setTimeout(done, 500));
   });
   const picture = await sharp(await tab.screenshot())
-    .webp({ quality: 80, effort: 6, smartSubsample: true })
+    .webp({ quality: 90, effort: 6, smartSubsample: true }) // with 80 more of the soft shades fall into steps
     .toBuffer();
   writeFileSync(`src/app/ground-${theme}.webp`, picture);
   console.log(`${theme}: ${(picture.length / 1024).toFixed(1)} KB from ${BASE}`);

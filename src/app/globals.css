@@ -205,6 +205,11 @@
       scroll-padding-top: var(--head);
     }
   }
+  /* Nor behind the header of the shop, which comes back with the first move up. A padding would count for what stands in
+     the header too: with the keyboard there, the page would run to its beginning */
+  :root:not(:has(.admin)) main :focus-visible {
+    scroll-margin-top: var(--head);
+  }
 
   html {
     overscroll-behavior-y: none;

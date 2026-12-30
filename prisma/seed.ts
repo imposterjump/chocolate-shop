@@ -75,7 +75,13 @@ if ((await db.branch.count()) === 0) {
 }
 
 // Last, they need all of the others. If this breaks halfway, the rest is never added: only db:reset begins anew
-if ((await db.order.count()) === 0) added.orders = await addOrders(new Date());
+if ((await db.order.count()) === 0) {
+  added.orders = await addOrders(new Date());
+  // Everybody came with their first order. Otherwise the dashboard would call all of them new
+  await db.$executeRaw`UPDATE "Customer" SET "createdAt" = came
+    FROM (SELECT "customerId", min("placedAt") AS came FROM "Order" GROUP BY "customerId") first
+    WHERE id = "customerId"`;
+}
 
 const report = Object.entries(added).flatMap(([what, count]) => (count > 0 ? `${count} ${what}` : []));
 console.log(report.length > 0 ? `Added ${report.join(', ')}.` : 'Nothing to add, everything is there.');

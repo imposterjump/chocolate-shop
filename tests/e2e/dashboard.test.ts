@@ -167,6 +167,37 @@ test('the bars of another time grow in half a second, and not for whoever wants 
   for (const duration of Object.values(await movedBy(page))) expect(duration).toBeLessThan(1);
 });
 
+test('while the figures of another time are on their way these step back, and stay for whoever wants no movement', async ({
+  page,
+}) => {
+  await page.goto('/en/admin', { waitUntil: 'networkidle' });
+  let [arrived, arrives] = [Promise.resolve(), () => {}];
+  await page.route(/_rsc=/, async (route) => {
+    await arrived;
+    await route.continue();
+  });
+  const press = async (n: number) => {
+    arrived = new Promise((done) => {
+      arrives = done;
+    });
+    await periods(page).nth(n).click();
+    await expect(page.locator('.tabs .progress')).toBeVisible();
+  };
+  const seen = () => page.locator('.cards').evaluate((cards) => getComputedStyle(cards).opacity);
+  await press(2);
+  await expect.poll(seen).toBe('0.4');
+  arrives();
+  await expect(periods(page).nth(2)).toHaveAttribute('aria-current', 'page');
+  await expect.poll(seen).toBe('1');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await press(1);
+  await page.waitForTimeout(500);
+  expect(await seen()).toBe('1');
+  arrives();
+  await expect(periods(page).nth(1)).toHaveAttribute('aria-current', 'page');
+});
+
 test('orders that are late stand first and lead to those orders', async ({ page }) => {
   const over = { dueFrom: new Date(Date.now() - 7_200_000), dueUntil: new Date(Date.now() - 3_600_000) };
   await Promise.all([order(over), order({ ...over, status: 'OUT_FOR_DELIVERY' })]);

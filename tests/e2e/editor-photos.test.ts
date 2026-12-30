@@ -97,13 +97,18 @@ test('a file that cannot be used says why, and the others go on', async ({ page 
 
 test('without a connection photos wait, and saving waits for them', async ({ page, context }) => {
   await open(page, 'A');
+  let goOn = () => {};
+  const isSeen = new Promise<void>((done) => {
+    goOn = done;
+  });
   await page.route('/api/uploads', async (route) => {
-    await new Promise((done) => setTimeout(done, 600));
+    await isSeen;
     await route.continue();
   });
   await add(page).setInputFiles(await withBackground());
   await expect(tiles(page).last()).toContainText('Uploading');
   await expect(bar(page).getByRole('button', { name: 'Save' })).toHaveAttribute('aria-busy', 'true');
+  goOn();
   await expect(tiles(page).last()).toHaveText('Has its own background', { timeout: 15_000 });
 
   await context.setOffline(true);

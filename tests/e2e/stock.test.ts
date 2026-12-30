@@ -89,7 +89,7 @@ test('nothing moves under the thumb: not the page, not the row', async ({ page }
 });
 
 for (const language of ['en', 'ar']) {
-  test(`the bar comes up where nothing could be tapped before (${language})`, async ({ page }) => {
+  test(`the room for the bar is as high as the bar with everything in it (${language})`, async ({ page }) => {
     for (const width of [320, 360, 390]) {
       await page.setViewportSize({ width, height: 600 });
       await page.goto(`/${language}/admin/stock`);
@@ -103,6 +103,32 @@ for (const language of ['en', 'ar']) {
     }
   });
 }
+
+test('nothing is seen of the bar until something changes, and a quick second tap never meets it', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 480 }); // so that every page is longer
+  const [rose] = (await open(page, 10)) as [Row];
+  await page.waitForLoadState('networkidle');
+  await expect(bar(page)).toBeHidden();
+  // The "+" lies exactly where "Save" will be
+  await rose.more.evaluate((one) => scrollBy(0, one.getBoundingClientRect().bottom - innerHeight + 10));
+  const place = await rose.more.boundingBox();
+  const tap = () => page.mouse.click((place?.x ?? 0) + 20, (place?.y ?? 0) + 20);
+  await tap();
+  await tap();
+  await expect(rose.field).toHaveValue('12');
+  await expect(bar(page)).toBeVisible();
+  await expect(bar(page)).toContainText('1 unsaved change');
+  expect(await rose.now()).toBe(10);
+
+  // Twice on "Discard": the message stands in its place at once, but not with "Undo", and the page below it gets nothing
+  const discard = await bar(page).getByRole('button', { name: 'Discard' }).boundingBox();
+  const [x, y] = [(discard?.x ?? 0) + (discard?.width ?? 0) / 2, (discard?.y ?? 0) + (discard?.height ?? 0) / 2];
+  await page.mouse.click(x, y);
+  await page.mouse.click(x, y);
+  await expect(page.locator('.toast')).toContainText('Changes discarded');
+  await expect(bar(page)).toBeHidden();
+  await expect(rose.field).toHaveValue('10');
+});
 
 test('what was sold while somebody typed is told beside the number', async ({ page }) => {
   const [rose] = (await open(page, 10)) as [Row];

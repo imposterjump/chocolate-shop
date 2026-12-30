@@ -13,6 +13,7 @@
   "CODE_MIN_SUBTOTAL": "This code needs an order of <min></min>. You are <missing></missing> away.",
   "CODE_USED": "You have used this code already.",
   "CODE_LIMIT": "This code has been used up.",
+  "CODE_KEPT": "They have ordered with this code meanwhile, so it stays in their account.",
   "CODE_NOT_YOURS": "This code belongs to another account. Sign in to use yours.",
   "ORDERS_PAUSED": "We are not taking new orders right now. Your cart is safe.",
   "TOO_MANY_OPEN_ORDERS": "You already have three open cash orders. Please pay this one by card, or <call>call us</call>.",

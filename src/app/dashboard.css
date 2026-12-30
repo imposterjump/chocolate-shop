@@ -227,6 +227,16 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 
+  /* While the figures of another time are on their way, these step back. After a quick answer nobody sees it */
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.25s var(--ease);
+
+    .sheet:has(.tabs .progress) > & {
+      opacity: 0.4;
+      transition-delay: 0.1s;
+    }
+  }
+
   > section,
   > .figures > div {
     position: relative;

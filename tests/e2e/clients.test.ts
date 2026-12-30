@@ -7,14 +7,19 @@ import { stateOf } from './team';
 
 // The owner looks somebody up, and gives them a code
 
-const code = `T${randomUUID().slice(0, 8).toUpperCase()}`;
+const [code, used] = [1, 2].map((n) => `T${n}${randomUUID().slice(0, 8).toUpperCase()}`) as [string, string];
+const many: string[] = [];
 test.afterAll(async () => {
   await forgetCustomers();
-  await db.discountCode.deleteMany({ where: { code } });
-  await db.customer.deleteMany({ where: { name: { startsWith: 'Many ' } } });
+  await db.discountCode.deleteMany({ where: { code: { in: [code, used] } } });
+  await db.customer.deleteMany({ where: { name: { in: many } } }); // only its own, others are still being searched for
 });
 
-test('found, opened, given a code, and it stands in their account at once', async ({ page, browser, baseURL }) => {
+test('found, opened, given a code, and it stands in their account at once, until it is taken back', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
   const name = `Lina ${randomUUID().slice(0, 8)}`;
   const order = await arrived(await signedIn(page, name));
   await db.discountCode.create({ data: { code, type: 'PERCENT', value: 10, assignedOnly: true } });
@@ -44,10 +49,45 @@ test('found, opened, given a code, and it stands in their account at once', asyn
   await expect(desk.locator('main li').getByText(code)).toBeVisible();
   await expect(desk.locator('main').getByRole('alert')).toHaveCount(0);
   await expect(desk.locator('option', { hasText: code })).toHaveCount(0);
-  await context.close();
 
   await page.goto('/en/account');
   await expect(page.locator('main')).toContainText(code);
+
+  const line = desk.locator('main li').filter({ hasText: code });
+  await line.getByRole('button', { name: 'Take back' }).click();
+  await expect(desk.getByRole('dialog')).toContainText('It disappears from their account.');
+  await desk.getByRole('dialog').getByRole('button', { name: 'Take back' }).click();
+  await expect(line).toHaveCount(0);
+  await expect(desk.locator('.toast')).toContainText('was taken back');
+  await expect(desk.getByRole('heading', { level: 1 })).toBeFocused(); // the pressed button is gone with its line
+  await expect(desk.locator('option', { hasText: code })).toHaveCount(1);
+  await context.close();
+  await page.reload();
+  await expect(page.locator('main')).not.toContainText(code);
+});
+
+test('a code stays with whoever orders with it, also while the team is about to take it back', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const customer = await signedIn(page);
+  const { id } = await arrived(customer);
+  const holds = { customers: { create: { customerId: customer.id } } };
+  const { id: discountCodeId } = await db.discountCode.create({
+    data: { code: used, type: 'PERCENT', value: 10, ...holds },
+  });
+  const context = await browser.newContext({ baseURL, storageState: stateOf('owner') });
+  const desk = await context.newPage();
+  await desk.goto(`/en/admin/clients/${customer.id}`, { waitUntil: 'networkidle' });
+  const line = desk.locator('main li').filter({ hasText: used });
+  await line.getByRole('button', { name: 'Take back' }).click();
+  await db.order.update({ where: { id }, data: { discountCodeId } });
+  await desk.getByRole('dialog').getByRole('button', { name: 'Take back' }).click();
+  await expect(desk.locator('.toast')).toContainText('They have ordered with this code meanwhile');
+  await expect(line).toContainText('Used');
+  await expect(line.getByRole('button')).toHaveCount(0);
+  await context.close();
 });
 
 test('sorted by what they have spent, on a phone too, and a search says how many it has found', async ({
@@ -97,6 +137,7 @@ test('sorted by what they have spent, on a phone too, and a search says how many
 
 test('a search goes on after fifty, and its second page is still the search', async ({ browser, baseURL }) => {
   const word = randomUUID().slice(0, 8);
+  many.push(`Many ${word}`);
   const createdAt = new Date('2026-01-01'); // not among the new ones of the other tests
   await db.customer.createMany({
     data: Array.from({ length: 51 }, (_, n) => ({

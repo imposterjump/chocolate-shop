@@ -80,6 +80,36 @@ test('a new chocolate: what is wrong stands beside its field, and saved it has i
   await expect(bar(page)).toBeEmpty();
 });
 
+test('the price stands right below the photos, and only for a new chocolate the names come first', async ({ page }) => {
+  await open(page);
+  const parts = page.getByRole('main').getByRole('heading', { level: 2 });
+  await expect(parts).toHaveText([
+    'Photos',
+    'Price and stock',
+    'Moving background',
+    'Name and sentence',
+    'In the shop',
+  ]);
+  await page.goto('/en/admin/items/new');
+  await expect(parts).toHaveText([
+    'Photos',
+    'Moving background',
+    'Name and sentence',
+    'Price and stock',
+    'In the shop',
+  ]);
+});
+
+test('a new chocolate without anything in it is not saved: "Save" leads to its name', async ({ page }) => {
+  await page.goto('/en/admin/items/new', { waitUntil: 'networkidle' });
+  await expect(bar(page).getByRole('button')).toHaveText(['Save']);
+  await expect(bar(page)).toBeInViewport({ ratio: 1 });
+  await save(page);
+  await expect(field(page, 'Name (English)')).toBeFocused();
+  await expect(field(page, 'Name (English)')).toHaveAccessibleDescription('The shop needs this.');
+  expect(await db.product.count({ where: { nameEn: '' } })).toBe(0);
+});
+
 test('a new chocolate, and its answer is lost: saved again it is opened, not there twice', async ({
   page,
   context,
@@ -134,7 +164,7 @@ test('a new chocolate, its answer is lost, and then "Discard": the next one is a
   await expect(bar(page)).toContainText('No clear answer came');
   await page.unroute('**/admin/items/new', loseAnswer);
   await bar(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(bar(page)).toBeEmpty();
+  await expect(bar(page)).toHaveText('Save');
   await expect(page.locator('.toast')).toHaveCount(0); // no "Undo": it is in the shop, and would be there twice
   await field(page, 'Name (English)').fill(`${name} B`);
   await save(page);

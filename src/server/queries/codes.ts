@@ -1,5 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
+import { PAGE_SIZE } from '@/lib/limits';
 import { db } from '../db';
 
 /** All codes with what became of them. There is no counter: the orders that are not cancelled are the uses. */
@@ -21,3 +22,17 @@ export async function listCodes() {
 
 export const getCode = cache((id: string) => db.discountCode.findUnique({ where: { id } }));
 export type CodeToEdit = NonNullable<Awaited<ReturnType<typeof getCode>>>;
+
+/** Who has a code in their account, whoever got it last first, one page of them, and how many there are (FR-ADC-02). */
+export async function listHolders(discountCodeId: string) {
+  const [rows, count] = await Promise.all([
+    db.customerCode.findMany({
+      where: { discountCodeId },
+      orderBy: [{ addedAt: 'desc' }, { customerId: 'asc' }],
+      take: PAGE_SIZE,
+      select: { customer: { select: { id: true, name: true } } },
+    }),
+    db.customerCode.count({ where: { discountCodeId } }),
+  ]);
+  return { clients: rows.map(({ customer }) => customer), count };
+}

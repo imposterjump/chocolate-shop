@@ -4,7 +4,7 @@ import { db } from '@/server/db';
 import { getAccount } from '@/server/queries/account';
 import { CLIENT_SORTS, countClients, getClient, listClients, listCodesToGive } from '@/server/queries/clients';
 import { getDaysToMake, getToMake } from '@/server/queries/order-desk';
-import { giveCode } from '@/server/services/codes';
+import { giveCode, takeCode } from '@/server/services/codes';
 import { deleteAccount, linkCustomer } from '@/server/services/customers';
 import { invite, password, removePeople } from './people';
 import { closeShop, givenCode, givenItem, givenOrder, givenShop, line, NOW } from './shop';
@@ -142,6 +142,27 @@ test('a code that is given stands in the account at once, and only once', async 
   expect(twice.map(({ ok }) => ok)).toEqual([true, true]);
   expect(await listCodesToGive(clientId, NOW)).toEqual([]);
   expect((await getAccount(user.id, NOW)).codes.map(({ code }) => code)).toEqual(['FORSARA']);
+});
+
+test('a code is taken back from one client only, and not while an order with it counts', async () => {
+  const { id: codeId } = await givenCode('GOOD', { perCustomerLimit: 9 });
+  const [sara, omar] = [(await order('sara')).customerId, (await order('omar', '+971509998876')).customerId];
+  for (const clientId of [sara, omar]) await giveCode(db, { clientId, codeId });
+  const uses = async (id: string) => (await getClient(id, 1))?.codes.map(({ discountCode: { _count } }) => _count);
+  const take = () => takeCode(db, { clientId: sara, codeId });
+
+  const used = await givenOrder([line(box)], { contact: contact('sara'), code: 'GOOD' });
+  expect(await uses(sara)).toEqual([{ orders: 1 }]);
+  expect(await uses(omar)).toEqual([{ orders: 0 }]); // only their own orders count
+  expect(await take()).toEqual({ ok: false, error: { code: 'CODE_KEPT' } });
+  expect(await uses(sara)).toHaveLength(1);
+
+  await db.order.update({ where: { id: used.id }, data: { status: 'CANCELLED' } });
+  expect(await uses(sara)).toEqual([{ orders: 0 }]);
+  expect((await Promise.all([take(), take()])).map(({ ok }) => ok)).toEqual([true, true]);
+  expect(await uses(sara)).toEqual([]);
+  expect((await listCodesToGive(sara, NOW)).map(({ code }) => code)).toEqual(['GOOD']); // it can be given again
+  expect(await uses(omar)).toHaveLength(1);
 });
 
 test('nobody gets a code that is off, and a deleted account gets none', async () => {

@@ -224,6 +224,7 @@ model CustomerCode {
   discountCode   DiscountCode @relation(fields: [discountCodeId], references: [id], onDelete: Cascade)
 
   @@id([customerId, discountCodeId])
+  @@index([discountCodeId, addedAt])
 }
 
 // ── Times of the day, for deliveries and for pickups ─────────────────────────

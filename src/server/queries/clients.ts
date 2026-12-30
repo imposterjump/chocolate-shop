@@ -5,6 +5,7 @@ import { startOfDays } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
 import { db } from '../db';
 import { readSearch } from '../rules/search';
+import { usesOf } from '../services/codes';
 import { isThere, NOWHERE } from '../services/customers';
 import { pageOf, pagesOf } from './order-desk';
 import { onlySales } from './shop';
@@ -74,7 +75,7 @@ export const nextClients = (take: number, last?: string) => db.$queryRaw<Client[
     ORDER BY c.id DESC
     LIMIT ${take}`;
 
-/** One client with one page of their orders, all of them, and their codes. */
+/** One client with one page of their orders, all of them, and their codes with how often they have used each. */
 export const getClient = cache((id: string, page: number) =>
   db.customer.findFirst({
     where: { id, ...isThere },
@@ -94,7 +95,10 @@ export const getClient = cache((id: string, page: number) =>
           items: { orderBy: { id: 'asc' }, select: { quantity: true, nameEn: true, nameAr: true } },
         },
       },
-      codes: { orderBy: [{ addedAt: 'desc' }, { discountCodeId: 'asc' }], include: { discountCode: true } },
+      codes: {
+        orderBy: [{ addedAt: 'desc' }, { discountCodeId: 'asc' }],
+        include: { discountCode: { include: { _count: { select: { orders: { where: usesOf(id) } } } } } },
+      },
     },
   }),
 );

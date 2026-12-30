@@ -1026,7 +1026,7 @@ The content is written and lies in [prisma/sample-data.ts](../prisma/sample-data
 
 **Codes:** `WELCOME10` 10% off, once per client. `EVENING25` 25 AED off from 150 AED, only on Omar's account. `EID15` 15%, at most 60 AED, switched off.
 **Extras, delivery times, settings:** created by `npm run owner:ensure`: gift ribbon 10, greeting card 8 with its question; four times from 10 am to 10 pm with 12 deliveries each; Dubai, Sharjah and Ajman; 30 AED, free from 4 items; 24 hours ahead. **The three branches come from the samples only**, because they are invented: a real shop begins without pickup, until the owner types a real one.
-**People:** one owner from `.env`, six invented clients at `example.com`.
+**People:** one owner from `.env`, six invented clients at `example.com`, each there since the day of their first order.
 **Orders:** the seed of Phase 3 adds about 40 orders of the last 30 days, so that the dashboard has something to show, among them one for today, one late, one with a changed time, one cancelled, two pickups and one with a payment to give back.
 
 **Photos:** `design/assets/*.webp`, transparent background. They were rendered for this project with our own code, so there is nothing to license and nothing to download. The ten that `PHOTOS` names are copied to `prisma/photos/`, because the image does not contain `docs/`. The seed sends them through the normal upload path, which also tests it. Real photos of the real chocolates replace them before launch.

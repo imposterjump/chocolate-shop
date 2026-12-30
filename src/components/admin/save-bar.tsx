@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
 import { focusOn } from '@/components/ui/focus-on-change';
@@ -11,8 +11,10 @@ import { LeaveGuard } from './leave-guard';
 import { Refused } from './refused';
 
 type Props = {
-  /** How many things are not saved. With 0 the bar is empty */
+  /** How many things are not saved. With 0 there is no bar */
   count: number;
+  /** Something new: "Save" stands there from the beginning, and leads to what is missing */
+  isNew?: boolean;
   /** Answers with the way back, if there is one */
   onDiscard: () => (() => void) | undefined;
   /** "Leave" was the answer to the question */
@@ -27,11 +29,37 @@ type Props = {
 };
 
 /**
- * The last child of the form that it saves. One per page. Its place is kept free while there is nothing to save: coming up
- * over a switch that was just pressed, "Save" would get the second tap.
+ * The bar comes and goes when no finger has touched the page for half a second. Coming up over a "+" that somebody presses
+ * again and again, "Save" would get the next tap, and when it leaves, what lies below it would.
  */
-export function SaveBar({ count, onDiscard, onLeave, backSays, isBusy, refusal, children }: Props) {
+function useRested(wanted: boolean) {
+  const [isUp, setIsUp] = useState(wanted);
+  useEffect(() => {
+    if (wanted === isUp) return;
+    const wait = () => setTimeout(setIsUp, 500, wanted);
+    let clock = wait();
+    const again = () => {
+      clearTimeout(clock);
+      clock = wait();
+    };
+    document.addEventListener('pointerdown', again);
+    return () => {
+      clearTimeout(clock);
+      document.removeEventListener('pointerdown', again);
+    };
+  }, [wanted, isUp]);
+  return isUp;
+}
+
+/**
+ * The last child of the form that it saves. One per page. While there is nothing to save nothing is seen of it, only its
+ * room at the end of the page stays.
+ */
+export function SaveBar({ count, isNew = false, onDiscard, onLeave, backSays, isBusy, refusal, children }: Props) {
   const t = useTranslations();
+  const hasChanges = count > 0;
+  const isNeeded = hasChanges || isNew;
+  const isUp = useRested(isNeeded);
   // Undo, Discard and Save take away the button that was pressed, and the focus with it: the title gets it
   const before = useRef(count);
   useEffect(() => {
@@ -61,24 +89,29 @@ export function SaveBar({ count, onDiscard, onLeave, backSays, isBusy, refusal, 
     if (undo) takeAway.current = toast(t('admin.save.discarded'), undo);
   };
 
-  if (count === 0) return <Bar />;
   return (
     <>
-      <LeaveGuard onLeave={leave} />
-      <Bar>
-        <p>
-          <b>{t('admin.save.count', { count })}</b>
-          {children}
-          {refusal && <Refused {...refusal} />}
-        </p>
-        <div>
-          <Button kind="quiet" onClick={discard}>
-            {t('common.do.discard')}
-          </Button>
-          <Button type="submit" busy={isBusy} onClick={clearToast}>
-            {refusal?.code === 'CHANGED_MEANWHILE' ? t('admin.save.anyway') : t('common.do.save')}
-          </Button>
-        </div>
+      {hasChanges && <LeaveGuard onLeave={leave} />}
+      <Bar isAway={!isUp}>
+        {isNeeded && (
+          <>
+            <p>
+              {hasChanges && <b>{t('admin.save.count', { count })}</b>}
+              {children}
+              {refusal && <Refused {...refusal} />}
+            </p>
+            <div>
+              {hasChanges && (
+                <Button kind="quiet" onClick={discard}>
+                  {t('common.do.discard')}
+                </Button>
+              )}
+              <Button type="submit" busy={isBusy} onClick={clearToast}>
+                {refusal?.code === 'CHANGED_MEANWHILE' ? t('admin.save.anyway') : t('common.do.save')}
+              </Button>
+            </div>
+          </>
+        )}
       </Bar>
     </>
   );

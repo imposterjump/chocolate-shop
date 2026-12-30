@@ -52,7 +52,7 @@ export function CancelOrder({ order, isOver, says }: Props) {
             <p>{asked.says}</p>
             <TellRow isOn={tell} onChange={setTell} />
             <Field
-              label={t('admin.change.reason')}
+              label={t('admin.one.internal')}
               optional
               value={note}
               onChange={({ target }) => setNote(target.value)}

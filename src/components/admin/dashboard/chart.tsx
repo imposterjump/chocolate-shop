@@ -50,7 +50,8 @@ export function Chart({ title, bars, empty }: { title: string; bars: Bar[]; empt
         ))}
         {empty && <p className="none">{empty}</p>}
         {seen ? (
-          <p className="tip" aria-hidden="true" style={above(at ?? 0)}>
+          // The keys: as the same paragraph, one would begin with the width of the other
+          <p key="tip" className="tip" aria-hidden="true" style={above(at ?? 0)}>
             <b>
               <Price fils={seen.fils} isSum />
             </b>
@@ -59,6 +60,7 @@ export function Chart({ title, bars, empty }: { title: string; bars: Bar[]; empt
         ) : (
           highest > 0 && (
             <p
+              key="cap"
               className="cap"
               aria-hidden="true"
               style={{ ...above(best), '--wide': `${showMoney(highest).length}ch` } as CSSProperties}

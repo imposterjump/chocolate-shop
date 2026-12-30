@@ -1,7 +1,8 @@
 import { afterAll, beforeEach, expect, test } from 'vitest';
 import type { z } from 'zod';
+import { PAGE_SIZE } from '@/lib/limits';
 import { db } from '@/server/db';
-import { listCodes } from '@/server/queries/codes';
+import { listCodes, listHolders } from '@/server/queries/codes';
 import { CodeInput, saveCode } from '@/server/services/codes';
 import { closeShop, givenItem, givenOrder, givenShop, line } from './shop';
 
@@ -90,4 +91,25 @@ test('used and given away: the orders that are not cancelled', async () => {
     { code: 'EID15', used: 2, givenFils: 3000 },
     { code: 'OTHER', used: 0, givenFils: 0 }, // switched off: at the end
   ]);
+});
+
+test('the page of a code names who has it, whoever got it last first, one page of them and how many there are', async () => {
+  await save();
+  await save({ id: 'other', code: 'OTHER' });
+  expect(await listHolders('eid')).toEqual({ clients: [], count: 0 });
+  const people = Array.from({ length: PAGE_SIZE + 2 }, (_, n) => ({
+    id: `client${n}`,
+    name: `Client ${n}`,
+    email: `${n}@test.example`,
+  }));
+  await db.customer.createMany({ data: people });
+  await db.customerCode.createMany({
+    data: people.map(({ id }, n) => ({ customerId: id, discountCodeId: 'eid', addedAt: new Date(2027, 0, 1, 0, n) })),
+  });
+  await db.customerCode.create({ data: { customerId: 'client0', discountCodeId: 'other' } });
+  const { clients, count } = await listHolders('eid');
+  expect(clients).toHaveLength(PAGE_SIZE);
+  expect(clients[0]).toEqual({ id: 'client51', name: 'Client 51' });
+  expect(count).toBe(52);
+  expect(await listHolders('other')).toEqual({ clients: [{ id: 'client0', name: 'Client 0' }], count: 1 });
 });

@@ -243,10 +243,10 @@ test('a colleague is faster while a question is open: nothing typed is lost, and
   await button(page, 'Change status').click();
   const question = page.getByRole('dialog', { name: 'Change status' });
   await question.getByRole('radio', { name: 'On the way' }).check();
-  await question.getByLabel('Note').fill('She called');
+  await question.getByLabel('Note for the team').fill('She called');
   await colleague(order, 'PREPARING');
   await expect(page.locator('.details .bar .btn')).toHaveText('Send out', { timeout: 20_000 }); // the news is here
-  await expect(question.getByLabel('Note')).toHaveValue('She called');
+  await expect(question.getByLabel('Note for the team')).toHaveValue('She called');
   await question.getByRole('button', { name: 'Change status' }).click();
   await expect(page.locator('.toast').getByText('changed this at')).toBeVisible();
   await expect(question).toHaveCount(0);
@@ -269,10 +269,10 @@ test('somebody calls to cancel while a colleague hands it over: whoever presses 
   const order = await given({ status: 'OUT_FOR_DELIVERY' });
   await open(page, order);
   await button(page, 'Cancel order').click();
-  await cancelling(page).getByLabel('Note').fill('She called');
+  await cancelling(page).getByLabel('Note for the team').fill('She called');
   await colleague(order, 'DELIVERED');
   await expect(page.locator('.details .bar .btn')).toHaveCount(0, { timeout: 20_000 });
-  await expect(cancelling(page).getByLabel('Note')).toHaveValue('She called');
+  await expect(cancelling(page).getByLabel('Note for the team')).toHaveValue('She called');
   await cancel(page).click();
   await expect(page.locator('.toast').getByText('changed this at')).toBeVisible();
   await expect(cancelling(page)).toHaveCount(0);
@@ -289,13 +289,16 @@ test('cancelled for somebody who calls: one question that says where the box is,
   await button(page, 'Cancel order').click();
   await expect(cancelling(page)).toContainText('It is on its way already. The chocolates go back into stock.');
   await expect(cancelling(page)).not.toContainText('has paid');
-  await expect(cancelling(page).getByRole('checkbox', { name: 'Tell the customer' })).toBeChecked();
+  const tell = cancelling(page).getByRole('checkbox', { name: 'Tell the customer' });
+  await expect(tell).toBeChecked();
+  await expect(tell).toBeFocused(); // not the note: the keyboard of the phone would cover the buttons
+  await expect(cancelling(page).getByRole('textbox')).toHaveAccessibleName('Note for the team (optional)'); // never sent
   await cancelling(page).getByRole('button', { name: 'Keep it' }).click();
   await expect(cancelling(page)).toHaveCount(0);
   expect((await read(order)).status).toBe('OUT_FOR_DELIVERY');
 
   await button(page, 'Cancel order').click();
-  await cancelling(page).getByLabel('Note').fill('She called');
+  await cancelling(page).getByLabel('Note for the team').fill('She called');
   await cancel(page).click();
   await expect(page.locator('.toast')).toContainText('The order is cancelled.');
   await expect(cancelling(page)).toHaveCount(0);
@@ -369,7 +372,7 @@ test('back from "On the way" asks for a time', async ({ page }) => {
   await button(page, 'Change status').click();
   await question.getByRole('radio', { name: 'Preparing' }).check();
   await expect(question.getByRole('combobox')).toHaveCount(2);
-  await question.getByLabel('Note').fill('Nobody was at home');
+  await question.getByLabel('Note for the team').fill('Nobody was at home');
   await question.getByRole('button', { name: 'Change status' }).click();
   await expect(question).toHaveCount(0);
   const moved = await read(order);

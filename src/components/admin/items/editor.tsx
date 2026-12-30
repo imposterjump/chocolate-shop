@@ -67,6 +67,7 @@ export function Editor({ item, figures, places }: Props) {
   const fields = { ...saved, ...edits };
   const count = Object.keys(changed(edits, saved)).length;
   const { input, wrong, missing } = read(fields);
+  if (!item && count === 0) wrong.nameEn = 'needed'; // it can be saved half finished, but not empty
   const marked = wasChecked ? wrong : {};
 
   // On a phone "Back" is the usual way out, and no page can ask before it. So what is not saved waits in this tab, until
@@ -145,7 +146,7 @@ export function Editor({ item, figures, places }: Props) {
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isBusy || count === 0) return;
+    if (isBusy || (count === 0 && item)) return;
     setWasChecked(true);
     const first = [...event.currentTarget.elements].find((field) => (field as HTMLInputElement).name in wrong);
     if (first && !sent) return leadTo(first);
@@ -182,6 +183,8 @@ export function Editor({ item, figures, places }: Props) {
   const backSays = [waiting !== '{}' && t('admin.save.kept', { name: title }), hasUpload && t('admin.save.photoLost')];
   // Whoever is about to save anyway should know what the number replaces
   const stockNow = isTold && edits.stock ? inShop : undefined;
+  // What is changed most often stands right below the photos, only a new one gets its names first
+  const selling = <Selling fields={fields} wrong={marked} onChange={change} stockNow={stockNow} />;
 
   return (
     <form onSubmit={save} onKeyDown={goOn} noValidate>
@@ -192,9 +195,10 @@ export function Editor({ item, figures, places }: Props) {
           {figures && <p className="text-muted">{figures}</p>}
         </div>
         <Photos key={round} photos={fields.photos} onChange={changePhotos} onRemove={remove} />
+        {item && selling}
         <GroundChoice value={fields.ground} onChange={(ground) => change({ ground })} />
         <Texts fields={fields} wrong={marked} onChange={change} />
-        <Selling fields={fields} wrong={marked} onChange={change} stockNow={stockNow} />
+        {!item && selling}
         <ShopBlock
           fields={fields}
           wrong={marked}
@@ -209,6 +213,7 @@ export function Editor({ item, figures, places }: Props) {
       </div>
       <SaveBar
         count={count}
+        isNew={!item}
         onDiscard={discard}
         onLeave={() => forget(place)}
         backSays={isFixed ? undefined : backSays.filter(Boolean).join(' ')}

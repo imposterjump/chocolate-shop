@@ -90,6 +90,15 @@
     --bar-pad: max(20px, var(--side));
     flex-wrap: wrap;
     gap: 10px;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+
+    /* Nothing is seen of it, and nothing covered */
+    &.away {
+      opacity: 0;
+      visibility: hidden;
+    }
 
     /* As high as it will be with its buttons */
     &:empty {
@@ -268,6 +277,11 @@
 
     --fs: 1.42rem;
     line-height: 1.4;
+  }
+
+  /* Arabic letters reach far below their line, those of a client's name on an English page too */
+  :is(h1, h2, .sheet-title):is([dir="rtl"] *, :has(bdi:not([dir]))) {
+    padding-bottom: 0.25em;
   }
 
   @media (width >= 901px) {

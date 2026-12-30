@@ -275,7 +275,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-AOR-09 | M | Edit address, phone, time, for a pickup the branch | Recorded in the history, which names what was changed and never what stood there before. The customer sees the new time (`FR-ORD-08`). Items cannot be changed, and a delivery does not become a pickup or the other way round |
 | FR-AOR-10 | S | Preparation list for a day | Every item with the total number to make, and all names in chocolate |
 | FR-AOR-11 | S | Note for the team | Never visible to the customer |
-| FR-AOR-12 | M | **Cancel an order for somebody who calls** | A button of its own, for owner and staff, until the order is delivered. Asks once and says what happens to stock and money, "Tell the customer" is ticked, a note is possible. Giving card money back stays with the owner (`FR-AOR-08`) |
+| FR-AOR-12 | M | **Cancel an order for somebody who calls** | A button of its own, for owner and staff, until the order is delivered. Asks once and says what happens to stock and money, "Tell the customer" is ticked, a note for the team is possible. Giving card money back stays with the owner (`FR-AOR-08`) |
 | FR-AOR-13 | M | All orders of this client, from one order | For staff too. Their list of clients stays closed |
 
 ### Clients, stock
@@ -284,7 +284,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 |---|:-:|---|---|
 | FR-ACL-01 | M | Number of clients, and a list with name, phone, email, orders, amount spent, last order | Search by every word in any order, a name however it is typed, it says how many it found. Sorted by the last order, by orders or by the amount, in both directions, page by page |
 | FR-ACL-02 | M | One client: contact, orders, codes | |
-| FR-ACL-03 | M | Give a client a discount code | It appears in their account at once |
+| FR-ACL-03 | M | Give a client a discount code, and take it back | It appears in their account at once, and disappears at once. Taking back works until they have ordered with it |
 | FR-AST-01 | M | **All stock on one page:** six rows, each with minus, number, plus | One "Save" for everything that was changed. Works with a thumb |
 | FR-AST-02 | M | Low stock is marked | The warning level is set per item in the editor |
 | FR-AST-03 | M | Sold out in the admin means sold out in the shop | At once for new visitors, within 30 seconds on open pages |
@@ -311,7 +311,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
 | FR-ADC-01 | M | Create, edit and switch off codes | Percent or amount, at most, orders from, start, end, total uses, uses per client, only for chosen clients |
-| FR-ADC-02 | M | See how a code performs | Uses and total discount given |
+| FR-ADC-02 | M | See how a code performs and who has it | Uses and total discount given. Its page names the clients who have it in their account |
 | FR-ASE-01 | M | Pause new orders with one switch | `BR-27`. Orders already placed continue |
 | FR-ASE-02 | M | Delivery: emirates, fee, free from this many items | Applies to the next quote |
 | FR-ASE-03 | M | Times of the day with an optional limit of deliveries, **hours ahead** (`BR-11`), closed days | The checkout follows at once |

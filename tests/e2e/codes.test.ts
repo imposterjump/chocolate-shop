@@ -21,6 +21,7 @@ const field = (page: Page, name: string) => page.getByLabel(name, { exact: true 
 const save = (page: Page) => page.locator('.bar').getByRole('button', { name: 'Save' }).click();
 const says = (page: Page, text: string) => expect(page.locator('.toast')).toContainText(text);
 const sentence = (page: Page) => page.locator('form').getByRole('status').first();
+const arrow = (page: Page) => page.getByRole('main').getByRole('link', { name: 'Back', exact: true });
 
 test('a new code: the sentence on top says what it does, and it stands in the list', async ({ page }) => {
   const code = newName();
@@ -53,10 +54,46 @@ test('a new code: the sentence on top says what it does, and it stands in the li
   await save(page);
   await says(page, 'Saved');
   await expect(page.locator('.bar')).toBeEmpty();
-  await page.goto('/en/admin/codes');
+  await arrow(page).click(); // to the list, not to the empty form of a new one
+  await expect(page).toHaveURL('/en/admin/codes');
   const row = page.getByRole('row').filter({ hasText: code });
   await expect(row).toContainText('15% off, at most AED 60, once per client');
   await expect(row).toContainText('Off');
+});
+
+test('a new code without anything in it: "Save" leads to what is missing, and nobody is asked who leaves', async ({
+  page,
+}) => {
+  await page.goto('/en/admin/codes', { waitUntil: 'networkidle' });
+  await page.getByRole('main').getByRole('link', { name: 'Add a code' }).click();
+  await expect(page.locator('.bar').getByRole('button')).toHaveText(['Save']); // there is nothing to discard
+  await expect(page.locator('.bar')).toBeInViewport({ ratio: 1 });
+  await save(page);
+  await expect(field(page, 'Code')).toBeFocused();
+  await expect(field(page, 'Code')).toHaveAccessibleDescription(/Use 3 to 20 letters and digits/);
+  await expect(field(page, 'Percent off')).toHaveAttribute('aria-invalid', 'true');
+  await arrow(page).click();
+  await expect(page).toHaveURL('/en/admin/codes');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Add a code' })).toBeVisible();
+});
+
+test('the page of a code names who has it', async ({ page }) => {
+  const [code, name] = [newName(), `Holder ${randomUUID().slice(0, 8)}`];
+  const { id } = await db.discountCode.create({ data: { code, type: 'PERCENT', value: 5 } });
+  await page.goto(`/en/admin/codes/${id}`, { waitUntil: 'networkidle' });
+  await expect(page.getByRole('heading', { name: 'Who has it' })).toHaveCount(0); // nobody
+  const client = await db.customer.create({
+    data: { name, email: `${id}@e2e.example.test`, codes: { create: { discountCodeId: id } } },
+  });
+  try {
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { name: 'Who has it' })).toBeVisible();
+    await page.getByRole('main').getByRole('link', { name }).click();
+    await expect(page).toHaveURL(`/en/admin/clients/${client.id}`);
+    await expect(page.locator('main')).toContainText(code);
+  } finally {
+    await db.customer.delete({ where: { id: client.id } });
+  }
 });
 
 test('a name that is there already, and an amount instead of a percentage', async ({ page }) => {

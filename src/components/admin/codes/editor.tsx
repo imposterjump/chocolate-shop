@@ -1,7 +1,8 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type FormEvent, type HTMLInputTypeAttribute, useState } from 'react';
+import { type FormEvent, type HTMLInputTypeAttribute, type ReactNode, useState } from 'react';
+import { Back } from '@/components/ui/back';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { Field } from '@/components/ui/field';
 import { Switch } from '@/components/ui/switch';
@@ -17,7 +18,7 @@ import { useForm } from '../use-form';
 const LIST = '/admin/codes';
 
 /** One discount code. Above the fields it always says in words what they mean (FR-ADC-01). Null: a new one. */
-export function CodeEditor({ code }: { code: CodeToEdit | null }) {
+export function CodeEditor({ code, children }: { code: CodeToEdit | null; children?: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -72,7 +73,10 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
     <form onSubmit={save} onKeyDown={goOn} noValidate>
       <div className="sheet" inert={isFixed}>
         <div>
-          <h1>{code ? <bdi dir="ltr">{title}</bdi> : title}</h1>
+          <div className="flex items-center gap-4">
+            <Back to={LIST} />
+            <h1>{code ? <bdi dir="ltr">{title}</bdi> : title}</h1>
+          </div>
           <p role="status" className="text-muted mt-1 min-h-6">
             {isClear && sayCode(t, locale, input, sayDays(t, locale, input, new Date()))}
           </p>
@@ -131,6 +135,7 @@ export function CodeEditor({ code }: { code: CodeToEdit | null }) {
             onChange={({ target }) => change({ isActive: target.checked })}
           />
         </section>
+        {children}
       </div>
       <SaveBar {...bar} />
     </form>

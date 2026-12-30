@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { covered } from './covered';
 import { db } from './database';
 import { kept } from './kept-cart';
 
@@ -185,4 +186,21 @@ test('in Arabic', async ({ page }) => {
   await rose.getByRole('button', { name: 'أضف علبة الورد' }).click();
   await expect(rose.locator('output')).toHaveText('1');
   if (isPhone(page)) await expect(bar(page)).toContainText('مع التوصيل، وهو مجاني من 4 علب');
+});
+
+test('with the keyboard, from the end to the beginning: nothing that has the focus stands behind the header', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 600 });
+  await page.goto('/en/shop', { waitUntil: 'networkidle' });
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); // on a phone the header is gone now
+  await page.locator('.list a, .list button').last().focus();
+  const isInList = () => page.evaluate(() => Boolean(document.activeElement?.closest('.list')));
+  let steps = 0;
+  for (; await isInList(); steps++) {
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab');
+    await expect.poll(() => covered(page)).toBe('');
+  }
+  expect(steps).toBe(browserName === 'webkit' ? 6 : 12); // six names and six buttons, on an iPhone the buttons only
 });

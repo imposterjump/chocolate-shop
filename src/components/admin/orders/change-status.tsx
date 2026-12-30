@@ -97,7 +97,7 @@ export function ChangeStatus({ order, isPickup, choices, days, first, present, n
               </div>
             )}
             <Field
-              label={t('admin.change.reason')}
+              label={t('admin.one.internal')}
               optional
               value={note}
               onChange={({ target }) => setNote(target.value)}

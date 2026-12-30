@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import type { Prisma } from '@/generated/prisma/client';
 import { DiscountType } from '@/generated/prisma/enums';
 import { CODE, CODE_DAY_MIN, cleanCode } from '@/lib/code';
 import { atDubai } from '@/lib/dates';
@@ -40,8 +41,13 @@ export const CodeInput = z
   })
   .refine(({ firstDay, lastDay }) => !firstDay || !lastDay || firstDay <= lastDay, { path: ['lastDay'] });
 
+type Given = { clientId: string; codeId: string };
+/** The orders that count as uses of somebody's codes. */
+export const usesOf = (customerId: string) =>
+  ({ customerId, status: { not: 'CANCELLED' } }) satisfies Prisma.OrderWhereInput;
+
 /** Puts a code into somebody's account. Given twice, they have it once. */
-export async function giveCode(db: Db, { clientId, codeId }: { clientId: string; codeId: string }) {
+export async function giveCode(db: Db, { clientId, codeId }: Given) {
   const [client, code] = await Promise.all([
     db.customer.count({ where: { id: clientId, ...isThere } }),
     db.discountCode.count({ where: { id: codeId, isActive: true } }),
@@ -49,6 +55,14 @@ export async function giveCode(db: Db, { clientId, codeId }: { clientId: string;
   if (client === 0 || code === 0) return fail({ code: 'NOT_FOUND' });
   const data = { customerId: clientId, discountCodeId: codeId };
   await db.customerCode.createMany({ data, skipDuplicates: true });
+  return ok(undefined);
+}
+
+/** Takes a code back that they have not used. Whoever orders with it at this very moment keeps the discount. */
+export async function takeCode(db: Db, { clientId, codeId }: Given) {
+  const uses = await db.order.count({ where: { ...usesOf(clientId), discountCodeId: codeId } });
+  if (uses > 0) return fail({ code: 'CODE_KEPT' });
+  await db.customerCode.deleteMany({ where: { customerId: clientId, discountCodeId: codeId } });
   return ok(undefined);
 }
 

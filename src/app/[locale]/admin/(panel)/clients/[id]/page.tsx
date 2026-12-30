@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { GiveCode } from '@/components/admin/clients/give-code';
+import { TakeCode } from '@/components/admin/clients/take-code';
 import { Status } from '@/components/admin/orders/status';
 import { Pager } from '@/components/admin/pager';
 import { Reach } from '@/components/admin/reach';
@@ -88,13 +89,20 @@ export default async function ClientPage(props: Props) {
       </section>
       <section>
         <h2>{t('admin.clients.codes')}</h2>
-        <ul>
+        <ul className="max-w-[640px]">
           {codes.map(({ discountCode }) => (
-            <li key={discountCode.id} className="border-line border-b py-3">
-              <bdi dir="ltr" className="font-medium">
-                {discountCode.code}
-              </bdi>
-              <small className="block text-muted text-sm">{sayCode(t, locale, discountCode)}</small>
+            <li key={discountCode.id} className="flex flex-wrap items-center gap-x-5 border-line border-b py-3">
+              <div className="flex-[1_1_10rem]">
+                <bdi dir="ltr" className="font-medium">
+                  {discountCode.code}
+                </bdi>
+                <small className="block text-muted text-sm">{sayCode(t, locale, discountCode)}</small>
+              </div>
+              {discountCode._count.orders > 0 ? (
+                <span className="text-muted">{t('admin.clients.used')}</span>
+              ) : (
+                <TakeCode clientId={id} codeId={discountCode.id} code={discountCode.code} />
+              )}
             </li>
           ))}
         </ul>

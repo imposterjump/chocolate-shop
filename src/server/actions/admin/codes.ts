@@ -14,8 +14,14 @@ export const saveCode = teamAction('saveCode', 'owner', codes.CodeInput, async (
 });
 
 const id = z.string().regex(ID);
-export const giveCode = teamAction('giveCode', 'owner', z.strictObject({ clientId: id, codeId: id }), async (input) => {
+const Given = z.strictObject({ clientId: id, codeId: id });
+export const giveCode = teamAction('giveCode', 'owner', Given, async (input) => {
   const result = await codes.giveCode(db, input);
+  refresh();
+  return result;
+});
+export const takeCode = teamAction('takeCode', 'owner', Given, async (input) => {
+  const result = await codes.takeCode(db, input);
   refresh();
   return result;
 });
