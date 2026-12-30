@@ -64,7 +64,7 @@ export function Again({ token, isMain }: Props) {
         ))}
       {(isMain || gone) && (
         <span className={isMain ? 'text-center' : undefined}>
-          <TextLink href="/#all">{t('common.do.seeAll')}</TextLink>
+          <TextLink href="/shop">{t('common.do.seeAll')}</TextLink>
         </span>
       )}
       <p role="status" className="font-medium empty:hidden">

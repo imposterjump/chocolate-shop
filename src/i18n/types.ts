@@ -8,6 +8,7 @@ import type errors from '../../messages/en/errors.json';
 import type home from '../../messages/en/home.json';
 import type info from '../../messages/en/info.json';
 import type item from '../../messages/en/item.json';
+import type list from '../../messages/en/list.json';
 import type order from '../../messages/en/order.json';
 import type { Locale } from './routing';
 
@@ -26,6 +27,7 @@ declare module 'next-intl' {
       home: typeof home;
       info: typeof info;
       item: typeof item;
+      list: typeof list;
       order: typeof order;
     };
   }

@@ -1,4 +1,4 @@
-/* What stands on paper below the stage: the grid of all chocolates, and what delivery costs */
+/* What stands on paper below the stage: more chocolates, and what delivery costs */
 
 @utility part {
   padding: clamp(64px, 9vw, 132px) var(--gut) 0;
@@ -118,6 +118,23 @@
     &:focus-visible::after {
       outline: 2px solid currentColor;
       outline-offset: -6px;
+    }
+  }
+}
+
+/* The way to all of them, after one tile or two. Phones have a button below two of them */
+@utility tile-all {
+  display: grid;
+  place-content: center;
+  background: var(--tile);
+
+  &:nth-child(2) {
+    grid-column: 2 / -1;
+  }
+
+  @media (width < 901px) {
+    &:nth-child(3) {
+      display: none;
     }
   }
 }

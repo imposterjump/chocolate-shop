@@ -1,5 +1,6 @@
 import type { createTranslator, Messages } from 'next-intl';
 import type {
+  Allergen,
   DiscountType,
   Emirate,
   Ground,
@@ -79,6 +80,7 @@ export type Quote = Totals & {
   paused: boolean;
   vatRateBps: number; // the order keeps it
   feeIfDeliveredFils: number; // what a delivery of this cart costs, also while pickup is chosen
+  allergens: Allergen[]; // of everything in it, each once
 };
 
 // ── Times for deliveries and pickups ─────────────────────────────────────────

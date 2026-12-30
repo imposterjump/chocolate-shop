@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Extra, Prisma } from '@/generated/prisma/client';
+import { Allergen } from '@/generated/prisma/enums';
 import { cleanCode } from '@/lib/code';
 import { CARD_TEXT_MAX, MAX_LINES, MAX_QUANTITY } from '@/lib/limits';
 import { lineFils } from '@/lib/money';
@@ -82,6 +83,7 @@ export async function quoteCart(
     vatRateBps,
     // Nothing that can be bought: no delivery, but it is not free either
     feeIfDeliveredFils: delivered.itemCount > 0 ? delivered.deliveryFeeFils : settings.deliveryFeeFils,
+    allergens: Object.values(Allergen).filter((one) => items.some(({ allergens }) => allergens.includes(one))),
   };
 }
 

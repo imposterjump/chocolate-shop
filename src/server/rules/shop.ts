@@ -39,3 +39,10 @@ export function pickBoxes<T extends Item>(items: T[]): T[] {
   const available = placed.filter(({ stock }) => stock > 0);
   return available.length > 0 ? available : placed;
 }
+
+/** What stands below them: two that are not among the boxes, first those that can be bought (FR-HOM-04). */
+export function pickMore<T extends Item>(items: T[]): T[] {
+  const boxes = pickBoxes(items);
+  const others = items.filter((item) => !boxes.includes(item));
+  return others.toSorted((a, b) => Number(a.stock === 0) - Number(b.stock === 0)).slice(0, 2);
+}

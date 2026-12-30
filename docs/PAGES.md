@@ -35,7 +35,8 @@ What every page contains, in which order, and how it behaves when something is m
 | Welcome | The box, one sentence, three ways in | "Continue as guest" is the last and strongest button |
 | Home | Name, sentence, box, the four lines | Price, **See it** |
 | One chocolate | Chocolate, name, sentence, **15 pieces with the price, and how long it takes** | Quantity, **Add to cart 165** |
-| Cart | Way to free delivery, **at least four lines** | Total with delivery, **Checkout** |
+| Shop | What a box holds and the earliest delivery, **three chocolates and the next one** | Total with delivery, **See cart**, as soon as something is in it |
+| Cart | Way to free delivery, **four lines**, what it contains | Total with delivery, **Checkout**, "Continue shopping" |
 | Checkout | "2 items, Show", the first question with its answer | Total, **Place order** |
 | Card | Total, number, date, code | Total, **Pay** |
 | Order | Chocolate, what happens and when, the four steps, **Tell me when it leaves** | none |
@@ -45,7 +46,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Focus.** After a page change the focus goes to the `h1`. After an error it goes to the first wrong field. After something closes it returns to where it came from.
 
-**Header.** Start: Shop (leads to the grid on the home page), My orders, About us, and before them an arrow back on a chocolate and in the cart. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of items in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
+**Header.** Start: Shop, My orders, About us, and before them an arrow back on a chocolate and in the cart. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of items in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
 
 **Phone menu.** A plain list that hangs from the header, on paper, one row below the other: Shop, My orders, About us, "Sign in" or the first name, WhatsApp and "Call us" side by side, the other language, "Dark mode" and "Movement" with a switch each. The page stays visible below. A tap beside it, Escape, "Close" and the Back button of Android close it, a switch does not. The scene `home&nav=1` of the preview shows the old one, which filled the whole screen ([UX-LOOPS](design/UX-LOOPS.md#chocolate-loops-i-j-and-k--2026-12-27--design-preview)).
 
@@ -63,9 +64,9 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 
 | Address | Page | Who | Preview scene | Built in |
 |---|---|---|---|:-:|
-| `/` | Home: welcome, boxes, all chocolates | all | `home`, `home&pane=first`, `home&pane=back` | 1, 2B |
+| `/` | Home: welcome, boxes, the other chocolates | all | `home`, `home&pane=first`, `home&pane=back` | 1, 2B |
 | `/shop/[slug]` | One chocolate | all | `item&id=rose` | 1, 2B |
-| `/shop` | leads to `/#all` (ready in `next.config.ts`) | all | | 0 |
+| `/shop` | All chocolates | all | [drawn](feedback/2026-12-30/sheet-f-list.webp) | 5C |
 | `/cart` | Cart | all | `cart`, `cart&full=1`, `cart&pane=empty` | 3B |
 | `/checkout` | Checkout | all | `checkout`, `checkout&gift=1` | 3B |
 | `/checkout/pay/[token]` | Card, demonstration | link | `pay` | 3B |
@@ -92,7 +93,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 ## 3. Shop
 
 ### 3.1 Home · `/`
-**For:** falling in love with one box, then seeing all six. **Main action:** changes with the state, see below. **IDs:** `FR-ENT-01`, `02`, `FR-HOM-01` to `08`.
+**For:** falling in love with one box, then the way to all of them. **Main action:** changes with the state, see below. **IDs:** `FR-ENT-01`, `02`, `FR-HOM-01` to `08`.
 
 **The stage** shows **one** of these. The first that applies wins:
 
@@ -107,7 +108,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 
 **Then on paper**, and nothing else:
 
-1. **Our chocolates.** The grid of all six, id `all`. Three columns, on phones two. Order by `BR-18`.
+1. **More chocolates.** Those that are not among the four boxes, two at most, first those that can be bought: nothing stands on this page twice. Below them "See all chocolates" as a button, on wide screens as the last of three fields. One is left: its tile and the field, no button. None: only the button.
 2. **From our kitchen to your door.** "Every box holds 15 pieces. We pack it for you and bring it to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 items or more it is free." "You can also pick up your order at a branch, without a fee." The last sentence only when pickup is offered. Names, fee and number come from the settings, `home.who.*`. Link "About us".
 
 | State | Shows |
@@ -117,12 +118,31 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | No photo without background at all | The first item's ground as a still gradient, name and price |
 | A box sells out while the page is open | It leaves the round with the next refresh, never in the middle of a turn |
 | All sold out | The boxes stay, "Sold out" instead of the price, "See it" stays |
-| Nothing for sale at all | `home.empty` with the contact link instead of the grid |
-| Orders paused | `home.paused` as one line above the grid |
+| Nothing for sale at all | `home.empty` with the contact link instead of the tiles |
+| Orders paused | `home.paused` as one line above the tiles |
 | Rule changed to "free from 1 item" or fee 0 | `home.who.free` |
 
-### 3.2 A tile of the grid
-Photo on tile colour, name, price. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 boxes left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
+### 3.2 A tile, and the Shop page · `/shop`
+**A tile** stands on the first page and wherever others are offered. Photo on tile colour, name, price. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 boxes left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
+
+**The Shop page.** **For:** seeing all of them with their prices, and filling the cart without opening one. **Main action:** Add. **IDs:** `FR-LST-01` to `03`.
+
+"Our chocolates", and one sentence that holds for all: "Every box holds 15 pieces. The earliest delivery is tomorrow between 4 pm and 7 pm." Then one row for each, like a printed card, in the order of `BR-18`, on wide screens two beside each other: the photo on the ground of its chocolate, the name, one sentence, one note by `BR-19`, the price. At its end "Add", which becomes minus, how many, plus. **The plus stands where "Add" stood.** The rest of the row opens the chocolate. At the end: "Open a chocolate to see it closer or to make it a gift."
+
+On phones, as soon as something is in the cart, the bar at the lower edge: the total with delivery, how many are missing until it is free, **See cart**. Wide screens have the bag in the header.
+
+| State | Shows |
+|---|---|
+| Something of it is in the cart | How many boxes of it, with a name or without. Plus adds a plain one, minus takes a plain one away |
+| Only boxes with a name, a ribbon or a card are left of it | The minus stays where it is and turns pale: these leave only in the cart |
+| All that are left, or 50 | The plus turns pale, below it "Only 3 boxes left" or `cart.limit` |
+| 30 different lines already | `item.full` |
+| Sold out | "Sold out" instead of "Add", the photo fades, the row opens all the same |
+| Sold out or fewer while the page is open | With the next refresh, at the latest after 30 seconds. What is in the cart stays there, and the cart says how it goes on |
+| Orders paused | `home.paused` instead of the time, no "Add" |
+| No time for a delivery | As on the page of a chocolate, `item.noDelivery` or `item.onlyPickup` |
+| Nothing for sale at all | `home.empty` with the contact link |
+| Without a connection | The cart fills all the same, the bar says `cart.offline` |
 
 ### 3.3 One chocolate · `/shop/[slug]`
 **For:** choosing with full certainty about price, content and time. **Main action:** Add to cart. **IDs:** `FR-ITM-01` to `09`.
@@ -151,7 +171,7 @@ Nothing below the stage except the footer. The browser's title and the picture f
 | Hidden or removed item | `item.gone.*` with the grid of the others. Answer code 404 |
 
 ### 3.4 Cart · `/cart`
-**For:** seeing at a glance what is in it and what it costs. **Main action:** Checkout. **IDs:** `FR-CRT-01` to `09`.
+**For:** seeing at a glance what is in it and what it costs. **Main action:** Checkout. **IDs:** `FR-CRT-01` to `11`.
 
 > The client: *"When I press on the cart, only 1 item appears and I have to scroll down for the other 4 … it's unnecessary to have the subtotal and delivery."* The items are the page. Whatever makes this list shorter is wrong.
 
@@ -159,7 +179,8 @@ Stage with the chocolate added last. The slab is as high as its content. On phon
 
 1. "Your cart". The arrow in the header and Escape return to where one came from. Under the title one line: "2 more items and delivery is free", with a thin line that fills up.
 2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: the name in chocolate, a card with its words, the other extras, separated by commas, nothing if there are none. They may take two lines, a card with words three, never more. The name is a link that opens the item for changing.
-3. At the lower edge: **the total** and **Checkout**. The small words say what is in it: "Total with delivery", "Total with discount", "Total with delivery and discount". Only "Total" when delivery is free or pickup was chosen at the checkout.
+3. One line for all of them together, always in sight: "Contains milk, nuts and soy."
+4. At the lower edge: **the total** and **Checkout**, below it "Continue shopping", which leads to all chocolates. The small words say what is in it: "Total with delivery", "Total with discount", "Total with delivery and discount". Only "Total" when delivery is free or pickup was chosen at the checkout.
 
 | State | Shows |
 |---|---|

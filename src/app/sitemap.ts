@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const shop = await getShop();
   const pages = [
-    ...['', '/about', '/refunds', '/privacy', '/terms'].map((path) => ({ path, lastModified: undefined })),
+    ...['', '/shop', '/about', '/refunds', '/privacy', '/terms'].map((path) => ({ path, lastModified: undefined })),
     ...shop.map(({ slug, updatedAt }) => ({ path: `/shop/${slug}`, lastModified: updatedAt })),
   ];
   return routing.locales.flatMap((locale) =>

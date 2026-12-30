@@ -11,7 +11,7 @@ export function Step({ by, isOff, onClick }: StepProps) {
       aria-label={t(by > 0 ? 'more' : 'less')}
       aria-disabled={isOff || undefined}
       onClick={() => isOff || onClick()}
-      className="size-11 pb-1.25 text-xl leading-none aria-disabled:opacity-45"
+      className="step"
     >
       {by > 0 ? '+' : '−'}
     </button>

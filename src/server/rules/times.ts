@@ -31,6 +31,12 @@ export function listTimes({ windows, closedDays, hoursAhead, booked, now }: Time
   return { days, first: first ? { day: first.day, windowId: first.id, from: first.from, until: first.until } : null };
 }
 
+/** Whether an order can be placed at all: the shop takes orders, and there is a day for a delivery or a pickup. */
+export const isOpen = (
+  { acceptingOrders }: { acceptingOrders: boolean },
+  { delivery, pickup }: { delivery: Times; pickup?: Times | null },
+) => acceptingOrders && Boolean(delivery.first || pickup?.first);
+
 /** The time that somebody has chosen, with its two moments. */
 export const findTime = (times: Times, { day, windowId }: When) => {
   const date = times.days.find((one) => one.day === day);

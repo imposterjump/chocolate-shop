@@ -13,13 +13,15 @@ export function focusOn(hash: string) {
 
 /** From where one came to a page the last time. "Back" does not count: this is where "Back" leads from it. */
 const from: Record<string, string> = {};
-let hasMoved = false;
+/** How many pages of this document lie behind this one. "Forward" counts as back, which only makes the arrow too careful. */
+let steps = 0;
 /**
  * Whether "Back" leads from here to another page of the shop. Never from the cart or an order into the checkout: that one
- * leads here again, or is over. A browser that cannot say more knows only that this document has had two pages.
+ * leads here again, or is over. An older browser cannot say itself that nothing lies before this page. There the count is
+ * all we have, and it does not notice several pages at once, or one that was replaced.
  */
 export const canGoBack = (here: string) =>
-  hasMoved &&
+  steps > 0 &&
   !(/^\/(cart|orders)/.test(here) && from[here]?.startsWith('/checkout')) &&
   (!('navigation' in window) || window.navigation.canGoBack);
 
@@ -45,9 +47,11 @@ export function FocusOnChange() {
     const jump = (event: MouseEvent) => {
       leave();
       const link = (event.target as Element).closest('a');
-      const stays = event.defaultPrevented && link?.hash && link.pathname === location.pathname;
-      const goal = stays && focusOn(link.hash);
-      if (goal && link.href === location.href) goal.scrollIntoView();
+      if (!event.defaultPrevented || link?.pathname !== location.pathname || link.search !== location.search) return;
+      const goal = focusOn(link.hash);
+      if (link.href !== location.href) return;
+      if (link.hash) goal?.scrollIntoView();
+      else scrollTo(0, 0);
     };
     addEventListener('click', jump, { signal });
     return () => stay.abort();
@@ -57,7 +61,7 @@ export function FocusOnChange() {
     if (last.current === page) return;
     const isBack = back.current === location.pathname;
     if (!isBack) from[page] = last.current;
-    hasMoved = true;
+    steps = isBack ? Math.max(0, steps - 1) : steps + 1;
     last.current = page;
     back.current = '';
     const place = places.current[page];

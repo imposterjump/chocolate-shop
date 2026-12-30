@@ -3,8 +3,8 @@ import type { Locale } from '@/i18n/routing';
 const languageOf = (locale: Locale) => (locale === 'ar' ? 'ar-AE' : 'en-GB');
 
 /**
- * "Dubai, Sharjah and Ajman", «دبي والشارقة وعجمان». Only for the server: a browser may know other rules for a language,
- * and React would find another text than it expects.
+ * "Dubai, Sharjah and Ajman", «دبي والشارقة وعجمان». For what the server writes, or what only the browser draws (the cart).
+ * Never for both: a browser may know other rules for a language, and React would find another text than it expects.
  */
 export const joinWords = (words: string[], locale: Locale) => new Intl.ListFormat(languageOf(locale)).format(words);
 

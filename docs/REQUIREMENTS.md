@@ -52,12 +52,12 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | BR-10 | Bringing a cancelled order back takes the stock again and is refused if there is not enough. A code that is used up or a delivery time that is full meanwhile does not stop it, but the team is told | A |
 | BR-11 | **Nothing is delivered earlier than 24 hours after ordering.** The customer chooses a day and a time whose **beginning** is at least 24 hours away, at most 30 days ahead. Ordered at 2 pm: tomorrow from 4 pm to 7 pm is possible, tomorrow from 1 pm to 4 pm is not. The shop says so before anybody chooses, and **the server checks it again when the order is placed**. The hours can be changed in the settings. The limit of a time counts deliveries only | C |
 | BR-12 | Name in chocolate, on the boxes where the owner allows it, free: up to 20 characters, Arabic or English, no emoji. Greeting card: up to 200 characters | C (length: A) |
-| BR-13 | Quantity per line: 1 to 50, and never more than the stock | A |
+| BR-13 | Quantity per line: 1 to 50, and never more than the stock. In the list all boxes of one chocolate count together, also those with a name | A |
 | BR-14 | The driver needs at least one UAE mobile number. The buyer's own number may be foreign if a recipient with a UAE mobile is given. A pickup needs no driver, so any number will do | A |
 | BR-15 | The team can move an order to any status, also backwards. Only "Waiting for payment" cannot be chosen, it belongs to the payment. Every change is recorded with name and time. A customer can cancel only until preparation starts | B |
 | BR-16 | An order keeps the names, prices and address from the moment it was placed | A |
 | BR-17 | **Landing page:** up to 4 boxes take turns, in the order the owner gave them (place 1 to 4). Only items whose cover photo has no background. A sold-out box is skipped. Is only one left, it stands without taking turns. Are all sold out, they are all shown and say so | C |
-| BR-18 | The grid shows all visible items: those with a place first, in that order, then the others, oldest first. Sold-out items stay where they are | A |
+| BR-18 | The Shop page shows all visible items: those with a place first, in that order, then the others, oldest first. Sold-out items stay where they are | A |
 | BR-19 | One note per item at most, the first that applies: **Sold out** · **Only n boxes left** (at or below its warning level) · **New** · **Most ordered** | A |
 | BR-20 | "New" for 14 days after an item was first published | A |
 | BR-21 | "Most ordered" stands on one item only: the one sold most often in the last 30 days, orders that were cancelled or never paid left out. No sales, no note | B |
@@ -113,7 +113,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-HOM-01 | M | **The first page always shows the boxes** *(P5C-05)* | No order, no greeting and no question stands in front of them. On phones, only for somebody who has ordered before, one quiet row on top of the glass: "My orders", and what is most useful now: when the next order arrives, that it is on its way, that its payment is missing. On wide screens "My orders" stands in the header |
 | FR-HOM-02 | M | **Up to four boxes take turns by themselves** (`BR-17`) | Every 4 seconds the box sinks into the liquid chocolate, the liquid changes its colour, the next box rises. Name, sentence and price change with it. A line under the current box is the clock, thicker than the waiting ones, on phones too |
 | FR-HOM-03 | M | The visitor stays in charge of the boxes | A tap on a line (a name on wide screens) or a swipe shows that box at once and the clock starts anew. A pause button. The clock waits while the stage is out of view, the phone menu is open, the mouse rests on the shelf, a finger is down or the keyboard focus is in the shelf. With "Stop the movement" or reduced motion nothing turns by itself |
-| FR-HOM-04 | M | **The first page shows each chocolate once** *(P5C-04)* | Under the stage "More chocolates": those that are not among the boxes, two at most, as tiles with photo, name, price, old price, one note by `BR-19`. Then "See all chocolates". Nothing left: only the button |
+| FR-HOM-04 | M | **The first page shows each chocolate once** | Under the stage "More chocolates": those that are not among the boxes, two at most, as tiles with photo, name, price, old price, one note by `BR-19`. Then "See all chocolates". Nothing left: only the button |
 | FR-HOM-05 | M | A tile comes alive | Its own chocolate starts to flow when the mouse or the keyboard reaches it, on touch screens in the row in the middle of the screen |
 | FR-HOM-06 | M | What is in a box, and what delivery costs | One block: 15 pieces in every box, where we deliver, the fee, from how many items it is free, and that one can pick it up at a branch without a fee, if that is offered. Always from the settings. A link to About us |
 | FR-HOM-07 | M | About us, Refunds, Privacy, Terms | Both languages, linked in the footer. About us also shows areas, fee, times, how long ahead to order and, if pickup is offered, every active branch with its address and the map |
@@ -123,9 +123,9 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | How we know |
 |---|:-:|---|---|
-| FR-LST-01 | M | **"Shop" is a page of its own with all chocolates** *(P5C-04)* | `/shop`, like a printed card: one row each with photo, name, one sentence, price, old price, one note by `BR-19`. One column on phones, two on wide screens. No categories, no search. Above it one sentence with the 15 pieces and the earliest delivery |
-| FR-LST-02 | M | **Fill the cart without opening a chocolate** *(P5C-04)* | "Add" becomes − 1 +. Plus adds a plain box, minus takes only plain ones away. A box with a name, a ribbon or a card is never removed from here. Limits from `BR-13`, the reason is said. Sold out or paused: the word instead of the button. The rest of the row opens the chocolate |
-| FR-LST-03 | M | The way on *(P5C-04)* | On phones, as soon as something is in the cart, the bar at the lower edge: the total, how many are missing for free delivery, "See cart" |
+| FR-LST-01 | M | **"Shop" is a page of its own with all chocolates** | `/shop`, like a printed card: one row each with photo, name, one sentence, price, old price, one note by `BR-19`. One column on phones, two on wide screens. No categories, no search. Above it one sentence with the 15 pieces and the earliest delivery |
+| FR-LST-02 | M | **Fill the cart without opening a chocolate** | "Add" becomes − 1 +. Plus adds a plain box, minus takes only plain ones away. A box with a name, a ribbon or a card is never removed from here. Limits from `BR-13`, the reason is said. Sold out or paused: the word instead of the button. The rest of the row opens the chocolate |
+| FR-LST-03 | M | The way on | On phones, as soon as something is in the cart, the bar at the lower edge: the total, how many are missing for free delivery, "See cart" |
 
 ### One chocolate
 
@@ -145,7 +145,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-CRT-01 | M | The cart opens after adding, and one can go on shopping *(P5C-04)* | One ring runs through the liquid, then the cart takes the place of the slab. It is a page of its own, `/cart`: the arrow and the Back button return, "Continue shopping" below "Checkout" opens all chocolates. From the list it does not open by itself |
+| FR-CRT-01 | M | The cart opens after adding, and one can go on shopping | One ring runs through the liquid, then the cart takes the place of the slab. It is a page of its own, `/cart`: the arrow and the Back button return, "Continue shopping" below "Checkout" opens all chocolates. From the list it does not open by itself |
 | FR-CRT-02 | M | **The items are what one sees** | One compact row per item. At 390 × 664 at least four rows are visible at once, at 1440 × 900 at least six. No subtotal, no delivery row, no VAT line: only the total and "Checkout" |
 | FR-CRT-03 | M | Change the quantity, remove a line | Minus at 1 removes the line. It turns into "The Evening Box removed. Undo" and stays so until the cart is closed. The total follows at once |
 | FR-CRT-04 | M | The way to free delivery | "2 more items and delivery is free" with a thin line that fills up, then "Delivery is free". Not for a pickup |
@@ -154,7 +154,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-CRT-07 | M | The cart survives | Reload, language change, sign-in and 30 days on the same device |
 | FR-CRT-08 | M | Empty cart | "Your cart is empty" and the way to the chocolates. No total and no "Checkout" |
 | FR-CRT-09 | M | Change a line | Its name opens the item with everything filled in. "Save changes" replaces the line instead of adding one |
-| FR-CRT-10 | M | The cart names what many people may not eat *(P5C-04)* | One line for everything in it: "Contains milk, soy and nuts." |
+| FR-CRT-10 | M | The cart names what many people may not eat | One line for everything in it: "Contains milk, nuts and soy." |
 | FR-CRT-11 | M | The number on the cart reads as what is in it | A drawn bag with the number inside, none when it is empty. Screen readers hear "Cart, 2 items" |
 
 ### Checkout

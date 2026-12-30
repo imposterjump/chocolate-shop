@@ -18,11 +18,11 @@ export default async function Gone() {
       {shop.length > 0 ? (
         <>
           <h2 className="mt-3">{t('item.gone.text')}</h2>
-          <Grid />
+          <Grid items={shop} />
         </>
       ) : (
         <div className="mt-6">
-          <LinkButton href="/#all">{t('common.do.seeAll')}</LinkButton>
+          <LinkButton href="/shop">{t('common.do.seeAll')}</LinkButton>
         </div>
       )}
     </section>

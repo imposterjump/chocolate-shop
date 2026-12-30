@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   addLine,
+  boxesOf,
   countItems,
   EMPTY,
   linesLeft,
@@ -53,6 +54,15 @@ test('quantities, and a line that is removed', () => {
   expect([0, 51].map((quantity) => setQuantity([a], a.id, quantity)[0]?.quantity)).toEqual([1, 50]);
   expect(removeLine([a, b], a.id)).toEqual([b]);
   expect(countItems([a, { ...b, quantity: 4 }])).toBe(5);
+});
+
+test('the list counts every box of a chocolate, and may only take the plain ones away', () => {
+  const plain = line('rose', { quantity: 2 });
+  const named = line('rose', { inscription: 'Sara' });
+  const gift = line('rose', { extras: [ribbon], quantity: 3 });
+  expect(boxesOf([named, line('evening'), plain, gift], 'rose')).toEqual({ count: 6, plain });
+  expect(boxesOf([named, gift], 'rose')).toEqual({ count: 4, plain: undefined });
+  expect(boxesOf([], 'rose')).toEqual({ count: 0, plain: undefined });
 });
 
 test('a line that is changed keeps its place, and becomes one with another that is the same now', () => {

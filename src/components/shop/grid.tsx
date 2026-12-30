@@ -1,19 +1,26 @@
 import { getLocale } from 'next-intl/server';
+import type { ReactNode } from 'react';
 import { Note } from '@/components/ui/note';
 import { Price } from '@/components/ui/price';
-import { getMostOrderedId, getShop } from '@/server/queries/shop';
+import { getMostOrderedId, type getShop } from '@/server/queries/shop';
 import { noteFor, oldPriceOf } from '@/server/rules/shop';
 import { Tile } from './tile';
 
-/** All chocolates of the shop (FR-HOM-04). */
-export async function Grid() {
-  const [locale, shop, mostOrderedId] = await Promise.all([getLocale(), getShop(), getMostOrderedId()]);
+type Props = {
+  items: Awaited<ReturnType<typeof getShop>>;
+  /** One more field after the last tile */
+  children?: ReactNode;
+};
+
+/** Chocolates as large tiles (FR-HOM-04). */
+export async function Grid({ items, children }: Props) {
+  const [locale, mostOrderedId] = await Promise.all([getLocale(), getMostOrderedId()]);
   const arabic = locale === 'ar';
   const now = new Date();
 
   return (
     <ul className="tiles">
-      {shop.map((item) => {
+      {items.map((item) => {
         const [cover] = item.images;
         const name = arabic ? item.nameAr : item.nameEn;
         const note = noteFor(item, now, mostOrderedId);
@@ -39,6 +46,7 @@ export async function Grid() {
           </Tile>
         );
       })}
+      {children}
     </ul>
   );
 }

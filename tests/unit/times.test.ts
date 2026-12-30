@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { atDubai, dubaiDay, dubaiMinute } from '@/lib/dates';
 import type { TimesInput } from '@/lib/types';
-import { checkTime, listTimes, openHours, teamMayChoose } from '@/server/rules/times';
+import { checkTime, isOpen, listTimes, openHours, teamMayChoose } from '@/server/rules/times';
 
 const TODAY = '2026-12-28';
 const TOMORROW = '2026-12-29';
@@ -136,6 +136,15 @@ describe('whether a chosen time is still possible', () => {
     expect(teamMayChoose(list, { day: TODAY, windowId: 'nothing' }, now)).toBe(false);
     expect(teamMayChoose(list, { day: '2027-01-28', windowId: '16-19' }, now)).toBe(false);
   });
+});
+
+test('an order can be placed while the shop takes orders and any day is left, for a delivery or a pickup', () => {
+  const [some, none] = [times(at('14:00')), times(at('14:00'), { windows: [] })];
+  const open = { acceptingOrders: true };
+  expect(isOpen(open, { delivery: some, pickup: null })).toBe(true);
+  expect(isOpen(open, { delivery: none, pickup: some })).toBe(true);
+  expect(isOpen(open, { delivery: none, pickup: null })).toBe(false);
+  expect(isOpen({ acceptingOrders: false }, { delivery: some, pickup: some })).toBe(false);
 });
 
 test('the hours on "About us": times that follow each other are one, a break stays a break', () => {

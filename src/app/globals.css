@@ -11,6 +11,7 @@
 @import "./order.css";
 @import "./account.css";
 @import "./tile.css";
+@import "./list.css";
 @import "./frame.css";
 @import "./header.css";
 @import "./admin.css";
@@ -180,6 +181,11 @@
   }
   :root:has(.checkout) {
     scroll-padding-bottom: calc(81px + var(--safe));
+  }
+  @media (width < 901px) {
+    :root:has(.list ~ .bar) {
+      scroll-padding-bottom: calc(91px + var(--safe));
+    }
   }
   :root:has(.checkout .bar [role="alert"]) {
     scroll-padding-bottom: calc(140px + var(--safe));

@@ -56,6 +56,13 @@ test('the worked examples of REQUIREMENTS 2, out of the database', async () => {
   expect(amounts(await quote([line(pistachio)], { code: 'MUCH', isPickup: true }))).toBe('1 135 135 0 0 0');
 });
 
+test('what everything in it contains: each once, always in the same order', async () => {
+  const nuts = await givenItem(165, { allergens: ['NUTS', 'MILK'] });
+  const soy = await givenItem(155, { allergens: ['SOY', 'MILK'] });
+  expect((await quote([line(soy), line(nuts), line(nuts)])).allergens).toEqual(['MILK', 'NUTS', 'SOY']);
+  expect((await quote([])).allergens).toEqual([]);
+});
+
 test('how many boxes there really are is told to nobody', async () => {
   const [much, little] = [await givenItem(165, { stock: 500 }), await givenItem(165, { stock: 7 })];
   expect((await quote([line(much), line(little)])).lines.map(({ left }) => left)).toEqual([50, 7]);

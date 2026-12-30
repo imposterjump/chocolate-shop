@@ -116,6 +116,58 @@ test('set to 0 on the stock page: whoever looks at it is told, and sees what is 
   await expect(page.locator('main')).toContainText('Sold out today. These are ready:');
 });
 
+test('the list follows: a new price, the last boxes, sold out, and gone', async ({ page }) => {
+  const { id, nameEn } = await chocolate({ isVisible: true });
+  made.push(id);
+  const change = async (data: Parameters<typeof db.product.update>[0]['data']) => {
+    await db.product.update({ where: { id }, data });
+    await page.clock.fastForward(SOON);
+  };
+  await page.clock.install();
+  await page.goto('/en/shop');
+  const row = page.locator('.list > li').filter({ hasText: nameEn });
+  await row.getByRole('button', { name: /^Add/ }).click();
+  await row.getByRole('button', { name: 'One more' }).click();
+  await change({ priceFils: 16_025 });
+  await expect(row).toContainText('160.25');
+  await change({ stock: 1 });
+  await expect(row).toContainText('Only 1 box left');
+  await expect(row.locator('output')).toHaveText('2'); // it stays in the cart, and the cart says how it goes on
+  await expect(row.getByRole('button', { name: 'One more' })).toHaveAttribute('aria-disabled', 'true');
+  await change({ stock: 0 });
+  await expect(row).toContainText('Sold out');
+  await expect(row.getByRole('button')).toHaveCount(0);
+  await change({ isVisible: false });
+  await expect(row).toHaveCount(0);
+  await expect(page.locator('.list > li')).toHaveCount(6);
+});
+
+test('below the boxes stand two others, one, or only the way to all of them', async ({ page }) => {
+  const others = [...places].filter(([, place]) => place === null).map(([id]) => id);
+  const show = (ids: string[], isVisible: boolean) =>
+    db.product.updateMany({ where: { id: { in: ids } }, data: { isVisible } });
+  const tiles = page.locator('.tile');
+  const wayOn = page.getByRole('link', { name: 'See all chocolates' });
+  try {
+    await page.goto('/en');
+    await expect(page.getByRole('heading', { name: 'More chocolates' })).toBeVisible();
+    await expect(tiles).toHaveCount(2);
+    await show(others.slice(1), false);
+    await page.reload();
+    await expect(tiles).toHaveCount(1);
+    await expect(wayOn).toHaveCount(1);
+    await expect(wayOn).toBeVisible();
+    await show(others, false);
+    await page.reload();
+    await expect(tiles).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'More chocolates' })).toHaveCount(0);
+    await wayOn.click();
+    await expect(page.locator('.list > li')).toHaveCount(4);
+  } finally {
+    await show(others, true);
+  }
+});
+
 test.describe('what the owner sets for the whole shop', () => {
   let undo: () => Promise<unknown>;
   test.beforeAll(async () => {
@@ -137,6 +189,9 @@ test.describe('what the owner sets for the whole shop', () => {
     await page.goto(`/en/shop/${slug}`);
     await expect(main).toContainText('We are not taking new orders right now.');
     await expect(main).not.toContainText('These are ready');
+    await page.goto('/en/shop');
+    await expect(main).toContainText('We are not taking new orders right now.');
+    await expect(main.getByRole('button')).toHaveCount(0);
 
     await page.goto('/en/shop/the-evening-box');
     await set({ acceptingOrders: true });

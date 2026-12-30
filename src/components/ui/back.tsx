@@ -18,7 +18,7 @@ export function Back({ to, className = '' }: Props) {
   const here = usePathname();
   return (
     <Link
-      href={to}
+      href={here === to ? '/' : to}
       onNavigate={(event) => {
         if (!canGoBack(here)) return;
         event.preventDefault();

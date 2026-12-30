@@ -21,7 +21,7 @@ export function UseCode({ code }: { code: string }) {
       <span role="status" className="empty:hidden">
         {isThere &&
           (isEmpty ? (
-            <TextLink href="/#all">{t('waiting')}</TextLink>
+            <TextLink href="/shop">{t('waiting')}</TextLink>
           ) : (
             <TextLink href="/checkout">{t('using')}</TextLink>
           ))}

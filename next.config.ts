@@ -14,8 +14,6 @@ const nextConfig: NextConfig = {
   devIndicators: false, // The badge lies on our phone menu. Errors still open their window
   experimental: { agentUpgrade: false },
   turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
-  // The six chocolates stand on the home page. /shop alone is only typed by hand
-  redirects: async () => [{ source: '/:locale(en|ar)/shop', destination: '/:locale#all', permanent: false }],
   headers: async () => [
     {
       source: '/:path*',

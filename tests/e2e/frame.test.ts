@@ -56,59 +56,107 @@ test('it is glass as soon as something passes underneath, and solid for whoever 
   }
 });
 
-test('"Shop" leads to the chocolates, also when it is pressed again', async ({ page }) => {
-  await page.goto('/en');
-  const grid = page.locator('#all');
-  await grid.evaluate((grid) => grid.style.setProperty('padding-bottom', '900px')); // longer than any screen
-  for (const time of ['first', 'second']) {
-    await scroll(page, 0);
-    if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
-    const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
-    await frame.getByRole('link', { name: 'Shop' }).click();
-    await expect.poll(() => grid.evaluate((grid) => grid.getBoundingClientRect().top), time).toBeLessThan(90);
-    await expect(grid).toBeFocused(); // the keyboard and the screen reader go on there
-  }
-});
+/** Down the page and a little back up. On a phone the header leaves and returns with that, and the menu is in it. */
+async function readTo(page: Page, y: number) {
+  await scroll(page, y + 20);
+  if (isPhone(page)) await expect.poll(() => top(page)).toBeLessThanOrEqual(0);
+  await scroll(page, y);
+  await expect.poll(() => page.locator('.header').evaluate((header) => header.getBoundingClientRect().top)).toBe(0);
+}
 
-test('the Back button returns from the chocolates to where one was', async ({ page }) => {
-  await page.goto('/en');
+/** "Shop" in the menu of the phone, or in the header of a wide screen. */
+async function goShopping(page: Page) {
   if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
   const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
   await frame.getByRole('link', { name: 'Shop' }).click();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300);
+}
+
+test('"Shop" leads to all chocolates, to their beginning when it is pressed there, and Back to where one was', async ({
+  page,
+}) => {
+  await page.goto('/en', { waitUntil: 'networkidle' });
+  const place = () => page.evaluate(() => scrollY);
+  await readTo(page, 320);
+  await goShopping(page);
+  await expect(page).toHaveURL('/en/shop');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the keyboard and the screen reader go on there
+  expect(await place()).toBe(0);
   await page.goBack();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect.poll(place).toBe(320);
+
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height: 480 }); // more than fits, on every screen
+  await page.goto('/en/shop', { waitUntil: 'networkidle' });
+  await readTo(page, 240);
+  await goShopping(page);
+  await expect.poll(place).toBe(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the same page, and it begins again
+  await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeHidden();
 });
 
 for (const way of ['Back button', 'arrow'])
   test(`from a chocolate the ${way} returns to where one was among them`, async ({ page }) => {
     await page.goto('/en');
-    if (isPhone(page)) await page.getByRole('button', { name: 'Open navigation' }).click();
-    const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
-    await frame.getByRole('link', { name: 'Shop' }).click();
-    await expect(page).toHaveURL(/#all$/);
+    await goShopping(page);
+    await expect(page).toHaveURL('/en/shop');
     const place = () => page.evaluate(() => scrollY);
-    await expect.poll(place).toBeGreaterThan(300);
-    const before = (await place()) - 60;
-    await page.evaluate((y) => scrollTo(0, y), before);
-    await page.locator('#all').getByRole('link').first().click();
+    const third = page.locator('.list').getByRole('link').nth(2);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await scroll(page, 150);
+    const before = await place();
+    expect(before).toBeGreaterThan(100);
+    await third.click();
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     if (way === 'arrow') await arrow(page).click();
     else await page.goBack();
-    await expect(page).toHaveURL(/#all$/);
-    await page.waitForTimeout(300); // the browser goes to the # by itself, and that is not it
-    expect(await place()).toBe(before);
+    await expect(page).toHaveURL('/en/shop');
+    await expect.poll(place).toBe(before);
   });
 
-test('whoever came with a link gets to all chocolates with the arrow, in both languages', async ({ page }) => {
+test('whoever came with a link gets to all chocolates with the arrow, and whoever begins there to the first page', async ({
+  page,
+}) => {
   for (const [lang, name] of [
     ['en', 'Back'],
     ['ar', 'رجوع'],
   ] as const) {
     await page.goto(`/${lang}/shop/the-rose-box`);
     await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
-    await expect(page).toHaveURL(`/${lang}#all`);
+    await expect(page).toHaveURL(`/${lang}/shop`);
+    await page.reload(); // as with a link to this page
+    if (!isPhone(page)) continue; // there the name of the shop leads to it
+    await page.getByRole('banner').getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(`/${lang}`);
   }
+});
+
+/** To all chocolates, back with the button of the browser, and then with the arrow. */
+async function thereBackAndArrow(page: Page) {
+  const rose = page.getByRole('heading', { level: 1, name: 'The Rose Box' });
+  await expect(rose).toBeVisible();
+  await goShopping(page);
+  await expect(page).toHaveURL('/en/shop');
+  await page.goBack();
+  await expect(rose).toBeVisible();
+  await arrow(page).click();
+}
+
+test('the arrow stays in the shop, also in a browser that cannot say what lies before', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, 'navigation'));
+  await page.goto('data:text/html,A page of somebody else');
+  await page.goto('/en/shop/the-rose-box');
+  expect(await page.evaluate(() => 'navigation' in window)).toBe(false);
+  await thereBackAndArrow(page);
+  await expect(page).toHaveURL('/en/shop');
+});
+
+test('the arrow stays in the language that was chosen', async ({ page }) => {
+  await page.goto('/ar/shop/the-rose-box');
+  if (isPhone(page)) await page.locator('.menu-button').click();
+  const frame = page.getByRole(isPhone(page) ? 'dialog' : 'banner');
+  await frame.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page).toHaveURL('/en/shop/the-rose-box');
+  await thereBackAndArrow(page);
+  await expect(page).toHaveURL('/en/shop');
 });
 
 test('the first page has "Sign in" and the other language, all others have the arrow on a phone', async ({ page }) => {
@@ -146,9 +194,9 @@ test('whatever is pressed shows that its page is on the way, and the menu waits 
   await link.click();
   await expect(link.locator('.progress')).toBeVisible();
   arrives();
-  await expect(page).toHaveURL(/\/en#all$/);
+  await expect(page).toHaveURL('/en/shop');
   await expect(menu).toBeHidden();
-  await expect(page.locator('#all')).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await page.goBack();
   await expect(page).toHaveURL(/\/no-such-page$/);
   await expect(menu).toBeHidden(); // it does not come back
@@ -216,7 +264,7 @@ test('the phone menu is a list that hangs from the header, and the page stays vi
 
   await button.click();
   await menu.getByRole('link', { name: 'Shop' }).click();
-  await expect(page).toHaveURL(/\/en#all$/);
+  await expect(page).toHaveURL('/en/shop');
   await expect(menu).toBeHidden();
 
   await button.click();

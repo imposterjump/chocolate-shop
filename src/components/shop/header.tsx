@@ -31,12 +31,12 @@ export async function Header({ back }: Props) {
           </Link>
         ) : (
           <>
-            <Back to="/#all" className="group-data-[at=first]:hidden md:hidden md:group-data-[at=close]:grid" />
+            <Back to="/shop" className="group-data-[at=first]:hidden md:hidden md:group-data-[at=close]:grid" />
             <MenuButton account={account}>
               <Contact />
             </MenuButton>
             <LanguageLink className={`${FIRST} md:hidden max-[359px]:hidden`} />
-            <Link href="/#all" className={WIDE}>
+            <Link href="/shop" className={WIDE}>
               {t('shop')}
             </Link>
             <Link href={account?.name ? '/account' : '/track'} className={WIDE}>

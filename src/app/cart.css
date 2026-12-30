@@ -39,12 +39,33 @@
     padding: 4px var(--in) 22px;
   }
 
+  .btn {
+    padding-inline: 16px;
+  }
+
+  /* What everything in it contains, always in sight */
+  > .contains {
+    padding: 7px var(--in) 8px;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
   /* Inside the polished edge of the slab */
   > .bar {
     --bar-pad: 17px 11px;
     column-gap: 22px;
     margin: 0 3px 3px;
     padding-block: 12px 11px;
+
+    > .btn {
+      flex: 1;
+    }
+
+    /* The way back to the chocolates, quietly below the main action */
+    > :last-child {
+      flex: 0 0 100%;
+      text-align: center;
+    }
   }
 
   /* A row of its own. Lying over the end of the list it would cover the last line */
@@ -58,10 +79,6 @@
     + .bar {
       border-top: 0;
     }
-  }
-
-  .btn {
-    padding-inline: 16px;
   }
 
   @media (width < 901px) {
@@ -96,6 +113,15 @@
 @keyframes comes-in {
   from {
     transform: translateX(calc(var(--way) * 60px));
+  }
+}
+
+/* One more or one less */
+@utility step {
+  @apply size-11 pb-1.25 text-xl leading-none;
+
+  &[aria-disabled="true"] {
+    opacity: 0.45;
   }
 }
 

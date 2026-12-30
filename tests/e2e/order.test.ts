@@ -140,7 +140,7 @@ test('picked up at one of the branches, without a fee', async ({ page }) => {
   if ((page.viewportSize()?.width ?? 0) >= 901) return; // there the header has all its links
   // The arrow leads on to the chocolates, not back into the checkout
   await page.getByRole('banner').getByRole('link', { name: t.common.nav.back, exact: true }).click();
-  await expect(page).toHaveURL(`/${t.language}#all`);
+  await expect(page).toHaveURL(`/${t.language}/shop`);
 });
 
 test('by card: declined, then something is changed, then paid', async ({ page }) => {

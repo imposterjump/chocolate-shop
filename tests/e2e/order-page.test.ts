@@ -207,6 +207,7 @@ test('finish paying, or read that the time is over', async ({ page }) => {
   } as const;
   const { token } = await open(page, { ...waits, paymentExpiresAt: hours(0.5) });
   await expect(news(page)).toContainText('Your chocolates are held until');
+  await expect(slab(page).getByRole('link', { name: 'Need to change something?' })).toBeVisible();
   await button(page, 'Finish paying').dblclick();
   await expect(page).toHaveURL(`/en/checkout/pay/${token}`);
 
@@ -233,7 +234,7 @@ test('delivered: a guest too has it again with one tap, with every word on the c
 test('cancelled in cash: there is nothing to pay, and the way leads on', async ({ page }) => {
   await open(page, { status: 'CANCELLED', events: event('CUSTOMER', 'CANCELLED') });
   await expect(news(page)).toContainText('There is nothing to pay.');
-  await expect(slab(page).getByRole('link', { name: 'See all chocolates' })).toHaveAttribute('href', '/en#all');
+  await expect(slab(page).getByRole('link', { name: 'See all chocolates' })).toHaveAttribute('href', '/en/shop');
 });
 
 test('from the status one link leads to whoever can change something', async ({ page }) => {

@@ -95,6 +95,7 @@
     "RAS_AL_KHAIMAH": "رأس الخيمة",
     "FUJAIRAH": "الفجيرة"
   },
+  "contains": "يحتوي على {list}.",
   "allergen": {
     "GLUTEN": "الغلوتين",
     "MILK": "الحليب",

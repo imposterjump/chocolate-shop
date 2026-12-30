@@ -11,7 +11,6 @@
     "example": "Sara",
     "forExample": "For example Sara"
   },
-  "contains": "Contains {list}.",
   "best": "Best within {weeks, plural, one {# week} other {# weeks}}, between 16 and 18 °C.",
   "keep": "Keep between 16 and 18 °C.",
   "add": "Add to cart",

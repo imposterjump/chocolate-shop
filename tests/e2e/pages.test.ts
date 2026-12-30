@@ -18,7 +18,7 @@ test('an unknown address keeps the frame of the shop and leads to the chocolates
   await expect(page.getByRole('banner')).toBeVisible();
   await expect(page.getByRole('contentinfo')).toBeVisible();
   await page.getByRole('link', { name: 'See all chocolates' }).click();
-  await expect(page).toHaveURL(/\/en#all$/);
+  await expect(page).toHaveURL('/en/shop');
 });
 
 // The server sends an empty page then, the browser builds it and no script of it runs
@@ -27,7 +27,7 @@ test('the choice of the device "reduce motion" counts after an unknown address t
   await page.goto('/en/no-such-page');
   await expect(page).toHaveTitle('This page does not exist · LAYL');
   await page.getByRole('link', { name: 'See all chocolates' }).click();
-  await expect(page).toHaveURL(/\/en#all$/);
+  await expect(page).toHaveURL('/en/shop');
   await expect(page.locator('html')).toHaveClass(/still/);
 });
 

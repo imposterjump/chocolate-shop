@@ -136,7 +136,7 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 
 ### P2B-02 · Grid and "From our kitchen to your door"
 
-**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-of-the-grid), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,who-we-are}.tsx`, `lib/words.ts`, `app/tile.css` (imported in `globals.css`), `app/[locale]/(shop)/page.tsx`
+**Read:** [PAGES 3.1, 3.2](../PAGES.md#32-a-tile-and-the-shop-page--shop), [DESIGN, Tile](../DESIGN.md#tile). In the preview: `tile`, `home`. **Files:** `components/shop/{tile,grid,who-we-are}.tsx`, `lib/words.ts`, `app/tile.css` (imported in `globals.css`), `app/[locale]/(shop)/page.tsx`
 
 1. It replaces the plain list that P1-08 put there. Section `id="all"`, three columns, phones two, running to both edges. The list gets its distance to the header from the padding of `.page`; a grid without `.page` needs `scroll-margin-top: var(--head)` or the same padding. The state "Nothing for sale at all" with `Empty` and `WhatsApp` is there already, keep it.
 2. **The page asks for the notes:** `getMostOrderedId()` beside `getShop()` in the same `Promise.all`, one `now` for the whole page, then `noteFor(item, now, mostOrderedId)` for each item. This function alone decides what a tile says; the page's own question `stock === 0` stays for the price on the stage.
@@ -158,7 +158,7 @@ A test runs through **all** 6 × 6 pairs for five payments (cash unpaid, cash pa
 4. **Name on the plaque:** at most 20 characters (`PLAQUE_MAX`) counted with `Intl.Segmenter`, so that an Arabic letter with a vowel mark counts once. Allowed: letters, marks, digits, spaces and `.,'-&!،` (`/^[\p{L}\p{M}\p{N} .,'’\-&!،]*$/u`). Anything else is left out while typing, without a message. Many spaces become one. At most three marks on one letter. The plaque beside the field, on narrow phones below it, shows it in the display font, direction by `dir="auto"`. Its picture is `docs/design/assets/plaque.webp`, reduced to 480 px, as `public/plaque.webp`, used as a CSS background with the crop of `.ptab` in the preview.
 5. **State of the form** in one reducer-free component (`Choose`): quantity, name, extras with texts. It is remembered per box until the tab is closed, because the other language is another document. The price on the button = (price + extras) × quantity, calculated from the numbers the server sent. **It is only a display**, the server calculates again.
 6. **Limits:** quantity up to `min(50, stock)`. `common.note.left` or `item.limit`. The place for it exists since P1-09 (`why` in `item.css`).
-7. **Contents:** `item.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
+7. **Contents:** `common.contains` with `Intl.ListFormat`, `item.best` or, without weeks, `item.keep`.
 8. **Sold out:** `item.soldOut` with up to three available items as small tiles, in the order of the grid (`Ready`).
 9. **Gone:** hidden, removed or unknown address: status 404 with `item.gone.*` and the grid. A `not-found.tsx` beside the page, built like the one of the shop: the page calls `notFound()` already, in `generateMetadata` too, because only then the title is right.
 

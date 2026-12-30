@@ -46,7 +46,7 @@ test('the arrow of the cart never leads back to the checkout, also after a line 
   await page.getByRole('button', { name: /^Save changes/ }).click();
   await expect(page).toHaveURL('/en/cart');
   await arrow(page).click();
-  await expect(page).toHaveURL('/en#all');
+  await expect(page).toHaveURL('/en/shop');
 });
 
 test('after a look at the checkout and "Back", the arrow leads to the chocolate one came from', async ({ page }) => {
@@ -57,6 +57,24 @@ test('after a look at the checkout and "Back", the arrow leads to the chocolate 
   await page.goBack();
   await arrow(page).click();
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
+});
+
+test('one line names what everything in it contains, and goes with the last item', async ({ page }) => {
+  await kept(page, [{ slug: ROSE }, { slug: RARE }]);
+  const [rose, rare] = await Promise.all(
+    [ROSE, RARE].map((slug) => db.product.findUniqueOrThrow({ where: { slug }, select: { allergens: true } })),
+  );
+  await page.goto('/en/cart');
+  const contains = page.locator('.contains');
+  for (const one of [...(rose?.allergens ?? []), ...(rare?.allergens ?? [])]) {
+    await expect(contains).toContainText(one.toLowerCase());
+  }
+  await expect(contains).toHaveText(/^Contains .+\.$/);
+  await expect(contains).toBeInViewport({ ratio: 1 });
+  for (const name of ['The Rose Box', 'Raspberry and rose']) {
+    await line(page, name).getByRole('button', { name: 'One less' }).click();
+  }
+  await expect(contains).toHaveCount(0);
 });
 
 test('as a gift: the line says so, and it can be changed on the page of its chocolate', async ({ page }) => {
@@ -147,7 +165,7 @@ test('all lines removed one after the other: every one can come back, until the 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your cart is empty');
   await page.getByRole('link', { name: 'See all chocolates' }).click();
-  await expect(page).toHaveURL('/en#all');
+  await expect(page).toHaveURL('/en/shop');
 });
 
 test('it survives a reload and the other language', async ({ page }) => {
@@ -309,16 +327,27 @@ test('the bag in the header holds 150 items too, and never touches the name of t
     page,
     [ROSE, EVENING, 'the-garden-box'].map((slug) => ({ slug, quantity: 50 })),
   );
-  for (const width of [320, 360, 1440]) {
-    await page.setViewportSize({ width, height: 600 });
-    await page.goto('/en/cart');
-    const [bag, name] = await Promise.all([
-      inHeader(page, 'Cart, 150 items').locator('.bag').boundingBox(),
-      page.locator('.header .wordmark').boundingBox(),
-    ]);
-    if (!bag || !name) throw new Error('not there');
-    expect(bag.x).toBeGreaterThan(name.x + name.width + 8);
-    expect(bag.x + bag.width).toBeLessThanOrEqual(width);
+  // On the first page a phone also has "Sign in" there
+  for (const address of ['/en/cart', '/en', '/ar']) {
+    for (const width of [320, 360, 1440]) {
+      await page.setViewportSize({ width, height: 600 });
+      await page.goto(address);
+      await expect(page.locator('.header .bag')).toHaveText('150');
+      // Everything that stands in the header, from its beginning to its end
+      const parts = await page.locator('.header > a, .header > * > :not(.menu)').evaluateAll((all) =>
+        all
+          .map((one) => one.getBoundingClientRect())
+          .filter(({ width }) => width > 1)
+          .map(({ left, right }) => ({ left, right }))
+          .sort((a, b) => a.left - b.left),
+      );
+      expect(parts.length).toBeGreaterThan(2);
+      expect(parts[0]?.left).toBeGreaterThanOrEqual(0);
+      expect(parts.at(-1)?.right).toBeLessThanOrEqual(width);
+      for (const [n, { left }] of parts.entries()) {
+        expect(left, `${address} at ${width}`).toBeGreaterThanOrEqual(parts[n - 1]?.right ?? 0);
+      }
+    }
   }
 });
 
@@ -410,5 +439,5 @@ test('Escape closes the cart, but an open menu first. Whoever came straight here
     await expect(page).toHaveURL('/en/cart');
   }
   await page.keyboard.press('Escape');
-  await expect(page).toHaveURL('/en#all');
+  await expect(page).toHaveURL('/en/shop');
 });

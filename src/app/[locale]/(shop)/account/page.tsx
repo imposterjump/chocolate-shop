@@ -45,7 +45,7 @@ export default async function Account({ searchParams }: PageProps<'/[locale]/acc
         ))}
         {running.length + earlier.length === 0 && (
           <Empty title={t('account.empty')} text={t('account.emptyText')}>
-            <LinkButton href="/#all">{t('common.do.seeAll')}</LinkButton>
+            <LinkButton href="/shop">{t('common.do.seeAll')}</LinkButton>
           </Empty>
         )}
         {earlier.length > 0 && (

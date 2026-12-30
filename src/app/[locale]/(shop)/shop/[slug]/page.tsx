@@ -7,19 +7,19 @@ import { Photos } from '@/components/shop/item/photos';
 import { ProductData } from '@/components/shop/item/product-data';
 import { Ready } from '@/components/shop/item/ready';
 import { Refresh } from '@/components/shop/refresh';
+import { Soon } from '@/components/shop/soon';
 import { Note } from '@/components/ui/note';
 import { OptionRow } from '@/components/ui/option-row';
-import { PhoneLink } from '@/components/ui/phone-link';
 import { Price } from '@/components/ui/price';
 import { clientTexts } from '@/i18n/client-texts';
 import { MAX_QUANTITY, PIECES_PER_BOX } from '@/lib/limits';
-import { whenText } from '@/lib/when';
 import { joinWords } from '@/lib/words';
 import { getExtras } from '@/server/queries/extras';
 import { getSettings } from '@/server/queries/settings';
 import { getItem } from '@/server/queries/shop';
 import { getTimes } from '@/server/queries/times';
 import { isRare, oldPriceOf } from '@/server/rules/shop';
+import { isOpen } from '@/server/rules/times';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -58,11 +58,8 @@ export default async function ItemPage({ params }: Props) {
     question: arabic ? extra.promptAr : extra.promptEn,
   }));
 
-  const delivery = times.delivery.first;
-  const pickup = times.pickup?.first;
-  const isOpen = settings.acceptingOrders && Boolean(delivery || pickup);
-  const canBeOrdered = isOpen && item.stock > 0;
-  const early = (time: { from: Date; until: Date }) => t('item.early', { when: whenText(t, locale, time, now) });
+  const canOrder = isOpen(settings, times);
+  const canBeOrdered = canOrder && item.stock > 0;
 
   return (
     <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'item')}>
@@ -82,7 +79,7 @@ export default async function ItemPage({ params }: Props) {
           contents={
             <p className="text-[.9375rem] text-muted">
               {item.allergens.length > 0 &&
-                `${t('item.contains', {
+                `${t('common.contains', {
                   list: joinWords(
                     item.allergens.map((allergen) => t(`common.allergen.${allergen}`)),
                     locale,
@@ -110,23 +107,13 @@ export default async function ItemPage({ params }: Props) {
                 }
               />
             </div>
-            {(item.stock > 0 || !isOpen) && (
+            {(item.stock > 0 || !canOrder) && (
               <p className="mt-3.5 font-medium">
-                {!settings.acceptingOrders ? (
-                  t('home.paused')
-                ) : delivery ? (
-                  `${t('common.when.ahead', { hours: settings.deliveryHoursAhead })} ${early(delivery)}`
-                ) : pickup ? (
-                  `${t('item.onlyPickup')} ${t('common.when.aheadPickup', { hours: settings.pickupHoursAhead })} ${early(pickup)}`
-                ) : (
-                  <>
-                    {t('item.noDelivery')} <PhoneLink phone={settings.phone} />
-                  </>
-                )}
+                <Soon settings={settings} times={times} now={now} />
               </p>
             )}
           </div>
-          {item.stock === 0 && isOpen && <Ready />}
+          {item.stock === 0 && canOrder && <Ready />}
         </Choose>
       </div>
       <ProductData name={name} text={text} photos={photos} fils={item.priceFils} canBeOrdered={canBeOrdered} />

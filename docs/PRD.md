@@ -58,10 +58,14 @@ The client named this as the most important part. The whole path can be clicked 
 ```mermaid
 flowchart LR
   A[Arrive] --> B{First visit?}
-  B -->|Google, Apple<br/>or guest| C[Home<br/>four boxes take turns,<br/>all six below]
+  B -->|Google, Apple<br/>or guest| C[Home<br/>four boxes take turns]
   B -->|came with a link| E
   C --> E[One chocolate<br/>price, name, gift]
+  C --> S[Shop<br/>all of them, with plus and minus]
+  S --> E
+  S -->|See cart| F
   E -->|Add to cart| F[Cart]
+  F -->|Continue shopping| S
   F --> G[Checkout<br/>delivery or pickup,<br/>when, where, who, how]
   G -->|cash| I[Order page]
   G -->|card| H[Card page] --> I
@@ -75,7 +79,7 @@ flowchart LR
 | Step | The question in their head | Our answer | What must not happen |
 |---|---|---|---|
 | Arrive | What is this? | One box, one sentence, one choice. Guest is one tap. Four boxes take turns by themselves, slowly, and can be stopped | A popup, a banner, a wall of text |
-| Look around | What do they have and what does it cost? | Six chocolates in one calm grid with prices. The ground of an item starts to flow when it is reached | Hunting for prices, categories and filters nobody needs |
+| Look around | What do they have and what does it cost? | One page like a printed card: all of them with prices, and "Add" for whoever knows already what they want | Hunting for prices, categories and filters nobody needs |
 | Choose | Is it right, and when can I have it? | 15 pieces, one price, "Delivery takes at least 24 hours" with the earliest time, and the allergens, before the button | A price that changes later. Finding out about the 24 hours at the checkout |
 | Make it personal | Can I add a name? | The name appears in the chocolate while typing | Extras already ticked |
 | Cart | What is in it, and what will it really cost? | All items at a glance, and one total with delivery. "2 more items and delivery is free" | One item visible and the rest hidden behind amounts |
@@ -100,7 +104,7 @@ flowchart LR
 
 Everything marked **M** in [REQUIREMENTS.md](REQUIREMENTS.md). In short:
 
-- **Shop:** welcome with Google, Apple or guest · home with four boxes that take turns and all six chocolates · item with name in chocolate, ribbon and card · cart · checkout with delivery or pickup, day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
+- **Shop:** welcome with Google, Apple or guest · home with four boxes that take turns · all chocolates on one page, with plus and minus · item with name in chocolate, ribbon and card · cart · checkout with delivery or pickup, day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
 - **Admin:** dashboard · orders · clients · stock · chocolates with photos · discount codes · settings (delivery, pickup, times, extras, shop, team) · export to Excel.
 - **Everywhere:** Arabic and English, light and dark, every screen size with phones first, emails and browser notifications.
 

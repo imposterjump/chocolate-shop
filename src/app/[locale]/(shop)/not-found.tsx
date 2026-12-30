@@ -14,7 +14,7 @@ export default function NotFound() {
   return (
     <div className="page">
       <Empty isPage title={t('notFound.title')} text={t('notFound.text')}>
-        <LinkButton href="/#all">{t('do.seeAll')}</LinkButton>
+        <LinkButton href="/shop">{t('do.seeAll')}</LinkButton>
         <TextLink href="/track">{t('nav.orders')}</TextLink>
       </Empty>
     </div>

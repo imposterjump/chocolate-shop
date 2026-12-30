@@ -50,7 +50,7 @@ export default function PhoneMenu({ account, onClose, children }: Props & { onCl
           <Dialog.Close className="nav-link">{t('nav.close')}</Dialog.Close>
           <div>
             <div className="menu-list">
-              <Link href="/#all">{t('nav.shop')}</Link>
+              <Link href="/shop">{t('nav.shop')}</Link>
               <Link href={account?.name ? '/account' : '/track'}>{t('nav.orders')}</Link>
               <Link href="/about">{t('nav.about')}</Link>
               {account?.name ? (

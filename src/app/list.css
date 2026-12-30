@@ -1,0 +1,199 @@
+/* All chocolates like a printed card: one row each, on wide screens two side by side */
+@utility list-head {
+  padding: calc(var(--head) + 16px) var(--gut) 0;
+
+  h1 {
+    --fs: 2.2rem;
+  }
+
+  > p {
+    max-width: 46ch;
+    margin-top: 8px;
+  }
+
+  @media (width >= 901px) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 40px;
+    padding-top: calc(var(--head) + 30px);
+
+    h1 {
+      --fs: 3.2rem;
+    }
+
+    > p {
+      max-width: none;
+    }
+  }
+}
+
+/* "Add", or minus, how many, plus. The sign at the end stands under the last letter of the row, and one can press more
+   than one sees. It lies above the link of the row, and is always as wide as with a number: whoever presses minus once too
+   often presses nothing, and does not open the chocolate */
+@utility buy {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: calc(88px + 1.6em);
+  margin-block: -4px;
+  margin-inline: auto -14px;
+  font-variant-numeric: tabular-nums;
+
+  output {
+    font-weight: 500;
+    text-align: center;
+
+    &:not(:empty) {
+      min-width: 1.6em;
+    }
+  }
+
+  /* Why there cannot be more. Below, so that nothing moves under the thumb */
+  + p:not(:empty) {
+    flex-basis: 100%;
+    padding-bottom: 6px;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+}
+
+@utility list {
+  --photo: min(128px, 33vw);
+  --fs: 1.32rem;
+  --text: 0.9375rem;
+  display: grid;
+  gap: 3px;
+  margin-top: 22px;
+  padding-inline: var(--side);
+
+  @media (width >= 901px) {
+    --photo: clamp(140px, 14.7vw, 212px);
+    --fs: 1.75rem;
+    --text: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 30px;
+    padding-inline: max(3px, var(--side));
+  }
+
+  > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--photo) minmax(0, 1fr);
+    min-height: var(--photo);
+
+    /* The photo on the ground of its chocolate, as high as its row */
+    > :first-child {
+      position: relative;
+      overflow: clip;
+
+      > div {
+        position: absolute;
+        inset: 0;
+      }
+
+      .object-contain {
+        @apply grows-back;
+      }
+    }
+
+    > :last-child {
+      display: flex;
+      flex-direction: column;
+      padding-block: 12px 8px;
+      padding-inline: 16px var(--gut);
+      border-bottom: 1px solid var(--line);
+
+      @media (width >= 901px) {
+        padding-block: 24px 14px;
+        padding-inline: 28px;
+      }
+
+      /* One sentence, and what is to be said about it */
+      > p {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: var(--text);
+        line-height: 1.35;
+        overflow-wrap: break-word;
+      }
+
+      > .note {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* The price, and what fills the cart */
+      > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 40px;
+        margin-top: auto;
+      }
+    }
+
+    &[data-sold-out] {
+      color: var(--muted);
+
+      > :first-child > div {
+        opacity: 0.42;
+      }
+    }
+  }
+
+  h2 {
+    line-height: 1.2;
+    overflow-wrap: break-word;
+
+    [dir="rtl"] & {
+      line-height: 1.45;
+    }
+  }
+
+  /* The link reaches over the whole row, and so does the line that runs while the next page is on its way */
+  a {
+    position: static;
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible::after {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
+  }
+
+  /* On phones the way to the cart takes more room for its words, and does not move when these get shorter. Wide screens
+     have the bag in the header */
+  ~ .bar {
+    min-height: calc(91px + var(--safe));
+
+    .total {
+      flex: 1 1 0;
+      text-wrap: balance;
+    }
+
+    > :last-child {
+      flex: 0 0 46%;
+    }
+
+    @media (width >= 901px) {
+      display: none;
+    }
+  }
+}
+
+@utility list-end {
+  padding: 20px var(--gut);
+  color: var(--muted);
+}

@@ -11,7 +11,7 @@ test('a copy that is not the real shop is hidden from search engines', async ({ 
 test('the sitemap names every public page in both languages, and each one exists', async ({ request, baseURL }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   const pages = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address = '']) => new URL(address));
-  expect(pages).toHaveLength(2 * (5 + 6)); // home, about, three legal pages and six chocolates
+  expect(pages).toHaveLength(2 * (6 + 6)); // home, Shop, about, three legal pages and six chocolates
   for (const { origin, pathname } of pages) {
     expect(origin).toBe(baseURL);
     expect((await request.get(pathname)).status()).toBe(200);
@@ -20,7 +20,7 @@ test('the sitemap names every public page in both languages, and each one exists
 });
 
 test('a page has one address, a title, a description and its other language', async ({ page, baseURL }) => {
-  for (const path of ['', '/shop/the-rose-box', '/about', '/terms']) {
+  for (const path of ['', '/shop', '/shop/the-rose-box', '/about', '/terms']) {
     const answer = await page.goto(`/en${path}?utm_source=x`);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `${baseURL}/en${path}`);
     await expect(page.locator('meta[name=description]')).toHaveAttribute('content', /\w{3}/);

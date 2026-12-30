@@ -120,7 +120,7 @@ src/
   app/
     globals.css  parts.css …  the tokens, and beside them the looks that need more than a few classes
     [locale]/layout.tsx       <html lang dir>, fonts, theme, providers
-    [locale]/(shop)/          page, shop/[slug], cart, orders/[token], track, sign-in, account, about,
+    [locale]/(shop)/          page, shop, shop/[slug], cart, orders/[token], track, sign-in, account, about,
                               refunds, privacy, terms
     [locale]/(checkout)/      checkout, checkout/pay/[token]: with only the way back and the name of the shop
     [locale]/admin/(sign-in)/ login, forgot, reset
@@ -538,7 +538,7 @@ A customer cancels through `cancelByCustomer`: only from `NEW` or `AWAITING_PAYM
 One query (`queries/shop.ts`, `getShop`) loads all visible items, each with its cover, in the order of `BR-18`. The rest is worked out in memory:
 
 1. **The boxes:** items with a place whose cover is a cut-out, by place, without sold-out ones. None left: all of them, with "Sold out". No item has a place: the first two items with a cut-out cover.
-2. **The grid:** in the order of the query, items with a place first, then the others, oldest first.
+2. **More chocolates:** those that are not among the boxes, two at most, first those that can be bought (`pickMore`). The Shop page shows all of them in the order of the query: items with a place first, then the others, oldest first.
 3. **One note** per item (`BR-19`): `SOLD_OUT`, `LEFT` with the number, `NEW`, `MOST_ORDERED`.
 4. **Most ordered** is one small sum over the last 30 days. It is remembered for 10 minutes in a variable of the module. A second copy of the app may be a few minutes apart, which harms nobody.
 
@@ -1063,7 +1063,7 @@ New decisions go into the log in [PROGRESS.md](PROGRESS.md); the lasting ones ar
 | 24 | `position: sticky` for bars, no `interactive-widget` | `position: fixed`, resizing with the keyboard | Safari on iOS 26 can leave fixed bars in the wrong place after typing, and does not know the setting. See [DESIGN, traps](DESIGN.md#technical-traps) |
 | 25 | One place that marks an order as paid | Payment logic in the webhook and in the pages | A payment can come twice, late or after a change of mind. One table answers all cases ([7.8](#78-a-payment-arrives)) |
 | 26 | Guest first inside Instagram and similar apps | The same three buttons everywhere | Google refuses to sign in there. A dead end on the first tap would lose the customer |
-| 27 | Six items: no categories, no search, no filters, no own shop page | A full catalogue | The client: *"the items in the whole store will be only 6 items"*. The grid on the home page is the catalogue. The database would hold more items; the pages would need a new look then |
+| 27 | Six items: no categories, no search, no filters. Since 2026-12-30 a page of its own with all of them, on the client's wish | A full catalogue | The client: *"the items in the whole store will be only 6 items"*. The Shop page is the catalogue. The database would hold more items; the pages would need a new look then |
 | 28 | Four boxes take turns on the landing page | Tapping only, a slider package | The client's wish. The clock is a CSS animation, so pausing, reduced motion and a hidden tab cost no code |
 | 29 | A reviewer agent after every task, at most two rounds | Review at the end of a phase, or not at all | The client's wish. Small changes are reviewed well, large ones are not. Two rounds are enough to find what matters and few enough to keep moving, see [PHASES](PHASES.md#the-reviewer) |
 | 30 | No saved addresses, the last delivery fills in the checkout | An address book | Nobody missed it in the walks. One page, one table and three forms less |

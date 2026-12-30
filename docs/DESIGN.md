@@ -132,7 +132,7 @@ Four wishes of the client decide everything else: **simple and not crowded, eleg
 | | **Stage** | **Paper** |
 |---|---|---|
 | For | Showing a chocolate | Reading, choosing, typing |
-| Where | Top of the home page, welcome, item, cart, order status | The grid, checkout, account, text pages, the whole admin |
+| Where | Top of the home page, welcome, item, cart, order status | The tiles, the Shop page, checkout, account, text pages, the whole admin |
 | Colour | The colour of the chocolate | White (or near-black), no colour of its own |
 | Movement | The ground flows, the piece stands still | Nothing moves |
 | Glass | One slab | None |
@@ -168,7 +168,7 @@ Home                One chocolate       Cart                Checkout
 └───────────────┘   └┴─────────────┴┘   └┴─────────────┴┘   └───────────────┘
 ```
 
-- **The One Bar Rule.** The next step always waits in the same place: a bar at the lower edge, in reach of the thumb. Home: price and "See it". Item: quantity and "Add to cart 165". Cart: total and "Checkout". Checkout: total and "Place order". Card: total and "Pay".
+- **The One Bar Rule.** The next step always waits in the same place: a bar at the lower edge, in reach of the thumb. Home: price and "See it". Shop: total and "See cart", as soon as something is in it. Item: quantity and "Add to cart 165". Cart: total and "Checkout". Checkout: total and "Place order". Card: total and "Pay".
 - **The First Screen Rule.** Before anything is scrolled, a page answers its first question. The piece takes the space that is left, never the other way round.
 - **The Items First Rule.** In the cart the items are the page. Four rows must be visible at 390 × 664. Amounts are explained once, at checkout, not in the cart.
 - **Real sizes.** A phone with 390 × 844 points shows only 390 × 664 of a page while the browser's own bars are visible. Design for 390 × 664 and 360 × 600. Use `svh`, never `vh`.
@@ -490,6 +490,12 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 - **Live:** the ground fades in, and a veil of `air` behind the words keeps them readable on any fold, at the bottom, and at the top where a note stands. It goes by the width of the tile and is complete before the highest word can begin.
 - Sold out: piece at 42% strength, muted words, never live.
 - No photo yet: the item's own ground as a still gradient with the words on it, in ink also when it is sold out. Never a grey box with a camera icon.
+
+### List of the Shop page
+- One row for each chocolate, like a printed card, never tiles: the name, what is in it and the price stand together, and three rows fit on a phone. Photo 128 px wide at the start, on the ground of its chocolate as a still gradient, 3 px between two photos, one thin line below the words, not below the photo.
+- **"Add" is an underlined word, not a button**: six filled buttons below each other would shout. It becomes − 1 +, without a frame. **The plus stands where the word stood**, so a second tap adds a second box. Each sign takes at least 44 × 44 px of the finger.
+- The rest of the row is one link. On a wide screen the focus frames the whole row.
+- Why nothing more can be added stands below the row's price, so nothing moves under the thumb.
 
 ### Buttons
 - 54 px high in the shop, 44 px in the admin, square corners, weight 500.

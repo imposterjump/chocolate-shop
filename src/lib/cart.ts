@@ -51,6 +51,12 @@ export const linesLeft = ({ lines, taken = lines }: Cart) =>
     return quantity > 0 ? [{ ...line, quantity }] : [];
   });
 
+/** How many boxes of one chocolate are in it, and the line without any wish. Only this one may shrink in the list. */
+export function boxesOf(lines: CartLine[], productId: string) {
+  const all = lines.filter((line) => line.productId === productId);
+  return { count: countItems(all), plain: all.find(({ inscription, extras }) => !inscription && extras.length === 0) };
+}
+
 export const countItems = (lines: CartLine[]) => lines.reduce((sum, { quantity }) => sum + quantity, 0);
 
 /** How it is stored. */

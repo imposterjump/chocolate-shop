@@ -95,6 +95,7 @@
     "RAS_AL_KHAIMAH": "Ras Al Khaimah",
     "FUJAIRAH": "Fujairah"
   },
+  "contains": "Contains {list}.",
   "allergen": {
     "GLUTEN": "gluten",
     "MILK": "milk",

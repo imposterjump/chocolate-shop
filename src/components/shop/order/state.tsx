@@ -71,7 +71,7 @@ export async function State({ order }: { order: FullOrder }) {
       )}
       {status === 'CANCELLED' && news !== 'over' && (
         <div className="mt-5 grid">
-          <LinkButton href="/#all">{t('common.do.seeAll')}</LinkButton>
+          <LinkButton href="/shop">{t('common.do.seeAll')}</LinkButton>
         </div>
       )}
       {news === 'finishUntil' && (

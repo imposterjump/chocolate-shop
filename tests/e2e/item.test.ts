@@ -331,7 +331,7 @@ test('a link leads to the title of the page, "Back" to the place one came from',
   await page.goto('/en');
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).not.toBeFocused(); // nobody pressed a link yet
-  const tiles = page.locator('#all').getByRole('link');
+  const tiles = page.locator('.tile').getByRole('link');
   const place = () => page.evaluate(() => scrollY);
   await tiles.last().scrollIntoViewIfNeeded();
   const before = await place();

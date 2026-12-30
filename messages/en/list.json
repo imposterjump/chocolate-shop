@@ -1,0 +1,9 @@
+{
+  "title": "Our chocolates",
+  "box": "Every box holds {count} pieces.",
+  "early": "The earliest delivery is {when}.",
+  "open": "Open a chocolate to see it closer or to make it a gift.",
+  "add": "Add",
+  "addOne": "Add {name}",
+  "cart": "See cart"
+}

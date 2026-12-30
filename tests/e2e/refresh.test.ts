@@ -123,7 +123,7 @@ test('after more than 30 seconds on a chocolate "Back" still leads to the place 
   await page.clock.install();
   await page.goto('/en');
   const place = () => page.evaluate(() => scrollY);
-  const last = page.locator('#all').getByRole('link').last();
+  const last = page.locator('.tile').getByRole('link').last();
   await last.scrollIntoViewIfNeeded();
   const before = await place();
   expect(before).toBeGreaterThan(300);
@@ -141,7 +141,7 @@ test('after more than 30 seconds on a chocolate "Back" still leads to the place 
   await page.getByRole('button', { name: 'One more' }).click();
   await page.evaluate(() => scrollTo(0, 60)); // where one is at last counts, not where one pressed something
   await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Our chocolates' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'More chocolates' })).toBeVisible();
   await expect.poll(place).toBe(before);
   expect(asked).toHaveLength(2);
   await refreshed(3);

@@ -36,6 +36,14 @@ export const PAGES = [
   { name: 'welcome', path: '', isNew: true, first: WELCOME },
   { name: 'sign-in', path: '/sign-in', first: WELCOME },
   { name: 'sign-in-back', path: '/sign-in?error=access_denied', first: WELCOME },
+  { name: 'list', path: '/shop', first: ['.list > li:first-child .buy button', 'h1', '.list-head p', '.list h2'] },
+  {
+    name: 'list-cart',
+    path: '/shop',
+    isFull: true,
+    shows: '.total small',
+    first: ['.bar .btn', '.bar .total', 'h1', '.list > li:nth-child(-n+2) .buy button', '.list h2'],
+  },
   { name: 'item', path: '/shop/the-rose-box', first: ITEM },
   { name: 'item-rare', path: '/shop/raspberry-and-rose', first: ITEM },
   { name: 'item-gift', path: '/shop/the-evening-box', press: 'summary', shows: '.plaque' },
@@ -234,13 +242,8 @@ export async function fillCart(browser, isOmar = false) {
   const context = await browser.newContext({ reducedMotion: 'reduce' }); // the way to the cart takes no second
   if (isOmar) await context.request.post(`${BASE}/api/auth/sign-in/demo`, { data: {}, headers: { origin: BASE } });
   const tab = await context.newPage();
-  await tab.goto(`${BASE}/en`);
-  const links = await tab.locator('#all a[href*="/shop/"]').evaluateAll((all) => all.map(({ href }) => href));
-  for (const link of links) {
-    await tab.goto(link, { waitUntil: 'networkidle' });
-    await tab.locator('.panel [type=submit]').click();
-    await tab.waitForURL('**/cart');
-  }
+  await tab.goto(`${BASE}/en/shop`, { waitUntil: 'networkidle' });
+  for (const add of await tab.locator('.list .buy > button').all()) await add.click();
   const state = await context.storageState();
   await context.close();
   return state;

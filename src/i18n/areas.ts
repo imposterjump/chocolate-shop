@@ -3,6 +3,7 @@ export const AREAS = [
   'common',
   'errors',
   'home',
+  'list',
   'item',
   'cart',
   'checkout',

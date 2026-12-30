@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isRare, noteFor, oldPriceOf, pickBoxes } from '@/server/rules/shop';
+import { isRare, noteFor, oldPriceOf, pickBoxes, pickMore } from '@/server/rules/shop';
 
 const item = (
   slug: string,
@@ -52,6 +52,23 @@ describe('the boxes of the landing page (BR-17)', () => {
       'table',
     ]);
     expect(pickBoxes([])).toEqual([]);
+  });
+});
+
+describe('what stands below the boxes (FR-HOM-04)', () => {
+  const four = [1, 2, 3, 4].map((place) => item(`box ${place}`, { place }));
+
+  test('two that are not among them, and only one or none if there are not more', () => {
+    expect(names(pickMore([...four, item('a'), item('b'), item('c')]))).toEqual(['a', 'b']);
+    expect(names(pickMore([...four, item('a')]))).toEqual(['a']);
+    expect(pickMore(four)).toEqual([]);
+    expect(pickMore([])).toEqual([]);
+  });
+
+  test('first what can be bought: a box that is sold out has left the stage and comes last', () => {
+    const [first, ...others] = four;
+    const all = [{ ...first, stock: 0 }, ...others, item('a', { stock: 0 }), item('b')] as typeof four;
+    expect(names(pickMore(all))).toEqual(['b', 'box 1']);
   });
 });
 
