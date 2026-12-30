@@ -69,7 +69,7 @@ test('declined: nothing is lost, and another card pays', async ({ page, isMobile
   expect(await read(order)).toMatchObject({ status: 'NEW', paymentStatus: 'PAID', payments: [{ status: 'PAID' }] });
 });
 
-test('in cash instead, but not with three open cash orders', async ({ page }) => {
+test('in cash instead, but not with three open cash orders', async ({ page, isMobile }) => {
   const order = await open(page);
   await button(page, 'Pay in cash instead').click();
   await expect(page).toHaveURL(pageOf(order));
@@ -83,6 +83,9 @@ test('in cash instead, but not with three open cash orders', async ({ page }) =>
   const fourth = await open(page, { contactPhone });
   await button(page, 'Pay in cash instead').click();
   await expect(refusal(page)).toContainText('You already have three open cash orders.');
+  const call = refusal(page).getByRole('link', { name: /^call us/ });
+  await expect(call).toHaveAttribute('href', 'tel:+97140000000');
+  await expect(call.getByText('+971 4 000 0000')).toBeVisible({ visible: !isMobile }); // nobody presses a call there
   await button(page, 'Pay').click();
   await expect(page).toHaveURL(pageOf(fourth));
 });

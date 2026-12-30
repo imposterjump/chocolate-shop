@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { LinkButton } from '@/components/ui/link-button';
+import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { env } from '@/lib/env';
 import { isInAppBrowser } from '@/lib/in-app-browser';
 import { addressOf } from '@/lib/next';
@@ -24,8 +24,7 @@ export async function Welcome({ next, isBack }: Props) {
     headers(),
   ]);
   const isInApp = isInAppBrowser(head.get('user-agent'));
-  // The account would only ask a guest to sign in again
-  const guest = <LinkButton href={next.startsWith('/account') ? '/' : next}>{t('guest')}</LinkButton>;
+  const goOn = next.startsWith('/account') ? '/' : next; // the account would only ask a guest to sign in again
   return (
     <div className="slab slab-side">
       <h2 className="display [--fs:2.1rem] md:[--fs:clamp(2.2rem,1.4rem+1.7vw,3.1rem)]">{t('title')}</h2>
@@ -35,7 +34,7 @@ export async function Welcome({ next, isBack }: Props) {
       <div className={`mt-5 grid gap-2.5 md:mt-7 ${isInApp ? '' : 'choice'}`}>
         {isInApp ? (
           <>
-            {guest}
+            <LinkButton href={goOn}>{t('guest')}</LinkButton>
             <p className="mt-2">{t('inApp')}</p>
             <CopyLink
               address={env.APP_URL + addressOf(locale, next)}
@@ -43,16 +42,25 @@ export async function Welcome({ next, isBack }: Props) {
             />
           </>
         ) : (
-          <>
-            {signInWays().map((way) => (
-              <SignInWith key={way} way={way} next={next} locale={locale} problem={all('errors.UNKNOWN')}>
-                {t(way)}
-              </SignInWith>
-            ))}
-            {guest}
-          </>
+          signInWays().map((way, n) => (
+            <SignInWith
+              key={way}
+              kind={n === 0 ? 'main' : 'quiet'}
+              way={way}
+              next={next}
+              locale={locale}
+              problem={all('errors.UNKNOWN')}
+            >
+              {t(way)}
+            </SignInWith>
+          ))
         )}
       </div>
+      {!isInApp && (
+        <p className="mt-4 text-center">
+          <TextLink href={goOn}>{t('guest')}</TextLink>
+        </p>
+      )}
     </div>
   );
 }

@@ -134,6 +134,13 @@
   }
 }
 
+/* On wide screens its bar is higher than the one of a phone, see globals.css */
+@media (width >= 901px) {
+  :root:has(.panel) {
+    scroll-padding-bottom: 93px;
+  }
+}
+
 /* The other photos, small. Do they not fit, the row scrolls sideways */
 @utility shots {
   --wide: 64px;

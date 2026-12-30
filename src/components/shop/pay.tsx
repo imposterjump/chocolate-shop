@@ -6,6 +6,7 @@ import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { LinkButton, TextLink } from '@/components/ui/link-button';
+import { PhoneLink } from '@/components/ui/phone-link';
 import { Price } from '@/components/ui/price';
 import { useRouter } from '@/i18n/navigation';
 import { latinDigits } from '@/lib/digits';
@@ -31,13 +32,15 @@ type Props = {
   /** Which order, and until when its boxes are held */
   held: string;
   leftMs: number;
+  /** Of the shop */
+  phone: string;
 };
 
 /**
  * Four fields that stay in this browser: they have no name and stand in no form, and only the result is sent, never a
  * digit (NFR-SEC-02).
  */
-export function Pay({ token, start, totalFils, name, held, leftMs }: Props) {
+export function Pay({ token, start, totalFils, name, held, leftMs, phone }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [step, setStep] = useState(start);
@@ -163,7 +166,10 @@ export function Pay({ token, start, totalFils, name, held, leftMs }: Props) {
         {(isDeclined || error || isChecking) && (
           <p role="alert" className={`basis-full font-medium ${isChecking ? '' : 'text-danger'}`}>
             {isChecking && t('checkout.pay.checking')}
-            {!isChecking && (error ? t(`errors.${error}`) : t('checkout.pay.declined'))}
+            {!isChecking &&
+              (error
+                ? t.rich(`errors.${error}`, { call: (words) => <PhoneLink phone={phone}>{words}</PhoneLink> })
+                : t('checkout.pay.declined'))}
           </p>
         )}
         <div className="total">

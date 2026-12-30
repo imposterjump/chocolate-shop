@@ -118,15 +118,32 @@ test('a code of the account counts with one tap', async ({ page }) => {
     await page.evaluate(() => sessionStorage.clear());
     await kept(page, [{ slug: 'the-rose-box' }]);
     await page.goto('/en/checkout');
-    const rows = page.locator('.sums .option');
-    await expect(rows).toHaveCount(2);
-    await expect(rows.filter({ hasText: names[1] })).toContainText('AED 900'); // from how much, and what is missing
-    await expect(rows.filter({ hasText: names[1] }).getByRole('button')).toHaveCount(0);
-    await rows.filter({ hasText: names[0] }).getByRole('button', { name: 'Use it' }).click();
+    // The one that fits stands before the first question, and only there
+    const [fits, below] = [page.locator('.own-codes .option'), page.locator('.sums .option')];
+    const use = fits.getByRole('button', { name: 'Use it' });
+    await expect(fits).toHaveText(new RegExp(`${names[0]}.*10% off`));
+    await expect(use).toBeInViewport({ ratio: 1 });
+    await expect(below).toHaveCount(1);
+    await expect(below).toContainText(`${names[1]}`);
+    await expect(below).toContainText('AED 900'); // from how much, and what is missing
+    await expect(below.getByRole('button')).toHaveCount(0);
+    await use.dblclick(); // the second press takes nothing away again
+    await expect(fits).toContainText('−15.50');
+    await expect(fits.locator(':focus')).toHaveCount(1); // the button that was pressed is gone
     await expect(page.locator('.sums')).toContainText('Discount');
-    await expect(rows).toHaveCount(0);
+    await expect(below).toHaveCount(0);
     await button(page, 'Remove').click();
-    await expect(rows).toHaveCount(2);
+    await expect(use).toBeVisible();
+    await expect(below).toHaveCount(1);
+
+    await db.discountCode.update({ where: { code: names[0] }, data: { isActive: false } });
+    await use.click();
+    await expect(fits.getByRole('alert')).not.toBeEmpty(); // why it does not work any more
+    await expect(page.locator('.sums .input')).toHaveCount(0); // and not a second time where one types a code
+    await button(page, 'I have a discount code').click();
+    await page.locator('.sums .input').fill(names[0] ?? '');
+    await button(page, 'Apply').click();
+    await expect(page.locator('.sums').getByRole('alert')).not.toBeEmpty(); // unless it was typed there
   } finally {
     await db.discountCode.deleteMany({ where: { code: { in: names } } });
   }

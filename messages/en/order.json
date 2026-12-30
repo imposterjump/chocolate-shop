@@ -27,6 +27,7 @@
   "onDayPickup": "Pickup {day}",
   "delivered": "Delivered on {date}.",
   "deliveredPickup": "Picked up on {date}.",
+  "moved": "The time has changed",
   "timeChanged": "The time has changed. Your order now arrives {when}.",
   "timeChangedPickup": "The time has changed. You can now pick up your order {when}.",
   "late": "Your order is taking longer than planned. We are on it.",

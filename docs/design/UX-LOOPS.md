@@ -311,6 +311,27 @@ Looked at: three people switched off in a row, once a second down to three times
 
 Open, all **P3**: "Export all" says nothing when the sign-in has ended meanwhile, because a link that stores a file cannot · "no password chosen yet" stays until the page is loaded again · a new password is typed once and hidden · a wrong name in the team can only be corrected by switching off and inviting again · an invitation that has run out looks like a fresh one · the team lies far down on the page of the settings, its own tab comes with P5C-08.
 
+### Phase 5C, shop after the first feedback, loop 1 · 2026-12-30 · by the builder
+Question: clear
+Looked at: the walks of [the report](../feedback/2026-12-30.md#19-the-whole-journey-step-by-step) with counted taps, in the finished build at 390 × 664 and 360 × 600, and what each page has to load.
+
+- **Somebody new**, from the first page until the order: 9 steps, that is 4 taps and 5 fields. Before the feedback it was 10. **Somebody who buys every week**, signed in: six boxes of three kinds until the order, 10 taps and 4 changes of the page. **"Where is my order?"**: 2 taps from the first page of the phone it was placed with, 3 from any other page. Signing in: 2.
+- The pages load 175 to 184 KB of script, the limit is 200. With letters twice as large the header fits on all six pages that were tried.
+- **Tried and taken out again:** fetching the cart ahead, so that it opens faster after "Add to cart". It takes 1.39 s on a fast line and on one with a delay of 150 ms alike: 0.9 s is the ring in the liquid, the rest the change of the glass. There is nothing to gain.
+
+### Phase 5C, shop after the first feedback, loop 2 · 2026-12-30 · by fresh eyes (an agent that built nothing)
+Question: calm
+Looked at: somebody who gives chocolate for the first time (19 taps until the order), somebody signed in who needs six boxes (10), somebody who only asks where the order is (0 to 2), and every point of the client once more. At 390 × 664, 360 × 600 and 1440 × 900, in both languages, light and dark. **32 of 40**, no P0, one P1, eleven P2, five P3. Target 34, so everything it named was changed unless it stands under "Open":
+
+- **P1** "Make it a gift" opened behind the bar of the phone. Nothing seemed to happen, so one pressed again and closed it. The same with "Choose a day and time", "Someone else will receive it" and a gift that is changed from the cart. *What a press opens comes into sight: its row goes up to the header, the rest follows. The words of a greeting card too.*
+- **P2** One Back from the card page, and My orders showed a cancelled order over 169.50 that nobody had placed. *A card order that was given up without a payment is not in the list.* · Pressed "Sign in", and the strong button said "Continue as guest". *The first way to sign in is the strong button, the guest a quiet link.* · The box costs 165, the bar of the shop page said 195 without a word. *"with delivery, free from 4 boxes".* · Four orders on their way had the same large headline "We have your order" and needed two screens. *The headline is when it arrives, further ones are rows.* · A code of one's own, worth 25, lay three screens below "Place order". *It stands above the first question.* · "4 items" and «4 قطع» beside "a box of 15 pieces": as if one box were enough for free delivery. *"4 boxes", «4 علب», everywhere.* · While the boxes changed, the line of the next one was full already, then it jumped back. *It is empty during the turn, then it fills.* · On a laptop the arrow was missing on most pages, and where it stood it pushed the menu aside. *It stands in the margin, on every page but the first.* · "It arrives on 1 / January 2027". *"Friday, 1 January", never torn.* · Nothing in the cart said that the words on a card can be changed. *A small "Change".* · "or call us", without a number. *It calls.*
+- **P3** After the last line was removed only "Undo" was left. *"See all chocolates" stands below it.* · "Sign in" twice while the menu was open. *Once.* · "A name in chocolate, Gift ribbon and Greeting card": capitals in the middle of a sentence. The owner chooses these names, so *they stand beside each other now, not in a sentence.* · "Please decide about the marked items", and nothing was marked. *It names the one it means.*
+
+What held: loading the page again anywhere, Back, a declined card, cancelling, three quick taps on "Place order". The best page in their eyes: the shop page with plus and minus.
+
+Open: whoever is signed in sees nothing of it at the top of a phone (P3), the name stands in the menu and the header has no room left · the menu still covers two thirds of the screen, eight rows that a thumb can hit need that · from box to box it takes 5.8 s: it stands for 4 s, as the client wished, and the approved turn comes on top · in Safari's engine, Back in the very moment in which the checkout appears makes the arrow of the cart forget the chocolate one came from, it leads to all of them then: a program is that fast, a person hardly.
+**Not looked at:** a real phone, a screen reader, the keyboard alone, a phone on its side, a bad line, a shop that is sold out or paused, Google and Apple, the emails. The repairs have not been scored yet.
+
 ### Kept on purpose
 
 - **An order appears on the landing page only from the day before it is due**, as `FR-HOM-01` says.

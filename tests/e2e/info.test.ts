@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// The settings of the samples: three emirates, 30 dirhams, free from 4 items, 24 hours, four times from 10 am to 10 pm
+// The settings of the samples: three emirates, 30 dirhams, free from 4 boxes, 24 hours, four times from 10 am to 10 pm
 
 test('"About us" says where, how long ahead, what it costs and when, as the owner has set it', async ({ page }) => {
   await page.goto('/en/about');
@@ -13,7 +13,7 @@ test('"About us" says where, how long ahead, what it costs and when, as the owne
     - term: Fee
     - definition: AED 30
     - term: Free delivery
-    - definition: with 4 items or more
+    - definition: with 4 boxes or more
     - term: Times
     - definition: 10 am to 10 pm, every day
   `);

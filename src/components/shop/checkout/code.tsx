@@ -10,15 +10,18 @@ type Props = {
   /** Why that one does not work */
   error?: ReactNode;
   busy: boolean;
+  /** It stands above the first question, and is answered there */
+  isAbove: boolean;
   onApply: (code: string) => void;
 };
 
 /** "I have a discount code": one line, until somebody has one (FR-DSC-01). */
-export function Code({ tried, error, busy, onApply }: Props) {
+export function Code({ tried, error, busy, isAbove, onApply }: Props) {
   const t = useTranslations('checkout.code');
   const [isOpen, setIsOpen] = useState(false);
   const [typed, setTyped] = useState(tried);
-  if (!isOpen && !error && !busy) return <TextLink onClick={() => setIsOpen(true)}>{t('have')}</TextLink>;
+  const isQuiet = isAbove || (!error && !busy);
+  if (!isOpen && isQuiet) return <TextLink onClick={() => setIsOpen(true)}>{t('have')}</TextLink>;
 
   const apply = () => {
     if (typed.trim() && !busy) onApply(typed.trim());

@@ -6,9 +6,7 @@ import { usePathname } from '@/i18n/navigation';
 /** Tells the header which page it stands on and how far that was scrolled. What it looks like then stands in header.css. */
 export function HeaderFrame({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
-  const here = usePathname();
-  // 'close': one looks at a single thing, there wide screens have the arrow too
-  const at = here === '/' ? 'first' : /^\/(shop\/|cart)/.test(here) ? 'close' : undefined;
+  const at = usePathname() === '/' ? 'first' : undefined;
 
   useEffect(() => {
     let last = scrollY;

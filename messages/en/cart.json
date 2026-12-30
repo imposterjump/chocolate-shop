@@ -2,7 +2,7 @@
   "title": "Your cart",
   "emptyTitle": "Your cart is empty",
   "emptyText": "Choose a chocolate and it will wait for you here.",
-  "toFree": "{count, plural, one {# more item} other {# more items}} and delivery is free",
+  "toFree": "{count, plural, one {# more box} other {# more boxes}} and delivery is free",
   "isFree": "Delivery is free",
   "total": "Total",
   "totalWithDelivery": "Total with delivery",
@@ -21,7 +21,7 @@
     "extraGone": "{name} is no longer available.",
     "without": "Continue without it",
     "price": "The price is now <now></now>, it was <was></was>.",
-    "first": "Please decide about the marked items first."
+    "first": "Please decide about {name} first."
   },
   "leftOut": "We could not add: {names}.",
   "offline": "We will calculate this when you are back online.",

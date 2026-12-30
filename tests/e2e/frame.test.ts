@@ -159,7 +159,7 @@ test('the arrow stays in the language that was chosen', async ({ page }) => {
   await expect(page).toHaveURL('/en/shop');
 });
 
-test('the first page has "Sign in" and the other language, all others have the arrow on a phone', async ({ page }) => {
+test('the first page has "Sign in" and the other language, all others have the arrow', async ({ page }) => {
   const header = page.getByRole('banner');
   const [signIn, language] = ['Sign in', 'عربي'].map((name) => header.getByRole('link', { name, exact: true }));
   if (!signIn || !language) throw new Error('not there');
@@ -168,14 +168,44 @@ test('the first page has "Sign in" and the other language, all others have the a
   await expect(signIn).toBeVisible();
   await expect(language).toBeVisible();
   await page.goto('/en/about');
-  await expect(arrow(page)).toBeVisible({ visible: isPhone(page) });
+  await expect(arrow(page)).toBeVisible();
   await expect(signIn).toBeVisible({ visible: !isPhone(page) });
   await expect(language).toBeVisible({ visible: !isPhone(page) });
-  // Where one looks at a single thing, wide screens have it too
-  for (const address of ['/en/shop/the-rose-box', '/en/cart']) {
-    await page.goto(address);
-    await expect(arrow(page)).toBeVisible();
-  }
+});
+
+test('on wide screens the arrow stands beside the menu, which has the same place on every page', async ({ page }) => {
+  test.skip(isPhone(page), 'a phone has the menu behind a button');
+  for (const width of [901, 1280, 1440])
+    for (const [lang, name, back] of [
+      ['en', 'Shop', 'Back'],
+      ['ar', 'تسوّق', 'رجوع'],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      const header = page.getByRole('banner');
+      const place = async (name: string) => header.getByRole('link', { name, exact: true }).boundingBox();
+      await page.goto(`/${lang}`);
+      const menu = await place(name);
+      for (const address of ['shop', 'shop/the-rose-box', 'cart', 'orders', 'about']) {
+        await page.goto(`/${lang}/${address}`);
+        expect((await place(name))?.x, `${address} at ${width}`).toBe(menu?.x);
+        // In the margin, and never over the menu
+        const arrow = await place(back);
+        const [from, to] = [arrow?.x ?? 0, (arrow?.x ?? 0) + (arrow?.width ?? 0)];
+        expect(to - from).toBeGreaterThanOrEqual(44);
+        expect(from).toBeGreaterThanOrEqual(0);
+        expect(to).toBeLessThanOrEqual(width);
+        if (lang === 'en') expect(to).toBeLessThanOrEqual((menu?.x ?? 0) + 0.1);
+        else expect(from).toBeGreaterThanOrEqual((menu?.x ?? 0) + (menu?.width ?? 0) - 0.1);
+      }
+    }
+});
+
+test('while the menu is open, "Sign in" stands there once', async ({ page }) => {
+  test.skip(!isPhone(page), 'wide screens have no such menu');
+  await page.goto('/en');
+  await page.locator('.menu-button').click();
+  await expect(page.locator('.menu').getByRole('link', { name: 'Sign in' })).toBeVisible();
+  await expect(page.locator('.header .nav-link', { hasText: 'Sign in' })).toBeHidden();
 });
 
 test('whatever is pressed shows that its page is on the way, and the menu waits for it', async ({ page }) => {

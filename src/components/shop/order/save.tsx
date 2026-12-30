@@ -22,7 +22,14 @@ export async function Save({ token, isBack }: Props) {
       <p role={isBack ? 'status' : undefined}>{t(isBack ? 'order.save.cancelled' : 'order.save.text')}</p>
       <div className="mt-2 grid w-full max-w-sm gap-2.5">
         {ways.map((way) => (
-          <SignInWith key={way} way={way} next={`/orders/${token}`} locale={locale} problem={t('errors.UNKNOWN')}>
+          <SignInWith
+            key={way}
+            kind="quiet"
+            way={way}
+            next={`/orders/${token}`}
+            locale={locale}
+            problem={t('errors.UNKNOWN')}
+          >
             {t(`home.welcome.${way}`)}
           </SignInWith>
         ))}

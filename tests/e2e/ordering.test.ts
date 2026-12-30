@@ -468,6 +468,7 @@ test('a fourth cash order that is still open has to be paid by card', async ({ p
   await press(page);
   await expect(wrong(page)).toContainText('You already have three open cash orders.');
   await expect(wrong(page)).toBeFocused();
+  await expect(wrong(page).getByRole('link', { name: 'call us' })).toHaveAttribute('href', 'tel:+97140000000');
   await choose(option(page, 'Card'));
   await expect(wrong(page)).toHaveCount(0);
   await press(page);

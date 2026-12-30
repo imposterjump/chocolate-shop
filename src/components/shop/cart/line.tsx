@@ -43,11 +43,12 @@ type Props = {
   onWithout: (extraId: string) => void;
 };
 
-/** One item of the cart: its name leads to where it can be changed. */
+/** One line of the cart: it leads to where it can be changed. A gift says so, its words are easily overlooked. */
 export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onWithout }: Props) {
-  const t = useTranslations('cart');
+  const t = useTranslations();
   const locale = useLocale();
   const name = known.name[locale];
+  const href = `/shop/${known.slug}?line=${line.id}`;
   const most = Math.min(MAX_QUANTITY, known.left);
   // With every word that was typed: whoever orders an old gift again reads here what would be written on the card
   const extras = known.extraNames.flatMap(({ extraId, name }) => {
@@ -63,18 +64,23 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
   return (
     <li id={line.id} tabIndex={-1} className="line">
       <Thumb photo={known.photo ?? undefined} />
-      <Link href={`/shop/${known.slug}?line=${line.id}`} aria-label={t('changeLine', { name })}>
+      <Link href={href} aria-label={t('cart.changeLine', { name })}>
         {name}
       </Link>
       {/* What is sold out is not in the total either */}
       <span className="price">{known.left > 0 && <Price fils={line.quantity * known.unitFils} />}</span>
       <p className={extras.some(({ text }) => text) ? 'line-clamp-3' : 'line-clamp-2'}>{listWords(details, locale)}</p>
+      {details.length > 0 && (
+        <div>
+          <TextLink href={href}>{t('common.do.change')}</TextLink>
+        </div>
+      )}
       <Quantity value={line.quantity} min={0} max={most} onChange={(n) => (n > 0 ? onQuantity(n) : onRemove())} />
       {problem && (
         <LineProblem problem={problem} line={known} onSettle={onSettle} onRemove={onRemove} onWithout={onWithout} />
       )}
       {line.quantity === most && (
-        <p className="problem">{most === MAX_QUANTITY ? t('limit') : t('problem.left', { count: most })}</p>
+        <p className="problem">{most === MAX_QUANTITY ? t('cart.limit') : t('cart.problem.left', { count: most })}</p>
       )}
     </li>
   );

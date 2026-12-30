@@ -112,8 +112,8 @@ for (const [lang, slug, plus, there, why, hours] of [
     const more = page.getByRole('button', { name: plus });
     await expect(page.locator('.panel output')).toHaveText(`${there - 2}`);
     const before = await more.boundingBox();
-    await more.click();
-    await more.click();
+    // At this very place, like a thumb. The tool would scroll first, because the browser keeps the room of the bar free
+    for (let n = 0; n < 2; n++) await page.mouse.click((before?.x ?? 0) + 22, (before?.y ?? 0) + 22);
     const reason = page.getByText(why);
     await expect(reason).toBeInViewport({ ratio: 1 });
     expect(await more.boundingBox()).toEqual(before);
@@ -143,7 +143,7 @@ test('name, price, the 24 hours and the button are seen before anything is scrol
 test('as a gift: a name, a ribbon and a card, and the button knows the price', async ({ page }) => {
   await page.goto(EVENING);
   const gift = page.locator('details');
-  await expect(gift).toContainText('A name in chocolate, Gift ribbon and Greeting card');
+  await expect(gift).toContainText('A name in chocolate · Gift ribbon · Greeting card');
   await gift.locator('summary').click();
   const name = page.getByLabel('A name on a chocolate plaque');
   await name.pressSequentially('Sara  &\u{1F319} Omar #1');
@@ -233,7 +233,7 @@ test('what was chosen is still there in the other language', async ({ page }) =>
 test('it says what is in it and how long it keeps', async ({ page }) => {
   await page.goto(EVENING);
   await expect(page.locator('.panel')).toContainText('Contains milk, soy and nuts. Best within 3 weeks');
-  await expect(page.locator('.panel')).toContainText(/The earliest is (tomorrow|on \d+ \w+) between/);
+  await expect(page.locator('.panel')).toContainText(/The earliest is (tomorrow|on \w+,\s\d+\s\w+) between/);
 });
 
 test('the photos change with the small pictures and the arrow keys, and the last choice counts', async ({ page }) => {

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Field } from '@/components/ui/field';
 import { OptionRow } from '@/components/ui/option-row';
 import { TEXT } from '@/lib/limits';
+import { showOpened } from '@/lib/opened';
 import type { Part } from './part';
 
 /** "Your details". Whoever comes to the branch needs no recipient: the order number is enough there. */
@@ -53,7 +54,10 @@ export function Who({ draft, change, missing, leave }: Part) {
               type="checkbox"
               label={t('other')}
               checked={draft.isForOther}
-              onChange={({ target }) => change({ isForOther: target.checked })}
+              onChange={({ target }) => {
+                change({ isForOther: target.checked });
+                if (target.checked) showOpened(target);
+              }}
             />
           </div>
           {draft.isForOther && (

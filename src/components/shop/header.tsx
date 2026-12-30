@@ -34,7 +34,7 @@ export async function Header({ back }: Props) {
           </Link>
         ) : (
           <>
-            <Back to="/shop" className="group-data-[at=first]:hidden md:hidden md:group-data-[at=close]:grid" />
+            <Back to="/shop" className="beside-menu group-data-[at=first]:hidden" />
             <MenuButton label={t('label')}>
               <Link href="/shop">{t('shop')}</Link>
               <Link href={mine}>{t('orders')}</Link>

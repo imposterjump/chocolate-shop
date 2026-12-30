@@ -194,7 +194,7 @@ test('a box is sold out while it is coming up: the first one comes instead', asy
   await expect(page.locator('.sinks:not([hidden])')).toHaveCount(1);
   await page.clock.fastForward(LATER);
   await expect(line(page, 'The Garden Box')).toHaveCount(0);
-  await expect(page.locator('.turns [data-runs]')).toHaveCount(0); // still in its turn
+  await expect(page.locator('.turns [data-clock=runs]')).toHaveCount(0); // still in its turn
   await page.clock.resume();
   await stands(page);
   await shows(page, 'The Evening Box');

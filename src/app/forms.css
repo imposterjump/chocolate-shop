@@ -69,6 +69,7 @@
   gap: 14px;
   min-height: 54px;
   border-top: 1px solid var(--hair);
+  scroll-margin-top: var(--head); /* lib/opened.ts */
 
   > span:first-of-type {
     flex: 1;
@@ -180,6 +181,7 @@
     min-height: 64px;
     padding-block: 9px;
     font-weight: 500;
+    scroll-margin-top: var(--head);
   }
 
   summary::-webkit-details-marker {

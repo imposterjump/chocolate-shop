@@ -188,7 +188,7 @@
   :root:has(.admin .bar) {
     scroll-padding-bottom: calc(71px + var(--safe));
   }
-  :root:has(.checkout) {
+  :root:has(.checkout, .panel) {
     scroll-padding-bottom: calc(81px + var(--safe));
   }
   @media (width < 901px) {

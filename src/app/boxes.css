@@ -166,12 +166,12 @@
     }
   }
 
-  [data-runs] i::before {
+  [data-clock="runs"] i::before {
     animation: fill 4s linear infinite;
   }
 
   /* Without a clock the whole line says which box it is */
-  [aria-pressed="true"]:not([data-runs]) i::before {
+  [data-clock="off"] i::before {
     transform: none;
   }
 

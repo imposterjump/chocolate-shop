@@ -27,6 +27,7 @@
   "onDayPickup": "الاستلام {day}",
   "delivered": "تم التوصيل يوم {date}.",
   "deliveredPickup": "تم الاستلام يوم {date}.",
+  "moved": "تغيّر الموعد",
   "timeChanged": "تغيّر الموعد. يصل طلبك الآن {when}.",
   "timeChangedPickup": "تغيّر الموعد. يمكنك استلام طلبك {when}.",
   "late": "يستغرق طلبك وقتًا أطول من المتوقع. نحن نتابعه.",

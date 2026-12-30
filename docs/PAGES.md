@@ -32,12 +32,12 @@ What every page contains, in which order, and how it behaves when something is m
 
 | Page | Visible at once | In the bar at the lower edge |
 |---|---|---|
-| Sign in | The box, one sentence, three ways in | "Continue as guest" is the last and strongest button |
+| Sign in | The box, one sentence, the ways to sign in, the first one as the strong button | none, "Continue as guest" is a quiet link below them |
 | Home | Name, sentence, box, the four lines | Price, **See it** |
 | One chocolate | Chocolate, name, sentence, **15 pieces with the price, and how long it takes** | Quantity, **Add to cart 165** |
-| Shop | What a box holds and the earliest delivery, **three chocolates and the next one** | Total with delivery, **See cart**, as soon as something is in it |
+| Shop | What a box holds and the earliest delivery, **three chocolates and the next one** | Total, that it is with delivery and from when that is free, **See cart**, as soon as something is in it |
 | Cart | Way to free delivery, **four lines**, what it contains | Total with delivery, **Checkout**, "Continue shopping" |
-| Checkout | "2 items, Show", the first question with its answer | Total, **Place order** |
+| Checkout | "2 boxes, Show", a code of one's own that fits, the first question with its answer | Total, **Place order** |
 | Card | Total, number, date, code | Total, **Pay** |
 | Order | Chocolate, what happens and when, the four steps, **Tell me when it leaves** | none |
 | Dashboard (owner) | The sales of the last 7 days and how they have changed, orders, clients, the average, and that something needs attention | none |
@@ -46,7 +46,9 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Focus.** After a page change the focus goes to the `h1`. After an error it goes to the first wrong field. After something closes it returns to where it came from.
 
-**Header.** Start: Shop, My orders, About us, and before them an arrow back on a chocolate and in the cart. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of items in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
+**What a press opens comes into sight.** "Make it a gift", "Greeting card" with its words, "Choose a day and time", "Someone else will receive it": when what they open would lie behind the bar, the pressed row glides up to the header and the rest follows it, at once for whoever wants no movement. Nothing moves if all of it is in sight already. A gift that is opened from the cart is in sight in the same way.
+
+**Header.** Start: Shop, My orders, About us, and in the margin before them, on every page but the first, an arrow back, so that the menu always has the same place. Middle: wordmark. End: the other language, "Sign in" or the first name, "Cart" and a drawn bag with the number of boxes in it. **Phones:** arrow back, menu, wordmark, bag. The first page has no arrow, so it has room for the other language and "Sign in" (below 360 px the language is only in the menu). While the menu is open, both stand only there. The arrow leads to where one came from, at the same place, otherwise to all chocolates, never back into the checkout. On phones the header leaves while reading on and returns with the first move upwards. Checkout: only "Back to cart" and the wordmark. Card: only "Change order" and the wordmark.
 
 **Phone menu.** A plain list that hangs from the header, on paper, one row below the other: Shop, My orders, About us, "Sign in" or the first name, WhatsApp and "Call us" side by side, the other language, "Dark mode" and "Movement" with a switch each. The page stays visible below. A tap beside it, Escape, "Close" and the Back button of Android close it, a switch does not. The scene `home&nav=1` of the preview shows the old one, which filled the whole screen ([UX-LOOPS](design/UX-LOOPS.md#chocolate-loops-i-j-and-k--2026-12-27--design-preview)).
 
@@ -102,7 +104,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 
 | Of all orders of this account or this device | The end of the row |
 |---|---|
-| The next one is received or being prepared | "Arrives tomorrow", "Arrives on 4 January", "Pickup today" |
+| The next one is received or being prepared | "Arrives tomorrow", "Arrives on Monday, 4 Jan", "Pickup today" |
 | It is on its way, or ready at the branch | "On the way", "Ready for you" |
 | Its payment is missing | "One step left: payment" |
 | Its time has passed | "Being prepared". Never a time that is over, and the apology stands in My orders |
@@ -112,7 +114,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 **Then on paper**, and nothing else:
 
 1. **More chocolates.** Those that are not among the four boxes, two at most, first those that can be bought: nothing stands on this page twice. Below them "See all chocolates" as a button, on wide screens as the last of three fields. One is left: its tile and the field, no button. None: only the button.
-2. **From our kitchen to your door.** "Every box holds 15 pieces. We pack it for you and bring it to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 items or more it is free." "You can also pick up your order at a branch, without a fee." The last sentence only when pickup is offered. Names, fee and number come from the settings, `home.who.*`. Link "About us".
+2. **From our kitchen to your door.** "Every box holds 15 pieces. We pack it for you and bring it to your door in Dubai, Sharjah and Ajman." "Delivery costs 30. With 4 boxes or more it is free." "You can also pick up your order at a branch, without a fee." The last sentence only when pickup is offered. Names, fee and number come from the settings, `home.who.*`. Link "About us".
 
 | State | Shows |
 |---|---|
@@ -123,7 +125,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 | All sold out | The boxes stay, "Sold out" instead of the price, "See it" stays |
 | Nothing for sale at all | `home.empty` with the contact link instead of the tiles |
 | Orders paused | `home.paused` as one line above the tiles |
-| Rule changed to "free from 1 item" or fee 0 | `home.who.free` |
+| Rule changed to "free from 1 box" or fee 0 | `home.who.free` |
 
 ### 3.2 A tile, and the Shop page · `/shop`
 **A tile** stands on the first page and wherever others are offered. Photo on tile colour, name, price. Old price struck through. One note by `BR-19`: "New" and "Most ordered" at the top, "Only 3 boxes left" under the price, "Sold out" instead of the price. The whole tile is the link. When it is reached, its ground flows. **Sold out:** faded photo, stays in its place, opens all the same. **No photo:** still gradient of its ground.
@@ -132,7 +134,7 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 
 "Our chocolates", and one sentence that holds for all: "Every box holds 15 pieces. The earliest delivery is tomorrow between 4 pm and 7 pm." Then one row for each, like a printed card, in the order of `BR-18`, on wide screens two beside each other: the photo on the ground of its chocolate, the name, one sentence, one note by `BR-19`, the price. At its end "Add", which becomes minus, how many, plus. **The plus stands where "Add" stood.** The rest of the row opens the chocolate. At the end: "Open a chocolate to see it closer or to make it a gift."
 
-On phones, as soon as something is in the cart, the bar at the lower edge: the total with delivery, how many are missing until it is free, **See cart**. Wide screens have the bag in the header.
+On phones, as soon as something is in the cart, the bar at the lower edge: the total, below it "with delivery, free from 4 boxes" or "Delivery is free", **See cart**. Wide screens have the bag in the header.
 
 | State | Shows |
 |---|---|
@@ -180,8 +182,8 @@ Nothing below the stage except the footer. The browser's title and the picture f
 
 Stage with the chocolate added last. The slab is as high as its content. On phones it stands at the lower edge, on wide screens it hangs under the header at the end side and is at most as high as the window.
 
-1. "Your cart". The arrow in the header and Escape return to where one came from. Under the title one line: "2 more items and delivery is free", with a thin line that fills up.
-2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: the name in chocolate, a card with its words, the other extras, separated by commas, nothing if there are none. They may take two lines, a card with words three, never more. The name is a link that opens the item for changing.
+1. "Your cart". The arrow in the header and Escape return to where one came from. Under the title one line: "2 more boxes and delivery is free", with a thin line that fills up.
+2. One row per item, 56 px picture: **name | price** on top, **one line of details | quantity** below. Details: the name in chocolate, a card with its words, the other extras, separated by commas, nothing if there are none. They may take two lines, a card with words three, never more. Photo and name open the chocolate for changing, and below the details a small "Change" says so.
 3. One line for all of them together, always in sight: "Contains milk, nuts and soy."
 4. At the lower edge: **the total** and **Checkout**, below it "Continue shopping", which leads to all chocolates. The small words say what is in it: "Total with delivery", "Total with discount", "Total with delivery and discount". Only "Total" when delivery is free or pickup was chosen at the checkout.
 
@@ -189,12 +191,12 @@ Stage with the chocolate added last. The slab is as high as its content. On phon
 |---|---|
 | Empty | `cart.emptyTitle`, `cart.emptyText`, **See all chocolates** |
 | Line removed | "The Evening Box removed. **Undo**" in its place, at the same height |
-| Last line removed | The "Undo" stays, no total, no Checkout |
+| Last line removed | The "Undo" stays, below it **See all chocolates**. No total, no Checkout |
 | Less in stock | On the line: "Only 2 boxes left. **Take 2**" |
 | All that are left, or 50 | The plus stops, and the line says why: "Only 2 boxes left." or `cart.limit` |
 | Sold out, gone | On the line: "Sold out. **Continue without it**" |
 | Price changed | On the line: `cart.problem.price`, once. The new price is remembered as seen |
-| Checkout pressed with an open problem | `cart.problem.first`, the first marked line scrolls into view and gets the focus |
+| Checkout pressed with an open problem | `cart.problem.first` names the first line that has one. It scrolls into view and gets the focus |
 | Offline | The lines stay, the total says `cart.offline` |
 | Orders paused | `cart.paused` instead of Checkout |
 | Came from "Order it again" with something missing | `cart.leftOut` on top |
@@ -204,7 +206,7 @@ Stage with the chocolate added last. The slab is as high as its content. On phon
 
 Header with only "Back to cart" and the wordmark. Title. Signed out: one line `checkout.signIn`.
 
-**The last look.** On phones one row under the title: small photos, "2 items", "Show". It opens all lines with extras and texts, and "Change" back to the cart. On wide screens the lines stand beside the form.
+**The last look.** On phones one row under the title: small photos, "2 boxes", "Show". It opens all lines with extras and texts, and "Change" back to the cart. On wide screens the lines stand beside the form.
 
 | Question | Fields |
 |---|---|
@@ -218,7 +220,9 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 
 **Your order** stands beside the form on wide screens and stays in view: lines, "I have a discount code", subtotal, discount, delivery (or "Pickup, Free"), total, **Place order**, "Prices include VAT.", "By ordering you accept our terms." On phones code and amounts are the last block, while **total and Place order stay in the bar** the whole time.
 
-**Discount code:** the link opens a field and "Apply". Signed in: codes of the account above the field, each as a row with what it does, one tap applies it; codes that do not fit say why. After applying: the row "Discount" with "Remove", the link disappears. The focus goes to the row, not to "Remove".
+**A code of one's own that fits this cart** stands above the first question, for whoever is signed in and nowhere else: one line with what it does and "Use it", afterwards with the amount it takes off. A code that needs a larger order stands above the field and says so.
+
+**Discount code:** the link opens a field and "Apply". After applying: the row "Discount" with "Remove", the link disappears. The focus goes to the row, not to "Remove".
 
 **On phones** one field per row, the right keyboard for each, and names the browser understands ([DESIGN, Fields](DESIGN.md#fields)).
 
@@ -234,7 +238,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 | Orders paused | No form: `errors.ORDERS_PAUSED` |
 | Emirate switched off meanwhile | `errors.AREA_CLOSED` at the cells |
 | The chosen branch was closed meanwhile | `errors.PICKUP_CLOSED` above the branches that are left, none is chosen. None is left: delivery is selected and the first question is gone |
-| Three open cash orders | `errors.TOO_MANY_OPEN_ORDERS` at the payment |
+| Three open cash orders | `errors.TOO_MANY_OPEN_ORDERS` at the payment. "call us" in it calls the number of the settings, on wide screens the number stands behind it |
 | Empty cart | Goes to `/cart` |
 
 ### 3.6 Card · `/checkout/pay/[token]`
@@ -285,7 +289,7 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 ### 3.8 My orders, without an account · `/orders`
 **For:** finding an order without looking for its number. Whoever is signed in is led to `/account`, which has the same name. Only the team is not: what they order in the shop, this device remembers. `/track`, its old address, leads here. **IDs:** `FR-ORD-04`, `FR-ACC-02`, `FR-ORD-09`.
 
-1. **The orders that this device remembers,** as on the page of an account: those still to come large, the next one on top, below them "Earlier orders" with "Order it again".
+1. **The orders that this device remembers,** as on the page of an account: the next one, further ones on their way, and "Earlier orders" with "Order it again".
 2. "This device remembers these orders." and **Forget these orders**, which asks once.
 3. **Ordered on another device?** Order number and email, **Find my order**. Folded when there are orders. What is found opens, and stands in the list from then on. One neutral answer for every wrong pair (`order.find.none`), and `order.find.missing` when one of the two is no order number or no email.
 4. "Sign in with the same email and you see all your orders on every device." Here signing in has a reason.
@@ -295,15 +299,16 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 |---|---|
 | No order on this device | "No orders on this device yet.", and the two fields open at once |
 | An order that was only opened by its link | Does not join. It may belong to somebody else |
+| A card order that was given up or ran out of time, and nothing was ever paid | Is not in the list, nobody placed it. Its link still opens it. One that was paid too late, or got its money back, stays |
 | Eleven orders | The oldest one falls out of the list, its link and its number still open it |
 
 ### 3.9 Sign in · `/sign-in`
-The boxes with a slab in front of them, for "Sign in" in the header, in the menu, in My orders and at checkout. Google, Apple, and "Continue as guest", which returns to where the visitor came from (`?next=/checkout`, only addresses of our own). After an attempt that was cancelled, failed or took longer than ten minutes: `home.welcome.cancelled`. Inside Instagram and similar apps the order turns round. `FR-ENT-03` to `08`.
+The boxes with a slab in front of them, for "Sign in" in the header, in the menu, in My orders and at checkout. Whoever presses "Sign in" wants to: the first way there is, Google or else Apple, is the strong button, the second a quiet one, and "Continue as guest" a link below them. It returns to where the visitor came from (`?next=/checkout`, only addresses of our own). After an attempt that was cancelled, failed or took longer than ten minutes: `home.welcome.cancelled`. Inside Instagram and similar apps the order turns round, and the guest has the strong button. `FR-ENT-03` to `08`.
 
 ### 3.10 Account · `/account`
 **For:** ordering again in seconds. One page, no tabs. **IDs:** `FR-ACC-01` to `05`.
 
-1. **My orders.** The running order large, with its chocolate, status and "See order". Several running orders stand below each other. An order that was placed on this device as a guest stands here too, and any other one is found with its number and email, as on `/orders`.
+1. **My orders.** The next order with its chocolate and "See order". Its headline is what one wants to know: "Arrives tomorrow between 4 pm and 7 pm", or how it stands once no time counts any more ("Your chocolates are on the way", "Your chocolates are ready for you"). Number and status are the small line below. Further orders on their way are rows with a link, so that four of them need little more than one screen. An order that was placed on this device as a guest stands here too, and any other one is found with its number and email, as on `/orders`.
 2. **Earlier orders** as rows: date, items, total, "Order it again". 10 at a time, "Show older orders".
 3. **Your codes**, only if there are any that still work: code, what it does, until when, "Use it". Afterwards the page says that it is ready in the checkout, with a link there, or to the chocolates if the cart is empty.
 4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last delivery." (the last one to themselves, never that of a gift) "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
@@ -481,7 +486,7 @@ One thing has one name, everywhere.
 |---|---|---|
 | Chocolates | الشوكولاتة | Menu, Products, Collection |
 | Shop, in the menu | تسوّق | Menu, Available items: "menu" is also what one presses to open it |
-| item, items (in the cart) | قطعة، قطع | product, article |
+| box, boxes (in the cart) | علبة، علبتان، علب | items, قطعة: that sounds like one of the 15 pieces |
 | pieces (inside a box), "A box of 15 pieces" | حبة، حبات، «علبة من 15 حبة» | items, size |
 | Cart | السلة | Bag, Basket |
 | Add to cart | أضف إلى السلة | Buy now |
@@ -519,7 +524,7 @@ Admin words are in `messages/*/admin.json`.
 - **Never blame.** "Tell us the area", not "Invalid area".
 - **No sales pressure and no perfume.** Not "Hurry", not "Indulge", not "exquisite". Name the filling instead.
 - **Arabic is written, not translated.** It may say something else to mean the same: "See it" is «التفاصيل».
-- **Numbers and times:** Latin digits in both languages, 12-hour clock, dates "28 December", «28 ديسمبر».
+- **Numbers and times:** Latin digits in both languages, 12-hour clock, dates "28 December", «28 ديسمبر». What arrives has its weekday too: "Friday, 1 January", «الجمعة، 1 يناير». No year, except for something past of another year, and never torn between two lines, unless it is wider than the phone in very large letters.
 - **Plurals:** always ICU plurals, in Arabic all six forms. A test checks it.
 - **No exclamation marks, no capitals, no "please" in every sentence.**
 

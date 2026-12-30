@@ -1,9 +1,19 @@
 import type { Locale } from '@/i18n/routing';
-import { addDays, dubaiDay, dubaiMinute, showClock, showDay, showShortDay, showTimes, showWeekday } from './dates';
+import {
+  addDays,
+  dayToDb,
+  dubaiDay,
+  dubaiMinute,
+  showClock,
+  showDay,
+  showShortDay,
+  showTimes,
+  showWeekday,
+} from './dates';
 import type { Translator } from './types';
 import { listWords } from './words';
 
-/** "tomorrow between 4 pm and 7 pm", "on 2 January between 10 am and 1 pm". For a delivery and for a pickup. */
+/** "tomorrow between 4 pm and 7 pm", "on Friday, 1 January between 10 am and 1 pm". For a delivery and for a pickup. */
 export const whenText = (t: Translator, locale: Locale, time: { from: Date; until: Date }, now: Date): string =>
   t('common.when.between', {
     day: dayText(t, locale, dubaiDay(time.from), now),
@@ -39,10 +49,20 @@ export const shortWhen = (t: Translator, locale: Locale, { from, until }: { from
     locale,
   );
 
-/** "today", "tomorrow", "on 2 January", inside a sentence. */
-export function dayText(t: Translator, locale: Locale, day: string, now: Date): string {
+/**
+ * "Friday, 1 January", or "Friday, 1 Jan", in one piece: a day on which something arrives. What is still to come is a
+ * month away at most and needs no year. What has arrived long ago keeps it. In very large letters it is wider than a
+ * phone: where it stands in a text, that has "wrap-anywhere".
+ */
+export function arrivalDay(locale: Locale, day: string, now: Date, month?: Month) {
+  const date = showDay(day, locale, day > dubaiDay(now) ? dayToDb(day) : now, month);
+  return listWords([showWeekday(day, locale), date], locale).replaceAll(' ', '\u00a0');
+}
+
+/** "today", "tomorrow", "on Friday, 1 January", inside a sentence. */
+export function dayText(t: Translator, locale: Locale, day: string, now: Date, month?: Month): string {
   const today = dubaiDay(now);
   if (day === today) return t('common.when.today');
   if (day === addDays(today, 1)) return t('common.when.tomorrow');
-  return t('common.when.onDay', { date: showDay(day, locale, now) });
+  return t('common.when.onDay', { date: arrivalDay(locale, day, now, month) });
 }

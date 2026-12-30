@@ -82,7 +82,7 @@ flowchart LR
 | Look around | What do they have and what does it cost? | One page like a printed card: all of them with prices, and "Add" for whoever knows already what they want | Hunting for prices, categories and filters nobody needs |
 | Choose | Is it right, and when can I have it? | 15 pieces, one price, "Delivery takes at least 24 hours" with the earliest time, and the allergens, before the button | A price that changes later. Finding out about the 24 hours at the checkout |
 | Make it personal | Can I add a name? | The name appears in the chocolate while typing | Extras already ticked |
-| Cart | What is in it, and what will it really cost? | All items at a glance, and one total with delivery. "2 more items and delivery is free" | One item visible and the rest hidden behind amounts |
+| Cart | What is in it, and what will it really cost? | All items at a glance, and one total with delivery. "2 more boxes and delivery is free" | One item visible and the rest hidden behind amounts |
 | Checkout | Will I have it in the right place at the right time? | One page: delivery or pickup, then the date, then the rest. The earliest time is chosen already | An account being forced, typed text being lost, a time that is refused only at the end |
 | Pay | Is it safe, did it work? | One press, one order. A failed card leads to "Try another card" or "Pay cash instead" | Two orders after a double click |
 | Wait | Where is it? | The order page updates by itself. Email, and a notification if they want one | Having to call |

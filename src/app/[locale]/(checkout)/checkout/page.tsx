@@ -66,6 +66,7 @@ export default async function CheckoutPage() {
               emirates={settings.emirates}
               branches={branches.map(inPageLanguage)}
               hasCard={takesCards}
+              phone={settings.phone}
               known={known}
               codes={codes}
             />

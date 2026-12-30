@@ -7,7 +7,7 @@
     "enter": "دخول",
     "orders": "طلباتي",
     "cart": "السلة",
-    "cartCount": "{count, plural, zero {السلة} one {السلة، قطعة واحدة} two {السلة، قطعتان} few {السلة، # قطع} many {السلة، # قطعة} other {السلة، # قطعة}}",
+    "cartCount": "{count, plural, zero {السلة} one {السلة، علبة واحدة} two {السلة، علبتان} few {السلة، # علب} many {السلة، # علبة} other {السلة، # علبة}}",
     "back": "رجوع",
     "label": "قائمة التنقل",
     "open": "فتح قائمة التنقل",
@@ -57,7 +57,7 @@
     "mostOrdered": "الأكثر طلبًا",
     "noPhoto": "بلا صورة بعد"
   },
-  "items": "{count, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}",
+  "boxes": "{count, plural, zero {لا علب} one {علبة واحدة} two {علبتان} few {# علب} many {# علبة} other {# علبة}}",
   "step": {
     "less": "أقل بواحدة",
     "more": "أكثر بواحدة",

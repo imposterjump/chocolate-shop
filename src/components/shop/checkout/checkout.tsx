@@ -7,7 +7,8 @@ import { useRouter } from '@/i18n/navigation';
 import { answerOf } from '@/lib/result';
 import { reopenOrder } from '@/server/actions/checkout';
 import { changeCart, readCart } from '../cart/use-cart';
-import { Form, type Shop } from './form';
+import { Form } from './form';
+import type { Shop } from './part';
 
 /**
  * Cart and answers are known to the browser alone, until it has read them there are only shapes. If an order was placed

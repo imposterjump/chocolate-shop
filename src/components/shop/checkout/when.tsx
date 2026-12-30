@@ -3,6 +3,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { OptionRow, Options } from '@/components/ui/option-row';
 import { addDays, dubaiDay, dubaiMinute, showClock, showShortDay, showWeekday } from '@/lib/dates';
+import { showOpened } from '@/lib/opened';
 import { type Day, nextDays, type timeOf, timeOn, whyNot } from '@/lib/times';
 import type { Times } from '@/lib/types';
 import { whenText } from '@/lib/when';
@@ -85,7 +86,10 @@ export function When({ draft, change, times, time, hours, now, news }: Props) {
           name="when"
           label={t('checkout.when.pick')}
           checked={isPicking}
-          onChange={() => change({ when })}
+          onChange={({ target }) => {
+            change({ when });
+            showOpened(target);
+          }}
         />
       </Options>
       {isPicking && (

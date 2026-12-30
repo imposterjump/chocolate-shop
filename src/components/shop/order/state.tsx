@@ -37,7 +37,7 @@ export async function State({ order }: { order: FullOrder }) {
             ? t('order.thanks', { name: firstName(order.contactName) })
             : t(`order.status.${wordFor(status, isPickup)}`)}
         </h1>
-        {words && <p className="mt-2 max-w-[36ch] md:mt-3.5">{words}</p>}
+        {words && <p className="wrap-anywhere mt-2 max-w-[36ch] md:mt-3.5">{words}</p>}
       </div>
       {at >= 0 && (
         <ol className="steps">

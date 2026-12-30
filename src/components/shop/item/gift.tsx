@@ -4,6 +4,7 @@ import { Fold } from '@/components/ui/fold';
 import { OptionRow } from '@/components/ui/option-row';
 import { Price } from '@/components/ui/price';
 import { CARD_TEXT_MAX } from '@/lib/limits';
+import { showOpened } from '@/lib/opened';
 import { Plaque } from './plaque';
 
 /** A ribbon, a card … With a question if the customer can write something for it */
@@ -43,7 +44,11 @@ export function Gift({ hasPlaque, extras, hint, wishes, onChange, isOpen }: Prop
               label={name}
               end={<Price fils={priceFils} />}
               checked={text !== undefined}
-              onChange={({ target }) => (target.checked ? take(id) : leaveOut(id))}
+              onChange={({ target }) => {
+                if (!target.checked) return leaveOut(id);
+                take(id);
+                if (question) showOpened(target);
+              }}
             />
             {question && text !== undefined && (
               <div className="pt-0.5 pb-4">

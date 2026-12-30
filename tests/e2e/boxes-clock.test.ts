@@ -18,7 +18,7 @@ test('the boxes take turns by themselves, every 4 seconds, and the link is alway
   await shows(page, 'The Evening Box');
   // The clock itself: a busy machine makes every turn a little longer
   const long = (i: Element) => getComputedStyle(i, '::before').animationDuration;
-  expect(await page.locator('.turns [data-runs] i').evaluate(long)).toBe('4s');
+  expect(await page.locator('.turns [data-clock=runs] i').evaluate(long)).toBe('4s');
   await expect.poll(async () => (await seen()).length, { timeout: 12_000 }).toBe(4);
   expect((await seen()).map(({ what }) => what)).toEqual([
     'the-evening-box stands, link /en/shop/the-evening-box',
@@ -28,6 +28,33 @@ test('the boxes take turns by themselves, every 4 seconds, and the link is alway
   ]);
   expect(Date.now() - start).toBeGreaterThan(4000);
   await expect(page.locator('.stage').getByRole('status')).toHaveText(''); // nobody asked for it, so nobody is told
+});
+
+test('the line of the next box is empty until that box stands, then it fills', async ({ page }) => {
+  await page.goto('/en');
+  await stands(page);
+  // How much of the marked line is filled, on every picture of one turn
+  const watched = page.evaluate(async () => {
+    const filled: { isTurning: boolean; part: number }[] = [];
+    const marked = () => document.querySelector('.turns [aria-pressed=true]');
+    const first = marked();
+    while (filled.length < 5 || filled.at(-1)?.isTurning) {
+      await new Promise((next) => requestAnimationFrame(next));
+      const line = marked();
+      if (!line || line === first) continue;
+      const { transform } = getComputedStyle(line.querySelector('i') as Element, '::before');
+      const isTurning = !line.matches('[data-clock]');
+      filled.push({ isTurning, part: new DOMMatrix(transform).a });
+    }
+    return filled;
+  });
+  await hurry(page);
+  const turning = (await watched).filter(({ isTurning }) => isTurning);
+  expect(turning.length).toBeGreaterThan(5);
+  expect(Math.max(...turning.map(({ part }) => part))).toBe(0);
+  await page.getByRole('button', { name: 'Stop the boxes' }).click(); // no clock runs: it only marks the box
+  const marked = page.locator('.turns [aria-pressed=true] i');
+  await expect.poll(() => marked.evaluate((i) => getComputedStyle(i, '::before').transform)).toBe('none');
 });
 
 test('the line under a box fills in the direction in which one reads', async ({ page }) => {

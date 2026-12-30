@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { chocolate, db } from './database';
 import { kept } from './kept-cart';
 
-// Of the samples: Rose Box 155, Evening Box 165, Raspberry and Rose 140 with 3 left. A delivery costs 30, from 4 items on nothing
+// Of the samples: Rose Box 155, Evening Box 165, Raspberry and Rose 140 with 3 left. A delivery costs 30, from 4 boxes on nothing
 const ROSE = 'the-rose-box';
 const EVENING = 'the-evening-box';
 const RARE = 'raspberry-and-rose';
@@ -22,14 +22,14 @@ test('added, the cart opens. The same box adds up, and Back and the arrow return
   await expect(line(page, 'The Rose Box')).toContainText('155');
   await expect(total(page)).toContainText('AED 185');
   await expect(total(page).locator('small')).toHaveText('Total with delivery');
-  await expect(page.locator('.way')).toHaveText('3 more items and delivery is free');
-  await expect(inHeader(page, 'Cart, 1 item')).toBeVisible();
+  await expect(page.locator('.way')).toHaveText('3 more boxes and delivery is free');
+  await expect(inHeader(page, 'Cart, 1 box')).toBeVisible();
 
   await arrow(page).click();
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
   await page.getByRole('button', { name: 'One more' }).click();
   await page.getByRole('button', { name: /^Add to cart/ }).click();
-  await expect(inHeader(page, 'Cart, 3 items')).toBeVisible();
+  await expect(inHeader(page, 'Cart, 3 boxes')).toBeVisible();
   await expect(lines(page)).toHaveCount(1);
   await expect(line(page, 'The Rose Box').locator('output')).toHaveText('3');
   await page.goBack();
@@ -53,7 +53,7 @@ test('after a look at the checkout and "Back", the arrow leads to the chocolate 
   await page.goto(`/en/shop/${ROSE}`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /^Add to cart/ }).click();
   await page.getByRole('link', { name: 'Checkout' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeFocused(); // now the page has settled
   await page.goBack();
   await arrow(page).click();
   await expect(page).toHaveURL(`/en/shop/${ROSE}`);
@@ -88,7 +88,10 @@ test('as a gift: the line says so, and it can be changed on the page of its choc
   await expect(line(page, 'The Evening Box')).toContainText('“Sara”, Greeting card “Happy birthday!”, Gift ribbon');
   await expect(line(page, 'The Evening Box')).toContainText('183');
 
-  await page.getByRole('link', { name: 'Change The Evening Box' }).click();
+  // Its words are what one presses to change them, and a link says that one can
+  const change = line(page, 'The Evening Box').getByRole('link', { name: 'Change', exact: true });
+  await expect(change).toHaveAttribute('href', /\/the-evening-box\?line=/);
+  await line(page, 'The Evening Box').getByText('Happy birthday!').click({ force: true }); // the link below gets it
   await expect(page.getByLabel('A name on a chocolate plaque')).toHaveValue('Sara');
   await expect(page.getByRole('textbox', { name: 'What should the card say?' })).toHaveValue('Happy birthday!');
   await page.getByLabel('A name on a chocolate plaque').fill('Omar');
@@ -157,9 +160,11 @@ test('all lines removed one after the other: every one can come back, until the 
     /Raspberry and rose removed/,
   ]);
   await expect(page.locator('.cart .bar')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'See all chocolates' })).toBeInViewport({ ratio: 1 }); // or undo it
   await page.locator('.removed').nth(1).getByRole('button').click();
   await expect(line(page, 'The Evening Box')).toBeVisible();
   await expect(total(page)).toContainText('AED 195');
+  await expect(page.getByRole('link', { name: 'See all chocolates' })).toHaveCount(0);
 
   await line(page, 'The Evening Box').getByRole('button', { name: 'One less' }).click();
   await page.reload();
@@ -176,7 +181,7 @@ test('it survives a reload and the other language', async ({ page }) => {
   await page.goto('/ar/cart');
   await expect(line(page, 'علبة الورد')).toContainText(/«.?سارة.?»/); // it keeps its own direction, with signs that nobody sees
   await expect(total(page)).toContainText('الإجمالي مع التوصيل');
-  await expect(inHeader(page, 'السلة، قطعة واحدة')).toBeVisible();
+  await expect(inHeader(page, 'السلة، علبة واحدة')).toBeVisible();
 });
 
 let made: { hidden: string; old: string } | undefined;
@@ -210,10 +215,12 @@ test('what cannot be ordered is said on its line, and "Checkout" leads there fir
   await expect(gone).toContainText('No longer in the shop.');
 
   await page.getByRole('link', { name: 'Checkout' }).click();
-  await expect(page.getByText('Please decide about the marked items first.')).toBeVisible();
+  const first = page.locator('.cart').getByRole('status').filter({ hasText: 'Please decide about' });
+  await expect(first).toHaveText(/^Please decide about .?The Rose Box.? first\.$/);
   await expect(ribbon).toBeFocused();
   await ribbon.getByRole('button', { name: 'Continue without it' }).click();
   await expect(ribbon).not.toContainText('Old ribbon');
+  await expect(first).toContainText('Raspberry and rose'); // the next one that is in the way
   await few.getByRole('button', { name: 'Take 3' }).click();
   await expect(few.locator('output')).toHaveText('3');
   await sold.getByRole('button', { name: 'Continue without it' }).click();
@@ -223,7 +230,7 @@ test('what cannot be ordered is said on its line, and "Checkout" leads there fir
   expect(Math.abs(((await page.locator('.removed').last().boundingBox())?.height ?? 0) - (height ?? 0))).toBeLessThan(
     2,
   );
-  await expect(page.getByText('Please decide about the marked items first.')).toBeHidden();
+  await expect(first).toHaveCount(0);
   await expect(total(page)).toContainText('AED 575'); // 155 + 3 × 140
   await expect(page.locator('.problem')).toHaveText(['Only 3 boxes left.']); // why there cannot be more
 });
@@ -319,7 +326,7 @@ test('two tabs agree', async ({ page, context }) => {
   await line(other, 'The Rose Box').getByRole('button', { name: 'One less' }).click();
   await expect(line(page, 'The Rose Box')).toHaveCount(0);
   await expect(total(page)).toContainText('AED 195');
-  await expect(inHeader(page, 'Cart, 1 item')).toBeVisible();
+  await expect(inHeader(page, 'Cart, 1 box')).toBeVisible();
 });
 
 test('the bag in the header holds 150 items too, and never touches the name of the shop', async ({ page }) => {

@@ -12,11 +12,12 @@ type Props = {
   next: string;
   locale: Locale;
   problem: string;
+  kind: 'main' | 'quiet';
   children: ReactNode;
 };
 
 /** Leads to Google or Apple. Whoever turns back there comes to this page again, with "error" in its address. */
-export function SignInWith({ way, next, locale, problem, children }: Props) {
+export function SignInWith({ way, next, locale, problem, kind, children }: Props) {
   const [isBusy, setIsBusy] = useState(false);
   const [isBroken, setIsBroken] = useState(false);
 
@@ -49,7 +50,7 @@ export function SignInWith({ way, next, locale, problem, children }: Props) {
 
   return (
     <>
-      <Button kind="quiet" busy={isBusy} onClick={signIn}>
+      <Button kind={kind} busy={isBusy} onClick={signIn}>
         {way !== 'demo' && <Icon name={way} className="size-5" />}
         {children}
       </Button>

@@ -43,7 +43,7 @@ export default async function ShopPage() {
         {shop.length === 0 ? (
           <Nothing />
         ) : (
-          <p>
+          <p className="wrap-anywhere">
             {t('list.box', { count: PIECES_PER_BOX })} <Soon settings={settings} times={times} now={now} isShort />
           </p>
         )}

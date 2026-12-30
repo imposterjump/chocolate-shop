@@ -66,7 +66,7 @@ test('found with number and email, with Arabic digits too. A wrong pair is told 
   await page.getByLabel('Email').press('Enter');
   await expect(page).toHaveURL(`/en/orders/${token}`);
   await page.goto('/en/orders');
-  await expect(main(page)).toContainText(`Order ${number}.`);
+  await expect(main(page)).toContainText(`Order ${number} · We have your order`);
   await expect(page.getByLabel('Order number')).toBeHidden(); // for another one it opens
   await main(page).getByText('Ordered on another device?').click();
   await expect(page.getByLabel('Order number')).toBeVisible();
@@ -114,14 +114,33 @@ test('two on their way, and two that are over: the next one stands on top, and o
   ];
   await knows(page, baseURL, [...over, later, next]);
   await page.goto('/en/orders');
-  await expect(main(page).locator('.current')).toHaveCount(2);
-  await expect(main(page).locator('.current').first()).toContainText(`Order ${next.number}. It arrives tomorrow`);
-  await expect(main(page).locator('.current').last()).toContainText(`Order ${later.number}.`);
-  await expect(main(page).locator('.past > li')).toHaveCount(2);
-  await expect(main(page).locator('.past')).toContainText('Cancelled');
-  await main(page).locator('.past > li').filter({ hasText: '2 × The Rose Box' }).getByRole('button').click();
+  // When it comes is what one reads first. The one after it is a line
+  const current = main(page).locator('.current');
+  await expect(current.getByRole('heading')).toHaveText(/^Arrives tomorrow between .+ and .+$/);
+  await expect(current).toContainText(`Order ${next.number} · We have your order`);
+  const after = main(page).locator('.current + .past > li');
+  await expect(after).toHaveCount(1);
+  await expect(after).toContainText(/Arrives on \w+,\s\d+\s\w+ between/);
+  await expect(after).toContainText(`Order ${later.number} · We have your order`);
+  await expect(after.getByRole('link', { name: 'See order' })).toHaveAttribute('href', `/en/orders/${later.token}`);
+  await expect(main(page).locator('section .past > li')).toHaveCount(2);
+  await expect(main(page).locator('section .past')).toContainText('Cancelled');
+  await main(page).locator('section .past > li').filter({ hasText: '2 × The Rose Box' }).getByRole('button').click();
   await expect(page).toHaveURL('/en/cart');
   await expect(main(page).locator('.line')).toContainText('The Rose Box');
+});
+
+test('four on their way need little more than one screen of a phone', async ({ page, baseURL }) => {
+  const orders = [];
+  for (const days of [1, 2, 3, 4]) orders.push(await given(due(days)));
+  await knows(page, baseURL, orders);
+  await page.setViewportSize({ width: 390, height: 664 });
+  for (const address of ['/en/orders', '/ar/orders']) {
+    await page.goto(address);
+    await expect(main(page).locator('.current, .current + .past > li')).toHaveCount(4);
+    const last = await main(page).locator('.current + .past > li').last().boundingBox();
+    expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(664 * 1.2);
+  }
 });
 
 test('somebody of the team who orders in the shop finds the order there, not in the admin', async ({
@@ -139,7 +158,7 @@ test('somebody of the team who orders in the shop finds the order there, not in 
       await expect(link).toHaveAttribute('href', '/en/orders');
     });
   await page.goto('/en/orders');
-  await expect(main(page)).toContainText(`Order ${order.number}.`);
+  await expect(main(page)).toContainText(`Order ${order.number} ·`);
   await page.close();
 });
 
@@ -154,7 +173,7 @@ test('forgotten here after one question. In the shop they stay, and their links 
   const dialog = page.getByRole('dialog', { name: 'Forget these orders?' });
   await dialog.getByRole('button', { name: 'Keep them' }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(main(page)).toContainText(`Order ${order.number}.`);
+  await expect(main(page)).toContainText(`Order ${order.number} ·`);
   await button(page, 'Forget these orders').click();
   await dialog.getByRole('button', { name: 'Forget these orders' }).click();
   await expect(main(page)).toContainText('No orders on this device yet.');
@@ -202,7 +221,8 @@ test('the boxes always stay, and one quiet row above them says what comes next',
   }
   await row(page).getByRole('link', { name: 'My orders' }).click();
   await expect(page).toHaveURL('/en/orders');
-  await expect(main(page)).toContainText(`Order ${order.number}. It arrives tomorrow`);
+  await expect(main(page).getByRole('heading', { level: 2 }).first()).toHaveText(/^Arrives tomorrow between/);
+  await expect(main(page)).toContainText(`Order ${order.number} · We have your order`);
 });
 
 test('the quiet row: a pickup has words of its own', async ({ page, baseURL }) => {
@@ -220,13 +240,10 @@ test('the quiet row: a pickup has words of its own', async ({ page, baseURL }) =
   }
 });
 
-const inDays = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'long' });
+const inDays = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', day: 'numeric', month: 'short' });
+const inThree = inDays.format(new Date(Date.now() + 3 * DAY)).replace(' ', '\\s');
 const SAYS: [string, Data, string | RegExp][] = [
-  [
-    'in three days',
-    due(3),
-    new RegExp(`^My ordersArrives on .*${inDays.format(new Date(Date.now() + 3 * DAY))}( \\d{4})?$`),
-  ],
+  ['in three days', due(3), new RegExp(`^My ordersArrives on \\w+,\\s${inThree}$`)], // short, so that it stays one line
   ['on its way', { status: 'OUT_FOR_DELIVERY', ...due(0) }, 'My ordersOn the way'],
   ['late', due(-1), 'My ordersBeing prepared'], // never a time that has passed
   [

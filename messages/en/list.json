@@ -5,5 +5,6 @@
   "open": "Open a chocolate to see it closer or to make it a gift.",
   "add": "Add",
   "addOne": "Add {name}",
+  "delivery": "with delivery, free from {count, plural, one {# box} other {# boxes}}",
   "cart": "See cart"
 }

@@ -7,7 +7,7 @@
     "aheadBy": "قبل {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}} على الأقل",
     "fee": "الرسوم",
     "free": "التوصيل المجاني",
-    "freeFrom": "عند طلب {count, plural, zero {# قطعة} one {قطعة واحدة} two {قطعتين} few {# قطع} many {# قطعة} other {# قطعة}} أو أكثر",
+    "freeFrom": "عند طلب {count, plural, zero {# علبة} one {علبة واحدة} two {علبتين} few {# علب} many {# علبة} other {# علبة}} أو أكثر",
     "times": "الأوقات",
     "every": "يوميًا من {from} إلى {to}",
     "pickup": "الاستلام من الفرع",

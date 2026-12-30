@@ -1,4 +1,7 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { showOpened } from '@/lib/opened';
 
 type Props = {
   title: string;
@@ -12,7 +15,8 @@ type Props = {
 export function Fold({ title, hint, isOpen, children }: Props) {
   return (
     <details open={isOpen} className="fold group">
-      <summary>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a summary is a button of its own */}
+      <summary onClick={({ currentTarget: row }) => !row.closest('details')?.open && showOpened(row)}>
         <span>
           {title}
           {hint && (

@@ -67,11 +67,21 @@
   }
 }
 
-/* "2 items, Show": the last look on phones */
+/* The codes of the account */
+@utility own-codes {
+  border-bottom: 1px solid var(--line);
+}
+
+/* "2 boxes, Show": the last look on phones. A code belongs to the order, so it follows without a gap */
 @utility look {
   --spot: var(--tile);
   margin-bottom: 40px;
   border-block: 1px solid var(--line);
+
+  &:has(+ .asks > .own-codes) {
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
 
   > summary {
     display: flex;

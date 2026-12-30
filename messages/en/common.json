@@ -7,7 +7,7 @@
     "enter": "Sign in",
     "orders": "My orders",
     "cart": "Cart",
-    "cartCount": "{count, plural, =0 {Cart} one {Cart, # item} other {Cart, # items}}",
+    "cartCount": "{count, plural, =0 {Cart} one {Cart, # box} other {Cart, # boxes}}",
     "back": "Back",
     "label": "Navigation",
     "open": "Open navigation",
@@ -57,7 +57,7 @@
     "mostOrdered": "Most ordered",
     "noPhoto": "No photo yet"
   },
-  "items": "{count, plural, one {# item} other {# items}}",
+  "boxes": "{count, plural, one {# box} other {# boxes}}",
   "step": {
     "less": "One less",
     "more": "One more",

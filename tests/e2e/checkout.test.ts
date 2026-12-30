@@ -183,7 +183,7 @@ test('the last look shows every word that was typed', async ({ page, isMobile })
   await page.goto('/en/checkout');
   await expect(total(page)).toContainText('AED 475'); // 165 + 2 × 140 + 30
   if (isMobile) {
-    await expect(page.locator('.look')).toContainText('3 items');
+    await expect(page.locator('.look')).toContainText('3 boxes');
     await page.locator('.look summary').click();
   }
   const lines = page.locator('.packed li').filter({ visible: true });

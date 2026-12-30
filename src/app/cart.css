@@ -206,6 +206,11 @@
     opacity: 0.84;
   }
 
+  /* It is painted above the link that covers the line, and lets every press through to it */
+  > p:not(.problem) {
+    pointer-events: none;
+  }
+
   > .problem {
     grid-column: 2 / -1;
     padding-block: 4px 6px;

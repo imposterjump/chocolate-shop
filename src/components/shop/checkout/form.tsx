@@ -5,21 +5,20 @@ import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/link-button';
 import { Price } from '@/components/ui/price';
 import { Thumb } from '@/components/ui/thumb';
-import type { Emirate } from '@/generated/prisma/enums';
 import { Link, useRouter } from '@/i18n/navigation';
 import { type Draft, EMPTY, keepDraft, readDraft, shownOf } from '@/lib/checkout';
 import { goOn } from '@/lib/keyboard';
 import { Details, detailsOf, missingIn } from '@/lib/order-schema';
 import { timeOf } from '@/lib/times';
-import type { Quote, Times } from '@/lib/types';
-import type { AccountCode } from '@/server/queries/account';
+import type { Quote } from '@/lib/types';
 import { Total } from '../cart/total';
 import { readCart } from '../cart/use-cart';
 import { useLines } from '../cart/use-lines';
 import { How } from './how';
 import { lead } from './lead';
 import { Packed, packed } from './look';
-import type { Branch, Part } from './part';
+import { Mine } from './mine';
+import type { Part, Shop } from './part';
 import { Said } from './said';
 import { type BadCode, Sums } from './sums';
 import { type Refused, useOrder } from './use-order';
@@ -29,29 +28,14 @@ import { Address, Branches } from './where';
 import { Who } from './who';
 import { Wrong } from './wrong';
 
-/** What the shop offers at this moment. */
-export type Shop = {
-  now: Date;
-  delivery: Times;
-  /** Null: the shop only delivers */
-  pickup: Times | null;
-  hours: { delivery: number; pickup: number };
-  emirates: Emirate[];
-  branches: Branch[];
-  hasCard: boolean;
-  /** What the shop knows about whoever is signed in, from their account and their last orders */
-  known: Partial<Draft>;
-  /** The codes of their account */
-  codes: AccountCode[];
-};
-
 type Props = Shop & {
   /** Another tab has ordered from this cart meanwhile */
   onReopen: () => void;
 };
 
 /** The questions, the order beside them, and what the shop answers to "Place order" (FR-CHK-01 to 16). */
-export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard, known, codes, onReopen }: Props) {
+export function Form({ now, delivery, pickup, hours, known, codes, phone, onReopen, ...shop }: Props) {
+  const { emirates, branches, hasCard } = shop;
   const t = useTranslations();
   const router = useRouter();
   const [start] = useState<Draft>({ ...EMPTY, emirate: emirates[0] ?? null, ...known });
@@ -83,6 +67,10 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
   useEffect(() => {
     if (quote) hear(quote);
   }, [quote]);
+  // Until the shop has answered, with the prices that were seen last
+  const seenFils = cart.rows.reduce((sum, { line }) => sum + line.quantity * (line.seenFils ?? 0), 0);
+  const isFitting = (mine: (typeof codes)[number]) => mine.minSubtotalFils <= (quote?.subtotalFils ?? seenFils);
+  const fitting = codes.filter(isFitting);
 
   const missing = missingIn(draft);
   const part: Part = {
@@ -117,15 +105,16 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
   // Nobody orders for a total that is just changing. What is missing is shown at once all the same
   const isWaiting = state === 'ASKING' && Object.keys(missing).length === 0;
   // What the shop has refused is said where it can be changed. Everything else stands above the button
-  const says = refused && <Said {...refused} now={now} />;
+  const says = refused && <Said {...refused} now={now} phone={phone} />;
   const isAbout = (...codes: Refused['code'][]) => refused !== undefined && codes.includes(refused.code);
   const isNoPickup = isPickupGone || (!pickup && isAbout('PICKUP_CLOSED'));
   const isTime = isAbout('SLOT_FULL', 'SLOT_UNAVAILABLE', 'SLOT_TOO_SOON');
   const isPayment = isAbout('TOO_MANY_OPEN_ORDERS');
+  const isCode = refused?.code.startsWith('CODE_') ?? false;
   const isSaid =
     isTime ||
     isPayment ||
-    refused?.code.startsWith('CODE_') ||
+    isCode ||
     (isBlocked && isAbout('OUT_OF_STOCK', 'NOT_AVAILABLE')) ||
     (areaNews && isAbout('AREA_CLOSED')) ||
     ((branchNews || isNoPickup) && isAbout('PICKUP_CLOSED'));
@@ -166,18 +155,18 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
     });
     if (answer?.code.startsWith('CODE_')) dropCode(answer);
   };
-  const count = quote && t('common.items', { count: quote.itemCount });
+  const count = quote && t('common.boxes', { count: quote.itemCount });
 
   return (
     <form ref={form} noValidate onSubmit={place} onKeyDown={goOn} className="checkout">
       <details className="look group">
         <summary>
-          <span className="flex gap-1">
+          <span className="flex min-w-0 gap-1">
             {lines.slice(0, 3).map(({ line, known }) => (
               <Thumb key={line.id} photo={known.photo ?? undefined} />
             ))}
           </span>
-          <span>{count}</span>
+          <span className="shrink-0">{count}</span>
           <span className="text-link ms-auto">
             <span className="group-open:hidden">{t('checkout.show')}</span>
             <span className="hidden group-open:inline">{t('checkout.hide')}</span>
@@ -188,6 +177,18 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
       </details>
 
       <div className="asks">
+        {fitting.length > 0 && (
+          <Mine
+            codes={fitting}
+            quote={quote}
+            code={draft.code}
+            isAsking={state === 'ASKING'}
+            bad={badCode}
+            isRefused={isCode}
+            now={now}
+            onUse={(code) => part.change({ code })}
+          />
+        )}
         {pickup && <Way {...part} fee={quote?.feeIfDeliveredFils} />}
         {isNoPickup && <Wrong>{t('errors.PICKUP_CLOSED')}</Wrong>}
         <When
@@ -222,9 +223,10 @@ export function Form({ now, delivery, pickup, hours, emirates, branches, hasCard
             quote={quote}
             isPickup={isPickup}
             code={draft.code}
-            codes={codes}
+            codes={quote ? codes.filter((mine) => !isFitting(mine)) : []}
             isAsking={state === 'ASKING'}
             bad={badCode}
+            isAbove={fitting.some((mine) => mine.code === (draft.code || badCode?.code))}
             now={now}
             onCode={(code) => {
               if (code === '') setBadCode(undefined);

@@ -60,6 +60,18 @@
   }
 }
 
+/* The arrow back. Wide screens have it in the margin, so that the menu has the same place with it and without it */
+@utility beside-menu {
+  @media (width >= 901px) {
+    nav > & {
+      position: absolute;
+      inset-inline-start: var(--side);
+      width: calc(var(--gut) - var(--side));
+      margin: 0;
+    }
+  }
+}
+
 /* The drawn bag with the number in it: 100 make it wider, never the number smaller */
 @utility bag {
   position: relative;
@@ -132,6 +144,7 @@
 
   @media (width >= 901px) {
     --rem: min(1rem, 1.9vw);
+    --gut: max(clamp(18px, 4vw, 60px), 44px + var(--side)); /* never narrower than the arrow in it */
   }
 
   /* Where there is no glass, nothing shines through */
@@ -152,7 +165,8 @@
   }
 }
 
-/* The open menu hangs from it: nothing shines through, and "Close" stands in the place of what is before the name */
+/* The open menu hangs from it: nothing shines through, and "Close" stands in the place of what is before the name. The
+   words after it, such as "Sign in", are in the menu as well */
 :root:has(.menu) .header {
   background: var(--solid);
   backdrop-filter: none;
@@ -161,7 +175,8 @@
     content: none;
   }
 
-  nav {
+  nav,
+  div > .nav-link {
     visibility: hidden;
   }
 }

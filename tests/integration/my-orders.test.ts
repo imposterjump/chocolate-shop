@@ -2,8 +2,16 @@ import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import { sendOrder } from '@/server/actions/checkout';
 import { findOrder, forgetOrders } from '@/server/actions/order';
 import { db } from '@/server/db';
-import { getLatest, getMyOrders, knownHere } from '@/server/queries/orders';
+import { getLatest, getMyOrders, getOrderByToken, knownHere } from '@/server/queries/orders';
 import { linkCustomer } from '@/server/services/customers';
+import {
+  changeOrder,
+  expireUnpaidOrders,
+  giveBackPayment,
+  recordPayment,
+  startPayment,
+} from '@/server/services/payments';
+import { cancelByCustomer } from '@/server/services/status';
 import { invite, password, removePeople, signIn } from './people';
 import { closeShop, givenItem, givenOrder, givenShop, line, NOW, orderInput } from './shop';
 
@@ -115,6 +123,33 @@ test('signed in: the orders of the account, and what was ordered here before, ea
   browser.kept.set('orders', `${own.token}.${guest.token}`);
   const { running } = await list();
   expect([...running].sort()).toEqual([own.token, guest.token].sort());
+});
+
+test('given up at the card page: nobody has placed it, so no list shows it. Money that came too late did arrive', async () => {
+  const card = async () => {
+    const { id, token } = await givenOrder([line(box)], { payment: 'CARD' });
+    await startPayment(db, token, NOW);
+    const payment = await db.payment.findFirstOrThrow({ where: { orderId: id } });
+    const report = (result: 'PAID' | 'FAILED') =>
+      recordPayment(db, { provider: 'demo', ref: payment.providerRef, amountFils: 13000, result, now: NOW });
+    return { token, report, payment };
+  };
+  const [back, over, declined, late, refunded] = [await card(), await card(), await card(), await card(), await card()];
+  await expireUnpaidOrders(db, new Date(+NOW + HOUR), over.payment.orderId);
+  await declined.report('FAILED');
+  for (const { token } of [back, declined, late, refunded]) expect(await changeOrder(db, token, NOW)).toBe('FREE');
+  for (const { report } of [late, refunded]) expect(await report('PAID')).toMatchObject({ outcome: 'REFUND_NEEDED' });
+  const { user } = await invite(contact('owner').email, 'owner', password);
+  expect(await giveBackPayment(db, refunded.payment.id, user.id, NOW)).toMatchObject({ ok: true });
+  const cash = await givenOrder([line(box)]);
+  await cancelByCustomer(db, cash.token, NOW);
+
+  const all = [back, over, declined, late, refunded, cash].map(({ token }) => token);
+  browser.kept.set('orders', all.join('.'));
+  const { running, earlier } = await list();
+  expect([...running, ...earlier].sort()).toEqual([late.token, refunded.token, cash.token].sort());
+  expect(await latest()).toEqual({ next: null, last: null });
+  for (const token of all) expect(await getOrderByToken(token, NOW)).toMatchObject({ status: 'CANCELLED' }); // its own page
 });
 
 test('the first page: the order that comes next, however late it is, and never one that nobody waits for', async () => {

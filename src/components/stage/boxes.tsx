@@ -49,7 +49,8 @@ export function Boxes({ boxes, texts, row, slab }: Props) {
   const { stage, turn, choose, goOn } = useTurn(first);
   const [leaves, setLeaves] = useState(false);
   const [stopped, setStopped] = useState(false);
-  const calm = useSyncExternalStore(onMovement, isCalm, () => true);
+  const calm = useSyncExternalStore<boolean | undefined>(onMovement, isCalm, () => undefined); // the server cannot know
+  const clock = stopped || calm ? 'off' : calm === false && !turn.move ? 'runs' : undefined;
 
   const find = (slug: string) => boxes.find((box) => box.slug === slug) ?? boxes[0];
   const box = find(turn.goal);
@@ -108,7 +109,7 @@ export function Boxes({ boxes, texts, row, slab }: Props) {
       key={one.slug}
       box={one}
       isCurrent={one === box}
-      runs={one === box && !turn.move && !stopped && !calm}
+      clock={one === box ? clock : undefined}
       onPress={() => one !== box && choose(one.slug)}
       onFull={() => goOn(others(1))}
     />
@@ -187,10 +188,17 @@ export function Boxes({ boxes, texts, row, slab }: Props) {
   );
 }
 
-type LineProps = { box: Box; isCurrent: boolean; runs: boolean; onPress: () => void; onFull: () => void };
+type LineProps = {
+  box: Box;
+  isCurrent: boolean;
+  /** Undefined while it waits for its box, and on all others */
+  clock?: 'runs' | 'off';
+  onPress: () => void;
+  onFull: () => void;
+};
 
 /** One line per box. It is a button, but without JavaScript it is what it says in the address: a link to the item. */
-function Line({ box, isCurrent, runs, onPress, onFull }: LineProps) {
+function Line({ box, isCurrent, clock, onPress, onFull }: LineProps) {
   const press = (event: MouseEvent | KeyboardEvent) => {
     event.preventDefault();
     onPress();
@@ -200,7 +208,7 @@ function Line({ box, isCurrent, runs, onPress, onFull }: LineProps) {
       href={`/shop/${box.slug}`}
       role="button"
       aria-pressed={isCurrent}
-      data-runs={runs || undefined}
+      data-clock={clock}
       onClick={press}
       onKeyDown={(event) => event.key === ' ' && press(event)}
       onAnimationIteration={onFull}

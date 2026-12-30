@@ -7,7 +7,7 @@
     "aheadBy": "at least {hours, plural, one {# hour} other {# hours}}",
     "fee": "Fee",
     "free": "Free delivery",
-    "freeFrom": "with {count} items or more",
+    "freeFrom": "with {count} boxes or more",
     "times": "Times",
     "every": "{from} to {to}, every day",
     "pickup": "Pickup",

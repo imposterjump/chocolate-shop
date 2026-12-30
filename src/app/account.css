@@ -27,8 +27,9 @@
   gap: 18px;
   align-items: center;
 
-  & + & {
-    margin-top: 28px;
+  /* The orders after the next one */
+  + ul {
+    margin-top: 24px;
   }
 
   > .thumb {
@@ -46,7 +47,10 @@
   }
 
   p {
-    margin: 6px 0 16px;
+    margin: 6px 0 14px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
 
   @media (width >= 901px) {
@@ -58,6 +62,10 @@
 
     h2 {
       --fs: 2rem;
+    }
+
+    + ul > li {
+      grid-template-columns: 300px minmax(0, 1fr) auto; /* number and status in one line */
     }
   }
 }

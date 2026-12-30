@@ -1,7 +1,7 @@
 import { createTranslator } from 'next-intl';
 import { expect, test } from 'vitest';
 import { atDubai } from '@/lib/dates';
-import { momentText, shortWhen, whenText as withOneLineTimes } from '@/lib/when';
+import { arrivalDay, momentText, shortWhen, whenText as withOneLineTimes } from '@/lib/when';
 import commonAr from '../../messages/ar/common.json';
 import common from '../../messages/en/common.json';
 
@@ -13,9 +13,18 @@ const afternoon = (day: string) => ({ from: atDubai(day, 16 * 60), until: atDuba
 
 test('a day and a time', () => {
   expect(whenText(en, 'en', afternoon('2026-12-29'), now)).toBe('tomorrow between 4 pm and 7 pm');
-  expect(whenText(en, 'en', afternoon('2026-12-30'), now)).toBe('on 30 December between 4 pm and 7 pm');
-  expect(whenText(en, 'en', afternoon('2027-01-02'), now)).toBe('on 2 January 2027 between 4 pm and 7 pm');
+  expect(whenText(en, 'en', afternoon('2026-12-30'), now)).toBe('on Wednesday, 30 December between 4 pm and 7 pm');
   expect(whenText(ar, 'ar', afternoon('2026-12-29'), now)).toBe('غدًا بين 4 م و7 م');
+  expect(whenText(ar, 'ar', afternoon('2026-12-30'), now)).toBe('يوم الأربعاء، 30 ديسمبر بين 4 م و7 م');
+});
+
+test('a day on which something arrives is one piece, and only one of the past ever needs its year', () => {
+  expect(arrivalDay('en', '2026-12-30', now)).toBe('Wednesday,\u00a030\u00a0December');
+  expect(arrivalDay('en', '2027-01-02', now)).toBe('Saturday,\u00a02\u00a0January');
+  expect(arrivalDay('ar', '2027-01-02', now)).toBe('السبت،\u00a02\u00a0يناير');
+  expect(arrivalDay('en', '2026-03-05', now)).toBe('Thursday,\u00a05\u00a0March');
+  expect(arrivalDay('en', '2025-12-28', now)).toBe('Sunday,\u00a028\u00a0December\u00a02025');
+  expect(arrivalDay('en', '2027-01-02', now, 'short')).toBe('Saturday,\u00a02\u00a0Jan');
 });
 
 test('today ends at midnight in Dubai', () => {

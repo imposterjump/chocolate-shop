@@ -163,7 +163,7 @@ Home                One chocolate       Cart                Checkout
 ┌───────────────┐   ┌───────────────┐   ┌───────────────┐   ┌───────────────┐
 │ =   LAYL  Cart│   │ =   LAYL  Cart│   │ =   LAYL  Cart│   │ Back    LAYL  │
 │The Evening Box│   │               │   │┌─────────────┐│   │ Checkout      │
-│  one sentence │   │     piece     │   ││Your cart   X││   │ 2 items   Show│
+│  one sentence │   │     piece     │   ││Your cart   X││   │ 2 boxes   Show│
 │               │   │    ○  ○  ○    │   ││1 more and …_││   │[Delivery 30  ]│
 │               │   │┌─────────────┐│   ││▫ name    175││   │[Pickup   Free]│
 │     box       │   ││ Name        ││   ││  ribbon −1+ ││   │ When should   │
@@ -559,7 +559,7 @@ Days, times, emirates.
 - Minus, number, plus. 44 px targets, no box. As soon as the limit is reached the plus turns pale like the minus at 1, and the reason stands above the bar: "Only 2 boxes left". The bar grows upwards, so nothing moves under the thumb, and the slab has room below its last line, so the reason covers nothing when one has scrolled to the end (only text at 200% can need two lines for it, and then the line above is hidden until one takes one less). What the page says already is not told twice, only screen readers hear it.
 
 ### Header
-- Start: Shop, My orders, About us, and before them an arrow back where one looks at a single thing: a chocolate, the cart. Middle: wordmark. End: language, sign in (or the first name), "Cart" with the bag. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
+- Start: Shop, My orders, About us, and in the margin before them, on every page but the first, an arrow back: the menu keeps its place. Middle: wordmark. End: language, sign in (or the first name), "Cart" with the bag. At least 16 px between the three: a long name goes over two lines before it touches its neighbours.
 - On a stage it is transparent, with a soft veil of `air` behind it. Once scrolled it becomes glass, and paper glass after the stage has gone.
 - **The bag** is drawn: a box of 22 × 18 px with a line of 1.5 px and a round handle, and the number of items stands in it. Empty: nothing. Three digits make it wider, never the number smaller. "Cart 2" had read like a second cart.
 - Phone: arrow back, menu, wordmark, bag. The first page has no arrow and has room for the other language and "Sign in" instead. What is drawn (arrow, menu, bag) can be pressed on 44 × 44 px. It leaves while reading on and returns with the first move upwards. It never leaves while something in it has the focus.
@@ -577,7 +577,7 @@ Days, times, emirates.
 - Measured in the preview: 4 rows at 390 × 664 without scrolling, 6 at 1440 × 900.
 
 ### Last look (checkout on phones)
-- One row under the title: small photos of the lines, "2 items", "Show". It opens all lines in place.
+- One row under the title: small photos of the lines, "2 boxes", "Show". It opens all lines in place.
 
 ### Order steps
 - Four thin lines side by side with a word under each. Done: full strength. Current: full strength and weight 500. Coming: 24%. No circles, no ticks.

@@ -362,3 +362,25 @@ test('the network is silent while somebody cancels: the dialog lets go again, an
   await page.reload();
   await expect(news(page)).toContainText('This order was cancelled');
 });
+
+// A day is never torn between two lines, and with letters twice as large the longest one is wider than a phone
+test('wherever it is said when something arrives, the longest day still fits in very large letters', async ({
+  page,
+}) => {
+  const { token, contactEmail } = await waitingOrder({ status: 'NEW' });
+  mine.push(contactEmail);
+  await kept(page, [{ slug: 'the-rose-box' }]);
+  await page.setViewportSize({ width: 360, height: 600 });
+  for (const address of ['/en/shop', '/en/shop/the-rose-box', '/en/checkout', `/en/orders/${token}`]) {
+    await page.goto(address, { waitUntil: 'networkidle' });
+    const text = page.getByText(/between \d+/).first();
+    const end = await text.evaluate((element) => {
+      document.documentElement.style.fontSize = '200%';
+      element.textContent = 'on Wednesday,\u00a030\u00a0September';
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      return words.getBoundingClientRect().right;
+    });
+    expect.soft(end, address).toBeLessThanOrEqual(360 - 18); // the margin of the page
+  }
+});

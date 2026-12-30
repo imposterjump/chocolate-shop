@@ -19,7 +19,7 @@ export function OptionRow({ type, label, hint, end, ...input }: RowProps) {
       {type && <input ref={typedEarly} type={type} autoComplete="off" {...input} />}
       <span>
         {label}
-        {hint && <small className="text-muted block text-[.9375rem]">{hint}</small>}
+        {hint && <small className="text-muted wrap-anywhere block text-[.9375rem]">{hint}</small>}
       </span>
       {end && <span>{end}</span>}
     </Row>

@@ -100,7 +100,10 @@ test.each(LOCALES)('every message about an order has its number, time and link (
     keep(`${name}-${locale}`, mail);
     const link = message === 'team' ? `/${locale}/admin/orders/481042` : `/${locale}/orders/secret`;
     const isOver = message === 'delivered' || message === 'pickedUp' || message === 'cancelled';
-    const time = locale === 'ar' ? '31 ديسمبر بين 4\u00a0م و7\u00a0م' : '31 December between 4\u00a0pm and 7\u00a0pm';
+    const time =
+      locale === 'ar'
+        ? 'الخميس،\u00a031\u00a0ديسمبر بين 4\u00a0م و7\u00a0م'
+        : 'Thursday,\u00a031\u00a0December between 4\u00a0pm and 7\u00a0pm';
     for (const body of [mail.html, mail.text]) {
       expect(body, name).toContain('481042');
       // Not what has arrived or was cancelled: there is nothing to wait for any more

@@ -15,7 +15,7 @@
 
 const BOXES = ['.shelf .btn', '.word[data-on] h2', '.word[data-on] p', '.piece', '.shelf > p', '.turns a'];
 const slab = (title) => ['.slab .btn[data-kind=main]', '.piece', `.slab ${title}`, `.slab ${title} + p`, '.slab .btn'];
-const WELCOME = slab('h2');
+const WELCOME = [...slab('h2'), '.slab .text-link'];
 const ROW = [...BOXES, '.mine a'];
 const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .option) + p'];
 const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button', '.menu label'] };

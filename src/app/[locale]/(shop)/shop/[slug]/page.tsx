@@ -72,9 +72,9 @@ export default async function ItemPage({ params }: Props) {
           max={canBeOrdered ? Math.min(item.stock, MAX_QUANTITY) : 0}
           isRare={isRare(item)}
           extras={extras}
-          giftHint={joinWords(
-            [...(item.hasPlaque ? [t('item.plaque.short')] : []), ...extras.map((extra) => extra.name)],
-            locale,
+          // A list, not a sentence: how the names of the extras are written is up to the owner
+          giftHint={[...(item.hasPlaque ? [t('item.plaque.short')] : []), ...extras.map(({ name }) => name)].join(
+            '\u00a0· ',
           )}
           contents={
             <p className="text-[.9375rem] text-muted">
@@ -108,7 +108,7 @@ export default async function ItemPage({ params }: Props) {
               />
             </div>
             {(item.stock > 0 || !canOrder) && (
-              <p className="mt-3.5 font-medium">
+              <p className="wrap-anywhere mt-3.5 font-medium">
                 <Soon settings={settings} times={times} now={now} />
               </p>
             )}

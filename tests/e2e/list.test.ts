@@ -3,7 +3,7 @@ import { db } from './database';
 import { kept } from './kept-cart';
 
 // All chocolates on one page, and the cart filled without opening one (FR-LST-01 to 03).
-// Of the samples: Rose Box 155, Evening Box 165, Raspberry and Rose 140 with 3 left. A delivery costs 30, from 4 items on nothing
+// Of the samples: Rose Box 155, Evening Box 165, Raspberry and Rose 140 with 3 left. A delivery costs 30, from 4 boxes on nothing
 const [ROSE, EVENING, RARE] = ['The Rose Box', 'The Evening Box', 'Raspberry and rose'];
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 901;
 const row = (page: Page, name: string) =>
@@ -50,15 +50,18 @@ test('add, one more, back at zero: one button all the time, and the cart holds w
   await expect(count(page, ROSE)).toHaveText('1');
   // It is the button that said "Add". In Safari a tap gives no focus
   if (browserName !== 'webkit') await expect(more(page, ROSE)).toBeFocused();
-  await expect(bag(page, 'Cart, 1 item')).toBeVisible();
+  await expect(bag(page, 'Cart, 1 box')).toBeVisible();
   await expect(page).toHaveURL('/en/shop'); // the cart does not open by itself here
   await more(page, ROSE).click();
   await add(page, EVENING).click();
-  await expect(bag(page, 'Cart, 3 items')).toBeVisible();
+  await expect(bag(page, 'Cart, 3 boxes')).toBeVisible();
   await expect(bar(page)).toBeVisible({ visible: isPhone(page) });
   if (isPhone(page)) {
     await expect(bar(page).locator('.total')).toContainText('AED 505'); // 310 + 165 + 30
-    await expect(bar(page).locator('.total small')).toHaveText('1 more item and delivery is free');
+    await expect(bar(page).locator('.total small')).toHaveText('with delivery, free from 4 boxes');
+    await more(page, EVENING).click();
+    await expect(bar(page).locator('.total')).toHaveText(/AED 640.*Delivery is free$/);
+    await less(page, EVENING).click();
   }
 
   await less(page, ROSE).click();
@@ -66,7 +69,7 @@ test('add, one more, back at zero: one button all the time, and the cart holds w
   await expect(add(page, ROSE)).toBeFocused(); // the button that was pressed is gone
   const photo = await row(page, EVENING).locator('img').getAttribute('src');
   await expect(count(page, ROSE)).toBeEmpty();
-  await (isPhone(page) ? bar(page).getByRole('link', { name: 'See cart' }) : bag(page, 'Cart, 1 item')).click();
+  await (isPhone(page) ? bar(page).getByRole('link', { name: 'See cart' }) : bag(page, 'Cart, 1 box')).click();
   await expect(page.locator('.cart .line')).toHaveCount(1);
   await expect(page.locator('.cart .line')).toContainText(EVENING);
   const last = page.locator('.stage .piece img'); // the one that was added last
@@ -181,5 +184,5 @@ test('in Arabic', async ({ page }) => {
   const rose = row(page, 'علبة الورد');
   await rose.getByRole('button', { name: 'أضف علبة الورد' }).click();
   await expect(rose.locator('output')).toHaveText('1');
-  if (isPhone(page)) await expect(bar(page)).toContainText('أضف 3 قطع ويصبح التوصيل مجانيًا');
+  if (isPhone(page)) await expect(bar(page)).toContainText('مع التوصيل، وهو مجاني من 4 علب');
 });

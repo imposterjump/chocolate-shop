@@ -69,6 +69,13 @@ export async function getLatest(known: Known, now: Date) {
   };
 }
 
+/** Nobody has placed these: a payment by card was given up, or its time ran out. Money that came too late did arrive. */
+const GIVEN_UP = {
+  status: 'CANCELLED',
+  paymentMethod: 'CARD',
+  payments: { none: { status: { in: ['PAID', 'REFUNDED'] } } },
+} satisfies Prisma.OrderWhereInput;
+
 /** Earlier orders are shown this many at a time. */
 export const STEP = 10;
 
@@ -84,7 +91,7 @@ export async function getMyOrders(known: Known, show = STEP) {
       include: everything,
     }),
     db.order.findMany({
-      where: { ...where, status: whereOver(true) },
+      where: { ...where, status: whereOver(true), NOT: GIVEN_UP },
       orderBy: NEWEST_FIRST,
       take: show + 1, // one more says whether there are older ones
       select: {

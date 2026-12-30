@@ -23,7 +23,8 @@ export async function QuietRow() {
     if (status === 'AWAITING_PAYMENT') return t('order.status.AWAITING_PAYMENT');
     if (status === 'OUT_FOR_DELIVERY') return t(`order.step.${wordFor(status, isPickup)}`);
     if (dueUntil <= now) return t('order.step.PREPARING'); // never a time that has passed. My orders says more
-    return t(isPickup ? 'order.onDayPickup' : 'order.onDay', { day: dayText(t, locale, dubaiDay(dueFrom), now) });
+    const day = dayText(t, locale, dubaiDay(dueFrom), now, 'short'); // it has one line
+    return t(isPickup ? 'order.onDayPickup' : 'order.onDay', { day });
   };
   return (
     <div className="mine">

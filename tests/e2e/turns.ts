@@ -41,10 +41,10 @@ export async function watch(page: Page) {
 }
 
 /** No turn is running and the clock is on, though it may be waiting. */
-export const stands = (page: Page) => expect(page.locator('.turns [data-runs]')).toHaveCount(1);
+export const stands = (page: Page) => expect(page.locator('.turns [data-clock=runs]')).toHaveCount(1);
 
 export const clock = (page: Page) =>
-  page.locator('.turns [data-runs] i').evaluate((i) => getComputedStyle(i, '::before').animationPlayState);
+  page.locator('.turns [data-clock=runs] i').evaluate((i) => getComputedStyle(i, '::before').animationPlayState);
 
 /** The photo of a box in all its sizes, for page.route. */
 export async function photosOf(page: Page, slug: string) {

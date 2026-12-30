@@ -18,7 +18,12 @@ test('nobody is asked who they are: the boxes are there at once, and "Sign in" s
   await signIn(page).click();
   await expect(page).toHaveURL('/en/sign-in');
   await expect(slab(page).getByRole('heading')).toHaveText('Welcome');
-  await expect(guest(page)).toBeInViewport();
+  // Whoever comes here wants to sign in. The way on without it is a quiet line below
+  await expect(omar(page)).toHaveAttribute('data-kind', 'main');
+  await expect(slab(page).locator('.btn[data-kind=main]')).toHaveCount(1);
+  await expect(guest(page)).toBeInViewport({ ratio: 1 });
+  await expect(guest(page)).not.toHaveClass(/btn/);
+  expect((await guest(page).boundingBox())?.y).toBeGreaterThan((await omar(page).boundingBox())?.y ?? 0);
   await omar(page).click();
   await expect(page).toHaveURL('/en');
   await expect(page.locator('.shelf .btn')).toBeVisible();
@@ -31,7 +36,7 @@ test('from Instagram the guest comes first, and the link can be copied', async (
   });
   const page = await context.newPage();
   await page.goto('/en/sign-in');
-  await expect(slab(page).locator('.btn').first()).toHaveText('Continue as guest');
+  await expect(slab(page).locator('.btn[data-kind=main]')).toHaveText('Continue as guest');
   await expect(slab(page)).toContainText('To sign in, open this page in Safari or Chrome.');
   await expect(omar(page)).toHaveCount(0);
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined })); // as over plain http

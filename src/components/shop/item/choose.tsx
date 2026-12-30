@@ -17,6 +17,7 @@ import { newKey } from '@/lib/key';
 import { MAX_QUANTITY } from '@/lib/limits';
 import { lineFils } from '@/lib/money';
 import { isCalm } from '@/lib/movement';
+import { showOpened } from '@/lib/opened';
 import { forget, recall, remember } from '@/lib/session';
 import type { CartLine } from '@/lib/types';
 import { Gift, type GiftExtra, type Wishes } from './gift';
@@ -75,6 +76,12 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
     setChoice(kept);
     setWasGift(kept.name !== '' || Object.keys(kept.extras).length > 0);
   }, [key, lineId, id]);
+  // Whoever comes from the cart to change a gift finds it in sight
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const gift = lineId && wasGift && form.current?.querySelector('summary');
+    if (gift) showOpened(gift);
+  }, [lineId, wasGift]);
   /** `how` says what changes, seen from before: several fields may tell something before React has drawn once */
   const change = (how: (before: Choice) => Partial<Choice>) => {
     if (isLeaving) return; // it is in the cart already
@@ -109,7 +116,7 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
   };
 
   return (
-    <form onSubmit={add} className="slab panel">
+    <form ref={form} onSubmit={add} className="slab panel">
       <div>
         {children}
         {max > 0 && (

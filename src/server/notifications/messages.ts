@@ -3,7 +3,7 @@ import type { StoreSettings } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/routing';
 import { textsIn } from '@/i18n/texts';
 import { contentsOf } from '@/lib/contents';
-import { dubaiDay, dubaiMinute, showClock, showDay } from '@/lib/dates';
+import { dubaiDay, dubaiMinute, showClock } from '@/lib/dates';
 import { env } from '@/lib/env';
 import { nameIn } from '@/lib/item';
 import { mapLink } from '@/lib/map';
@@ -11,7 +11,7 @@ import { showMoney } from '@/lib/money';
 import { showPhone } from '@/lib/phone';
 import { goalTitle } from '@/lib/status';
 import type { Translator } from '@/lib/types';
-import { whenText } from '@/lib/when';
+import { arrivalDay, whenText } from '@/lib/when';
 import { firstName } from '@/lib/words';
 import type { FullOrder } from '../queries/orders';
 import type { Message } from '../rules/messages';
@@ -136,7 +136,7 @@ function factsOf(t: Translator, locale: Locale, order: FullOrder, now: Date, mes
   const isDone = message === 'delivered' || message === 'pickedUp';
   const { branch, emirate, recipientName, contactName, dueFrom, dueUntil } = order;
   const time = t('common.when.between', {
-    day: showDay(dubaiDay(dueFrom), locale, now),
+    day: arrivalDay(locale, dubaiDay(dueFrom), now),
     from: showClock(dubaiMinute(dueFrom), locale),
     to: showClock(dubaiMinute(dueUntil), locale),
   });

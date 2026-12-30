@@ -10,7 +10,7 @@ import { redirect } from '@/i18n/navigation';
 import { dubaiMinute, showClock } from '@/lib/dates';
 import { isDemo } from '@/server/payments/provider';
 import { getOrderByToken } from '@/server/queries/orders';
-import { getShopName } from '@/server/queries/settings';
+import { getSettings, getShopName } from '@/server/queries/settings';
 import { paymentStep } from '@/server/rules/news';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,7 +23,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PayPage({ params }: PageProps<'/[locale]/checkout/pay/[token]'>) {
   const now = new Date();
   const { token } = await params;
-  const [t, locale, order] = await Promise.all([getTranslations('checkout'), getLocale(), getOrderByToken(token, now)]);
+  const [t, locale, order, { phone }] = await Promise.all([
+    getTranslations('checkout'),
+    getLocale(),
+    getOrderByToken(token, now),
+    getSettings(),
+  ]);
   if (!order) notFound();
   const step = paymentStep(order);
   if (!isDemo || step === 'DONE') return redirect({ href: `/orders/${token}`, locale });
@@ -43,6 +48,7 @@ export default async function PayPage({ params }: PageProps<'/[locale]/checkout/
             name={order.contactName}
             held={t('pay.held', { number: order.number, time: showClock(dubaiMinute(until), locale) })}
             leftMs={until.getTime() - now.getTime()}
+            phone={phone}
           />
         </NextIntlClientProvider>
       </main>

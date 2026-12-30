@@ -13,12 +13,11 @@ import type { Cart as Stored } from '@/lib/cart';
 import { readDraft } from '@/lib/checkout';
 import { forget, recall } from '@/lib/session';
 import type { Quote } from '@/lib/types';
-import { joinWords } from '@/lib/words';
+import { apart, joinWords } from '@/lib/words';
 import { Line, LineShape, RemovedLine } from './line';
 import { Total } from './total';
 import { readCart } from './use-cart';
 import { useLines } from './use-lines';
-import { useWay } from './use-way';
 
 /** After the next picture: the line, or the button that has just taken its place. */
 const focusOn = (id: string, inside?: 'button') =>
@@ -82,12 +81,7 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
             </p>
           )}
 
-          {isRead && rows.length === 0 ? (
-            <div className="none">
-              <p>{t('cart.emptyText')}</p>
-              <LinkButton href="/shop">{t('common.do.seeAll')}</LinkButton>
-            </div>
-          ) : (
+          {(!isRead || rows.length > 0) && (
             <ul>
               {!isRead && [1, 2, 3].map((n) => <LineShape key={n} />)}
               {rows.map(({ line, known, problem, isRemoved, height = 0 }) => {
@@ -124,6 +118,12 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
             </ul>
           )}
 
+          {isRead && isEmpty && (
+            <div className="none">
+              {rows.length === 0 && <p>{t('cart.emptyText')}</p>}
+              <LinkButton href="/shop">{t('common.do.seeAll')}</LinkButton>
+            </div>
+          )}
           {!isEmpty && quote && quote.allergens.length > 0 && (
             <p className="contains">
               {t('common.contains', {
@@ -134,7 +134,12 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
               })}
             </p>
           )}
-          <p role="status">{isTold && blocked && !quote?.paused && t('cart.problem.first')}</p>
+          <p role="status">
+            {isTold &&
+              blocked?.known &&
+              !quote?.paused &&
+              t('cart.problem.first', { name: apart(blocked.known.name[locale]) })}
+          </p>
           {!isEmpty && (
             <Bar>
               {quote?.paused && <p className="basis-full font-medium">{t('cart.paused')}</p>}
@@ -163,13 +168,14 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   );
 }
 
-/** "2 more items and delivery is free", on a line that fills up. Its place is there from the beginning. */
+/** "2 more boxes and delivery is free", on a line that fills up. Its place is there from the beginning. */
 function Way({ quote }: { quote?: Quote }) {
+  const t = useTranslations('cart');
   const { itemCount = 0, itemsUntilFree = 0 } = quote ?? {};
   const part = itemCount && itemCount / (itemCount + itemsUntilFree);
   return (
     <p className="way" style={{ '--part': `${part * 100}%` } as CSSProperties}>
-      {useWay(quote)}
+      {itemCount > 0 && (itemsUntilFree > 0 ? t('toFree', { count: itemsUntilFree }) : t('isFree'))}
     </p>
   );
 }
