@@ -4,7 +4,6 @@ import { db } from '@/server/db';
 import { listStock } from '@/server/queries/items';
 import { ItemInput, saveItem } from '@/server/services/items';
 import { adjustStock } from '@/server/services/stock';
-import { isStandIn } from './stand-in';
 
 let number = 0;
 /** A chocolate with this many in stock. */
@@ -74,8 +73,7 @@ test('two people who save one after the other both count', async () => {
   expect(await stockOf(rose)).toBe(18);
 });
 
-test('many people and orders at the same moment: every difference counts once', async ({ skip }) => {
-  skip(await isStandIn(), 'needs a real PostgreSQL');
+test('many people and orders at the same moment: every difference counts once', async () => {
   const [rose, evening] = [await chocolate(100), await chocolate(100)];
   const both = [rose, evening].map((id) => ({ id, seen: 100, wanted: 101 }));
   const saves = Array.from({ length: 10 }, (_, i) => save(i % 2 ? both : both.toReversed()));
@@ -84,8 +82,7 @@ test('many people and orders at the same moment: every difference counts once', 
   expect([await stockOf(rose), await stockOf(evening)]).toEqual([100, 110]);
 });
 
-test('the same save twice at the same moment counts once', async ({ skip }) => {
-  skip(await isStandIn(), 'needs a real PostgreSQL');
+test('the same save twice at the same moment counts once', async () => {
   const rose = await chocolate(10);
   await Promise.all([1, 2, 3].map(() => save([{ id: rose, seen: 10, wanted: 30 }], 'one press')));
   expect(await stockOf(rose)).toBe(30);

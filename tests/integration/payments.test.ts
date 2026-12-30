@@ -15,7 +15,6 @@ import {
 import { cancelByCustomer, changeStatus } from '@/server/services/status';
 import { invite, removePeople } from './people';
 import { closeShop, givenItem, givenOrder, givenShop, line, NOW, readOrder, SARA } from './shop';
-import { isStandIn } from './stand-in';
 
 const OVER = new Date(NOW.getTime() + 30 * 60_000); // the moment in which the 30 minutes are over
 let box: { id: string };
@@ -298,10 +297,7 @@ test('the webhook: closed for a demonstration. Later 200 for what is genuine, an
   expect((await POST(request())).status).toBe(500);
 });
 
-test('paid in the moment in which the time is over: paid with its boxes, or cancelled, never something between', async ({
-  skip,
-}) => {
-  skip(await isStandIn(), 'needs a real PostgreSQL');
+test('paid in the moment in which the time is over: paid with its boxes, or cancelled, never something between', async () => {
   for (let n = 0; n < 20; n++) {
     const order = await card();
     const ref = await open(order);

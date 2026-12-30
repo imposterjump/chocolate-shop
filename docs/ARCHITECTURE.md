@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, backup, restore; stand-in-db until Docker is there
+scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, backup, restore
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check

@@ -32,6 +32,7 @@ async function editor(browser: Browser, id: string) {
   const save = async () => {
     await page.locator('.bar').getByRole('button', { name: 'Save' }).click();
     await expect(page.locator('.toast')).toContainText('Saved');
+    await expect(page.locator('.bar')).toBeEmpty(); // "Saved" may still be there from the time before
   };
   return { page, save, field: (name: string) => page.getByLabel(name, { exact: true }) };
 }
@@ -160,11 +161,11 @@ test.describe('what the owner sets for the whole shop', () => {
     await kept(page, [{ slug: 'the-rose-box' }]);
     await set({ acceptingOrders: false });
     await page.goto('/en/cart');
+    await expect(page.locator('.cart .line')).toContainText('The Rose Box');
+    await expect(page.locator('.total')).toContainText('AED 185'); // the page is complete, nothing moves any more
     const sentence = page.locator('.cart .bar').getByText('We are not taking new orders right now. Your cart is safe.');
     const [said, sum] = [await sentence.boundingBox(), await page.locator('.cart .total').boundingBox()];
     expect((said?.y ?? 0) + (said?.height ?? 0)).toBeLessThanOrEqual(sum?.y ?? 0); // on a line of its own, not squeezed beside it
-    await expect(page.locator('.cart .line')).toContainText('The Rose Box');
-    await expect(page.locator('.total')).toContainText('AED 185');
     await expect(page.locator('.cart').getByRole('link', { name: 'Checkout' })).toHaveCount(0);
   });
 

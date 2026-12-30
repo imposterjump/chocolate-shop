@@ -4,7 +4,6 @@ import type { Actor } from '@/lib/types';
 import { db } from '@/server/db';
 import { cancelByCustomer, changeStatus } from '@/server/services/status';
 import { closeShop, givenCode, givenItem, givenOrder, givenShop, late, line, NOW, PICKUP, readOrder } from './shop';
-import { isStandIn } from './stand-in';
 
 const TEAM: Actor = { type: 'TEAM', userId: 'mona' };
 const LATE = new Date('2026-12-29T15:00:00Z'); // the end of the time that every order here has
@@ -232,16 +231,14 @@ test('changed in the last moment: paid can still be cancelled, begun cannot, and
   expect(answer).toEqual({ ok: false, error: { code: 'TOO_LATE' } });
 });
 
-test('T4: cancelled five times at the same moment, the boxes come back once', async ({ skip }) => {
-  skip(await isStandIn(), 'needs a real PostgreSQL');
+test('T4: cancelled five times at the same moment, the boxes come back once', async () => {
   const order = await givenOrder([line(box, 3)]);
   const answers = await Promise.all([1, 2, 3, 4, 5].map(() => cancelByCustomer(db, order.token, NOW)));
   expect(answers.filter(({ ok }) => ok)).toHaveLength(1);
   expect(await stock()).toBe(10);
 });
 
-test('the customer cancels while the team begins: one of the two wins', async ({ skip }) => {
-  skip(await isStandIn(), 'needs a real PostgreSQL');
+test('the customer cancels while the team begins: one of the two wins', async () => {
   const rose = await givenItem(100, { stock: 20 }); // every round that the team wins keeps its box
   for (let n = 0; n < 20; n++) {
     const order = await givenOrder([line(rose)], {

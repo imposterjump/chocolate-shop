@@ -190,7 +190,6 @@ Nothing here stops the work before the phase named. Everything runs with placeho
 
 | What | Needed for | Until then |
 |---|---|---|
-| **WSL and Docker Desktop on this PC** (needs administrator rights and one restart, steps in [HANDOFF.md](HANDOFF.md)) | Start of Phase 0 | Nothing can be built |
 | One iPhone and one mid-range Android phone in the same Wi-Fi, for half an hour | End of Phase 1, then at every gate | Nobody has seen the moving ground on a real phone |
 | **Names and addresses of the branches**, in both languages | Phase 7 | Three invented ones in the samples, on the client's word. Without a branch the shop offers delivery only |
 | Google sign-in details (a free Google Cloud project; I will describe the steps) | Phase 4 | A demo sign-in on this PC |

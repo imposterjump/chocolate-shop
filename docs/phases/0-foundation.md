@@ -13,7 +13,7 @@
 
 ### P0-01 · Check the PC
 
-Nothing is installed by the agent here. Steps for the client: [HANDOFF, install Docker](../HANDOFF.md#for-the-client-install-docker).
+WSL (`wsl --install --no-distribution` as administrator, then a restart) and Docker Desktop, with the client.
 
 | Command | Expected |
 |---|---|
@@ -22,7 +22,7 @@ Nothing is installed by the agent here. Steps for the client: [HANDOFF, install 
 | `docker run --rm hello-world` | "Hello from Docker!" (downloads a tiny image, covered by the client's yes) |
 | `Get-NetTCPConnection -State Listen -LocalPort 3000,5432,8025,1025` in PowerShell | nothing found: the ports are free |
 
-**If Docker is missing:** mark `[!]`, tell the client, and do meanwhile P0-02 to P0-04, P0-06 and P0-07. They need no database. For P0-08 to P0-10 and the pages of Phase 1 the stand-in database is enough, see [HANDOFF, Without Docker](../HANDOFF.md#without-docker). P0-05 runs everything once more against the real one.
+**If Docker is missing:** mark `[!]`, tell the client, and do meanwhile P0-02 to P0-04, P0-06 and P0-07. They need no database.
 **If port 5432 is taken:** change the left number in `compose.yaml` (`127.0.0.1:5433:5432`) and the port in `.env`. Never stop a program that is not ours.
 
 ### P0-02 · Version control
@@ -70,9 +70,7 @@ Notifications (`VAPID_*`), Google and Apple stay empty until Phase 4.
 5. `npm run test:e2e`: all browser tests pass. It builds and starts the app by itself.
 6. `npm run dev`: `localhost:3000` leads to `/en`, `/ar` is right-to-left.
 
-7. The stand-in is no longer needed: delete `scripts/stand-in-db.mjs`, `tests/integration/stand-in.ts` and the three `skip` lines that ask `isStandIn`, then "Without Docker" in HANDOFF. The three tests of parallel saving run for the first time.
-
-If the tests were green with the rehearsal database but are red here, compare the version of PostgreSQL first (`select version()` must say 18).
+Until 2026-12-30 Docker was missing and a small database of our own stood in, with one connection. It is gone, and no test is skipped any more.
 
 **Commit:** `P0-05 runs against PostgreSQL in Docker`
 

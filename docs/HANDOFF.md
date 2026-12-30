@@ -10,7 +10,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 | Phase | State |
 |---|---|
-| 0 Foundation | Everything that needs no Docker is done. **Open until the client has installed Docker:** P0-05 with the real PostgreSQL 18 and the mail catcher · P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
+| 0 Foundation | Docker is there since 2026-12-30, everything runs against PostgreSQL 18 (P0-05). **Open:** P0-11 the app in Docker · the reviewer on the whole phase (P0-12) · P0-13 gate 0 |
 | **1 The look** | **Finished**, tag `phase-1`. Only P1-13 is open: nothing was checked on a real phone, [the list of questions](phases/1-the-look.md#p1-13--real-phones) waits for one iPhone and one Android phone. The client looks at everything by hand later, on their word gate 1 does not wait |
 | **2 The range** | **Finished**, tag `phase-2`, **approved by the client on 2026-12-29. Not tested by hand:** all automated tests are green and the reviewer did both rounds, but the client has not tried it yet. All rules without a screen (2A) · all pages of the shop up to the cart (2B). The admin for chocolates, photos and stock (2C) |
 | **3 Ordering** | **Finished**, tag `phase-3`. The client let gate 3 go in advance. **Not tested by hand.** Prices, stock, times, codes, payment and the limits (3A) · cart, checkout, card page, order page, "Find my order" (3B) · codes and settings in the admin (3C). Many buyers at the same moment are proven on the real PostgreSQL (P3A-03) |
@@ -49,25 +49,15 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 **Stop: gate 4. Phase 5 begins only after the client's yes.** Show them the result, answer their questions, wait. After the yes: [P5A-01](phases/5-figures-and-team.md#p5a-01--queries-for-the-figures). They want the shop live on **15 January 2027**.
 
-**Proven only once Docker is there:** many at the same moment (P3A-03). Run `many.test.ts` 20 times in a row, and the tests in `payments.test.ts`, `status.test.ts`, `item-editor.test.ts` and `stock.test.ts` that wait for it, then the second round of the reviewer on P3A-03 and `npm run test:load` once more.
-
 **Phases 2 to 4 are still to be tried by hand by the client**, on their phone if possible:
 
 1. As a customer: look around, find a gift for tomorrow, type a name.
 2. As the owner: change a price, replace one of five photos, move a box to another place, set the stock of one to 0. The shop shows each of them at once.
 3. As a customer: the walk of [gate 3](phases/3-ordering.md#gate-3), and one order against the clock, 90 seconds are the goal.
 4. As the owner: pause the shop, make a code, change a branch.
-5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Emails can only be read once Docker is there, or in the pages that `npm run mails` writes.
+5. The walk of [gate 4](phases/4-people-and-messages.md#gate-4): an order arrives, is prepared, sent out and delivered, a second one is picked up. Every email can be read at `localhost:8025`.
 
 How a phone opens this PC over the Wi-Fi: [P1-13](phases/1-the-look.md#p1-13--real-phones).
-
-**Without Docker** Phase 2 was built to its end. Two things stay open until it is there: seeing the emails (P2C-01, P4C-01) in a mailbox, because the mail catcher runs in Docker, and the proof that two people can save at the same moment (P2C-04, P2C-06), because the stand-in works off one question after the other. The three tests for it are written and wait.
-
-**As soon as the client says "Docker is ready"**, finish the task at hand, then:
-
-1. **[P0-01](phases/0-foundation.md#p0-01--check-the-pc)** once more: `docker --version`, `docker compose version`, `docker run --rm hello-world`. The four ports were free on 2026-12-28.
-2. **[P0-05](phases/0-foundation.md#p0-05--database-and-mail)**: `docker compose up -d`, `npm run db:deploy`, `npm run owner:ensure` twice, `npm run db:seed`, then the whole `npm run check` and `npm run test:e2e`. Everything has only run against the stand-in so far (PostgreSQL 17.5, one connection). If something is red now, look at that difference first.
-3. Then P0-11, the first half of P0-12 and P0-13. At gate 0: show the result, stop, wait for the client's yes.
 
 ### For the client: Google sign-in
 
@@ -80,23 +70,6 @@ About ten minutes, free of charge. Until then the shop shows only "Continue as O
 5. Copy the two values into `.env` yourself, behind `GOOGLE_CLIENT_ID=` and `GOOGLE_CLIENT_SECRET=`, and start the app again. **Never send them in a chat.**
 
 For the real address both lines are added once more with `https://` and the domain (Phase 7). Apple needs a paid membership and HTTPS, so it comes only then too.
-
-### Without Docker
-
-The packages of `npm ci` contain a small PostgreSQL that runs in memory. Our own script starts two, one for the app and one for the tests. In the background, from the project folder:
-
-```bash
-node scripts/stand-in-db.mjs 5432 5433                                                    # the app, the tests
-npm run db:deploy && npm run owner:ensure && npm run db:seed                              # in this order. Everything is gone after a restart
-DATABASE_URL="postgresql://shop:shop@localhost:5433/shop?sslmode=disable" npm run check   # never without this address
-```
-
-- **It knows only one database and ignores names.** `npm run check` without the address above would empty the database of the app.
-- `DATABASE_URL` in `.env` ends with `?sslmode=disable`, because it knows no encryption. Docker accepts that too, so it can stay.
-- Never `npx prisma dev`: it downloads a package, even for `--help`.
-- **Never the server of the package** (`pglite-socket`): with transactions it mixes up the answers of two clients, and tests fail for reasons that do not exist.
-- **Tests that fail in groups with time-outs** usually mean a busy PC. All browser tests at once need about 5 GB of free memory. Nothing else should run beside them.
-- It hears one client after the other, so it proves nothing about several buyers at the same moment.
 
 **Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
 
@@ -174,21 +147,6 @@ Is this what you approved, and what can we still take away? Nothing waits for th
 
 ---
 
-## For the client: install Docker
-
-Docker is the box the shop runs in, here and later on the server. It needs one feature of Windows (WSL) and one program. This PC fulfils all requirements.
-
-1. Right-click the Start button, choose **Terminal (Admin)**, confirm with Yes.
-2. Type this and press Enter: `wsl --install --no-distribution`
-3. **Restart the PC.**
-4. Open the folder **Downloads → Docker Desktop** and run **Docker Desktop Installer.exe**. It was downloaded from docker.com on 2026-12-28 and its signature was checked. Keep every suggested option.
-5. Start Docker Desktop and accept its terms. An account is not needed, choose "Skip". Wait until it says that the engine is running.
-6. The restart closes the session. Start a new one in this folder and write: **"Docker is ready. Read docs/HANDOFF.md and go on."** The agent checks the rest.
-
-Docker Desktop is free for companies with fewer than 250 employees **and** less than 10 million US dollars of yearly revenue ([terms](https://docs.docker.com/subscription/desktop-license/)).
-
----
-
 ## How to look at the preview
 
 Open `docs/design/preview.html` by double-click (the fonts need internet) and make the window as narrow as a phone. The strip at the top changes page, language, light and dark. A whole order can be tapped through; the codes `WELCOME10` and `EVENING25` work.
@@ -199,12 +157,14 @@ Every view has an address: `preview.html#scene=checkout&lang=ar&theme=dark&bare=
 
 ## Good to know
 
-- **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknowns are Docker and real phones, above all Safari on an iPhone.
+- **What is proven and what is not:** [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet). The largest unknown are real phones, above all Safari on an iPhone.
 - **Before a commit that changes a page:** `npm run check`, then a finished build (`npm run build`, `npm start`) and against it `npm run test:e2e`, `npm run test:layout` and, when something on a stage changed, `npm run test:glass`. Pictures in all sizes, languages and modes: `npm run shots`.
 - **A test that has never failed proves nothing.** Break the rule on purpose, once, and look whether a test turns red. In Phase 1 this found more than ten tests that would have let a mistake pass. Unknown addresses and errors behave differently in development mode: break and test them on a finished build.
 - **The reviewer** is loaded when a session starts. If `code-reviewer` is not in your list of agents, start a general agent that follows its file, see the last line of [PHASES, The reviewer](PHASES.md#the-reviewer).
 - **Join commands with care:** `check && git add -A; git commit` commits even when the check fails. It happened once. Use `&&` up to the end.
 - **Stopping the app on Windows:** ending the shell that runs `npm run dev` can leave its child on port 3000. It still answers, but every page that is not built yet becomes a 500 ("worker exited with code 3221225794"), and `npm run test:e2e` then tests that instead of the finished build. Find out who listens on port 3000 and stop that process.
 - Git Bash does not hand `TZ=America/New_York` or a path like `/app` to Windows programs unchanged. PowerShell does.
+- **The browser tests write into the database of the app.** Give them one of their own, so that the samples stay clean: `DATABASE_URL=…/trial`, `UPLOADS_DIR` in a temporary folder, then migrate, owner, samples, `npm start`.
+- **Tests that fail in groups with time-outs** usually mean a busy PC. All browser tests at once need about 5 GB of free memory.
 - `npm run db:reset` deletes everything in the local database. Prisma asks an agent for the client's yes each time. You hardly ever need it.
 - Check the documents after changing them: `node docs/reference/check-docs.mjs`.

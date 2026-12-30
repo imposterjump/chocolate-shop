@@ -2,7 +2,6 @@ import { afterAll, beforeEach, expect, test } from 'vitest';
 import { newKey } from '@/lib/key';
 import { db } from '@/server/db';
 import { ItemInput, saveItem } from '@/server/services/items';
-import { isStandIn } from './stand-in';
 
 type Typed = Parameters<typeof ItemInput.parse>[0] & object;
 const NOW = new Date('2026-12-29T08:00:00Z');
@@ -179,8 +178,7 @@ test('a place that is taken: the two swap, or the other one has none', async () 
   expect(await Promise.all([a, b, c].map(({ item }) => placeOf(item.id)))).toEqual([null, 1, 2]);
 });
 
-test('several savings at the same moment: one place, one address, and nobody loses', async ({ skip }) => {
-  skip(await isStandIn(), 'needs a real PostgreSQL');
+test('several savings at the same moment: one place, one address, and nobody loses', async () => {
   const saved = await Promise.all([save({ stagePosition: 1 }), save({ stagePosition: 1 }), save({ stagePosition: 1 })]);
   expect(new Set(saved.map((item) => 'slug' in item && item.slug)).size).toBe(3);
   expect(await db.product.count({ where: { stagePosition: 1 } })).toBe(1);

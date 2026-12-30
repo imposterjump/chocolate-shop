@@ -34,7 +34,7 @@ After Phase 3 the shop can be shown from beginning to end. After Phase 5 everyth
 1. **Read** its section in the phase file, the requirements it names, and the documents under "Read" there. Everything needed is written down. Look there before asking.
 2. **Build** it, in the order of its steps. Take names, values and signatures as they are written. If reality disagrees with a step (another API, a wrong value), follow reality, keep the goal, and correct the document in the same commit.
 3. **Look at it** in the running app, if it can be seen: both languages, both modes, first at 390 × 664 and 360 × 600, then at 1440 × 900.
-4. **`npm run check`** is green. (Until P0-05 without the integration tests, see P0-01.)
+4. **`npm run check`** is green.
 5. **The reviewer**, one or two rounds, see below.
 6. **Commit** with the ID: `P2B-02 grid with live tiles (FR-HOM-04, 05)`. One task, one commit. A large task may have several, each of which works.
 7. **Mark** it here: `[x]` and the date. One line in [PROGRESS.md](PROGRESS.md): what was built, what the reviewer found, what was decided, what was not checked. [HANDOFF.md](HANDOFF.md) says where we are and what is next, after every task.
@@ -115,11 +115,11 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
-| [!] | P0-01 | Check the PC. *Everything is there except WSL and Docker. The installer is downloaded, steps in [HANDOFF](HANDOFF.md#for-the-client-install-docker)* | | S | – |
+| [x] | P0-01 | Check the PC · 2026-12-28, Docker and WSL 2026-12-30 | | S | – |
 | [x] | P0-02 | Version control · 2026-12-28 | | S | – |
 | [x] | P0-03 | Move the starter into the project · 2026-12-28 | NFR-MNT-03 | S | – |
 | [x] | P0-04 | Settings in `.env` · 2026-12-28 | NFR-SEC-04 | S | – |
-| [~] | P0-05 | Database and mail. *Tables, owner and the 7 database tests work with a stand-in (2026-12-28). PostgreSQL 18 and the mail catcher wait for Docker* | | S | – |
+| [x] | P0-05 | Database and mail · 2026-12-30 | | S | – |
 | [x] | P0-06 | Small helpers with tests · 2026-12-28 | BR-01, 14, 24 | M | 1× |
 | [x] | P0-07 | Contracts: results, errors, types, limits · 2026-12-28 | NFR-MNT-01 | S | 1× |
 | [x] | P0-08 | Photo service and photo address · 2026-12-28 | FR-AMN-09, NFR-PRF-04 | M | 2× |
