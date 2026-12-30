@@ -58,7 +58,7 @@ async function change(tx: Db, input: Input, newTime: Awaited<ReturnType<typeof r
   if (!order) throw new Refusal({ code: 'NOT_FOUND' });
   if (order.status !== input.expected) throw new Refusal(await whoWasFaster(tx, order));
 
-  const effects = effectsOf({ ...order, isLate: order.dueUntil <= now }, to);
+  const effects = effectsOf({ ...order, isTimeOver: order.dueUntil <= now }, to);
   if (effects.needsNewTime && !newTime) throw new Refusal({ code: 'VALIDATION', field: 'when' });
   const time = effects.needsNewTime ? newTime : undefined;
   const isMoved = time && (+time.dueFrom !== +order.dueFrom || +time.dueUntil !== +order.dueUntil);

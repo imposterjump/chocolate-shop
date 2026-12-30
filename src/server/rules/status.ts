@@ -15,7 +15,7 @@ export const mayGo = (from: OrderStatus, to: OrderStatus) =>
   to !== from && to !== 'AWAITING_PAYMENT' && !(from === 'DELIVERED' && to === 'CANCELLED');
 
 /** What changing the status brings with it. */
-export function effectsOf({ status: from, paymentMethod, paymentStatus, isLate }: OrderFacts, to: OrderStatus) {
+export function effectsOf({ status: from, paymentMethod, paymentStatus, isTimeOver }: OrderFacts, to: OrderStatus) {
   if (!mayGo(from, to)) throw new Error(`An order never goes from ${from} to ${to}`);
   const isCancelled = to === 'CANCELLED';
   const isTakenOn = !isCancelled && stepOf(from) < 0; // it was cancelled, or waited for its payment
@@ -29,6 +29,6 @@ export function effectsOf({ status: from, paymentMethod, paymentStatus, isLate }
     stock: isCancelled ? 'GIVE_BACK' : from === 'CANCELLED' ? 'TAKE' : null,
     payment: isPaidNow ? 'PAID' : isOpenAgain ? 'UNPAID' : null,
     becomesCash,
-    needsNewTime: isTakenOn ? isLate && to !== 'DELIVERED' : isBack && from !== 'PREPARING',
+    needsNewTime: isTakenOn ? isTimeOver && to !== 'DELIVERED' : isBack && from !== 'PREPARING',
   } satisfies StatusEffects;
 }

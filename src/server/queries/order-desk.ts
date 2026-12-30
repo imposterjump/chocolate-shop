@@ -5,10 +5,11 @@ import { Emirate, type OrderStatus } from '@/generated/prisma/enums';
 import { addDays, atDubai, dubaiDay } from '@/lib/dates';
 import { PAGE_SIZE } from '@/lib/limits';
 import { type By, COLUMNS, DATES, isPart, type Sort, TABS, usualSort, type Where } from '@/lib/order-desk';
-import { whereLate } from '@/lib/status';
+import { STEPS, whereLate } from '@/lib/status';
 import { db } from '../db';
 import { readSearch } from '../rules/search';
-import { everything, getPhotosOf } from './whole-order';
+import { isThere } from '../services/customers';
+import { everything, getPhotosOf, NEWEST_FIRST, NEXT_FIRST } from './whole-order';
 
 const row = {
   id: true,
@@ -21,6 +22,7 @@ const row = {
   cancelledAt: true,
   emirate: true,
   contactName: true,
+  recipientName: true,
   totalFils: true,
   branchId: true,
   branch: { select: { nameEn: true, nameAr: true } },
@@ -28,16 +30,13 @@ const row = {
 } satisfies Prisma.OrderSelect;
 export type OrderRow = Prisma.OrderGetPayload<{ select: typeof row }>;
 
-const nextDue = [{ dueFrom: 'asc' }, { id: 'asc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
-const newest = [{ placedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
-
 const TO_MAKE: OrderStatus[] = ['NEW', 'PREPARING'];
 type Group = { status: OrderStatus[]; orderBy: Prisma.OrderOrderByWithRelationInput[] };
 /** What has to be made, what the team waits for, what is over */
 const GROUPS: Group[] = [
-  { status: TO_MAKE, orderBy: nextDue },
-  { status: ['AWAITING_PAYMENT', 'OUT_FOR_DELIVERY'], orderBy: nextDue },
-  { status: ['DELIVERED', 'CANCELLED'], orderBy: newest },
+  { status: TO_MAKE, orderBy: NEXT_FIRST },
+  { status: ['AWAITING_PAYMENT', 'OUT_FOR_DELIVERY'], orderBy: NEXT_FIRST },
+  { status: ['DELIVERED', 'CANCELLED'], orderBy: NEWEST_FIRST },
 ];
 
 /** Sorted, all of them are one line. What has not arrived yet stands below what has, whichever way round. */
@@ -50,7 +49,7 @@ function sorted(sort: Sort): Group[] {
   const others = all.filter((status) => status !== 'DELIVERED');
   return [
     { status: ['DELIVERED'], orderBy },
-    { status: others, orderBy: newest },
+    { status: others, orderBy: NEWEST_FIRST },
   ];
 }
 
@@ -96,31 +95,22 @@ export const countOrders = cache(() => db.order.groupBy({ by: ['status'], _count
 export const getAllBranches = () =>
   db.branch.findMany({ orderBy: { position: 'asc' }, select: { id: true, nameEn: true, nameAr: true } });
 
+/** The client whose orders are listed. A deleted account has no name any more. */
+export const getClientName = (id: string) =>
+  db.customer.findFirst({ where: { id, ...isThere }, select: { name: true } });
+
 /** Of one client, found by a search, due or placed on some days, going to a place. */
-function partOf({ q, client, date, place }: Where, now: Date): Prisma.OrderWhereInput {
+function partOf({ tab, q, client, date, place }: Where, now: Date): Prisma.OrderWhereInput {
   const day = (n: number) => atDubai(addDays(dubaiDay(now), n), 0);
   const [moment, first, days] = (date && DATES[date]) || [];
   return {
     ...(client && { customerId: client }),
-    ...(q && matching(q)),
+    ...(q && { AND: readSearch(q).map((ways) => ({ OR: ways.map((one) => ({ search: { contains: one } })) })) }),
     ...(moment && { [moment]: { gte: day(first), lt: day(first + days) } }),
+    // Whoever asks what is due plans a day: what is cancelled or not paid does not go out, only its own tab shows it
+    ...(moment === 'dueFrom' && !tab && { status: { in: [...STEPS] } }),
     ...(date === 'late' && whereLate(now)),
     ...(place && (Object.hasOwn(Emirate, place) ? { emirate: place as Emirate } : { branchId: place })),
-  };
-}
-
-/** Every word somewhere in who gets it, where it goes, its number or a phone. */
-function matching(q: string): Prisma.OrderWhereInput {
-  const words = ['contactName', 'contactEmail', 'recipientName', 'area', 'addressLine'] as const;
-  const phones = ['contactPhone', 'recipientPhone'] as const;
-  return {
-    AND: readSearch(q).map(({ text, digits, phone }) => ({
-      OR: [
-        ...(/^\d{1,6}$/.test(digits) ? [{ number: Number(digits) }] : []),
-        ...words.map((name) => ({ [name]: { contains: text, mode: 'insensitive' as const } })),
-        ...phones.flatMap((name) => [{ [name]: { contains: digits } }, { [name]: { contains: phone } }]),
-      ],
-    })),
   };
 }
 
@@ -129,7 +119,7 @@ function matching(q: string): Prisma.OrderWhereInput {
  * newest were asked for, an old one would move up as soon as somebody begins a newer one, and look like it had just come.
  */
 export async function getNewNumbers() {
-  const orders = await db.order.findMany({ where: { status: 'NEW' }, orderBy: newest, select: { number: true } });
+  const orders = await db.order.findMany({ where: { status: 'NEW' }, orderBy: NEWEST_FIRST, select: { number: true } });
   return orders.map(({ number }) => number);
 }
 
@@ -164,6 +154,6 @@ export async function getDaysToMake() {
 export const getToMake = (day: string) =>
   db.order.findMany({
     where: { status: { in: TO_MAKE }, dueFrom: { gte: atDubai(day, 0), lt: atDubai(addDays(day, 1), 0) } },
-    orderBy: nextDue,
+    orderBy: NEXT_FIRST,
     select: { number: true, items: { orderBy: { id: 'asc' }, include: { extras: { orderBy: { id: 'asc' } } } } },
   });

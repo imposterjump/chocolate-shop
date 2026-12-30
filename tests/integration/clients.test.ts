@@ -87,6 +87,13 @@ test('found by name, email and phone, however it is typed', async () => {
   for (const q of ['%', '_', "' OR 1=1 --", '\\']) expect(await names({ q })).toEqual(q === '_' ? ['omar_k'] : []);
 });
 
+test('an Arabic name is found however it is typed', async () => {
+  await order('سارة أحمد', '+971501112233');
+  await order('هدى فؤاد', '+971509998877');
+  for (const q of ['ساره', 'احمد سارة', 'سَاره 050111']) expect(await names({ q }), q).toEqual(['سارة أحمد']);
+  for (const q of ['هدي', 'فواد هدى']) expect(await names({ q }), q).toEqual(['هدى فؤاد']);
+});
+
 test('a guest who signs in later is one client, and a deleted account is none', async () => {
   const { customerId } = await order('sara');
   const { user } = await invite(contact('sara').email, 'customer', password);

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { z } from 'zod';
+import { TabRow } from '@/components/admin/tab-row';
 import { PrintButton } from '@/components/shop/order/print';
 import { Back } from '@/components/ui/back';
 import { Link } from '@/i18n/navigation';
@@ -65,7 +66,7 @@ export default async function PreparePage({ searchParams }: PageProps<'/[locale]
         <PrintButton>{t('one.print')}</PrintButton>
       </div>
       {open.length > 0 && (
-        <nav aria-label={t('orders.list')} className="tabs print:hidden">
+        <TabRow label={t('orders.list')} at={open.indexOf(chosen)} className="print:hidden">
           {open.map((day) => (
             <Link
               key={day}
@@ -75,7 +76,7 @@ export default async function PreparePage({ searchParams }: PageProps<'/[locale]
               {dayTitle(all, locale, day, now)}
             </Link>
           ))}
-        </nav>
+        </TabRow>
       )}
       {boxes.length === 0 ? (
         <p>{t('orders.nothing')}</p>

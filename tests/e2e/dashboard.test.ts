@@ -58,10 +58,9 @@ test('every number leads to the list behind it', async ({ page, isMobile }) => {
   ]);
   // A status without orders leads nowhere
   const rows = await to(page.locator('.by-status li a'));
-  // One that waits for its payment is a piece of the bar, but the list has no tab for it
-  expect(rows).toHaveLength(await page.locator('.pieces > :not([data-status=AWAITING_PAYMENT])').count());
+  expect(rows).toHaveLength(await page.locator('.pieces > *').count());
   for (const row of rows)
-    expect(row).toMatch(/^\/en\/admin\/orders\?tab=(done|out|preparing|new|cancelled)&date=placed-30$/);
+    expect(row).toMatch(/^\/en\/admin\/orders\?tab=(done|out|preparing|new|waiting|cancelled)&date=placed-30$/);
   expect((await to(page.locator('.by-item li a'))).every((path) => path?.startsWith('/en/admin/items/'))).toBe(true);
 
   // Not only the word: the whole card and the whole row
@@ -73,6 +72,19 @@ test('every number leads to the list behind it', async ({ page, isMobile }) => {
   await page.goBack();
   await press(page.locator('.by-status li:has(a)').first(), { x: 5, y: 5 });
   await expect(page).toHaveURL(rows[0] ?? '');
+});
+
+test('what waits for its payment has a list too, and a tab as long as there is something', async ({ page }) => {
+  const { number, contactEmail } = await waitingOrder();
+  mine.push(contactEmail);
+  await page.goto('/en/admin', { waitUntil: 'networkidle' });
+  await page.locator('.by-status').getByRole('link', { name: 'Waiting for payment' }).click();
+  await expect(page).toHaveURL('/en/admin/orders?tab=waiting&date=placed-7');
+  await expect(page.locator(`#order-${number}`)).toContainText('Waiting for payment');
+  const tab = page.getByRole('navigation', { name: 'Orders' }).getByRole('link', { name: 'Waiting for payment' });
+  await expect(tab).toHaveAttribute('aria-current', 'page');
+  await page.goto('/en/admin/orders');
+  await expect(tab).toContainText(/\d/);
 });
 
 test('"All" is the list without a day, and what nobody has made up is the last 7 days', async ({ page }) => {

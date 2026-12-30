@@ -7,7 +7,7 @@ import { db } from '../db';
 import { deviceOrders } from '../device-orders';
 import { expireUnpaidOrders } from '../services/payments';
 import { currentCustomerId } from './account';
-import { everything } from './whole-order';
+import { everything, NEWEST_FIRST, NEXT_FIRST } from './whole-order';
 
 export type FullOrder = Prisma.OrderGetPayload<{ include: typeof everything }>;
 
@@ -40,9 +40,6 @@ function theirs({ customerId, tokens }: Known) {
   if (tokens.length > 0) OR.push({ token: { in: tokens } });
   return OR.length > 0 ? { OR } : null;
 }
-
-const NEXT_FIRST = [{ dueFrom: 'asc' }, { id: 'asc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
-const NEWEST_FIRST = [{ placedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
 
 /**
  * For the first page: the order that comes next, also when it is late (FR-HOM-01), and the last one that has arrived, to

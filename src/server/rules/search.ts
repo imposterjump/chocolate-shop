@@ -1,23 +1,33 @@
 import 'server-only';
 import { latinDigits } from '@/lib/digits';
 
-/** One thing that has to be found. If it has only digits, also as a number and as a phone are kept, otherwise as it is. */
-type Sought = { text: string; digits: string; phone: string };
+/** Arabic letters that are typed for one another: سارة is also ساره, منى also مني. The last two are Persian */
+const SAME: Record<string, string> = { ٱ: 'ا', ة: 'ه', ى: 'ي', ی: 'ي', ک: 'ك' };
 
-/** Digits may be Arabic ones. A phone is kept as +971501234567 and typed as 050…, 971 50… or 0097150…. */
-function read(typed: string): Sought {
-  const text = typed.replace(/[\\%_]/g, '\\$&'); // these mean something to the database
-  const digits = latinDigits(typed).replace(/[\s()+\p{Pd}\p{Cf}]/gu, '');
-  if (!/^\d+$/.test(digits)) return { text, digits: text, phone: text };
-  return { text, digits, phone: digits.replace(/^(00971|971|0)(?=\d)/, '+971') };
+/**
+ * One spelling for a name that is typed in many ways: أحمد and احمد, José and jose. The database has the same function, and
+ * fills the column `search` with it. Whoever changes one changes both.
+ */
+export const fold = (text: string) =>
+  latinDigits(text.normalize('NFKD').toLowerCase())
+    .replace(/[\u0300-\u036f\u0640\u064b-\u0655]/g, '')
+    .replace(/[ٱةىیک]/g, (letter) => SAME[letter] ?? letter);
+
+/** One thing in all the ways in which it can stand there. A phone is kept as +971501234567, and typed as 050… or 0097150… */
+function read(typed: string) {
+  const text = fold(typed);
+  const digits = text.replace(/[\s()+\p{Pd}\p{Cf}]/gu, '');
+  // The last digits of a phone are enough, and then a 0 is a 0
+  if (/^\d+$/.test(digits)) return [digits, digits.replace(/^(00971|971|0)(?=\d)/, '+971')];
+  return [text.replace(/[\\%_]/g, '\\$&')]; // these mean something to the database
 }
 
 /**
  * What somebody typed into a search: one number or phone, also with spaces in it, or words. Each of them has to be found, in
- * any order. A phone can also be its last digits only, and then a 0 is a 0: so look for `digits` and for `phone`.
+ * any order, in one of its ways.
  */
-export function readSearch(q: string): Sought[] {
+export function readSearch(q: string) {
   const whole = read(q);
-  if (/^\d+$/.test(whole.digits)) return [whole];
+  if (whole.length > 1) return [whole];
   return q.split(/\s+/).filter(Boolean).slice(0, 8).map(read);
 }

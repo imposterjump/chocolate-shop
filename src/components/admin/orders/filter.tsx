@@ -32,10 +32,7 @@ export function Filter({ line, isFiltered, children }: Props) {
           {t('filter')}
         </button>
       </p>
-      <div
-        id={id}
-        className={`${isOpen ? 'grid' : 'hidden'} grid-cols-[repeat(auto-fit,minmax(min(100%,9em),1fr))] gap-3.5 @min-[43.75rem]/page:contents`}
-      >
+      <div id={id} className={`${isOpen ? 'grid' : 'hidden'} @min-[43.75rem]/page:contents`}>
         {children}
       </div>
     </>

@@ -342,7 +342,8 @@ test('all orders of one client, from one of them: page and tabs stay with this c
 }) => {
   const order = await given();
   const { customerId } = order;
-  const old = await given({ customerId, status: 'DELIVERED', deliveredAt: hours(-30), dueUntil: hours(-29) });
+  const isDone = { status: 'DELIVERED', deliveredAt: hours(-30), dueUntil: hours(-29) } as const;
+  const old = await given({ customerId, ...isDone, contactName: 'Um Saeed' }); // the client keeps their name
   await open(page, order);
   const link = page.getByRole('link', { name: 'All orders of this client' });
   await link.click();
@@ -425,6 +426,25 @@ test('a pickup shows its branch instead of an address, in its own words', async 
   await expect(page.getByRole('link', { name: 'Open the map' })).toHaveCount(0);
 });
 
+test('what is late says so in the list and in the order, but not a pickup that waits for its customer', async ({
+  page,
+}) => {
+  const branch = await db.branch.findFirstOrThrow({ orderBy: { position: 'asc' } });
+  const pickup = { branchId: branch.id, emirate: null, area: null, addressLine: null, deliveryFeeFils: 0 };
+  const isOver = { status: 'OUT_FOR_DELIVERY', dueFrom: hours(-1), dueUntil: new Date() } as const; // today at any hour
+  for (const [order, marks] of [
+    [await given(isOver), 1] as const,
+    [await given({ ...isOver, ...pickup }), 0] as const,
+  ]) {
+    await open(page, order);
+    await expect(page.locator('.details').getByText('late', { exact: true })).toHaveCount(marks);
+    await page.goto(`/en/admin/orders?q=${order.number}`);
+    const row = page.locator(`#order-${order.number}`);
+    await expect(row).toBeVisible();
+    await expect(row.getByText('late', { exact: true })).toHaveCount(marks);
+  }
+});
+
 test('a note for the team stays with the team, and staff cannot give money back', async ({ page, browser }) => {
   const paid = { provider: 'demo', status: 'PAID' as const, amountFils: 31_800 };
   const payments = { create: [1, 2].map((n) => ({ ...paid, providerRef: `desk-${crypto.randomUUID()}-${n}` })) };
@@ -473,7 +493,7 @@ test('before the page has started: what is typed is not lost, and whoever has sc
   await expect(history(page)).toContainText('Call her first');
 });
 
-test('on a phone the order stands alone and begins at its top, beside the list nothing moves', async ({ page }) => {
+test('on a phone the order stands alone and begins at its top', async ({ page }) => {
   const order = await given();
   const list = page.locator('.orders');
   await page.setViewportSize({ width: 390, height: 664 });
@@ -486,21 +506,86 @@ test('on a phone the order stands alone and begins at its top, beside the list n
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(list).toBeVisible();
+});
 
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const address of ['/en/admin/orders', `/en/admin/orders?q=${order.number}`]) {
-    await page.goto(address, { waitUntil: 'networkidle' }); // many orders, and only this one
-    await link.scrollIntoViewIfNeeded();
-    const tops = () =>
-      page.evaluate(() =>
-        ['.sheet-head', '.orders'].map((one) => document.querySelector(one)?.getBoundingClientRect().top),
-      );
-    const before = await tops();
-    await link.click();
-    await expect(page.locator('.details')).toBeInViewport();
-    await expect(list).toBeVisible();
-    expect(await tops()).toEqual(before);
+test('beside the list the row one has pressed stays where it is, while an order opens, another one, and closes', async ({
+  page,
+}) => {
+  const word = crypto.randomUUID().slice(0, 8);
+  const orders = [];
+  for (let n = 0; n < 24; n++) orders.push(await given({ contactName: `Sara ${word}`, dueFrom: hours(25 + n / 10) }));
+  const [first, second] = [orders[10], orders[12]] as [Order, Order]; // from the middle: the page can move both ways
+  for (const width of [1440, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/en/admin/orders?q=${word}`, { waitUntil: 'networkidle' });
+    const press = async (number: number, name: string) => {
+      const row = page.locator(`#order-${number}`);
+      const top = async () => (await row.boundingBox())?.y ?? Number.NaN;
+      const before = await top();
+      await (name === 'Close' ? page.locator('.details') : row).getByRole('link', { name }).click();
+      if (name === 'Close') await expect(page.locator('.details')).toHaveCount(0);
+      else await expect(page.getByRole('heading', { name })).toBeInViewport();
+      expect(Math.abs((await top()) - before), `${name} at ${width}`).toBeLessThan(2);
+    };
+    await page.locator(`#order-${first.number}`).scrollIntoViewIfNeeded();
+    await press(first.number, `Order ${first.number}`);
+    await press(second.number, `Order ${second.number}`);
+    await press(second.number, 'Close');
   }
+});
+
+test('beside the list the cross and Escape take the order away, and one goes on in its row', async ({ page }) => {
+  const order = await given();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const address = `/en/admin/orders?q=${order.number}&date=placed-7`;
+  await page.goto(address, { waitUntil: 'networkidle' });
+  const row = page.locator(`#order-${order.number}`);
+  const details = page.locator('.details');
+  const openIt = async () => {
+    await row.getByRole('link').click();
+    await expect(details).toBeVisible();
+  };
+  const isClosed = async () => {
+    await expect(details).toHaveCount(0);
+    await expect(page).toHaveURL(`${address}#order-${order.number}`);
+    await expect(row).toBeFocused();
+  };
+  await openIt();
+  expect((await row.locator('.wrap-anywhere').boundingBox())?.height).toBeLessThan(30); // the name in one line
+  await details.getByRole('link', { name: 'Close' }).click();
+  await isClosed();
+  await openIt();
+  await page.keyboard.press('Escape');
+  await isClosed();
+
+  // Escape has something else to do first, or would throw away what was typed
+  await openIt();
+  const [question, note] = [page.getByRole('dialog'), page.getByLabel('Note for the team')];
+  await button(page, 'Change status').click();
+  await expect(question).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(question).toHaveCount(0);
+  await expect(details).toBeVisible();
+  await note.fill('Call her first');
+  await page.keyboard.press('Escape');
+  await button(page, 'Edit details').focus();
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Date').focus();
+  await page.keyboard.press('Escape');
+  await expect(note).toHaveValue('Call her first');
+  await note.fill('');
+  await page.getByLabel('Date').focus();
+  await page.keyboard.press('Escape');
+  await expect(details).toBeVisible();
+  await note.focus();
+  await page.keyboard.press('Escape');
+  await isClosed();
+
+  await openIt();
+  await page.setViewportSize({ width: 1279, height: 800 }); // the order stands alone, the arrow leads back
+  await expect(details.getByRole('link', { name: 'Close' })).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(details.getByRole('link', { name: 'Back' })).toBeVisible();
 });
 
 test('the slip never says what anything has cost, only what has to be collected', async ({ page }) => {

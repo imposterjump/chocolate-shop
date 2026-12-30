@@ -10,7 +10,7 @@ import { dubaiDay } from '@/lib/dates';
 import { nameIn } from '@/lib/item';
 import { sayWhere } from '@/lib/order-desk';
 import { showPhone } from '@/lib/phone';
-import { isOver } from '@/lib/status';
+import { isLate, isOver } from '@/lib/status';
 import type { Translator } from '@/lib/types';
 import { momentText, whenText } from '@/lib/when';
 import { subjectOf } from '@/server/notifications/messages';
@@ -23,6 +23,7 @@ import { effectsOf, nextStatus } from '@/server/rules/status';
 import { Reach } from '../reach';
 import { CancelOrder } from './cancel';
 import { ChangeStatus, type Choice } from './change-status';
+import { Close } from './close';
 import { Collect } from './collect';
 import { EditDetails } from './edit';
 import { GiveBack } from './give-back';
@@ -44,11 +45,10 @@ export async function Details({ order, isOwner, back }: Props) {
   const { id, number, status, contactName, contactPhone, contactEmail, dueFrom, dueUntil, paymentMethod } = order;
   const overSince = order.deliveredAt ?? order.cancelledAt;
   const isPickup = order.branchId !== null;
-  const isLate = dueUntil <= now;
   const shown = { id, number, status };
   const note = order.events.findLast(({ type }) => type === 'NOTE')?.message;
   const next = nextStatus(status);
-  const choices = choicesOf(order, isLate);
+  const choices = choicesOf(order, dueUntil <= now);
   const [t, locale, refunds, branches, times] = await Promise.all([
     getTranslations(),
     getLocale(),
@@ -64,6 +64,8 @@ export async function Details({ order, isOwner, back }: Props) {
         <div className="mb-1 flex items-center gap-4">
           <Back to={back} className="xl:hidden" />
           <h1 id="order">{t('order.number', { number })}</h1>
+          {/* To its own row, where the keyboard goes on */}
+          <Close to={`${back}#order-${number}`} />
         </div>
         <p className="flex flex-wrap gap-x-6">
           <bdi>{contactName}</bdi>
@@ -73,7 +75,7 @@ export async function Details({ order, isOwner, back }: Props) {
         </p>
         <Reach phone={contactPhone} email={contactEmail} />
         <p className="mt-2 font-medium first-letter:uppercase">
-          {when} {isLate && !isOver(status) && <b className="text-danger">{t('admin.orders.late')}</b>}
+          {when} {isLate(order, now) && <b className="text-danger">{t('admin.orders.late')}</b>}
         </p>
         <p className="flex flex-wrap items-center gap-x-3">
           <Status status={status} isPickup={isPickup} />
@@ -184,11 +186,11 @@ const cancelSays = (t: Translator, order: TeamOrder, isOwner: boolean) =>
  * Every other status, and what it brings with it (BR-15). Nobody sets an order to waiting for its payment by hand, and
  * cancelling has a button of its own.
  */
-function choicesOf(order: TeamOrder, isLate: boolean): Choice[] {
+function choicesOf(order: TeamOrder, isTimeOver: boolean): Choice[] {
   return Object.values(OrderStatus)
     .filter((to) => to !== order.status && to !== 'AWAITING_PAYMENT' && to !== 'CANCELLED')
     .map((to) => {
-      const { stock, becomesCash, needsNewTime } = effectsOf({ ...order, isLate }, to);
+      const { stock, becomesCash, needsNewTime } = effectsOf({ ...order, isTimeOver }, to);
       const hints: Choice['hints'] = [];
       if (becomesCash) hints.push('unpaid');
       if (stock === 'TAKE') hints.push('back');

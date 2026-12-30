@@ -4,10 +4,11 @@ import { Thumb } from '@/components/ui/thumb';
 import { Link } from '@/i18n/navigation';
 import { nameIn } from '@/lib/item';
 import type { PhotoInfo } from '@/lib/photo';
-import { isOver, wordFor } from '@/lib/status';
+import { isLate, wordFor } from '@/lib/status';
 import { momentText, shortWhen } from '@/lib/when';
-import { apart } from '@/lib/words';
+import { apart, listWords } from '@/lib/words';
 import type { OrderRow } from '@/server/queries/order-desk';
+import { fold } from '@/server/rules/search';
 import { Status } from './status';
 
 type Props = { order: OrderRow; photos: Record<string, PhotoInfo>; href: string; isOpen: boolean; now: Date };
@@ -16,12 +17,17 @@ type Props = { order: OrderRow; photos: Record<string, PhotoInfo>; href: string;
 export function Row({ order, photos, href, isOpen, now }: Props) {
   const t = useTranslations();
   const locale = useLocale();
-  const { number, status, dueFrom, dueUntil, items, branch, emirate, contactName, totalFils } = order;
+  const { number, status, dueFrom, dueUntil, items, branch, emirate, contactName, recipientName, totalFils } = order;
   const { placedAt, deliveredAt, cancelledAt } = order;
   const isPickup = branch !== null;
   const place = isPickup
     ? `${t('checkout.way.pickup')}, ${nameIn(locale, branch, '')}`
-    : emirate && t(`common.emirate.${emirate}`);
+    : emirate
+      ? t(`common.emirate.${emirate}`)
+      : '';
+  // A gift goes to somebody else, and theirs is the name at the door
+  const isForOther = !isPickup && recipientName !== null && fold(recipientName) !== fold(contactName);
+  const goal = isForOther ? listWords([t('admin.orders.for', { name: apart(recipientName) }), place], locale) : place;
   const moment = (at: Date) => momentText(t, locale, at, now, 'short');
   return (
     <tr id={`order-${number}`} data-open={isOpen || undefined}>
@@ -35,7 +41,7 @@ export function Row({ order, photos, href, isOpen, now }: Props) {
           {shortWhen(t, locale, { from: dueFrom, until: dueUntil }, now)}
           <span className="sr-only">{`, ${t('order.number', { number })}`}</span>
         </Link>{' '}
-        {!isOver(status) && dueUntil <= now && <b className="text-danger">{t('admin.orders.late')}</b>}
+        {isLate(order, now) && <b className="text-danger">{t('admin.orders.late')}</b>}
       </td>
       <td>
         {items.map((item) => (
@@ -47,7 +53,7 @@ export function Row({ order, photos, href, isOpen, now }: Props) {
       </td>
       <td>
         <bdi dir="ltr">{number}</bdi> <span className="wrap-anywhere">{apart(contactName)}</span>{' '}
-        <small className="text-muted text-sm @min-[43.75rem]/page:block">{place}</small>
+        <small className="text-muted text-sm @min-[43.75rem]/page:block">{goal}</small>
       </td>
       <td data-label={t('admin.orders.placed')} className="first-letter:uppercase">
         {moment(placedAt)}

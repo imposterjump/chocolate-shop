@@ -264,7 +264,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-AOR-01 | M | List sorted by when each order is due, with what to make and its photo, number and client, pickup or emirate, total, status, when it was placed and delivered | What has to be made stands on top, then what is on its way or waits for its payment, finished orders at the end. "All" really shows all, page by page. Card orders that wait for payment appear only there, without a next step. Can be sorted by due, placed, delivered or total, in both directions. Filter by status, date and place. Search by number, name, phone, email or area, every word in any order. It says how many it found, the newest first |
+| FR-AOR-01 | M | List sorted by when each order is due, with what to make and its photo, number, client and who receives it if that is somebody else, pickup or emirate, total, status, when it was placed and delivered | What has to be made stands on top, then what is on its way or waits for its payment, finished orders at the end. "All" really shows all, page by page. Card orders that wait for payment stand there without a next step, and have a tab as long as there are some. Can be sorted by due, placed, delivered or total, in both directions. Filter by status, by when they are due, were placed or delivered, and by place. Search among all orders by number, name, phone, email or area, every word in any order, an Arabic name however it is typed (ا for أ, ه for ة, ي for ى). It says how many it found, the newest first |
 | FR-AOR-02 | M | Everything about one order in one place | On top when it was placed, and the email beside the phone. Items, extras and their texts, the name in chocolate in large letters, address with map link or "Pickup" with the name of the branch, phone, payment, amount to collect, history |
 | FR-AOR-03 | M | One button for the next step | "Start preparing", "Send out", "Mark as delivered". For a pickup "Mark as ready", "Mark as picked up" |
 | FR-AOR-04 | M | Change to any status, only cancelling has its own way (`FR-AOR-12`) | Optional note, checkbox "Tell the customer", rules from `BR-15`. Going back from "On the way" or "Delivered" asks for the new time |
@@ -282,7 +282,7 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ACL-01 | M | Number of clients, and a list with name, phone, email, orders, amount spent, last order | Search by every word in any order, it says how many it found. Sorted by the last order, by orders or by the amount, in both directions, page by page |
+| FR-ACL-01 | M | Number of clients, and a list with name, phone, email, orders, amount spent, last order | Search by every word in any order, a name however it is typed, it says how many it found. Sorted by the last order, by orders or by the amount, in both directions, page by page |
 | FR-ACL-02 | M | One client: contact, orders, codes | |
 | FR-ACL-03 | M | Give a client a discount code | It appears in their account at once |
 | FR-AST-01 | M | **All stock on one page:** six rows, each with minus, number, plus | One "Save" for everything that was changed. Works with a thumb |

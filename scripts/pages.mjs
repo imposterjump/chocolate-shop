@@ -131,6 +131,8 @@ export const PAGES = [
   { name: 'orders', path: '/admin/orders', isTeam: true, first: ['tbody tr:first-child a', '.tabs a'] },
   { name: 'orders-found', path: '/admin/orders?q=[long]&sort=-total', isTeam: true },
   { name: 'orders-none', path: '/admin/orders?q=nobody', isTeam: true, first: ['.orders > p a', '[name=q]'] },
+  { name: 'orders-filter', path: '/admin/orders?date=placed-90', isTeam: true, phone: true },
+  { name: 'orders-waiting', path: '/admin/orders?tab=waiting', isTeam: true, first: ['.tabs [aria-current]'] },
   { name: 'one-order', path: '/admin/orders/[desk]', isTeam: true, first: ['.details .bar .btn', 'h1'] },
   {
     name: 'prepare',

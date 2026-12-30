@@ -5,6 +5,7 @@ import { showPhone } from '@/lib/phone';
 import { db } from '../db';
 import { checkCode } from '../rules/codes';
 import { currentUser, isCustomer } from '../session';
+import { NEWEST_FIRST } from './whole-order';
 
 /** The customer who is signed in, for what a guest can do as well. Nobody: undefined. */
 export async function currentCustomerId() {
@@ -24,13 +25,12 @@ export async function getKnown(
   offer: Pick<StoreSettings, 'emirates'> & { branches: { id: string }[] },
 ): Promise<Partial<Draft>> {
   const mine = { customer: { userId }, status: { not: 'CANCELLED' } } as const;
-  const newest = [{ placedAt: 'desc' }, { id: 'desc' }] as const;
   const [customer, last, delivery] = await Promise.all([
     db.customer.findUnique({ where: { userId } }),
-    db.order.findFirst({ where: mine, orderBy: [...newest], select: { branchId: true } }),
+    db.order.findFirst({ where: mine, orderBy: NEWEST_FIRST, select: { branchId: true } }),
     db.order.findFirst({
       where: { ...mine, branchId: null, recipientName: null },
-      orderBy: [...newest],
+      orderBy: NEWEST_FIRST,
       select: { emirate: true, area: true, addressLine: true },
     }),
   ]);

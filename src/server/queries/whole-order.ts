@@ -19,6 +19,10 @@ export const everything = {
   branch: true,
 } satisfies Prisma.OrderInclude;
 
+/** The two ways to line orders up. The id decides between equals: page by page each order comes exactly once. */
+export const NEXT_FIRST = [{ dueFrom: 'asc' }, { id: 'asc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
+export const NEWEST_FIRST = [{ placedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
+
 /** The photos as they were when it was ordered. As long as an order shows them, nobody removes them (services/cleanup.ts). */
 export async function getPhotosOf({
   items,

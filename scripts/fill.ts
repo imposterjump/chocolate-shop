@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Prisma } from '@/generated/prisma/client';
 
 // A shop with a busy year behind it: 50,000 orders in a database of its own, `fill_test`, to see whether the pages are still
 // fast then. Every run begins anew. The shop itself and its photos are never touched
@@ -23,10 +24,15 @@ run('npm run db:seed');
  */
 const copies = `generate_series(1, ${Math.ceil(51_500 / (await db.order.count()))}) n`;
 const back = `(n % 365) * interval '1 day'`;
-const copyOf = (table: string, changes: string, where = 'true') => `
-  INSERT INTO "${table}" SELECT copy.* FROM "${table}" one, ${copies},
+const copyOf = (table: Prisma.ModelName, changes: string, where = 'true') => {
+  // All but `search`, which the database fills in by itself
+  const columns = Object.keys(Prisma[`${table}ScalarFieldEnum`]).filter((name) => name !== 'search');
+  return `
+  INSERT INTO "${table}" (${columns.map((name) => `"${name}"`)}) SELECT ${columns.map((name) => `copy."${name}"`)}
+  FROM "${table}" one, ${copies},
     LATERAL jsonb_populate_record(one, jsonb_build_object('id', one.id || '-' || n, ${changes})) copy
   WHERE ${where} ON CONFLICT DO NOTHING`;
+};
 const ofOrder = `EXISTS (SELECT FROM "Order" WHERE id = copy."orderId")`;
 
 const steps = [

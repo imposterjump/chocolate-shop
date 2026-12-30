@@ -5,7 +5,7 @@ import { nameIn } from '@/lib/item';
 import { type By, DATES, type DateName, isPart, SORTS, sayWhere, usualSort, type Where } from '@/lib/order-desk';
 import { headings } from '@/lib/sorting';
 import { apart, capital, listWords } from '@/lib/words';
-import { getAllBranches, listOrders } from '@/server/queries/order-desk';
+import { getAllBranches, getClientName, listOrders } from '@/server/queries/order-desk';
 import { Choice, Find } from '../find';
 import { Pager } from '../pager';
 import { Table } from '../table';
@@ -17,10 +17,11 @@ import { Tabs } from './tabs';
 export async function OrderList({ where, open }: { where: Where; open?: number }) {
   const now = new Date();
   const { tab, q, client, date, place } = where;
-  const [t, locale, branches, { orders, photos, count, page, pages }] = await Promise.all([
+  const [t, locale, branches, whose, { orders, photos, count, page, pages }] = await Promise.all([
     getTranslations(),
     getLocale(),
     getAllBranches(),
+    client ? getClientName(client) : null, // an order may say another one, and the next one a third
     listOrders(where, now),
   ]);
   const usual = usualSort(where);
@@ -41,14 +42,19 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
 
   let what = t('admin.orders.count', { count });
   if (q) what = t('admin.orders.countFor', { count, query: apart(q) });
-  if (client && orders[0]) what = t('admin.orders.ofClient', { count, name: apart(orders[0].contactName) });
+  if (whose) what = t('admin.orders.ofClient', { count, name: apart(whose.name) });
   const none = isPart(where) ? t('admin.orders.noneFit') : t('admin.orders.empty');
   const said = count > 0 ? listWords([what, t(`admin.sort.${sort}`)], locale) : none;
-  const all = isPart(where) && <TextLink href="/admin/orders">{t('admin.showAll')}</TextLink>;
+  const all =
+    q && (tab || date || place) ? (
+      <TextLink href={`/admin/orders${sayWhere({ q })}`}>{t('admin.orders.searchAll')}</TextLink>
+    ) : (
+      isPart(where) && <TextLink href="/admin/orders">{t('admin.showAll')}</TextLink>
+    );
   const hasRows = count > 0;
   return (
     <div className="orders">
-      <Find path="/admin/orders" q={q} hint={t('admin.orders.search')}>
+      <Find path="/admin/orders" q={q} hint={t('admin.orders.search')} within={{ tab, client }}>
         <Filter
           isFiltered={Boolean(date || place || where.sort)}
           line={
@@ -80,7 +86,7 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
             ]}
           />
           {/* Wide screens have headings for it */}
-          <div className="col-span-full @min-[43.75rem]/page:hidden">
+          <div className="contents @min-[43.75rem]/page:hidden">
             <Choice
               name="sort"
               label={t('admin.sort.by')}
@@ -89,8 +95,6 @@ export async function OrderList({ where, open }: { where: Where; open?: number }
             />
           </div>
         </Filter>
-        <input type="hidden" name="tab" value={tab ?? ''} />
-        <input type="hidden" name="client" value={client ?? ''} />
       </Find>
       <Tabs where={where} />
       {/* On a phone it stands above, beside "Sort and filter" */}

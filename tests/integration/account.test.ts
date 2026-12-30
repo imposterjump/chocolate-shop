@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import * as actions from '@/server/actions/account';
 import { db } from '@/server/db';
 import { getAccount } from '@/server/queries/account';
+import { getClientName } from '@/server/queries/order-desk';
 import { getMyOrders } from '@/server/queries/orders';
 import { linkCustomer } from '@/server/services/customers';
 import { call, invite, password, removePeople, signIn } from './people';
@@ -71,7 +72,7 @@ test('each sees only what is their own', async () => {
 /** The same order once more, to have many of them without filling the shop. */
 let next = 100_000;
 async function copyOf(id: string) {
-  const { id: _, ...order } = await db.order.findUniqueOrThrow({ where: { id } });
+  const { id: _, search: __, ...order } = await db.order.findUniqueOrThrow({ where: { id } });
   const n = next++;
   return { ...order, number: n, token: `token-${n}`, idempotencyKey: `key-${n}` };
 }
@@ -178,6 +179,7 @@ test('deleted: the sign-in, the codes and the devices are gone, and the order st
   const left = await db.customer.findUniqueOrThrow({ where: { id: customerId } });
   expect(left).toMatchObject({ userId: null, name: '–', phone: null });
   expect(JSON.stringify(left)).not.toMatch(/sara/i);
+  expect(await getClientName(customerId)).toBeNull(); // the list of the team says "1 order", not "1 order of –"
   const kept = { status: 'NEW', contactName: 'sara', contactEmail: 'sara@test.example' }; // it goes on
   expect(await readOrder(sara.order.id)).toMatchObject(kept);
   expect((await account(omar)).running).toHaveLength(1);

@@ -52,7 +52,7 @@ async function look(page: Page, words: string) {
 test('words in any order, the newest first, and "Show all" leads back to all of them', async ({ page }) => {
   const { word, first, second, third } = await three();
   await page.goto('/en/admin/orders', { waitUntil: 'networkidle' });
-  await expect(line(page).first()).toHaveText(/orders, next due first$/);
+  await expect(line(page).first()).toHaveText(/orders, those to make first$/);
   await look(page, `${word}  zayn`);
   await expect(rows(page)).toHaveText([first, second, third]);
   await expect(line(page).first()).toHaveText(`3 orders for “\u2068${word}  zayn\u2069”, newest first`);
@@ -66,6 +66,68 @@ test('words in any order, the newest first, and "Show all" leads back to all of 
   await expect(field(page)).toHaveValue(`${word}  zayn`);
   await page.getByRole('navigation', { name: 'Orders' }).getByRole('link', { name: 'Preparing' }).click();
   await expect(rows(page)).toHaveText([second]);
+  await page.getByRole('link', { name: 'Search all orders' }).first().click(); // the words stay
+  await expect(rows(page)).toHaveText([first, second, third]);
+  await expect(field(page)).toHaveValue(`${word}  zayn`);
+});
+
+test('new words look among all orders, whatever tab is open, and keep the days', async ({ page }) => {
+  const { word, first, second, third } = await three();
+  await page.goto('/en/admin/orders?tab=new', { waitUntil: 'networkidle' });
+  await expect(line(page).first()).toHaveText(/orders?, earliest due first$/);
+  await look(page, word);
+  await expect(rows(page)).toHaveText([first, second, third]);
+  await expect(page).toHaveURL(`/en/admin/orders?q=${word}`);
+  await expect(page.getByRole('link', { name: 'Show all' }).first()).toBeVisible();
+
+  await page.goto(`/en/admin/orders?tab=cancelled&date=placed-7`, { waitUntil: 'networkidle' });
+  await look(page, word);
+  await expect(rows(page)).toHaveText([first, second]);
+  await page.getByRole('navigation', { name: 'Orders' }).getByRole('link', { name: 'Cancelled' }).click();
+  await expect(page.locator('main')).toContainText('No orders fit.');
+  await look(page, word); // the same words: the tab is meant
+  await expect(page).toHaveURL(/tab=cancelled/);
+  await page.getByRole('link', { name: 'Search all orders' }).first().click();
+  await expect(rows(page)).toHaveText([first, second, third]);
+});
+
+test('the chosen tab is in sight, whoever has chosen it', async ({ page }) => {
+  const chosen = page.locator('.tabs [aria-current]');
+  await page.goto('/en/admin/orders?tab=cancelled', { waitUntil: 'networkidle' });
+  await expect(chosen).toHaveText('Cancelled');
+  await expect(chosen).toBeInViewport({ ratio: 0.95 }); // not 1: half a pixel may be missing
+  await look(page, 'nobody');
+  await expect(chosen).toHaveText('All');
+  await expect(chosen).toBeInViewport({ ratio: 0.95 });
+
+  await page.setViewportSize({ width: 320, height: 568 }); // where the shorter rows do not fit either
+  for (const [address, name] of [
+    ['?period=all', 'All'],
+    ['/settings/me', 'You and this device'],
+  ]) {
+    await page.goto(`/en/admin${address}`, { waitUntil: 'networkidle' });
+    await expect(chosen).toHaveText(name ?? '');
+    await expect(chosen).toBeInViewport({ ratio: 0.95 });
+  }
+});
+
+test('a row names who receives it, if that is somebody else and nobody picks it up', async ({ page }) => {
+  const word = randomUUID().slice(0, 8);
+  const branch = await db.branch.findFirstOrThrow({ orderBy: { position: 'asc' } });
+  const pickup = { branchId: branch.id, emirate: null, area: null, addressLine: null, deliveryFeeFils: 0 };
+  const given = [
+    { recipientName: `Lina ${word}` },
+    { recipientName: `ZAYN ${word}` },
+    { recipientName: `Lina ${word}`, ...pickup },
+  ];
+  for (const [n, one] of given.entries())
+    mine.push((await waitingOrder({ contactName: `Zayn ${word}`, placedAt: hours(-n), ...one })).contactEmail);
+  await page.goto(`/en/admin/orders?q=${word}`, { waitUntil: 'networkidle' });
+  await expect(page.locator('tbody td:nth-child(3) small')).toHaveText([
+    `for \u2068Lina ${word}\u2069, Dubai`,
+    'Dubai',
+    `Pickup, ${branch.nameEn}`,
+  ]);
 });
 
 test('at a desk the headings sort, turn round, and lead back', async ({ page, viewport }) => {

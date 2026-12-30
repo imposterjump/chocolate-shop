@@ -23,11 +23,13 @@ type Props = {
   q: string;
   /** What it can look for */
   hint: string;
+  /** What else stands in the address, as long as the words stay the same: new ones look among all */
+  within?: Record<string, string | undefined>;
   children?: ReactNode;
 };
 
 /** The search of a list, and what else narrows it down. All of it stands in the address, so that "Back" and a reload keep it. */
-export function Find({ path, q, hint, children }: Props) {
+export function Find({ path, q, hint, within = {}, children }: Props) {
   const t = useTranslations('admin');
   const locale = useLocale();
   const router = useRouter();
@@ -73,6 +75,10 @@ export function Find({ path, q, hint, children }: Props) {
           </span>
         </label>
         {children}
+        {text.trim() === q &&
+          Object.entries(within).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value ?? ''} />
+          ))}
         {isLooking && <i className="progress" />}
       </form>
     </search>

@@ -7,13 +7,13 @@ import type { getFigures, Period } from '@/server/queries/reports';
 
 type Props = { figures: Awaited<ReturnType<typeof getFigures>>; period: Period };
 
-/** From the last step back to the first. What waits for its payment has no list: half an hour later it is paid or gone. */
+/** From the last step back to the first. Mostly nothing waits for its payment: half an hour later it is paid or gone. */
 const PIECES = [
   { status: 'DELIVERED', tab: 'done', word: 'status.DELIVERED' },
   { status: 'OUT_FOR_DELIVERY', tab: 'out', word: 'orders.out' },
   { status: 'PREPARING', tab: 'preparing', word: 'status.PREPARING' },
   { status: 'NEW', tab: 'new', word: 'status.NEW' },
-  { status: 'AWAITING_PAYMENT', tab: undefined, word: 'status.AWAITING_PAYMENT' },
+  { status: 'AWAITING_PAYMENT', tab: 'waiting', word: 'status.AWAITING_PAYMENT' },
   { status: 'CANCELLED', tab: 'cancelled', word: 'status.CANCELLED' },
 ] as const;
 
@@ -38,10 +38,10 @@ export async function Statuses({ figures, period }: Props) {
       <ul className="card-rows">
         {pieces.map(
           ({ status, tab, word, count }) =>
-            (tab || count > 0) && (
+            (tab !== 'waiting' || count > 0) && (
               <li key={status} className="status">
                 <i className="piece-of" data-status={status} />
-                {tab && count > 0 ? (
+                {count > 0 ? (
                   <Link href={placedIn(period, { tab })} className="covers">
                     {t(word)}
                   </Link>

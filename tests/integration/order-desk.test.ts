@@ -26,7 +26,7 @@ afterAll(async () => {
 
 /** Orders without boxes, so that hundreds of them are made at once. n decides when they are due and were placed. */
 async function given(status: OrderStatus, count: number, from: number, more: object = {}) {
-  const { id: _, items: __, events: ___, ...order } = sample;
+  const { id: _, search: __, items: ___, events: ____, ...order } = sample;
   await db.order.createMany({
     data: Array.from({ length: count }, (_, n) => ({
       ...order,
@@ -185,7 +185,7 @@ test('what the team notes for itself is on its own page, and never on the one of
 
 /** Orders without boxes that differ in what the list can be sorted and filtered by. */
 async function several(orders: Record<number, object>) {
-  const { id: _, items: __, events: ___, ...order } = sample;
+  const { id: _, search: __, items: ___, events: ____, ...order } = sample;
   await db.order.createMany({
     data: Object.entries(orders).map(([number, more]) => ({
       ...order,
@@ -261,6 +261,41 @@ test('due or placed on some days, which begin and end at midnight in Dubai', asy
   for (const [date, all] of cases) expect((await numbers({ date })).all.toSorted(), date).toEqual(all.toSorted());
 });
 
+test('what is due leaves out what does not go out, unless its tab is open', async () => {
+  const [open, over] = [
+    ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY', 'AWAITING_PAYMENT'],
+    ['DELIVERED', 'CANCELLED'],
+  ] as const;
+  await several(Object.fromEntries([...open, ...over].map((status, n) => [1001 + n, { status, dueFrom: NOW }])));
+  for (const date of ['due-today', 'due-7'])
+    expect((await numbers({ date })).all.toSorted(), date).toEqual([1001, 1002, 1003, 1005]);
+  expect((await listOrders(readWhere({ date: 'due-today' }), NOW)).count).toBe(4);
+  expect((await numbers({ date: 'due-today', tab: 'cancelled' })).all).toEqual([1006]);
+  expect((await numbers({ date: 'due-today', tab: 'waiting' })).all).toEqual([1004]);
+  expect((await numbers({ date: 'placed-today' })).all).toHaveLength(6);
+});
+
+test('delivered on some days, the last one on top', async () => {
+  const at = (day: string, minute: number) => ({ status: 'DELIVERED', deliveredAt: atDubai(day, minute) });
+  const last = 24 * 60 - 1;
+  await several({
+    1001: at('2026-12-28', 0),
+    1002: at('2026-12-28', last),
+    1003: at('2026-12-27', last),
+    1004: at('2026-12-22', 0),
+    1005: at('2026-12-21', last),
+    1006: at('2026-11-29', 0),
+    1007: at('2026-11-28', last),
+    1008: {},
+  });
+  const cases: [string, number[]][] = [
+    ['delivered-today', [1002, 1001]],
+    ['delivered-7', [1002, 1001, 1003, 1004]],
+    ['delivered-30', [1002, 1001, 1003, 1004, 1005, 1006]],
+  ];
+  for (const [date, all] of cases) expect((await numbers({ date })).all, date).toEqual(all);
+});
+
 test('by where they go, and together with days, a tab, a client and a search', async () => {
   const pickup = await givenOrder([line(await givenItem(100))], { to: PICKUP });
   await several({
@@ -303,6 +338,28 @@ test('found by several words in any order: names, area, address, number and phon
     ['omar %', []],
   ];
   for (const [q, found] of cases) expect((await numbers({ q })).all.toSorted(), q).toEqual(found);
+});
+
+test('a name is found however it is typed, and by what it is since it was corrected', async () => {
+  await several({
+    1001: { contactName: 'سارة أحمد', recipientName: 'هدى رائد', area: 'الرؤية' },
+    1002: { contactName: 'إسراء فؤاد', area: 'Ghayathi' },
+    1003: { contactName: 'José Müller' },
+  });
+  const cases: [string, number[]][] = [
+    ['ساره', [1001]],
+    ['احمد ساره', [1001]],
+    ['هدي رايد', [1001]],
+    ['الرويه', [1001]],
+    ['اسراء فواد', [1002]],
+    ['إسـراء', [1002]],
+    ['jose muller', [1003]],
+    ['JOSÉ', [1003]],
+  ];
+  for (const [q, found] of cases) expect((await numbers({ q })).all, q).toEqual(found);
+  await db.order.update({ where: { number: 1002 }, data: { contactName: 'منى فؤاد' } });
+  expect((await numbers({ q: 'اسراء' })).all).toEqual([]);
+  expect((await numbers({ q: 'مني' })).all).toEqual([1002]);
 });
 
 test('a search that finds more than one page', async () => {

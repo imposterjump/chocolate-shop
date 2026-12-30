@@ -64,7 +64,7 @@ export default async function ClientsPage({ searchParams }: PageProps<'/[locale]
           <div className="max-w-[560px]">
             <Find path="/admin/clients" q={q} hint={t('clients.search')}>
               {/* Wide screens have headings for it */}
-              <div className="@min-[43.75rem]/page:hidden">
+              <div className="grid @min-[43.75rem]/page:hidden">
                 <Choice
                   name="sort"
                   label={t('sort.by')}

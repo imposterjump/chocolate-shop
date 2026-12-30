@@ -6,6 +6,8 @@
 //   Order_delivery_has_address      only an order with a branch may be without emirate, area and address
 //   Order_pickup_is_free            a pickup has no fee
 //   OrderEvent_failed_idx           finds the few messages that have failed among hundreds of thousands
+//   fold, Order.search,             what the admin looks through, in one spelling. The database fills it in by itself,
+//   Customer.search                 so nobody writes it, and whoever copies a whole row leaves it out
 //
 // user, session, account, verification and rateLimit belong to Better Auth. After changing its plugins run
 // `npx auth@1.7.32 generate --config src/server/auth.ts --output prisma/schema.prisma --yes`, then make a migration.
@@ -128,6 +130,7 @@ model Customer {
   locale    Locale         @default(en)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
+  search    String         @default(dbgenerated())
   user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   orders    Order[]
   codes     CustomerCode[]
@@ -287,6 +290,7 @@ model Order {
   deliveredAt      DateTime?
   cancelledAt      DateTime?
   updatedAt        DateTime           @updatedAt
+  search           String             @default(dbgenerated()) // the database fills it in, see above
   customer         Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
   window           TimeWindow?        @relation(fields: [windowId], references: [id], onDelete: SetNull)
   branch           Branch?            @relation(fields: [branchId], references: [id], onDelete: Restrict)

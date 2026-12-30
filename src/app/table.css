@@ -6,8 +6,27 @@
 
   @container page (width >= 43.75rem) {
     grid-template-columns: minmax(0, 1fr);
-    grid-auto-columns: 200px;
+    grid-auto-columns: 190px;
     grid-auto-flow: column;
+  }
+
+  > div {
+    gap: 10px 14px;
+  }
+
+  /* On a phone the name of a field stands beside it: two fields in one line would cut off what was chosen. With very
+     large letters it stands above it */
+  @container page (17rem <= width < 43.75rem) {
+    > div {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    > div label {
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      gap: inherit;
+      align-items: center;
+    }
   }
 }
 

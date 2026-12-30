@@ -25,7 +25,7 @@ const NOTHING: StatusEffects = {
 };
 
 /** The table of P2A-03, row by row. */
-function expected(from: OrderStatus, to: OrderStatus, { paymentMethod, paymentStatus }: Payment, isLate: boolean) {
+function expected(from: OrderStatus, to: OrderStatus, { paymentMethod, paymentStatus }: Payment, isTimeOver: boolean) {
   const cash = (payment: 'PAID' | 'UNPAID') => (paymentMethod === 'CASH' ? payment : null);
   switch (`${from} > ${to}`) {
     case 'NEW > PREPARING':
@@ -58,7 +58,7 @@ function expected(from: OrderStatus, to: OrderStatus, { paymentMethod, paymentSt
     stock: from === 'CANCELLED' ? 'TAKE' : null,
     payment: isCash ? (to === 'DELIVERED' ? 'PAID' : 'UNPAID') : null,
     becomesCash,
-    needsNewTime: isLate && to !== 'DELIVERED',
+    needsNewTime: isTimeOver && to !== 'DELIVERED',
   };
 }
 
@@ -67,11 +67,11 @@ describe('what a change of status brings with it (BR-15)', () => {
     for (const to of ALL) {
       test(`${from} to ${to}`, () => {
         for (const payment of PAYMENTS) {
-          for (const isLate of [false, true]) {
-            const change = () => effectsOf({ status: from, ...payment, isLate }, to);
+          for (const isTimeOver of [false, true]) {
+            const change = () => effectsOf({ status: from, ...payment, isTimeOver }, to);
             const isRefused = from === to || to === 'AWAITING_PAYMENT' || (from === 'DELIVERED' && to === 'CANCELLED');
             if (isRefused) expect(change).toThrow();
-            else expect(change()).toEqual(expected(from, to, payment, isLate));
+            else expect(change()).toEqual(expected(from, to, payment, isTimeOver));
           }
         }
       });
@@ -83,7 +83,7 @@ describe('what a change of status brings with it (BR-15)', () => {
       status: 'AWAITING_PAYMENT',
       paymentMethod: 'CARD',
       paymentStatus: 'UNPAID',
-      isLate: false,
+      isTimeOver: false,
     } as const;
     expect(effectsOf(order, 'PREPARING')).toEqual({ ...NOTHING, becomesCash: true, payment: 'UNPAID' });
     expect(effectsOf(order, 'DELIVERED')).toEqual({ ...NOTHING, becomesCash: true, payment: 'PAID' });

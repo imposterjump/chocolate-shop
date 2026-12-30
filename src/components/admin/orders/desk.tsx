@@ -8,6 +8,7 @@ import { may, type User } from '@/server/session';
 import { Export } from '../export';
 import { Arrivals } from './arrivals';
 import { Details } from './details';
+import { HoldRow } from './hold-row';
 import { OrderList } from './list';
 
 type Props = { where: Where; order?: TeamOrder; user: User };
@@ -30,6 +31,7 @@ export async function Desk({ where, order, user }: Props) {
           {order && <Details order={order} isOwner={isOwner} back={`/admin/orders${sayWhere(where)}`} />}
         </div>
         <Arrivals numbers={numbers} />
+        <HoldRow />
       </div>
     </NextIntlClientProvider>
   );

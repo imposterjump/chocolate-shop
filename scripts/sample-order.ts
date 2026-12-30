@@ -47,6 +47,7 @@ const sample = { contactEmail: { endsWith: '@example.com' }, NOT: { token: { sta
 const {
   id: _,
   number: __,
+  search: ___, // the database fills it in by itself
   items,
   ...order
 } = await db.order.findFirstOrThrow({

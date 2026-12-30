@@ -336,7 +336,7 @@ test('an order that arrives while the file is written is on neither sheet', asyn
 
 test('of 1,001 orders none is missing and none comes twice, on both sheets', async () => {
   await givenOrder([line(await givenItem(100))]);
-  const [order, item] = [await db.order.findFirstOrThrow(), await db.orderItem.findFirstOrThrow()];
+  const [{ search: _, ...order }, item] = [await db.order.findFirstOrThrow(), await db.orderItem.findFirstOrThrow()];
   await db.order.deleteMany();
   const numbers = Array.from({ length: 1001 }, (_, n) => 100_000 + n);
   const own = (n: number) => ({ id: String(n), number: n, token: String(n), idempotencyKey: String(n) });

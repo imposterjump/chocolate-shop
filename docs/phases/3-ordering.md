@@ -77,7 +77,7 @@ Run the file 20 times in a row. If one run fails, there is a mistake, not bad lu
 
 **File:** `services/status.ts` · **Read:** [ARCHITECTURE 7.5](../ARCHITECTURE.md#75-changing-a-status)
 
-`changeStatus` does what `effectsOf` says, `cancelByCustomer` is a thin wrapper. Lock order: order, time, items, code. `isLate` is `dueUntil <= now`, a new time is checked with `teamMayChoose`.
+`changeStatus` does what `effectsOf` says, `cancelByCustomer` is a thin wrapper. Lock order: order, time, items, code. `isTimeOver` is `dueUntil <= now`, a new time is checked with `teamMayChoose`.
 **Tests:** every pair of the table in P2A-03 that has an effect · **T4** cancel twice at once · cancel while the team starts preparing: one of the two wins; the team is told `STATUS_CHANGED`, the customer `TOO_LATE`, never the name of a team member · bring back with and without stock, with a full time, with a used-up code (`told`) · a pickup through all its statuses, and brought back without counting for the time · `DELIVERED` and back for a cash order · to `AWAITING_PAYMENT` is refused · without `when` where a new time is needed: `VALIDATION`.
 **Commit:** `P3A-04 statuses and cancelling (BR-09, 10, 15, 29)`
 

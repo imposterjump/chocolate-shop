@@ -16,6 +16,11 @@ test('the heading of the usual order says so, and turns round at once', () => {
   expect(heading('spent', 'last')).toMatchObject({ href: '?', way: undefined });
 });
 
+test('the usual order can also be the one that goes up', () => {
+  expect(heading('-due', 'due', '-due')).toMatchObject({ href: '?due', way: 'ascending' });
+  expect(heading('due', 'due', '-due')).toMatchObject({ href: '?', way: 'descending' });
+});
+
 test('an order that is no column belongs to no heading', () => {
   expect(heading('next', 'due', 'next')).toMatchObject({ href: '?due', way: undefined });
   expect(heading('-due', 'due', 'next')).toMatchObject({ href: '?', way: 'ascending' });

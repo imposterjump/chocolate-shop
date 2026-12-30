@@ -8,6 +8,7 @@ const read = (address: string) => readWhere(Object.fromEntries(new URLSearchPara
 test.each([
   '',
   '?tab=new',
+  '?tab=waiting&date=delivered-30',
   '?q=omar+khalil&tab=done&date=placed-30&place=DUBAI&sort=-total&page=3',
   `?client=${client}&date=due-7&place=${branch}&sort=delivered`,
   '?q=omar&sort=next',
@@ -48,10 +49,18 @@ describe('the usual order', () => {
     expect(usualSort({ q: '', client })).toBe('placed');
   });
 
+  test('says what is true in a tab, and of what was delivered on some days', () => {
+    for (const tab of ['new', 'preparing', 'out', 'waiting'] as const) expect(usualSort({ q: '', tab })).toBe('-due');
+    for (const tab of ['done', 'cancelled'] as const) expect(usualSort({ q: '', tab })).toBe('placed');
+    expect(usualSort({ q: '', date: 'delivered-7', tab: 'done' })).toBe('delivered');
+    expect(usualSort({ q: '', date: 'due-today' })).toBe('next');
+  });
+
   test('does not stand in the address', () => {
     expect(sayWhere(read('?sort=next'))).toBe('');
     expect(sayWhere(read('?q=omar&sort=placed'))).toBe('?q=omar');
     expect(sayWhere(read('?sort=placed'))).toBe('?sort=placed');
+    expect(sayWhere(read('?tab=new&sort=-due'))).toBe('?tab=new');
   });
 });
 

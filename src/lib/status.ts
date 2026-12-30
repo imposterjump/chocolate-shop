@@ -1,4 +1,6 @@
+import type { Order, Prisma } from '@/generated/prisma/client';
 import type { OrderStatus } from '@/generated/prisma/enums';
+import { startOfDays } from './dates';
 
 /** The way of an order, from left to right. */
 export const STEPS = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const satisfies OrderStatus[];
@@ -11,8 +13,21 @@ export const isOver = (status: OrderStatus) => OVER.includes(status);
 /** The same for a question to the database. By name, never "not over": only then it finds the few open ones by its index. */
 export const whereOver = (isOver: boolean) => ({ in: isOver ? OVER : OPEN });
 const RUNNING: OrderStatus[] = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY'];
-/** Somebody has been waiting for it longer than they were told. The dashboard and the list of orders ask the same. */
-export const whereLate = (now: Date) => ({ status: { in: RUNNING }, dueUntil: { lte: now } });
+/**
+ * Somebody has been waiting for it longer than they were told. A pickup that is ready waits for its customer: it is only
+ * late when its day is over, because then somebody has forgotten to close it.
+ */
+export const isLate = ({ status, branchId, dueUntil }: Pick<Order, 'status' | 'branchId' | 'dueUntil'>, now: Date) =>
+  RUNNING.includes(status) &&
+  dueUntil <= now &&
+  (branchId === null || status !== 'OUT_FOR_DELIVERY' || dueUntil <= startOfDays(1, now));
+/** The same for a question to the database. The dashboard and the list of orders ask it. */
+export const whereLate = (now: Date) =>
+  ({
+    status: { in: RUNNING },
+    dueUntil: { lte: now },
+    OR: [{ branchId: null }, { status: { not: 'OUT_FOR_DELIVERY' } }, { dueUntil: { lte: startOfDays(1, now) } }],
+  }) satisfies Prisma.OrderWhereInput;
 
 const PICKUP = { OUT_FOR_DELIVERY: 'READY', DELIVERED: 'PICKED_UP' } as const;
 

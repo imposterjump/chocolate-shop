@@ -8,6 +8,7 @@ import { readSearch } from '../rules/search';
 import { isThere, NOWHERE } from '../services/customers';
 import { pageOf, pagesOf } from './order-desk';
 import { onlySales } from './shop';
+import { NEWEST_FIRST } from './whole-order';
 
 type Client = {
   id: string;
@@ -53,10 +54,7 @@ export const CLIENT_SORTS = Object.keys(SORTED) as (keyof typeof SORTED)[];
 
 /** One page of the clients, or of those a search has found, and how many there are. Who has never ordered has no last order. */
 export async function listClients({ q, sort, ...asked }: { page: number; q: string; sort: keyof typeof SORTED }) {
-  const found = readSearch(q).map(({ text, digits, phone }) => {
-    const [words, ...phones] = [text, digits, phone].map((one) => `%${one}%`);
-    return Prisma.sql`AND (c.name ILIKE ${words} OR c.email ILIKE ${words} OR c.phone LIKE ANY (${phones}))`;
-  });
+  const found = readSearch(q).map((ways) => Prisma.sql`AND c.search LIKE ANY (${ways.map((one) => `%${one}%`)})`);
   const those = found.length > 0 ? Prisma.join(found, ' ') : Prisma.empty;
   const [{ count }] = await db.$queryRaw<[{ count: number }]>`
     SELECT count(*)::int AS count FROM "Customer" c WHERE ${THERE} ${those}`;
@@ -83,7 +81,7 @@ export const getClient = cache((id: string, page: number) =>
     include: {
       _count: { select: { orders: true } },
       orders: {
-        orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
+        orderBy: NEWEST_FIRST,
         skip: (page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
         select: {

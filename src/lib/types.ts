@@ -133,7 +133,7 @@ export type OrderFacts = {
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
-  isLate: boolean;
+  isTimeOver: boolean;
 };
 
 /** What changing the status of an order brings with it. */

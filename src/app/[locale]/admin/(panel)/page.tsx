@@ -5,6 +5,7 @@ import { Figures } from '@/components/admin/dashboard/figures';
 import { Sales } from '@/components/admin/dashboard/sales';
 import { SoldAndLeft } from '@/components/admin/dashboard/sold-and-left';
 import { Statuses } from '@/components/admin/dashboard/statuses';
+import { TabRow } from '@/components/admin/tab-row';
 import { Refresh } from '@/components/shop/refresh';
 import { TextLink } from '@/components/ui/link-button';
 import { Link, redirect } from '@/i18n/navigation';
@@ -43,7 +44,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/[local
             {t('dash.paused')} <TextLink href="/admin/settings">{t('nav.settings')}</TextLink>
           </p>
         )}
-        <nav aria-label={t('dash.period')} className="tabs basis-full">
+        <TabRow label={t('dash.period')} at={PERIODS.indexOf(period)} className="basis-full">
           {PERIODS.map((one) => (
             <Link
               key={one}
@@ -54,7 +55,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/[local
               {t(`dash.in.${one}`)}
             </Link>
           ))}
-        </nav>
+        </TabRow>
       </div>
       <div className="cards">
         <Figures figures={figures} period={period} />

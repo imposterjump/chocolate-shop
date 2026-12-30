@@ -7,6 +7,7 @@ export const TABS = {
   new: 'NEW',
   preparing: 'PREPARING',
   out: 'OUT_FOR_DELIVERY',
+  waiting: 'AWAITING_PAYMENT',
   done: 'DELIVERED',
   cancelled: 'CANCELLED',
 } as const satisfies Record<string, OrderStatus>;
@@ -15,7 +16,7 @@ export type Tab = keyof typeof TABS;
 /** What sorts the orders */
 export const COLUMNS = { due: 'dueFrom', placed: 'placedAt', delivered: 'deliveredAt', total: 'totalFils' } as const;
 export type By = keyof typeof COLUMNS;
-/** "next": what has to be made, then what is on its way, then what is over */
+/** "next": what has to be made, then what is on its way, both the next due first, then what is over */
 export type Sort = 'next' | By | `-${By}`;
 export const SORTS: Sort[] = ['next', ...(Object.keys(COLUMNS) as By[]).flatMap((by): Sort[] => [by, `-${by}`])];
 
@@ -32,6 +33,9 @@ export const DATES = {
   'placed-7': ['placedAt', -6, 7],
   'placed-30': ['placedAt', -29, 30],
   'placed-90': ['placedAt', -89, 90],
+  'delivered-today': ['deliveredAt', 0, 1],
+  'delivered-7': ['deliveredAt', -6, 7],
+  'delivered-30': ['deliveredAt', -29, 30],
 } as const;
 export type DateName = keyof typeof DATES;
 
@@ -91,8 +95,15 @@ export function sayWhere({ page = 1, ...where }: Partial<Omit<Where, 'sort'>> & 
 export const placedIn = (period: (typeof PERIODS)[number], where: Pick<Partial<Where>, 'tab' | 'sort'> = {}) =>
   `/admin/orders${sayWhere({ ...where, date: period === 'all' ? undefined : `placed-${period}` })}`;
 
-/** Whoever looks for somebody wants to see their newest order first, everybody else what is next. */
-export const usualSort = ({ q, client }: Pick<Where, 'q' | 'client'>): Sort => (q || client ? 'placed' : 'next');
+/**
+ * What stands on top as long as nobody sorts: of all orders what is next, in a tab with open ones the next due. Whoever looks
+ * for somebody wants to see their newest order, and what is over goes by the day too.
+ */
+export function usualSort({ q, client, tab, date }: Pick<Where, 'q' | 'client' | 'tab' | 'date'>): Sort {
+  if (date?.startsWith('delivered')) return 'delivered';
+  if (q || client || tab === 'done' || tab === 'cancelled') return 'placed';
+  return tab ? '-due' : 'next';
+}
 
 /** Only a part of the orders is shown, and not because of a tab. */
 export const isPart = ({ q, client, date, place }: Where) => Boolean(q || client || date || place);
