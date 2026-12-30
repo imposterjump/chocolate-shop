@@ -30,7 +30,9 @@ type Box = {
 type Props = {
   boxes: [Box, ...Box[]];
   texts: { see: string; label: string; stop: string; start: string };
-  /** Something more useful than the names and the price of the boxes. They go on taking turns behind it */
+  /** On top of the glass */
+  row?: ReactNode;
+  /** Something else than the names and the price of the boxes. They go on taking turns behind it */
   slab?: ReactNode;
 };
 
@@ -42,7 +44,7 @@ let last: string | undefined;
  * The clock is the line under the current box, an animation in boxes.css. Whenever it is full the next one comes, there is
  * no other timer.
  */
-export function Boxes({ boxes, texts, slab }: Props) {
+export function Boxes({ boxes, texts, row, slab }: Props) {
   const [first] = useState(() => boxes.find(({ slug }) => slug === last)?.slug ?? boxes[0].slug);
   const { stage, turn, choose, goOn } = useTurn(first);
   const [leaves, setLeaves] = useState(false);
@@ -160,6 +162,7 @@ export function Boxes({ boxes, texts, slab }: Props) {
       )}
       {slab ?? (
         <div className="slab shelf">
+          {row}
           {boxes.length > 1 && (
             <fieldset aria-label={texts.label} className="turns">
               {boxes.map(line)}

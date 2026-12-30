@@ -44,29 +44,34 @@ test('nothing of it is left: it says so and stays here', async ({ page }) => {
   expect(await lines(page)).toEqual([]);
 });
 
-test('welcome back: once per visit, and the last order is one tap away', async ({ page }) => {
+test('back again: the boxes are there as always, and the last order is one tap away', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'wide screens have "My orders" in the header');
   await arrived(await signedIn(page), { items: { create: [await box()] } });
-  await page.goto('/en');
-  const slab = page.locator('.slab');
-  await expect(slab.getByRole('heading')).toHaveText('Welcome back, Lina');
-  await expect(slab).toContainText('Last time you ordered 2 × The Rose Box.');
-  await slab.getByRole('button', { name: 'Order it again' }).click();
+  for (let visit = 0; visit < 2; visit++) {
+    await page.goto('/en');
+    await expect(page.locator('.shelf .btn')).toBeVisible();
+    await expect(page.locator('.stage')).not.toContainText('Lina'); // somebody else may be looking
+  }
+  await expect(page.locator('.mine').getByRole('link', { name: 'My orders' })).toHaveAttribute('href', '/en/account');
+  await button(page, 'Repeat last order').click();
   await expect(page).toHaveURL('/en/cart');
   expect(await lines(page)).toMatchObject([{ quantity: 2 }]);
-  await page.goto('/en');
-  await expect(page.locator('.shelf .btn')).toBeVisible();
-  await expect(page.getByText('Welcome back')).toHaveCount(0);
 });
 
-test('a guest on the same phone is known too', async ({ page, baseURL }) => {
-  const { token } = await arrived(await signedIn(page), { items: { create: [await box()] } });
+test('a guest on the same phone is known too, and nothing of the order is left: it says so there', async ({
+  page,
+  baseURL,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'wide screens have "My orders" in the header');
+  const { token } = await arrived(await signedIn(page), { items: { create: [GONE] } });
   await page.context().clearCookies({ name: 'better-auth.session_token' });
-  await page.context().addCookies([{ name: 'last_order', value: token, url: baseURL }]);
+  await page.context().addCookies([{ name: 'orders', value: token, url: baseURL }]);
   await page.goto('/en');
-  await expect(page.locator('.slab').getByRole('heading')).toHaveText('Welcome back, Lina');
-  await button(page, 'Order it again').click();
-  await expect(page).toHaveURL('/en/cart');
-  await expect(main(page).locator('.line')).toHaveCount(1);
+  await button(page, 'Repeat last order').click();
+  await expect(page.locator('.mine')).toContainText('We could not add: The Old Box.');
+  await expect(page.locator('.mine').getByRole('link', { name: 'See all chocolates' })).toBeVisible();
+  await expect(page).toHaveURL('/en');
 });
 
 test('the checkout is filled in, and what is typed wins', async ({ page }) => {
@@ -164,7 +169,7 @@ test('signed out meanwhile: it never says "deleted" when nothing was deleted', a
 test('signed out: nothing of the account is left on this browser', async ({ page, baseURL }) => {
   const { token } = await arrived(await signedIn(page), { items: { create: [await box()] } });
   await kept(page, [{ slug: 'the-rose-box' }]);
-  await page.context().addCookies([{ name: 'last_order', value: token, url: baseURL }]); // it began as a guest's
+  await page.context().addCookies([{ name: 'orders', value: token, url: baseURL }]); // it began as a guest's
   await page.evaluate(() => sessionStorage.setItem('order key', '{"key":"x","order":"Lina"}'));
   await page.goto('/en/checkout');
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Lina Haddad');
@@ -174,7 +179,9 @@ test('signed out: nothing of the account is left on this browser', async ({ page
   await expect(page.locator('body')).not.toContainText('Lina');
   expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }))).not.toContain('Lina');
   await page.reload();
-  await expect(page.locator('body')).not.toContainText('Lina'); // the welcome for whoever ordered before
+  await expect(page.locator('body')).not.toContainText('Lina');
+  await page.goto('/en/orders');
+  await expect(main(page)).toContainText('No orders on this device yet.');
   await page.goto('/en/checkout');
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('');
   await page.goto('/en/account');
@@ -184,7 +191,7 @@ test('signed out: nothing of the account is left on this browser', async ({ page
 test('deleted only after a question, and the order stays for the books', async ({ page, baseURL, browserName }) => {
   const lina = await signedIn(page);
   const order = await arrived(lina, { items: { create: [await box()] } });
-  await page.context().addCookies([{ name: 'last_order', value: order.token, url: baseURL ?? '' }]); // placed as a guest
+  await page.context().addCookies([{ name: 'orders', value: order.token, url: baseURL ?? '' }]); // placed as a guest
   await page.goto('/en/account');
   await button(page, 'Delete my account').click();
   const dialog = page.getByRole('dialog');
@@ -196,12 +203,14 @@ test('deleted only after a question, and the order stays for the books', async (
   await dialog.getByRole('button', { name: 'Delete my account' }).click();
   await expect(dialog).toContainText('Your account is deleted');
   const kept = async () => (await page.context().cookies()).map(({ name }) => name);
-  await expect.poll(kept).not.toContain('last_order');
+  await expect.poll(kept).not.toContain('orders');
   expect((await kept()).filter((name) => name.includes('session'))).toEqual([]);
   await expect(dialog).toContainText('Your account is deleted'); // and it still stands there
   await dialog.getByRole('button', { name: 'See all chocolates' }).click();
-  await expect(page).toHaveURL('/en');
-  await expect(page.locator('.shelf .btn')).toBeVisible(); // and no "Welcome back"
+  await expect(page).toHaveURL('/en/shop');
+  await page.goto('/en');
+  await expect(page.locator('.shelf .btn')).toBeVisible();
+  await expect(page.locator('.mine')).toHaveCount(0);
   expect(await db.user.count({ where: { email: lina.email } })).toBe(0);
   expect(await db.customer.findUnique({ where: { id: lina.id } })).toMatchObject({ userId: null, phone: null });
   expect(await db.order.count({ where: { id: order.id } })).toBe(1);

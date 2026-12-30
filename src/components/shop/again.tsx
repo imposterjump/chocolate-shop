@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
@@ -17,10 +17,12 @@ type Props = {
   token: string;
   /** As the one thing to do on a stage */
   isMain?: boolean;
+  /** What it is called there */
+  children: ReactNode;
 };
 
-/** "Order it again": what is still there joins the cart, and the cart names what is not (FR-HOM-08, FR-ACC-02). */
-export function Again({ token, isMain }: Props) {
+/** An earlier order again: what is still there joins the cart, and the cart names what is not (FR-HOM-08, FR-ACC-02). */
+export function Again({ token, isMain, children }: Props) {
   const t = useTranslations();
   const router = useRouter();
   const [isBusy, setIsBusy] = useState(false);
@@ -51,16 +53,17 @@ export function Again({ token, isMain }: Props) {
     if (gone) remember('left out', gone);
     router.push('/cart'); // busy until this page is gone
   };
-  const label = t('home.back.again');
   return (
     <div className={isMain ? 'grid gap-4' : 'again'}>
       {!gone &&
         (isMain ? (
           <Button busy={isBusy} onClick={repeat}>
-            {label}
+            {children}
           </Button>
         ) : (
-          <TextLink onClick={repeat}>{label}</TextLink>
+          <TextLink onClick={repeat} busy={isBusy}>
+            {children}
+          </TextLink>
         ))}
       {(isMain || gone) && (
         <span className={isMain ? 'text-center' : undefined}>

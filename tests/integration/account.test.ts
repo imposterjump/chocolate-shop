@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, test, vi } from 'vitest';
 import * as actions from '@/server/actions/account';
 import { db } from '@/server/db';
 import { getAccount } from '@/server/queries/account';
+import { getMyOrders } from '@/server/queries/orders';
 import { linkCustomer } from '@/server/services/customers';
 import { call, invite, password, removePeople, signIn } from './people';
 import { closeShop, givenCode, givenItem, givenOrder, givenShop, line, NOW, readOrder } from './shop';
@@ -38,7 +39,11 @@ afterAll(async () => {
   await clean();
   await db.$disconnect();
 });
-const account = (user: { id: string }, show = 10) => getAccount(user.id, show, NOW);
+/** What their page shows, on a device that remembers nothing. */
+async function account({ id }: { id: string }, show = 10) {
+  const about = await getAccount(id, NOW);
+  return { ...about, ...(await getMyOrders({ customerId: about.customer?.id, tokens: [] }, show)) };
+}
 
 test('each sees only what is their own', async () => {
   const [sara, omar] = [await customer('sara'), await customer('omar')];
@@ -144,11 +149,11 @@ test('signed in, but the customer could not be linked then: saving the details d
   expect(await db.customer.findUnique({ where: { userId: user.id } })).toMatchObject({ name: 'Sara', locale: 'ar' });
 });
 
-test('signing out: the last order is forgotten in this browser too', async () => {
+test('signing out: the orders that this device remembers are forgotten too', async () => {
   const { cookie } = await customer('sara');
-  const answer = await call('/sign-out', {}, `${cookie}; last_order=abc`);
+  const answer = await call('/sign-out', {}, `${cookie}; orders=abc`);
   expect(answer.status).toBe(200);
-  expect(answer.headers.getSetCookie().find((one) => one.startsWith('last_order='))).toMatch(/Max-Age=0/i);
+  expect(answer.headers.getSetCookie().find((one) => one.startsWith('orders='))).toMatch(/Max-Age=0/i);
 });
 
 test('deleted: the sign-in, the codes and the devices are gone, and the order stays for the books', async () => {

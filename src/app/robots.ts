@@ -6,7 +6,7 @@ import { env } from '@/lib/env';
 export const dynamic = 'force-dynamic';
 
 // Checkout, card page and orders say themselves that they are not for search engines, which only reads who may open them
-const PRIVATE = ['admin', 'account', 'sign-in', 'cart', 'track'];
+const PRIVATE = ['admin', 'account', 'sign-in', 'cart'];
 
 /** Search engines find the shop only where it is really open. A copy for trying things out stays unknown. */
 export default function robots(): MetadataRoute.Robots {

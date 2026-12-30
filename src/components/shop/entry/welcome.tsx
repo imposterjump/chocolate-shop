@@ -1,12 +1,11 @@
 import { headers } from 'next/headers';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { LinkButton } from '@/components/ui/link-button';
 import { env } from '@/lib/env';
 import { isInAppBrowser } from '@/lib/in-app-browser';
 import { addressOf } from '@/lib/next';
-import { continueAsGuest } from '@/server/actions/entry';
 import { signInWays } from '@/server/queries/providers';
 import { CopyLink } from './copy-link';
-import { GuestButton } from './guest-button';
 import { SignInWith } from './sign-in-with';
 
 type Props = {
@@ -14,12 +13,10 @@ type Props = {
   next: string;
   /** Somebody came back from Google or Apple without being signed in */
   isBack: boolean;
-  /** On its own page, which a guest leaves too */
-  isPage?: boolean;
 };
 
-/** Google, Apple or a guest, on the slab of a stage (FR-ENT-01). Nothing here ever stands between somebody and a chocolate. */
-export async function Welcome({ next, isBack, isPage }: Props) {
+/** Google, Apple or a guest, for whoever has pressed "Sign in" (FR-ENT-01). Nobody is asked on arrival. */
+export async function Welcome({ next, isBack }: Props) {
   const [t, all, locale, head] = await Promise.all([
     getTranslations('home.welcome'),
     getTranslations(),
@@ -27,14 +24,8 @@ export async function Welcome({ next, isBack, isPage }: Props) {
     headers(),
   ]);
   const isInApp = isInAppBrowser(head.get('user-agent'));
-  const guest = (
-    <form action={continueAsGuest} className="grid">
-      <input type="hidden" name="next" value={next} />
-      {/* On the landing page too, if "error" stands in its address: it would show this slab again */}
-      {(isPage || isBack) && <input type="hidden" name="leaves" />}
-      <GuestButton>{t('guest')}</GuestButton>
-    </form>
-  );
+  // The account would only ask a guest to sign in again
+  const guest = <LinkButton href={next.startsWith('/account') ? '/' : next}>{t('guest')}</LinkButton>;
   return (
     <div className="slab slab-side">
       <h2 className="display [--fs:2.1rem] md:[--fs:clamp(2.2rem,1.4rem+1.7vw,3.1rem)]">{t('title')}</h2>

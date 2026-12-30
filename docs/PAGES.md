@@ -32,7 +32,7 @@ What every page contains, in which order, and how it behaves when something is m
 
 | Page | Visible at once | In the bar at the lower edge |
 |---|---|---|
-| Welcome | The box, one sentence, three ways in | "Continue as guest" is the last and strongest button |
+| Sign in | The box, one sentence, three ways in | "Continue as guest" is the last and strongest button |
 | Home | Name, sentence, box, the four lines | Price, **See it** |
 | One chocolate | Chocolate, name, sentence, **15 pieces with the price, and how long it takes** | Quantity, **Add to cart 165** |
 | Shop | What a box holds and the earliest delivery, **three chocolates and the next one** | Total with delivery, **See cart**, as soon as something is in it |
@@ -64,16 +64,16 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 
 | Address | Page | Who | Preview scene | Built in |
 |---|---|---|---|:-:|
-| `/` | Home: welcome, boxes, the other chocolates | all | `home`, `home&pane=first`, `home&pane=back` | 1, 2B |
+| `/` | Home: boxes, the other chocolates | all | `home` | 1, 2B, 5C |
 | `/shop/[slug]` | One chocolate | all | `item&id=rose` | 1, 2B |
 | `/shop` | All chocolates | all | [drawn](feedback/2026-12-30/sheet-f-list.webp) | 5C |
 | `/cart` | Cart | all | `cart`, `cart&full=1`, `cart&pane=empty` | 3B |
 | `/checkout` | Checkout | all | `checkout`, `checkout&gift=1` | 3B |
 | `/checkout/pay/[token]` | Card, demonstration | link | `pay` | 3B |
 | `/orders/[token]` | Order, receipt | link | `order`, `order&pane=prep` | 3B |
-| `/track` | Find my order | all | `find` | 3B |
+| `/orders` | My orders of this device, and the way to any other one | all | [drawn](feedback/2026-12-30/sheet-g-orders.webp), `find` | 3B, 5C |
 | `/sign-in` | Sign in | all | `home&pane=first` | 4A |
-| `/account` | Your orders, codes, details | customer | `account` | 4A |
+| `/account` | My orders, codes, details | customer | `account` | 4A |
 | `/about` | About us, delivery and pickup | all | `about` | 2B |
 | `/refunds` `/privacy` `/terms` | Legal texts | all | like `about` | 2B |
 | `/style` | All parts of the design, not in production | team | `states` | 1 |
@@ -93,18 +93,20 @@ All addresses start with the language: `/en/...` or `/ar/...`.
 ## 3. Shop
 
 ### 3.1 Home · `/`
-**For:** falling in love with one box, then the way to all of them. **Main action:** changes with the state, see below. **IDs:** `FR-ENT-01`, `02`, `FR-HOM-01` to `08`.
+**For:** falling in love with one box, then the way to all of them. **Main action:** See it. **IDs:** `FR-HOM-01` to `08`.
 
-**The stage** shows **one** of these. The first that applies wins:
+**The stage always shows the boxes:** name and one sentence on top, the box, the shelf with one line per box, the pause button, the price, **See it**. They take turns, how that works: [DESIGN 5, "The turn"](DESIGN.md#the-turn-of-the-boxes). No order, no greeting and no question stands in front of them.
 
-| # | When | On the slab |
-|---|---|---|
-| 1 | An order is due today or tomorrow, or late (signed in, or the `last_order` cookie) | The status in words (`order.status.*`), expected time, **See order** |
-| 2 | First visit, no choice made yet (no `entry` cookie) | "Welcome", one sentence, Google, Apple, **Continue as guest** |
-| 3 | Signed in or a known device with an earlier order, once per visit (cookie `greeted`, ends with the browser) | "Welcome back, Omar", what the last order was, **Order it again**, "See all chocolates" |
-| 4 | Otherwise | **The boxes:** name and one sentence on top, the box, the shelf with one line per box, the pause button, the price, **See it** |
+**On phones, only for somebody who has ordered before,** one quiet row on top of the glass. It begins with the link **My orders**, and ends with what is most useful now. Neither a name nor a number, somebody else may be looking. On wide screens "My orders" stands in the header, and a phone on its side has no room for the row.
 
-**The boxes take turns** in all four states, also behind the slab of 1 to 3, there without lines and buttons. How the change works: [DESIGN 5, "The turn"](DESIGN.md#the-turn-of-the-boxes).
+| Of all orders of this account or this device | The end of the row |
+|---|---|
+| The next one is received or being prepared | "Arrives tomorrow", "Arrives on 4 January", "Pickup today" |
+| It is on its way, or ready at the branch | "On the way", "Ready for you" |
+| Its payment is missing | "One step left: payment" |
+| Its time has passed | "Being prepared". Never a time that is over, and the apology stands in My orders |
+| All have arrived | **Repeat last order**, which fills the cart. The cart names what is not there any more. Nothing of it is left: the row says so |
+| All were cancelled, or there is none | No row |
 
 **Then on paper**, and nothing else:
 
@@ -275,20 +277,32 @@ On paper: **Your order** with all lines, texts and amounts, "Print receipt" · *
 | Paid after the time was over and sold out since | `order.paidTooLate`. The team sees it under "Needs attention" |
 | Too late to cancel | `errors.TOO_LATE` with the number |
 | Notifications refused, or an iPhone | `order.notify.denied`, `order.notify.iphone`. Inside Instagram and similar apps nothing is asked or explained |
-| Unknown link | `order.unknownTitle` with "Find my order". Answer code 404 |
+| Unknown link | `order.unknownTitle` with "My orders". Answer code 404 |
 
 **Receipt:** `/orders/[token]?print=1`. One page, black on white, in both modes. "Tax Invoice" with tax number and VAT when the tax number is set, otherwise "Receipt" and no word about VAT, also for an older order that had some. **An order that waits for its payment or was cancelled has no receipt**, nobody shall hand in a sheet for something that never took place.
 
-### 3.8 Find my order · `/track`
-Order number and email, **Find my order**. One neutral answer for every wrong pair (`order.find.none`), and `order.find.missing` when one of the two is no order number or no email. Somebody who is signed in also gets a link to their own orders. `FR-ORD-04`.
+### 3.8 My orders, without an account · `/orders`
+**For:** finding an order without looking for its number. Whoever is signed in is led to `/account`, which has the same name. Only the team is not: what they order in the shop, this device remembers. `/track`, its old address, leads here. **IDs:** `FR-ORD-04`, `FR-ACC-02`, `FR-ORD-09`.
+
+1. **The orders that this device remembers,** as on the page of an account: those still to come large, the next one on top, below them "Earlier orders" with "Order it again".
+2. "This device remembers these orders." and **Forget these orders**, which asks once.
+3. **Ordered on another device?** Order number and email, **Find my order**. Folded when there are orders. What is found opens, and stands in the list from then on. One neutral answer for every wrong pair (`order.find.none`), and `order.find.missing` when one of the two is no order number or no email.
+4. "Sign in with the same email and you see all your orders on every device." Here signing in has a reason.
+5. "Cannot find it?" WhatsApp and the phone. 3 and 5 stand on the page of an account too, for whoever has ordered with another email.
+
+| State | Shows |
+|---|---|
+| No order on this device | "No orders on this device yet.", and the two fields open at once |
+| An order that was only opened by its link | Does not join. It may belong to somebody else |
+| Eleven orders | The oldest one falls out of the list, its link and its number still open it |
 
 ### 3.9 Sign in · `/sign-in`
-The welcome slab as its own page, for "Sign in" in the header and at checkout. Google, Apple, and "Continue as guest", which returns to where the visitor came from (`?next=/checkout`, only addresses of our own). After a cancelled attempt: `home.welcome.cancelled`. Inside Instagram and similar apps the order turns round. `FR-ENT-03` to `08`.
+The boxes with a slab in front of them, for "Sign in" in the header, in the menu, in My orders and at checkout. Google, Apple, and "Continue as guest", which returns to where the visitor came from (`?next=/checkout`, only addresses of our own). After an attempt that was cancelled, failed or took longer than ten minutes: `home.welcome.cancelled`. Inside Instagram and similar apps the order turns round. `FR-ENT-03` to `08`.
 
 ### 3.10 Account · `/account`
 **For:** ordering again in seconds. One page, no tabs. **IDs:** `FR-ACC-01` to `05`.
 
-1. **Your orders.** The running order large, with its chocolate, status and "See order". Several running orders stand below each other.
+1. **My orders.** The running order large, with its chocolate, status and "See order". Several running orders stand below each other. An order that was placed on this device as a guest stands here too, and any other one is found with its number and email, as on `/orders`.
 2. **Earlier orders** as rows: date, items, total, "Order it again". 10 at a time, "Show older orders".
 3. **Your codes**, only if there are any that still work: code, what it does, until when, "Use it". Afterwards the page says that it is ready in the checkout, with a link there, or to the chocolates if the cart is empty.
 4. **Your details:** name, mobile, email, language of the emails, "Change". "Your address is taken from your last delivery." (the last one to themselves, never that of a gift) "Sign out", "Delete my account" with a dialog that says what is deleted and what must be kept.
@@ -303,7 +317,7 @@ The welcome slab as its own page, for "Sign in" in the header and at checkout. G
 Plain text on paper, at most 65 characters wide. **About us:** the owner's text, then "Delivery" with five facts (places, order ahead, fee, free from, times) and "The box travels in a cool bag …", then, if it is offered, "Pickup" with every active branch, its address and "Open the map", then WhatsApp and phone. All facts come from the settings, so they can never contradict the checkout. **Refunds, Privacy, Terms:** texts in `info.*`, with a clear mark "Draft" outside production until the adviser's texts arrive (`NFR-LEG-02`).
 
 ### 3.12 Not found and errors
-**Not found:** `common.notFound.*`, **See all chocolates**, "Find my order". **Error:** `common.crash.*`, **Try again** (the thin line runs in it as long as it is trying); the title has the focus, because the page one was on is gone; WhatsApp stands in the footer right below. No technical words, only a short reference the team can look up in the logs.
+**Not found:** `common.notFound.*`, **See all chocolates**, "My orders". **Error:** `common.crash.*`, **Try again** (the thin line runs in it as long as it is trying); the title has the focus, because the page one was on is gone; WhatsApp stands in the footer right below. No technical words, only a short reference the team can look up in the logs.
 
 ---
 
@@ -472,8 +486,9 @@ One thing has one name, everywhere.
 | Ready for you, Picked up | جاهز للاستلام، تم الاستلام | Collected |
 | Waiting for payment | بانتظار الدفع | Pending |
 | Order it again | اطلبها مجددًا | Reorder |
-| Find my order | أين طلبي؟ | Track |
-| My orders, in the menu | طلباتي | Track, History |
+| My orders | طلباتي | Track, History, Your orders |
+| Find my order, the button | ابحث عن طلبي | Track |
+| Repeat last order | تكرار آخر طلب | Reorder |
 | Tell me when it leaves, Tell me when it is ready | أخبرني عند خروج الطلب، أخبرني عندما يجهز الطلب | Enable notifications |
 | Stop the movement | إيقاف الحركة | Pause animations |
 

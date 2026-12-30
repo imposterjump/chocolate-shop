@@ -43,7 +43,7 @@ The names are invented. Use them when testing: "Would Sara manage this, on her p
 | Who | Situation | What they need most | How the shop answers |
 |---|---|---|---|
 | **Sara, sends a gift** | Wants a box at her sister's door in Sharjah tomorrow evening | Certainty about day and time, a personal touch, no price in the box | Day and time come first at checkout. Name in chocolate, greeting card, "Someone else will receive it", delivery slip without prices |
-| **Omar, comes back** | Wants the same box as last time, on his phone, without thinking about it. Comes past the branch every day | Speed | "Welcome back, Omar. Order it again", the checkout is filled in from the last order, pickup included, four taps |
+| **Omar, comes back** | Wants the same box as last time, on his phone, without thinking about it. Comes past the branch every day | Speed | "Repeat last order" on the first screen, the checkout is filled in from the last order, pickup included, four taps |
 | **Lina, has guests** | Needs six boxes for Thursday | Enough stock, exact time, someone to talk to | Up to 50 per line, honest stock, days up to a month ahead, WhatsApp link |
 | **A first visitor** | Follows a link from Instagram on a phone, and stays inside Instagram | To see the chocolate, not a form | A link to an item opens the item. No popups, no forced sign-in. Google does not work inside Instagram, so the guest comes first there |
 | **The owner** | Checks the shop between other things | Numbers at a glance, changes in seconds | Dashboard with plain numbers, every setting in one place, works on a phone |
@@ -57,9 +57,9 @@ The client named this as the most important part. The whole path can be clicked 
 
 ```mermaid
 flowchart LR
-  A[Arrive] --> B{First visit?}
-  B -->|Google, Apple<br/>or guest| C[Home<br/>four boxes take turns]
-  B -->|came with a link| E
+  A[Arrive] --> C[Home<br/>four boxes take turns]
+  A -->|came with a link| E
+  C -->|Sign in, for<br/>whoever wants to| L[Google, Apple<br/>or guest] --> C
   C --> E[One chocolate<br/>price, name, gift]
   C --> S[Shop<br/>all of them, with plus and minus]
   S --> E
@@ -70,7 +70,7 @@ flowchart LR
   G -->|cash| I[Order page]
   G -->|card| H[Card page] --> I
   I --> J[Delivered<br/>or picked up]
-  J --> K[Account: order again]
+  J --> K[My orders,<br/>or one row on the home stage:<br/>order again]
   K --> F
 ```
 
@@ -78,7 +78,7 @@ flowchart LR
 
 | Step | The question in their head | Our answer | What must not happen |
 |---|---|---|---|
-| Arrive | What is this? | One box, one sentence, one choice. Guest is one tap. Four boxes take turns by themselves, slowly, and can be stopped | A popup, a banner, a wall of text |
+| Arrive | What is this? | One box, one sentence, one price. Nobody is asked anything. Four boxes take turns by themselves, slowly, and can be stopped | A popup, a banner, a wall of text |
 | Look around | What do they have and what does it cost? | One page like a printed card: all of them with prices, and "Add" for whoever knows already what they want | Hunting for prices, categories and filters nobody needs |
 | Choose | Is it right, and when can I have it? | 15 pieces, one price, "Delivery takes at least 24 hours" with the earliest time, and the allergens, before the button | A price that changes later. Finding out about the 24 hours at the checkout |
 | Make it personal | Can I add a name? | The name appears in the chocolate while typing | Extras already ticked |
@@ -86,7 +86,7 @@ flowchart LR
 | Checkout | Will I have it in the right place at the right time? | One page: delivery or pickup, then the date, then the rest. The earliest time is chosen already | An account being forced, typed text being lost, a time that is refused only at the end |
 | Pay | Is it safe, did it work? | One press, one order. A failed card leads to "Try another card" or "Pay cash instead" | Two orders after a double click |
 | Wait | Where is it? | The order page updates by itself. Email, and a notification if they want one | Having to call |
-| Come back | Do they remember me? | Past orders and codes on the account, the checkout already filled in. "Order it again" | Starting from zero |
+| Come back | Do they remember me? | Past orders on this phone, also without an account. With one, codes and a checkout that is filled in. "Repeat last order" | Starting from zero |
 
 ### The owner's day
 
@@ -104,7 +104,7 @@ flowchart LR
 
 Everything marked **M** in [REQUIREMENTS.md](REQUIREMENTS.md). In short:
 
-- **Shop:** welcome with Google, Apple or guest · home with four boxes that take turns · all chocolates on one page, with plus and minus · item with name in chocolate, ribbon and card · cart · checkout with delivery or pickup, day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
+- **Shop:** home with four boxes that take turns · sign in with Google or Apple, or order as a guest · all chocolates on one page, with plus and minus · item with name in chocolate, ribbon and card · cart · checkout with delivery or pickup, day and time · cash, and card as a demonstration · order page with live status · account with orders and codes · about and legal pages.
 - **Admin:** dashboard · orders · clients · stock · chocolates with photos · discount codes · settings (delivery, pickup, times, extras, shop, team) · export to Excel.
 - **Everywhere:** Arabic and English, light and dark, every screen size with phones first, emails and browser notifications.
 

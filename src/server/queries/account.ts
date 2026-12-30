@@ -1,13 +1,10 @@
 import 'server-only';
 import type { StoreSettings } from '@/generated/prisma/client';
 import type { Draft } from '@/lib/checkout';
-import { PAGE_SIZE } from '@/lib/limits';
 import { showPhone } from '@/lib/phone';
-import { whereOver } from '@/lib/status';
 import { db } from '../db';
 import { checkCode } from '../rules/codes';
 import { currentUser, isCustomer } from '../session';
-import { everything } from './whole-order';
 
 /** The customer who is signed in, for what a guest can do as well. Nobody: undefined. */
 export async function currentCustomerId() {
@@ -51,39 +48,13 @@ export async function getKnown(
   };
 }
 
-/** Earlier orders are shown this many at a time. */
-export const STEP = 10;
-
 /**
- * All that belongs to an account. Every question is about the customer of whoever is signed in, so nobody can ask for
- * somebody else's (FR-ACC-01).
+ * What belongs to an account beside its orders. Every question is about the customer of whoever is signed in, so nobody
+ * can ask for somebody else's.
  */
-export async function getAccount(userId: string, show: number, now: Date) {
-  const mine = { customer: { userId } };
-  const [customer, running, earlier, codes] = await Promise.all([
-    db.customer.findUnique({ where: { userId } }),
-    db.order.findMany({
-      where: { ...mine, status: whereOver(false) },
-      orderBy: [{ dueFrom: 'asc' }, { id: 'asc' }],
-      take: PAGE_SIZE,
-      include: everything,
-    }),
-    db.order.findMany({
-      where: { ...mine, status: whereOver(true) },
-      orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
-      take: show + 1, // one more says whether there are older ones
-      select: {
-        id: true,
-        token: true,
-        placedAt: true,
-        status: true,
-        totalFils: true,
-        items: { orderBy: { id: 'asc' }, select: { quantity: true, nameEn: true, nameAr: true } },
-      },
-    }),
-    getCodesOf(userId, now),
-  ]);
-  return { customer, running, earlier: earlier.slice(0, show), hasMore: earlier.length > show, codes };
+export async function getAccount(userId: string, now: Date) {
+  const [customer, codes] = await Promise.all([db.customer.findUnique({ where: { userId } }), getCodesOf(userId, now)]);
+  return { customer, codes };
 }
 
 export type AccountCode = Awaited<ReturnType<typeof getCodesOf>>[number];

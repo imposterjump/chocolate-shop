@@ -110,7 +110,7 @@ compose.phone.yaml            laid over it by `npm run phone`: a copy with a pub
 compose.prod.yaml  Caddyfile  Phase 7: HTTPS, closed database port
 Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
-messages/en/*.json  ar/*.json one file per area: common, errors, home, item, cart, checkout, order, account, info, email, admin
+messages/en/*.json  ar/*.json one file per area: common, errors, home, list, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
 scripts/                      ensure-owner, start, pages, inspect, shots, check-layout, check-glass, icons, load, fill, phone. Still to come: backup, restore (Phase 6)
 tests/unit  integration  e2e
@@ -120,7 +120,7 @@ src/
   app/
     globals.css  parts.css …  the tokens, and beside them the looks that need more than a few classes
     [locale]/layout.tsx       <html lang dir>, fonts, theme, providers
-    [locale]/(shop)/          page, shop, shop/[slug], cart, orders/[token], track, sign-in, account, about,
+    [locale]/(shop)/          page, shop, shop/[slug], cart, orders, orders/[token], sign-in, account, about,
                               refunds, privacy, terms
     [locale]/(checkout)/      checkout, checkout/pay/[token]: with only the way back and the name of the shop
     [locale]/admin/(sign-in)/ login, forgot, reset
@@ -299,6 +299,7 @@ type Problem = { lineId: string } & (
   | { code: 'PRICE_CHANGED'; wasFils: number; nowFils: number });          // this one only informs
 type Quote = Totals & {
   lines: QuoteLine[]; problems: Problem[]; code: { code: string; failure?: Failure } | null; paused: boolean;
+  allergens: Allergen[];                                                   // of everything in it, each once
   vatRateBps: number;                                                      // the order keeps it
   feeIfDeliveredFils: number;                                              // what a delivery of this cart costs, also while pickup is chosen
 };
@@ -428,7 +429,7 @@ The settings, the items with their first photo and the extras need four queries,
 - **The checkout** does not show the days on which every time begins too soon. With 24 hours it therefore starts with tomorrow, late in the evening with the day after.
 - **`checkTime`** says whether a chosen time is still possible. The form of the checkout never offers one that is not, it sees `closed` and `reason` in the list. **`placeOrder` asks `checkTime` with the clock of the server**: a form that was open too long, a wrong clock on the phone or an invented request cannot get around the 24 hours. A day or a time that is not in the list, or a closed day: `SLOT_UNAVAILABLE`.
 - **Pickup** is the same function with its own hours ahead, without bookings and without limits. `getTimes(now)` in `queries/times.ts` gives both: `{ delivery, pickup }`, `pickup` is `null` when the shop does not offer it.
-- **Late** is an order that is not delivered or cancelled when its time is over (`dueUntil <= now`): in the admin, on the order page, on the home stage, and when a cancelled order is brought back.
+- **Late** is an order that is not delivered or cancelled when its time is over (`dueUntil <= now`): in the admin, on the order page, in My orders, and when a cancelled order is brought back.
 - **The team has more freedom:** it may choose every time whose end is still ahead, up to 30 days. "Full", "Closed" and "Too soon" are only shown to it as a hint.
 
 ### 7.4 Placing an order
@@ -598,6 +599,8 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 
 **Inside Instagram, TikTok and Facebook** Google refuses to sign in ([its rule](https://developers.googleblog.com/en/upcoming-security-changes-to-googles-oauth-20-authorization-endpoint-in-embedded-webviews/), error `disallowed_useragent`), and a page cannot force the phone to open Safari or Chrome. `lib/in-app-browser.ts` recognises these apps by the user agent (`Instagram`, `FBAN`, `FBAV`, `TikTok`, `musical_ly`, `BytedanceWebview`, and `; wv)` on Android), and the slab shows the guest first and "Copy link" (`FR-ENT-08`). The list is from memory and must be tried on real phones (P6-05, nobody has done it yet). If it guesses wrong, nothing is lost: guests can do everything. The cart lies in that app's own storage and does not move to Safari.
 
+**Whoever does not come back signed in** lands on `/sign-in` with "error" in its address: after "Cancel" at Google because `errorCallbackURL` says so, after more than ten minutes or a second time because `onAPIError.errorURL` says so. Without the second one the library shows a page of its own.
+
 **Google:** needs no HTTPS on this PC, the redirect address is `http://localhost:3000/api/auth/callback/google`. Never tried against Google itself, the keys are missing.
 **Apple:** does not work on localhost and needs HTTPS, a paid Apple Developer membership, a Service ID, Team ID, Key ID and a `.p8` key. The client secret is a token that lasts at most 6 months, so `server/apple-secret.ts` signs a new one for 180 days at every start. **The app has to be started again at least every 180 days.** `https://appleid.apple.com` is in `trustedOrigins`. Apple sends the name and email only the first time.
 **A provider without credentials:** the button is hidden. With `DEMO_SIGN_IN=true`, which is refused in production, a sample customer can sign in. Its button gives way to the one of Google, its address stays as long as the switch is on. It never signs in somebody of the team. The app refuses to start with `DEMO_SIGN_IN` in production.
@@ -765,7 +768,7 @@ Options in the UAE, to be chosen by the client. Fees are indicative, from public
 | Data | How fresh |
 |---|---|
 | Prices, stock, orders | Read from the database on every request |
-| Open home and item page, the dashboard | Never older than 30 seconds while somebody looks at it, and asked for at once when the tab comes back (`Refresh`). Only if `/api/health` answers, so that the page stays when the connection or the server is gone |
+| Open home, Shop and item page, the dashboard | Never older than 30 seconds while somebody looks at it, and asked for at once when the tab comes back (`Refresh`). Only if `/api/health` answers, so that the page stays when the connection or the server is gone |
 | Most ordered | Cached for 10 minutes |
 | Photos | Cached for a year, the address changes with the photo |
 | Pictures for shared links | Drawn once for each cover and ground. A browser keeps one for an hour, a messenger may show the old one for longer after the cover has changed |
@@ -783,7 +786,7 @@ This is fast enough: each page needs a few indexed queries. Add caching only whe
 
 **From page to page.** Until the next page is there, the old one stays, and a thin line runs through what was pressed. `Progress` stands inside our `Link`, so every link has it, and the phone menu stays open until the next page is there: nobody presses into nothing. There are no loading shapes for a whole page, so no `loading.tsx` in the shop: with one, Next.js answers unknown addresses with 200 instead of 404, and the pressed box no longer travels to its page (**checked**). Our `Link` does not load pages in advance: every page is built for its request, so asking early brings no page, only two requests and a question to the database for each link in view (**measured**: 8 requests less on the home page, the change of the page as fast as before).
 
-**Pages that do not exist.** Unknown addresses reach our 404 page only through `app/[locale]/(shop)/[...rest]/page.tsx`, which calls `notFound()`, once for the page and once for its title. Next.js then answers with the right status and title and an otherwise empty document, and the browser draws the page (**checked**: right language and direction). The same happens when a page breaks. So `curl` shows no text there, tests must wait for it, a browser without JavaScript shows a blank page, and scripts written into the layout do not run: `Providers` starts the movement once more. They also come without a stylesheet, so `colorScheme` in `viewport` keeps them from beginning with a white flash on a dark phone.
+**Pages that do not exist.** Unknown addresses reach our 404 page only through `app/[locale]/(shop)/[...rest]/page.tsx`, which calls `notFound()`, once for the page and once for its title. Next.js then answers with the right status and title and an otherwise empty document, and the browser draws the page (**checked**: right language and direction). The same happens when a page breaks. So `curl` shows no text there, tests must wait for it, a browser without JavaScript shows a blank page, and scripts written into the layout do not run: `Providers` starts the movement once more. They also come without a stylesheet, so `colorScheme` in `viewport` keeps them from beginning with a dark flash on a phone that is set to dark.
 
 **Without a connection** the page stays as it is, with a line at the top. Whoever presses a link then gets the page of the browser, so typed text only survives where a page stores it (the editor of a chocolate, checkout). `experimental.useOffline` of Next.js would keep the page, but it also repeats interrupted Server Actions, and a difference in stock (7.6) must never be applied twice.
 
@@ -838,10 +841,8 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | Name | Where | How long | For |
 |---|---|---|---|
 | Better Auth session | cookie, `HttpOnly` | 30 days, then one signs in again. Neither the cookie nor its row in the database is renewed before: renewed, a copied cookie would work for as long as somebody uses it ([8](#8-sign-in-and-roles)) | Being signed in |
-| `entry` | cookie | 180 days | The first-visit choice was made |
 | `NEXT_LOCALE` | cookie | 1 year | Language |
-| `last_order` | cookie, `HttpOnly`, holds the order token | 90 days | A guest sees the running order and "Order it again" on the home stage. Not set for whoever is signed in: their orders are in the account, and nothing is left when they sign out |
-| `greeted` | cookie | until the browser is closed | "Welcome back" is shown once per visit |
+| `orders` | cookie, `HttpOnly`, the tokens of at most ten orders, the newest first (`server/device-orders.ts`) | 90 days, or until "Forget these orders" or signing out | "My orders" of a guest, and the quiet row on the first page. An order joins when it is placed here without an account, or found with its number and email. One that is only opened by its link does not: it may be somebody else's |
 | `cart` | `localStorage` | 30 days | Ids, quantities and texts, the price seen last, only to say "it was 165", the chocolate that was added last with its photo, and the token of the order placed from it with the lines it has taken ([7.4](#74-placing-an-order)) |
 | `theme`, `movement` | `localStorage` | until changed | Light or dark, movement stopped |
 | `turns` | `sessionStorage` | until the tab is closed | The boxes on the landing page were paused |
@@ -893,7 +894,7 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 
 ## 17. Configuration
 
-`src/lib/env.ts` checks all of this with zod. If something is missing or unsafe, `server/start.ts` writes a readable message and **ends the process**. Without that step Next.js keeps running and answers every page with an error (**checked**). While building, the check is skipped, because an image is built without settings. Never read `process.env` anywhere else.
+`src/lib/env.ts` checks all of this with zod. If something is missing or unsafe, `server/start.ts` writes a readable message and **ends the process**. Without that step Next.js keeps running and answers every page with an error (**checked**). While building, the check is skipped, because an image is built without settings. **So nothing may read a setting while its file is loaded, only inside a function:** `tests/integration/image.test.ts` loads every file of the server like that. Never read `process.env` anywhere else.
 
 | Variable | Example | Notes |
 |---|---|---|

@@ -14,7 +14,7 @@ export default function UnknownOrder() {
   return (
     <div className="page">
       <Empty isPage title={t('order.unknownTitle')} text={t('order.unknownText')}>
-        <LinkButton href="/track">{t('order.find.title')}</LinkButton>
+        <LinkButton href="/orders">{t('common.nav.orders')}</LinkButton>
       </Empty>
     </div>
   );

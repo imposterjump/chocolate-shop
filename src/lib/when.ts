@@ -19,7 +19,8 @@ export function dayTitle(t: Translator, locale: Locale, day: string, now: Date):
   return listWords([day === today ? t('common.when.todayTitle') : name, showShortDay(day, locale)], locale);
 }
 
-function dayText(t: Translator, locale: Locale, day: string, now: Date): string {
+/** "today", "tomorrow", "on 2 January", inside a sentence. */
+export function dayText(t: Translator, locale: Locale, day: string, now: Date): string {
   const today = dubaiDay(now);
   if (day === today) return t('common.when.today');
   if (day === addDays(today, 1)) return t('common.when.tomorrow');

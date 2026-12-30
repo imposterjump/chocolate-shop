@@ -26,7 +26,7 @@ export default async function SignIn({ searchParams }: PageProps<'/[locale]/sign
   return (
     <>
       <h1 className="sr-only">{t('signIn')}</h1>
-      <OurBoxes slab={<Welcome next={next} isBack={params.error !== undefined} isPage />} />
+      <OurBoxes slab={<Welcome next={next} isBack={params.error !== undefined} />} />
     </>
   );
 }

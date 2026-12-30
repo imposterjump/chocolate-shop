@@ -39,12 +39,13 @@ test('only the real shop lets search engines in, and never where people order or
   expect(sitemap).toBe('https://shop.example/sitemap.xml');
   expect(rules).toMatchObject({ userAgent: '*' });
   const closed = [rules].flat().flatMap(({ disallow = [] }) => disallow);
-  for (const page of ['/en/admin', '/ar/admin', '/en/cart', '/ar/track', '/ar/account', '/api/']) {
+  for (const page of ['/en/admin', '/ar/admin', '/en/cart', '/ar/sign-in', '/ar/account', '/api/']) {
     expect(closed).toContain(page);
   }
   for (const page of [
     '/en',
     '/ar/checkout',
+    '/en/orders',
     '/en/orders/x',
     '/ar/shop/the-rose-box',
     '/en/about',

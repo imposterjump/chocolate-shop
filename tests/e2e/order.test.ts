@@ -47,8 +47,11 @@ const orders = () => db.order.findMany({ where: { contactEmail: email }, orderBy
 const stock = () =>
   Promise.all(boxes.map(async ({ id }) => (await db.product.findUniqueOrThrow({ where: { id } })).stock));
 
-/** Presses its tile on the landing page, and there "Add to cart". The cart opens. */
+/** From the first page or the cart to all of them, there its photo and name, then "Add to cart". The cart opens. */
 async function add(page: Page, n: number, wish?: () => Promise<void>) {
+  const way = new RegExp(`^(${t.common.do.seeAll}|${t.cart.continue})$`);
+  await main(page).getByRole('link', { name: way }).click();
+  await expect(page).toHaveURL(`/${t.language}/shop`);
   await main(page).getByRole('link', { name: boxes[n]?.nameEn }).click();
   await expect(title(page)).toHaveText(boxes[n]?.nameEn ?? '');
   await wish?.();
@@ -91,7 +94,6 @@ test('two boxes with a name and a card, in cash. Found again on another phone, a
     await page.locator('details').getByRole('checkbox').last().check(); // the greeting card
     await page.locator('details').getByRole('textbox').last().fill(said);
   });
-  await page.goto(`/${t.language}`);
   await add(page, 1);
   await checkout(page);
   await address(page);
@@ -113,7 +115,7 @@ test('two boxes with a name and a card, in cash. Found again on another phone, a
 
   const other = await browser.newContext({ baseURL });
   const phone = await other.newPage();
-  await phone.goto(`/${t.language}/track`, { waitUntil: 'networkidle' });
+  await phone.goto(`/${t.language}/orders`, { waitUntil: 'networkidle' });
   await field(phone, t.order.find.number).fill(String(order.number));
   await field(phone, t.checkout.who.email).fill(email);
   await button(phone, t.order.find.do).click();

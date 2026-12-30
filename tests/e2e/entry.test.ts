@@ -2,65 +2,53 @@ import { expect, type Page, test } from '@playwright/test';
 import { db } from './database';
 import { kept } from './kept-cart';
 
-// The first visit, and signing in with the sample customer. Google itself is never asked: the tests stop at its door
+// Signing in with the sample customer, or going on as a guest. Google itself is never asked: the tests stop at its door
 
 const slab = (page: Page) => page.locator('.slab');
-const guest = (page: Page) => slab(page).getByRole('button', { name: /^(Continue as guest|المتابعة كضيف)$/ });
-const omar = (page: Page) => slab(page).getByRole('button', { name: /Omar|عمر/ });
-const entry = async (page: Page) => (await page.context().cookies()).find(({ name }) => name === 'entry');
+const guest = (page: Page) => slab(page).getByRole('link', { name: 'Continue as guest' });
+const omar = (page: Page) => slab(page).getByRole('button', { name: /Omar/ });
+const signIn = (page: Page) => page.locator('.header').getByRole('link', { name: 'Sign in' });
 test.afterAll(() => db.$disconnect());
 
-test.describe('the first visit', () => {
-  test.use({ storageState: { cookies: [], origins: [] } });
+test('nobody is asked who they are: the boxes are there at once, and "Sign in" stands at the top', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.locator('.shelf .btn')).toBeVisible();
+  await expect(slab(page)).toHaveCount(1);
+  await expect(guest(page).or(omar(page))).toHaveCount(0);
+  await signIn(page).click();
+  await expect(page).toHaveURL('/en/sign-in');
+  await expect(slab(page).getByRole('heading')).toHaveText('Welcome');
+  await expect(guest(page)).toBeInViewport();
+  await omar(page).click();
+  await expect(page).toHaveURL('/en');
+  await expect(page.locator('.shelf .btn')).toBeVisible();
+});
 
-  test('one tap as a guest, and the boxes are there without a new page', async ({ page }) => {
-    await page.goto('/');
-    await expect(slab(page).getByRole('heading')).toHaveText(/^(Welcome|أهلًا بك)$/);
-    await expect(page.locator('.shelf')).toHaveCount(0);
-    await page.evaluate(() => Object.assign(window, { isSame: true }));
-    await guest(page).click();
-    await expect(page.locator('.shelf .btn')).toBeVisible();
-    await expect(guest(page)).toHaveCount(0);
-    expect(await page.evaluate(() => 'isSame' in window)).toBe(true);
-    await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // it was on the button that is gone
-    const days = ((await entry(page))?.expires ?? 0) / 86_400 - Date.now() / 86_400_000;
-    expect(Math.round(days)).toBe(180);
-    await page.reload();
-    await expect(page.locator('.shelf .btn')).toBeVisible();
+test('from Instagram the guest comes first, and the link can be copied', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    userAgent: 'Mozilla/5.0 (iPhone) Mobile/15E148 Instagram 360.0',
   });
-
-  test('a link straight to a chocolate shows no welcome', async ({ page }) => {
-    await page.goto('/en/shop/the-evening-box');
-    await expect(page.locator('.bar').getByRole('button', { name: /Add to cart/ })).toBeVisible();
-    await expect(guest(page)).toHaveCount(0);
-  });
-
-  test('from Instagram the guest comes first, and the link can be copied', async ({ browser, baseURL }) => {
-    const context = await browser.newContext({
-      baseURL,
-      userAgent: 'Mozilla/5.0 (iPhone) Mobile/15E148 Instagram 360.0',
-    });
-    const page = await context.newPage();
-    await page.goto('/en');
-    await expect(slab(page).getByRole('button').first()).toHaveText('Continue as guest');
-    await expect(slab(page)).toContainText('To sign in, open this page in Safari or Chrome.');
-    await expect(omar(page)).toHaveCount(0);
-    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined })); // as over plain http
-    await slab(page).getByRole('button', { name: 'Copy link' }).click();
-    const address = slab(page).getByRole('textbox', { name: 'Copy link' });
-    await expect(address).toHaveValue(`${baseURL}/en`);
-    await expect(address).toBeFocused();
-    await context.close();
-  });
+  const page = await context.newPage();
+  await page.goto('/en/sign-in');
+  await expect(slab(page).locator('.btn').first()).toHaveText('Continue as guest');
+  await expect(slab(page)).toContainText('To sign in, open this page in Safari or Chrome.');
+  await expect(omar(page)).toHaveCount(0);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined })); // as over plain http
+  await slab(page).getByRole('button', { name: 'Copy link' }).click();
+  const address = slab(page).getByRole('textbox', { name: 'Copy link' });
+  await expect(address).toHaveValue(`${baseURL}/en`);
+  await expect(address).toBeFocused();
+  await context.close();
 });
 
 test.describe('without JavaScript', () => {
-  test.use({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
+  test.use({ javaScriptEnabled: false });
 
-  test('a guest comes in all the same', async ({ page }) => {
-    await page.goto('/en');
+  test('a guest goes on all the same', async ({ page }) => {
+    await page.goto('/en/sign-in?next=/shop');
     await guest(page).click();
-    await expect(page.locator('.shelf .btn')).toBeVisible();
+    await expect(page).toHaveURL('/en/shop');
   });
 });
 
@@ -83,8 +71,13 @@ test('signing in at the checkout loses nothing, and the shop knows the name', as
   const frame = page.locator(isMobile ? '.menu' : 'header');
   await expect(frame.getByRole('link', { name: 'Omar' })).toHaveAttribute('href', /^\/en\/account/);
   await expect(frame.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
-  await page.goto('/en/sign-in?next=/cart'); // signed in already
-  await expect(page).toHaveURL('/en/cart');
+  for (const [from, to] of [
+    ['/en/sign-in?next=/cart', '/en/cart'], // signed in already
+    ['/en/orders', '/en/account'], // their orders stand there
+  ] as const) {
+    await page.goto(from);
+    await expect(page).toHaveURL(to);
+  }
 });
 
 test('a guest goes on where they were, and never to another shop', async ({ page }) => {
@@ -97,19 +90,16 @@ test('a guest goes on where they were, and never to another shop', async ({ page
 });
 
 test('back from Google without signing in: the page says so calmly', async ({ page }) => {
-  await page.goto('/en/sign-in?next=/track&error=access_denied');
+  await page.goto('/en/sign-in?next=/orders&error=access_denied');
   await expect(slab(page).getByRole('status').first()).toContainText('You are not signed in.');
   await guest(page).click();
-  await expect(page).toHaveURL('/en/track');
+  await expect(page).toHaveURL('/en/orders');
 });
 
-test('back from Google on the landing page: a guest still gets to the boxes', async ({ page }) => {
-  await page.context().clearCookies({ name: 'entry' });
-  await page.goto('/en?error=access_denied');
-  await expect(slab(page).getByRole('status').first()).toContainText('You are not signed in.');
-  await guest(page).click();
-  await expect(page).toHaveURL('/en');
-  await expect(page.locator('.shelf .btn')).toBeVisible();
+test('back from Google after far too long, or twice: the same page, and none of the library', async ({ page }) => {
+  await page.goto('/api/auth/callback/google?state=over&code=x');
+  await expect(page).toHaveURL(/\/sign-in\?error=/);
+  await expect(slab(page).getByRole('status').first()).toContainText(/You are not signed in|لم يكتمل تسجيل الدخول/);
 });
 
 test('a guest on the way to an account is not asked to sign in for ever', async ({ page }) => {

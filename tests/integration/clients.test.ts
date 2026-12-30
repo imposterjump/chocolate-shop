@@ -98,7 +98,7 @@ test('a code that is given stands in the account at once, and only once', async 
   const twice = await Promise.all([1, 2].map(() => giveCode(db, { clientId, codeId: code.id })));
   expect(twice.map(({ ok }) => ok)).toEqual([true, true]);
   expect(await listCodesToGive(clientId, NOW)).toEqual([]);
-  expect((await getAccount(user.id, 10, NOW)).codes.map(({ code }) => code)).toEqual(['FORSARA']);
+  expect((await getAccount(user.id, NOW)).codes.map(({ code }) => code)).toEqual(['FORSARA']);
 });
 
 test('nobody gets a code that is off, and a deleted account gets none', async () => {

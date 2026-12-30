@@ -12,7 +12,6 @@ import { Price } from '@/components/ui/price';
 import { Quantity } from '@/components/ui/quantity';
 import { useRouter } from '@/i18n/navigation';
 import { addLine, type Cart, replaceLine } from '@/lib/cart';
-import { ENTRY } from '@/lib/entry';
 import { ringAround } from '@/lib/ground/load';
 import { newKey } from '@/lib/key';
 import { MAX_QUANTITY } from '@/lib/limits';
@@ -102,9 +101,6 @@ export function Choose({ id, stage, fils, max, isRare, extras, giftHint, content
     const next = isChange ? replaceLine(lines, line) : addLine(lines, line);
     if (!next) return setIsFull(true);
     changeCart({ lines: next, last: stage });
-    // No welcome any more for whoever has chosen something
-    // biome-ignore lint/suspicious/noDocumentCookie: the Cookie Store API does not exist over plain http
-    document.cookie = `${ENTRY.name}=1; path=/; max-age=${ENTRY.maxAge}; samesite=lax`;
     forget(key);
     setIsLeaving(true);
     if (isChange) return canGoBack(`/shop/${slug}`) ? router.back() : router.replace('/cart');

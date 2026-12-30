@@ -87,8 +87,9 @@ test('pressed twice: one order, exactly as it stood on the page', async ({ page,
     items: [{ quantity: 1 }],
   });
   expect(await stock()).toBe(13);
-  const cookies = await context.cookies();
-  expect(cookies.find(({ name }) => name === 'last_order')).toMatchObject({ value: all[0]?.token, httpOnly: true });
+  const remembered = (await context.cookies()).find(({ name }) => name === 'orders');
+  expect(remembered).toMatchObject({ value: all[0]?.token, httpOnly: true });
+  expect(((remembered?.expires ?? 0) - Date.now() / 1000) / 86_400).toBeCloseTo(90, 1); // not only until the browser closes
 
   await isEmptied(page);
   await page.goto('/en/cart');

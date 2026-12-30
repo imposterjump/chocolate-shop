@@ -33,9 +33,10 @@ export function Find() {
     return t(code === 'NOT_FOUND' ? 'order.find.none' : `errors.${code}`);
   };
   return (
-    <form method="post" noValidate onSubmit={find} className="mt-6 grid max-w-105 gap-5">
+    <form method="post" noValidate onSubmit={find} className="grid max-w-105 gap-5 pb-7">
       <Field
         label={t('order.find.number')}
+        hint={t('order.find.text')}
         name="number"
         inputMode="numeric"
         autoComplete="off"

@@ -5,13 +5,20 @@ import { contentsOf } from '@/lib/contents';
 import type { PhotoInfo } from '@/lib/photo';
 import { wordFor } from '@/lib/status';
 import type { FullOrder } from '@/server/queries/orders';
-import { shortNews } from '../order/news-words';
+import { newsOf } from '@/server/rules/news';
+import { newsWords } from './news-words';
 
 type Props = { order: FullOrder; photos: Record<string, PhotoInfo> };
 
 /** An order that is not over yet, with its first chocolate on its ground. */
 export async function OnTheWay({ order, photos }: Props) {
-  const [t, locale, words] = await Promise.all([getTranslations(), getLocale(), shortNews(order, new Date())]);
+  const now = new Date();
+  const news = newsOf(order, now);
+  const [t, locale, words] = await Promise.all([
+    getTranslations(),
+    getLocale(),
+    newsWords(order, news === 'thanks' ? 'arrives' : news, now), // they were thanked on its own page
+  ]);
   const [first] = order.items;
   const photo = photos[first?.imageKey ?? ''];
   return (
@@ -23,7 +30,7 @@ export async function OnTheWay({ order, photos }: Props) {
         <h2 className="display">{t(`order.status.${wordFor(order.status, order.branchId !== null)}`)}</h2>
         <p>{[t('order.number', { number: order.number }), words].filter(Boolean).join('. ')}</p>
         <LinkButton href={`/orders/${order.token}`} kind="quiet">
-          {t('home.running.see')}
+          {t('order.see')}
         </LinkButton>
       </div>
     </article>

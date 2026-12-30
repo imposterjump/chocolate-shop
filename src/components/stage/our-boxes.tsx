@@ -7,8 +7,15 @@ import { oldPriceOf, pickBoxes } from '@/server/rules/shop';
 import { Boxes } from './boxes';
 import { Stage } from './stage';
 
-/** The boxes that take turns, with their own names and prices, or behind a slab with something more useful. */
-export async function OurBoxes({ slab }: { slab?: ReactNode }) {
+type Props = {
+  /** On top of their glass */
+  row?: ReactNode;
+  /** Something else instead of their names and prices: the choice of how to sign in */
+  slab?: ReactNode;
+};
+
+/** The boxes that take turns. */
+export async function OurBoxes({ row, slab }: Props) {
   const [t, locale, shop] = await Promise.all([getTranslations('home'), getLocale(), getShop()]);
   const arabic = locale === 'ar';
   const [first, ...others] = pickBoxes(shop).map((item) => {
@@ -33,7 +40,7 @@ export async function OurBoxes({ slab }: { slab?: ReactNode }) {
   });
   if (first) {
     const texts = { see: t('see'), label: t('turns.label'), stop: t('turns.stop'), start: t('turns.start') };
-    return <Boxes slab={slab} boxes={[first, ...others]} texts={texts} />;
+    return <Boxes row={row} slab={slab} boxes={[first, ...others]} texts={texts} />;
   }
   return (
     slab && (

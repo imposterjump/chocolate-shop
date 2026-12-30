@@ -13,18 +13,11 @@ const ALONE = ['arrivals.test.ts', 'changes.test.ts', 'order.test.ts', 'ordering
 const phone = { ...devices['Pixel 7'], channel: 'msedge', viewport: { width: 390, height: 664 } };
 const iphone = { ...devices['iPhone 15'], viewport: { width: 390, height: 664 } };
 
-/** Somebody who was here before. The welcome of the first visit has its own tests, in entry.test.ts */
-const known = { name: 'entry', value: '1', domain: new URL(address).hostname, path: '/', expires: -1 };
-const storageState = {
-  cookies: [{ ...known, httpOnly: false, secure: false, sameSite: 'Lax' as const }],
-  origins: [],
-};
-
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   // Edge is already on this PC. WebKit is the engine of Safari: `npx playwright install webkit` brings it. Phase 6 adds Firefox
-  use: { baseURL: address, timezoneId: 'Asia/Dubai', trace: 'retain-on-failure', storageState },
+  use: { baseURL: address, timezoneId: 'Asia/Dubai', trace: 'retain-on-failure' },
   testIgnore: ALONE,
   projects: [
     { name: 'team', testMatch: 'team.setup.ts', use: { channel: 'msedge' } },
@@ -40,7 +33,7 @@ export default defineConfig({
       name: 'iphone',
       dependencies: ['team'],
       testMatch:
-        /(account|cart|checkout|dashboard|desk|entry|find|grid|info|item|languages|list|members|notify|order-page|pages|paying)\.test\.ts/,
+        /(account|cart|checkout|dashboard|desk|entry|grid|info|item|languages|list|members|my-orders|notify|order-page|pages|paying)\.test\.ts/,
       use: { ...iphone, locale: 'en-AE' },
     },
     {

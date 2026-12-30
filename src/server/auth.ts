@@ -4,11 +4,11 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { createAuthMiddleware } from 'better-auth/api';
 import { admin } from 'better-auth/plugins';
 import { createAccessControl } from 'better-auth/plugins/access';
-import { ENTRY } from '@/lib/entry';
 import { env } from '@/lib/env';
 import { appleSecret } from './apple-secret';
 import { db } from './db';
 import { demoSignIn } from './demo-sign-in';
+import { DEVICE_ORDERS } from './device-orders';
 import { log, traceOf } from './log';
 import { linkCustomer } from './services/customers';
 
@@ -60,6 +60,8 @@ export const auth = betterAuth({
   rateLimit: { enabled: true, storage: 'database', customRules: { '/sign-in/social': ROOM, '/sign-in/demo': ROOM } },
   socialProviders: socialProviders(),
   trustedOrigins: ['https://appleid.apple.com'], // Apple answers with a form of its own
+  // Whoever comes back from there after more than ten minutes, or twice: to our choice, not to a page of the library
+  onAPIError: { errorURL: `${env.APP_URL}/sign-in` },
   // Google and Apple open the same account when they say that the email is verified. Nothing is trusted without that
   account: { accountLinking: { enabled: true }, encryptOAuthTokens: true },
   // Only the team has passwords, and only by invitation.
@@ -78,9 +80,9 @@ export const auth = betterAuth({
     },
   },
   hooks: {
-    // Whoever signs out leaves nothing behind: an order that was placed as a guest belongs to the account by now
+    // Whoever signs out leaves nothing behind, also no order that was placed here before they had signed in
     after: createAuthMiddleware(async (context) => {
-      if (context.path === '/sign-out') context.setCookie('last_order', '', { path: '/', maxAge: 0 });
+      if (context.path === '/sign-out') context.setCookie(DEVICE_ORDERS, '', { path: '/', maxAge: 0 });
     }),
   },
   databaseHooks: {
@@ -90,7 +92,6 @@ export const auth = betterAuth({
       create: {
         // The account works without it, and the next sign-in tries again
         after: async ({ userId }, context) => {
-          context?.setCookie(ENTRY.name, '1', ENTRY); // whoever is signed in needs no welcome any more
           const wanted = context?.getCookie('NEXT_LOCALE') ?? context?.headers?.get('accept-language') ?? '';
           const first = /\b(ar|en)\b/.exec(wanted)?.[0]; // "fr-FR,ar;q=0.8" reads Arabic here, like the pages
           await linkCustomer(db, userId, first === 'ar' ? 'ar' : 'en').catch((error) =>

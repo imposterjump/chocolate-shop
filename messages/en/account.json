@@ -1,9 +1,20 @@
 {
-  "title": "Your orders",
+  "title": "My orders",
   "earlier": "Earlier orders",
   "more": "Show older orders",
   "empty": "Nothing here yet",
   "emptyText": "Your first order will wait for you here.",
+  "device": {
+    "none": "No orders on this device yet.",
+    "text": "This device remembers these orders.",
+    "forget": "Forget these orders",
+    "forgetTitle": "Forget these orders?",
+    "forgetText": "They stay with us, and what is on its way still comes. You find them again with their number and your email.",
+    "keep": "Keep them",
+    "other": "Ordered on another device?",
+    "signIn": "Sign in with the same email and you see all your orders on every device.",
+    "help": "Cannot find it?"
+  },
   "codes": {
     "title": "Your codes",
     "use": "Use it",

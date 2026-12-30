@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   devIndicators: false, // The badge lies on our phone menu. Errors still open their window
   experimental: { agentUpgrade: false },
   turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } } },
+  // It was called "Find my order" until December 2026
+  redirects: async () => [{ source: '/:locale(en|ar)/track', destination: '/:locale/orders', permanent: true }],
   headers: async () => [
     {
       source: '/:path*',

@@ -4,7 +4,6 @@ import { sendOrder } from '@/server/actions/checkout';
 import { repeatOrder } from '@/server/actions/order';
 import { db } from '@/server/db';
 import { getKnown } from '@/server/queries/account';
-import { getLastOrder, getRunningOrder } from '@/server/queries/orders';
 import { linkCustomer } from '@/server/services/customers';
 import { invite, password, removePeople, signIn } from './people';
 import { closeShop, givenCode, givenItem, givenOrder, givenShop, HOME, line, NOW, orderInput, PICKUP } from './shop';
@@ -97,11 +96,11 @@ test('ordered while signed in: it is in the account whatever email was typed, an
   browser.cookie = sara.cookie;
   const order = await send({ contact: contact('office') });
   expect(order).toMatchObject({ customerId: sara.customerId, contactEmail: 'office@test.example' });
-  expect(browser.kept.has('last_order')).toBe(false);
+  expect(browser.kept.has('orders')).toBe(false);
   browser.cookie = '';
   const guest = await send({ contact: contact('guest') });
   expect(guest).not.toMatchObject({ customerId: sara.customerId });
-  expect(browser.kept.get('last_order')).toBe((guest as { token: string }).token);
+  expect(browser.kept.get('orders')).toBe((guest as { token: string }).token);
 });
 
 test('the team orders like a guest, and so does somebody whose session has ended meanwhile', async () => {
@@ -178,26 +177,4 @@ test('order it again: what is gone is named, and the rest comes along', async ()
 
   await db.product.update({ where: { id: plain.id }, data: { stock: 0 } });
   expect(await repeat(token)).toEqual({ lines: [], last: undefined, gone: 'Old Box, Plain Box' });
-});
-
-test('the landing page: of all their orders the one that is due next, and otherwise the last that arrived', async () => {
-  const sara = await customer('sara');
-  const hers = { contact: contact('sara') };
-  const later = await givenOrder([line(box)], hers);
-  const morning = { day: '2026-12-29', windowId: 'morning' };
-  await db.storeSettings.update({ where: { id: 1 }, data: { deliveryHoursAhead: 1 } });
-  const next = await givenOrder([line(box)], { ...hers, when: morning });
-  const guest = await givenOrder([line(box)], { contact: contact('guest'), when: morning });
-  const running = async (known: Parameters<typeof getRunningOrder>[0]) => (await getRunningOrder(known, NOW))?.id;
-  expect(await running({ userId: sara.id })).toBe(next.id);
-  expect(await running({ token: guest.token })).toBe(guest.id);
-  expect(await running({})).toBeUndefined(); // a stranger never sees anybody's
-  expect(await getLastOrder({})).toBeNull();
-  expect(await getLastOrder({ userId: sara.id })).toBeNull(); // nothing has arrived yet
-
-  await db.order.update({ where: { id: next.id }, data: { status: 'DELIVERED' } });
-  expect(await running({ userId: sara.id })).toBe(later.id);
-  expect(await getLastOrder({ userId: sara.id })).toMatchObject({ token: next.token, contactName: 'sara' });
-  await db.order.update({ where: { id: later.id }, data: { dueFrom: new Date(+NOW + 80 * HOUR) } });
-  expect(await running({ userId: sara.id })).toBeUndefined(); // too early to talk about
 });

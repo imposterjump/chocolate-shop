@@ -78,7 +78,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 1. **The first page always shows the boxes.** `Running`, `Welcome`, `WelcomeBack` and the cookies `greeted` and `entry` go. On phones, only for somebody who has ordered: one quiet row on top of the glass, "My orders" and what is most useful now (table in the report). When all have arrived: "Repeat last order".
 2. **`/orders`**, for guests too: the running ones on top, earlier ones below with "Order it again", then "Ordered on another device?" with the two fields that exist, then the reason to sign in, then help. Signed in, the account answers under the same name. `/track` leads there.
-3. **A phone remembers its last ten orders** for 90 days, in one cookie that JavaScript cannot read. "Forget them on this device" and signing out clear it. An order that was only opened by its link does not join.
+3. **A phone remembers its last ten orders** for 90 days, in one cookie that JavaScript cannot read. "Forget these orders" and signing out clear it. An order that was only opened by its link does not join.
 4. A sign-in that fails comes back to `/sign-in`.
 
 **Tests:** two orders as a guest, both there · never somebody else's order · eleven orders, the oldest falls out · a broken cookie · signing out · order cancelled, late, unpaid, picked up · the boxes with and without the row.
@@ -161,13 +161,13 @@ The order is that of the report: first what a customer on a phone feels, then wh
 | 1, 12 and 120 items in the bag | The bag gets wider, the number never smaller |
 | "Minus" on a chocolate of which only a personalised box is in the cart | Pale, the cart is the place for it |
 | The same chocolate plain and personalised in the cart | The row shows the sum, minus takes the plain ones |
-| Sold out, or the shop is paused, while the list is open | The word instead of the button, what is in the cart stays |
-| All chocolates turn on the stage, or fewer than two are left | Only "See all chocolates" |
+| Sold out, or the shop is paused, while the list is open | The word instead of the button, or one sentence above the list. What is in the cart stays |
+| All chocolates turn on the stage, or only one is left | Only "See all chocolates", or its tile and the field that leads to all |
 | Two running orders | The quiet row names the one that comes next, My orders shows both |
 | An order forgotten by the team | The quiet row says "Being prepared", My orders apologises, the dashboard names it |
 | Eleven orders as a guest | The oldest falls out of the cookie, it can still be found by number and email |
-| A phone that others hold too | "Forget them on this device" |
-| Signed in on a phone that remembers orders of a guest | The account shows its own, signing out clears the phone |
+| A phone that others hold too | "Forget these orders" |
+| Signed in on a phone that remembers orders of a guest | The account shows both, a running order must not disappear. Signing out clears the phone, then one of them with another email is found again with its number |
 | A paid card order is cancelled by staff | The owner reads it under "Needs attention" until the money is given back |
 | Two people cancel the same order | The second one reads what the first one did |
 | A filter that fits nothing | "No orders fit.", with "Show all" |
@@ -176,7 +176,7 @@ The order is that of the report: first what a customer on a phone feels, then wh
 
 ## Security
 
-- The tokens of the orders stay in a cookie that JavaScript cannot read, never in an address, a log or the data of a page.
+- The tokens of the orders stay in a cookie that JavaScript cannot read. Never in a log, and in a page only where a link to the order or "Order it again" needs one.
 - "My orders" asks the database by those tokens or by the client who is signed in, never by a number from the address.
 - Staff: cancelling, all orders of one client and `/admin/settings/me`. Not the list of clients, not sales, not the settings of the shop. The access test gets every new page and action.
 - The name of a field in the history, never its old value.

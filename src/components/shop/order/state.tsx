@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { LinkButton } from '@/components/ui/link-button';
 import { clientTexts } from '@/i18n/client-texts';
+import { Link } from '@/i18n/navigation';
 import { isInAppBrowser } from '@/lib/in-app-browser';
 import { isOver, STEPS, stepOf, wordFor } from '@/lib/status';
 import { firstName } from '@/lib/words';
@@ -64,8 +65,10 @@ export async function State({ order }: { order: FullOrder }) {
       )}
       {status === 'DELIVERED' && (
         <div className="mt-5">
-          <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'home', 'item', 'cart')}>
-            <Again token={order.token} isMain />
+          <NextIntlClientProvider messages={await clientTexts('common', 'errors', 'item', 'cart')}>
+            <Again token={order.token} isMain>
+              {t('order.again')}
+            </Again>
           </NextIntlClientProvider>
         </div>
       )}
@@ -81,11 +84,12 @@ export async function State({ order }: { order: FullOrder }) {
           </NextIntlClientProvider>
         </div>
       )}
-      {at >= 0 && !isOver(status) && news !== 'late' && (
+      {!isOver(status) && news !== 'late' && (
         <p className="mt-3">
-          <a href="#help" className="text-link">
+          {/* In the place of this page: otherwise the arrow would lead to the same order once more */}
+          <Link href="#help" replace className="text-link">
             {t(helpTitle(status))}
-          </a>
+          </Link>
         </p>
       )}
     </div>

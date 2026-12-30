@@ -12,7 +12,10 @@ import { closeShop, givenCode, givenItem, givenShop, line, orderInput, SARA } fr
 const visitor = vi.hoisted(() => ({ address: '', cookies: new Map<string, string>() }));
 vi.mock('next/headers', () => ({
   headers: async () => new Headers({ 'x-forwarded-for': visitor.address }),
-  cookies: async () => ({ set: (name: string, value: string) => visitor.cookies.set(name, value) }),
+  cookies: async () => ({
+    get: () => undefined,
+    set: (name: string, value: string) => visitor.cookies.set(name, value),
+  }),
 }));
 const shop = vi.hoisted(() => ({ takesCards: true }));
 vi.mock('@/server/payments/provider', async (original) => ({
@@ -54,12 +57,12 @@ const used = async (count: number) => db.rateLimitBucket.updateMany({ data: { co
 const counts = async (what: string) =>
   (await db.rateLimitBucket.findMany({ where: { key: { startsWith: `${what} ` } } })).map(({ count }) => count);
 
-test('in cash: to the order, and this browser remembers it', async () => {
+test('in cash: to the order, and this device remembers it', async () => {
   const answer = await send();
   if (!answer.ok) throw new Error(answer.error.code);
   const { token, next, isOld } = answer.data;
   expect([next, isOld]).toEqual([`/en/orders/${token}`, false]);
-  expect(Object.fromEntries(visitor.cookies)).toEqual({ last_order: token, entry: '1' });
+  expect(Object.fromEntries(visitor.cookies)).toEqual({ orders: token });
 });
 
 test('the same key with something else: the first order, and that it is an old one', async () => {

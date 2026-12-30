@@ -7,7 +7,7 @@ type ButtonProps = {
   onNavigate?: ComponentProps<typeof Link>['onNavigate'];
   children: ReactNode;
 };
-type TextProps = { children: ReactNode } & ({ href: string } | { onClick: () => void });
+type TextProps = { children: ReactNode } & ({ href: string } | { onClick: () => void; busy?: boolean });
 
 /** Looks like a Button and leads somewhere. onNavigate: this page is left, not when a new tab opens. */
 export function LinkButton({ href, kind = 'main', onNavigate, children }: ButtonProps) {
@@ -28,8 +28,9 @@ export function TextLink({ children, ...target }: TextProps) {
     );
   }
   return (
-    <button type="button" onClick={target.onClick} className="text-link">
+    <button type="button" onClick={target.onClick} aria-busy={target.busy || undefined} className="text-link">
       {children}
+      {target.busy && <i className="progress" />}
     </button>
   );
 }

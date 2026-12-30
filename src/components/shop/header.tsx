@@ -39,7 +39,7 @@ export async function Header({ back }: Props) {
             <Link href="/shop" className={WIDE}>
               {t('shop')}
             </Link>
-            <Link href={account?.name ? '/account' : '/track'} className={WIDE}>
+            <Link href={account?.isCustomer ? '/account' : '/orders'} className={WIDE}>
               {t('orders')}
             </Link>
             <Link href="/about" className={WIDE}>

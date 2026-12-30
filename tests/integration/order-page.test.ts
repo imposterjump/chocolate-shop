@@ -4,7 +4,7 @@ import { cancelOrder, findOrder } from '@/server/actions/order';
 import { finishPaying } from '@/server/actions/payment';
 import { db } from '@/server/db';
 import { provider } from '@/server/payments/provider';
-import { getOrderByToken, getPhotosOf, getRunningOrder } from '@/server/queries/orders';
+import { getOrderByToken, getPhotosOf } from '@/server/queries/orders';
 import { newsOf } from '@/server/rules/news';
 import { startPayment } from '@/server/services/payments';
 import { closeShop, givenItem, givenOrder, givenShop, line, NOW, readOrder } from './shop';
@@ -12,7 +12,10 @@ import { closeShop, givenItem, givenOrder, givenShop, line, NOW, readOrder } fro
 // What the page of an order reads, and what it can do
 
 const visitor = vi.hoisted(() => ({ address: '' }));
-vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'x-forwarded-for': visitor.address }) }));
+vi.mock('next/headers', () => ({
+  headers: async () => new Headers({ 'x-forwarded-for': visitor.address }),
+  cookies: async () => ({ get: () => undefined, set: () => {} }),
+}));
 
 let box: { id: string };
 beforeEach(async () => {
@@ -114,26 +117,6 @@ test('a chocolate that was removed since is still there, with its photo', async 
   if (!order) throw new Error('no order');
   expect(order.items).toMatchObject([{ product: null, imageKey: photo.key, quantity: 2, lineTotalFils: 20_000 }]);
   expect(await getPhotosOf(order)).toEqual({ [photo.key]: photo });
-});
-
-test('the running order: from the day before until it has arrived', async () => {
-  const { id, token } = await givenOrder([line(box)]); // for the 29th from 4 to 7 pm, placed on the 28th
-  const at = (time: string) => getRunningOrder({ token }, new Date(`2026-12-${time}+04:00`));
-  expect(await at('27T23:59')).toBeNull();
-  expect(await at('28T00:01')).toMatchObject({ id });
-  expect(await at('29T18:00')).toMatchObject({ id });
-  expect(await at('31T18:00')).toMatchObject({ id }); // late: never forgotten
-  await db.order.update({ where: { id }, data: { status: 'DELIVERED' } });
-  expect(await at('29T18:00')).toBeNull();
-  await db.order.update({ where: { id }, data: { status: 'CANCELLED' } });
-  expect(await at('29T18:00')).toBeNull();
-  expect(await getRunningOrder({ token: 'nobody' }, NOW)).toBeNull();
-});
-
-test('one that waited too long for its payment does not run any more', async () => {
-  const { token } = await waiting(new Date(NOW.getTime() + 60_000));
-  expect(await getRunningOrder({ token }, NOW)).toMatchObject({ status: 'AWAITING_PAYMENT' });
-  expect(await getRunningOrder({ token }, new Date(NOW.getTime() + 61_000))).toBeNull();
 });
 
 test('found with number and email, and a wrong one of the two gets the same answer', async () => {

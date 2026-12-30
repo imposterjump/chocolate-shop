@@ -8,41 +8,44 @@
 //   isFull  opened by somebody who has put every chocolate into the cart
 //   isOmar  the same, and signed in as the sample customer
 //   path    [name] is the secret of an order, see sample-order.ts
-//   order   opened by the browser that has placed this one
-//   isNew   opened by somebody who was never here before
+//   orders  opened by a device that remembers these
 //   first   what a phone shows before anybody scrolls ("Visible at once" in PAGES.md), the main action first
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
 
-/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; isOmar?: boolean; order?: string; isNew?: boolean; first?: string[] }} Page */
+/** @typedef {{ name: string; path: string; status?: number; press?: string | string[]; shows?: string; phone?: boolean; wanted?: RegExp; isTeam?: boolean; isFull?: boolean; isOmar?: boolean; orders?: string[]; first?: string[] }} Page */
 
 export const BASE = process.env.APP_URL ?? 'http://localhost:3000';
 
 const BOXES = ['.shelf .btn', '.word[data-on] h2', '.word[data-on] p', '.piece', '.shelf > p', '.turns a'];
 const slab = (title) => ['.slab .btn[data-kind=main]', '.piece', `.slab ${title}`, `.slab ${title} + p`, '.slab .btn'];
 const WELCOME = slab('h2');
+const ROW = [...BOXES, '.mine a'];
 const ITEM = ['.bar .btn', '.piece', 'h1', 'h1 + p', '.option', 'div:has(> .option) + p'];
 const MENU = { press: '.menu-button', shows: '.menu', phone: true, first: ['.menu a', '.menu button', '.menu label'] };
 
 const CHECKOUT = { path: '/checkout', isFull: true };
 const ACCOUNT = { path: '/account', isOmar: true };
+const MINE = { path: '/orders', orders: ['ready', 'placed', 'delivered', 'cancelled'] };
 const CHANGE = 'section:last-child p:last-child .text-link';
 const GIFT = '.option:has([type=checkbox])';
 
 /** @type {Page[]} */
 export const PAGES = [
   { name: 'home', path: '', first: BOXES },
-  { name: 'welcome', path: '', isNew: true, first: WELCOME },
+  { name: 'home-next', path: '', orders: ['ready'], phone: true, first: ROW },
+  { name: 'home-last', path: '', orders: ['delivered'], phone: true, first: ROW },
   { name: 'sign-in', path: '/sign-in', first: WELCOME },
   { name: 'sign-in-back', path: '/sign-in?error=access_denied', first: WELCOME },
-  { name: 'list', path: '/shop', first: ['.list > li:first-child .buy button', 'h1', '.list-head p', '.list h2'] },
+  { name: 'list', path: '/shop', first: ['.list li:first-child .buy button', 'h1', '.list > li:nth-child(-n+3) h2'] },
   {
     name: 'list-cart',
     path: '/shop',
     isFull: true,
+    phone: true,
     shows: '.total small',
-    first: ['.bar .btn', '.bar .total', 'h1', '.list > li:nth-child(-n+2) .buy button', '.list h2'],
+    first: ['.bar .btn', '.bar .total', 'h1', '.list > li:nth-child(-n+2) .buy button', '.list > li:first-child h2'],
   },
   { name: 'item', path: '/shop/the-rose-box', first: ITEM },
   { name: 'item-rare', path: '/shop/raspberry-and-rose', first: ITEM },
@@ -91,10 +94,12 @@ export const PAGES = [
   { name: 'order-cancel', path: '/orders/[placed]', press: '.ordered button.text-link', shows: '.dialog' },
   { name: 'receipt', path: '/orders/[placed]?print=1' },
   { name: 'order-gone', path: '/orders/nothing', status: 404, first: ['main .btn'] },
-  { name: 'home-running', path: '', order: 'ready', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
-  { name: 'home-back', path: '', order: 'delivered', first: ['.slab .btn', '.slab h2', '.slab h2 + p', '.piece'] },
+  { name: 'my-orders', ...MINE, first: ['h1', '.current:first-of-type h2', '.current:first-of-type .btn'] },
+  { name: 'my-orders-forget', ...MINE, press: 'p > button.text-link', shows: '.dialog' },
+  { name: 'my-orders-none', path: '/orders', first: ['main [name=number]', 'h1', 'main summary', 'main .btn'] },
+  { name: 'my-orders-wrong', path: '/orders', press: 'main .btn', shows: '[role=alert]:not(:empty)' },
   { name: 'account', ...ACCOUNT, first: ['h1', '.current:first-of-type h2', '.current:first-of-type .btn'] },
-  { name: 'account-change', ...ACCOUNT, press: CHANGE, shows: '.account form' },
+  { name: 'account-change', ...ACCOUNT, press: CHANGE, shows: '#me form' },
   { name: 'account-delete', ...ACCOUNT, press: `${CHANGE} >> nth=2`, shows: '.dialog' },
   {
     name: 'checkout-known',
@@ -103,8 +108,6 @@ export const PAGES = [
     shows: '.total small',
     first: ['.order .btn', 'h1', '.option-cells', '.total'],
   },
-  { name: 'find', path: '/track', first: ['main .btn', 'h1', 'main .input'] },
-  { name: 'find-none', path: '/track', press: 'main .btn', shows: '[role=alert]:not(:empty)' },
   { name: 'about', path: '/about' },
   { name: 'refunds', path: '/refunds' },
   { name: 'privacy', path: '/privacy' },
@@ -172,31 +175,27 @@ export const PAGES = [
 
 const TSX = ['--env-file-if-exists=.env', '--conditions=react-server', '--import', 'tsx'];
 /** @type {Promise<Record<string, string>> | undefined} */
-let orders;
+let samples;
 /** The secrets of the sample orders, asked once. */
 function secrets() {
-  orders ??= promisify(execFile)(process.execPath, [...TSX, 'scripts/sample-order.ts']).then(({ stdout }) =>
+  samples ??= promisify(execFile)(process.execPath, [...TSX, 'scripts/sample-order.ts']).then(({ stdout }) =>
     JSON.parse(stdout),
   );
-  return orders;
+  return samples;
 }
 
 /**
  * Opens one of them, with the liquid frozen at second 20, and waits until it stands still.
  * @param {import('@playwright/test').Page} tab
- * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'order' | 'isNew' | 'isOmar'>} page
+ * @param {Pick<Page, 'path' | 'status' | 'press' | 'shows' | 'orders' | 'isOmar'>} page
  * @param {{ lang?: string; theme: 'light' | 'dark' }} how
  */
-export async function open(tab, { path, status = 200, press, shows, order, isNew, isOmar }, { lang, theme }) {
+export async function open(tab, { path, status = 200, press, shows, orders = [], isOmar }, { lang, theme }) {
   // As a visitor chooses it, the shop does not ask the device
   const choice = await tab.addInitScript((mode) => localStorage.setItem('theme', mode), theme);
-  const cookie = { name: 'last_order', url: BASE };
-  if (order) await tab.context().addCookies([{ ...cookie, value: (await secrets())[order] ?? 'missing' }]);
-  else await tab.context().clearCookies({ name: cookie.name });
-  if (isOmar) await secrets(); // one of them is his
-  await tab.context().clearCookies({ name: 'greeted' });
-  if (isNew) await tab.context().clearCookies({ name: 'entry' });
-  else await tab.context().addCookies([{ name: 'entry', value: '1', url: BASE }]);
+  if (isOmar || orders.length > 0) await secrets(); // one of them is his
+  const known = await Promise.all(orders.map(async (name) => (await secrets())[name] ?? 'missing'));
+  await tab.context().addCookies([{ name: 'orders', value: known.join('.'), url: BASE }]);
   const secret = /\[(.+)\]/.exec(path)?.[1];
   const place = secret ? path.replace(`[${secret}]`, (await secrets())[secret] ?? 'missing') : path;
   const address = `${BASE}/${lang}${place}${place.includes('?') ? '&' : '?'}at=20`;
@@ -243,7 +242,7 @@ export async function fillCart(browser, isOmar = false) {
   if (isOmar) await context.request.post(`${BASE}/api/auth/sign-in/demo`, { data: {}, headers: { origin: BASE } });
   const tab = await context.newPage();
   await tab.goto(`${BASE}/en/shop`, { waitUntil: 'networkidle' });
-  for (const add of await tab.locator('.list .buy > button').all()) await add.click();
+  for (const row of await tab.locator('.list .buy').all()) await row.locator('button').last().click(); // "Add"
   const state = await context.storageState();
   await context.close();
   return state;

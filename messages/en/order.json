@@ -23,6 +23,8 @@
   "thanksTextPickup": "We have your order. You can pick it up {when}.",
   "arrives": "It arrives {when}.",
   "arrivesPickup": "You can pick it up {when}.",
+  "onDay": "Arrives {day}",
+  "onDayPickup": "Pickup {day}",
   "delivered": "Delivered on {date}.",
   "deliveredPickup": "Picked up on {date}.",
   "timeChanged": "The time has changed. Your order now arrives {when}.",
@@ -42,6 +44,8 @@
     "iphone": "On an iPhone, tap Share, then “Add to Home Screen”, and open the shop from there. We will email you in any case."
   },
   "yours": "Your order",
+  "see": "See order",
+  "again": "Order it again",
   "print": "Print receipt",
   "to": "Delivering to",
   "toPickup": "Pick it up at",
@@ -75,7 +79,6 @@
   "unknownTitle": "We cannot find this order",
   "unknownText": "Check the link, or look for the order with its number.",
   "find": {
-    "title": "Find my order",
     "do": "Find my order",
     "text": "The number is in the email we sent you.",
     "number": "Order number",

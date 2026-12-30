@@ -51,7 +51,7 @@ export default function PhoneMenu({ account, onClose, children }: Props & { onCl
           <div>
             <div className="menu-list">
               <Link href="/shop">{t('nav.shop')}</Link>
-              <Link href={account?.name ? '/account' : '/track'}>{t('nav.orders')}</Link>
+              <Link href={account?.isCustomer ? '/account' : '/orders'}>{t('nav.orders')}</Link>
               <Link href="/about">{t('nav.about')}</Link>
               {account?.name ? (
                 <Link href="/account#me">

@@ -17,14 +17,7 @@
     "inApp": "To sign in, open this page in Safari or Chrome.",
     "cancelled": "You are not signed in. You can try again or continue as a guest."
   },
-  "back": {
-    "title": "Welcome back, {name}",
-    "text": "Last time you ordered {items}.",
-    "again": "Order it again"
-  },
-  "running": {
-    "see": "See order"
-  },
+  "again": "Repeat last order",
   "more": "More chocolates",
   "paused": "We are not taking new orders right now. You can still look around.",
   "empty": "We are filling the shelves.",

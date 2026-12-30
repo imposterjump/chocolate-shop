@@ -97,8 +97,8 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ENT-01 | M | **Nobody is asked on arrival.** "Sign in" stands at the top and opens the choice of Google, Apple or guest *(P5C-05)* | On phones at the top of the first page and in the menu, on wide screens in the header of every page. Also in My orders and at the checkout. Whoever does not press it is a guest. A sign-in that fails comes back to the choice |
-| FR-ENT-02 | M | A guest needs nothing *(P5C-05)* | No data is asked before the checkout. "Continue as guest" beside the choice leads back to where one came from |
+| FR-ENT-01 | M | **Nobody is asked on arrival.** "Sign in" stands at the top and opens the choice of Google, Apple or guest | On phones at the top of the first page and in the menu, on wide screens in the header of every page. Also in My orders and at the checkout. Whoever does not press it is a guest. A sign-in that fails comes back to the choice |
+| FR-ENT-02 | M | A guest needs nothing | No data is asked before the checkout. "Continue as guest" beside the choice leads back to where one came from |
 | FR-ENT-03 | M | Sign in with Google | Works on localhost and in production. Cancelling returns to the same page with a calm message |
 | FR-ENT-04 | M | Sign in with Apple | Works on a public HTTPS address. Without its keys the button is hidden |
 | FR-ENT-05 | M | Signing in keeps the place and the cart | Signing in from checkout returns to checkout with everything still filled in |
@@ -110,21 +110,21 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-HOM-01 | M | **The first page always shows the boxes** *(P5C-05)* | No order, no greeting and no question stands in front of them. On phones, only for somebody who has ordered before, one quiet row on top of the glass: "My orders", and what is most useful now: when the next order arrives, that it is on its way, that its payment is missing. On wide screens "My orders" stands in the header |
+| FR-HOM-01 | M | **The first page always shows the boxes** | No order, no greeting and no question stands in front of them. On phones, only for somebody who has ordered before, one quiet row on top of the glass: "My orders", and what is most useful now: when the next order arrives, that it is on its way, that its payment is missing. On wide screens "My orders" stands in the header |
 | FR-HOM-02 | M | **Up to four boxes take turns by themselves** (`BR-17`) | Every 4 seconds the box sinks into the liquid chocolate, the liquid changes its colour, the next box rises. Name, sentence and price change with it. A line under the current box is the clock, thicker than the waiting ones, on phones too |
 | FR-HOM-03 | M | The visitor stays in charge of the boxes | A tap on a line (a name on wide screens) or a swipe shows that box at once and the clock starts anew. A pause button. The clock waits while the stage is out of view, the phone menu is open, the mouse rests on the shelf, a finger is down or the keyboard focus is in the shelf. With "Stop the movement" or reduced motion nothing turns by itself |
 | FR-HOM-04 | M | **The first page shows each chocolate once** | Under the stage "More chocolates": those that are not among the boxes, two at most, as tiles with photo, name, price, old price, one note by `BR-19`. Then "See all chocolates". Nothing left: only the button |
 | FR-HOM-05 | M | A tile comes alive | Its own chocolate starts to flow when the mouse or the keyboard reaches it, on touch screens in the row in the middle of the screen |
 | FR-HOM-06 | M | What is in a box, and what delivery costs | One block: 15 pieces in every box, where we deliver, the fee, from how many items it is free, and that one can pick it up at a branch without a fee, if that is offered. Always from the settings. A link to About us |
 | FR-HOM-07 | M | About us, Refunds, Privacy, Terms | Both languages, linked in the footer. About us also shows areas, fee, times, how long ahead to order and, if pickup is offered, every active branch with its address and the map |
-| FR-HOM-08 | S | A returning customer repeats their last order with one tap *(P5C-05)* | "Repeat last order" in the quiet row, as soon as all orders have arrived. What is available goes into the cart, what is missing is named |
+| FR-HOM-08 | S | A returning customer repeats their last order with one tap | "Repeat last order" in the quiet row, as soon as all orders have arrived. What is available goes into the cart, what is missing is named |
 
 ### All chocolates
 
 | ID | P | Requirement | How we know |
 |---|:-:|---|---|
 | FR-LST-01 | M | **"Shop" is a page of its own with all chocolates** | `/shop`, like a printed card: one row each with photo, name, one sentence, price, old price, one note by `BR-19`. One column on phones, two on wide screens. No categories, no search. Above it one sentence with the 15 pieces and the earliest delivery |
-| FR-LST-02 | M | **Fill the cart without opening a chocolate** | "Add" becomes − 1 +. Plus adds a plain box, minus takes only plain ones away. A box with a name, a ribbon or a card is never removed from here. Limits from `BR-13`, the reason is said. Sold out or paused: the word instead of the button. The rest of the row opens the chocolate |
+| FR-LST-02 | M | **Fill the cart without opening a chocolate** | "Add" becomes − 1 +. Plus adds a plain box, minus takes only plain ones away. A box with a name, a ribbon or a card is never removed from here. Limits from `BR-13`, the reason is said. Sold out: the word instead of the button. Paused: one sentence above the list, and nothing to press. The rest of the row opens the chocolate |
 | FR-LST-03 | M | The way on | On phones, as soon as something is in the cart, the bar at the lower edge: the total, how many are missing for free delivery, "See cart" |
 
 ### One chocolate
@@ -207,18 +207,18 @@ Source: **C** = confirmed by the client · **B** = stated in the brief · **A** 
 | FR-ORD-01 | M | Status, expected time, items, texts, address and amounts behind a secret link | The status stands on the slab, beside the chocolate that was ordered. For a pickup the steps are Received, Being prepared, Ready for you, Picked up, and the chosen branch, its address and a link to the map take the place of the customer's |
 | FR-ORD-02 | M | A clear moment of success after ordering | "Thank you, Sara", when it arrives or can be picked up. The cart is empty again |
 | FR-ORD-03 | M | The status updates by itself | Within 30 seconds |
-| FR-ORD-04 | M | **My orders, without an account too** *(P5C-05)* | A device remembers the last ten orders placed on it for 90 days: the running ones on top, earlier ones below with "Order it again". Any other one is found with its number and email and joins them: limited per address, a wrong pair gives one neutral answer. "Forget them on this device" and signing out clear it |
+| FR-ORD-04 | M | **My orders, without an account too** | A device remembers the last ten orders placed on it for 90 days: the running ones on top, earlier ones below with "Order it again". Any other one is found with its number and email and joins them, signed in too: limited per address, a wrong pair gives one neutral answer. "Forget these orders" and signing out clear it |
 | FR-ORD-05 | M | "Need to change something?" | WhatsApp and "Call us", and "Cancel order" until preparation starts. Asks once, then confirms. Later the heading is "Do you have a question?". A link below the status leads there |
 | FR-ORD-06 | M | Printable receipt | Tax invoice layout when a tax number is set |
 | FR-ORD-07 | M | A guest is invited to keep the order by signing in | One quiet block under the details |
 | FR-ORD-08 | M | A changed time is said openly | "The time has changed. Your order now arrives today between 7 pm and 10 pm." The page never shows a time that has passed as if it were still coming |
-| FR-ORD-09 | M | Somebody to call, where people need it | WhatsApp and "Call us" in the menu, in the footer, on every order, and in My orders *(P5C-05)*. On wide screens the number itself, because nobody can press a call there |
+| FR-ORD-09 | M | Somebody to call, where people need it | WhatsApp and "Call us" in the menu, in the footer, on every order, and in My orders. On wide screens the number itself, because nobody can press a call there |
 
 ### Account
 
 | ID | P | Requirement | Accepted when |
 |---|:-:|---|---|
-| FR-ACC-01 | M | "My orders" of somebody signed in: the running one large, earlier ones as rows, below them codes and details *(P5C-05)* | Also after signing out and in again, on any device |
+| FR-ACC-01 | M | "My orders" of somebody signed in: the running one large, earlier ones as rows, below them codes and details | Also after signing out and in again, on any device |
 | FR-ACC-02 | S | "Order it again" | As `FR-HOM-08` |
 | FR-ACC-03 | M | Discount codes of the account with value, condition and end | "Use it" puts one into the checkout |
 | FR-ACC-04 | M | Name, mobile, language of the emails | Can be changed. The address comes from the last delivery |

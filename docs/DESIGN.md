@@ -132,7 +132,7 @@ Four wishes of the client decide everything else: **simple and not crowded, eleg
 | | **Stage** | **Paper** |
 |---|---|---|
 | For | Showing a chocolate | Reading, choosing, typing |
-| Where | Top of the home page, welcome, item, cart, order status | The tiles, the Shop page, checkout, account, text pages, the whole admin |
+| Where | Top of the home page, sign-in, item, cart, order status | The tiles, the Shop page, checkout, account, text pages, the whole admin |
 | Colour | The colour of the chocolate | White (or near-black), no colour of its own |
 | Movement | The ground flows, the piece stands still | Nothing moves |
 | Glass | One slab | None |
@@ -143,7 +143,7 @@ A page may have a stage at the top and paper below, never side by side. **Both u
 
 **One chocolate, one slab of glass, one message at a time.**
 
-- The slab always holds "what you need now": welcome, item, cart, order status. When the cart opens, it takes the place of the item slab. Nothing pops up over anything else.
+- The slab always holds "what you need now": the boxes, item, cart, order status, signing in. **On the first page nothing ever takes the place of the boxes:** whoever has ordered finds one quiet row on top of the glass there, 44 px high, with a hairline below it (`.mine`). When the cart opens, it takes the place of the item slab. Nothing pops up over anything else.
 - Generous empty space. When in doubt, remove something. There are six items; nobody needs help to find one.
 - The photos sell. The interface steps back.
 
@@ -178,7 +178,7 @@ Home                One chocolate       Cart                Checkout
 ### Layout of a stage on wide screens
 
 ```
-Hero (home)                     Item, welcome, order            Cart
+Hero (home)                     Item, sign-in, order            Cart
 ┌───────────────────────────┐   ┌───────────────────────────┐   ┌───────────────────────────┐
 │  menu      LAYL     cart  │   │  menu      LAYL     cart  │   │  menu      LAYL     cart  │
 │      The Evening Box      │   │               ┌──────────┐│   │               ┌──────────┐│
@@ -256,7 +256,7 @@ The client's wish: *"they should shuffle or circle in between them with a timer 
 - **Price and "See it" always belong to the box one sees.** When the clock turns, they change as soon as the next box rises. When somebody has chosen a box, they lead to it at once.
 - **Whoever comes back** from a chocolate finds the box from which they left, not the first one.
 - **Reduced motion:** the pictures change without any movement, only by tap or swipe.
-- Behind the welcome slab the same turn runs without lines and words.
+- Behind the slab of `/sign-in` the same turn runs without lines and words.
 - All four texts stand in the same grid cell, so nothing jumps when a name takes two lines.
 
 **The Still Piece Rule.** While it stands, a chocolate never moves, scales, floats or turns. It moves only when it leaves or arrives: down into the liquid, up out of it, never sideways, never fading.

@@ -2,7 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { dubaiDay, dubaiMinute, showClock, showDay } from '@/lib/dates';
 import { whenText } from '@/lib/when';
 import type { FullOrder } from '@/server/queries/orders';
-import { newsOf } from '@/server/rules/news';
+import type { newsOf } from '@/server/rules/news';
 
 /** The one sentence below the state of an order. Null: the state says it all. */
 export async function newsWords(order: FullOrder, news: ReturnType<typeof newsOf>, now: Date) {
@@ -29,10 +29,4 @@ export async function newsWords(order: FullOrder, news: ReturnType<typeof newsOf
     default:
       return t(`order.${news}`);
   }
-}
-
-/** Beside an order somewhere else. They were thanked on its own page. */
-export function shortNews(order: FullOrder, now: Date) {
-  const news = newsOf(order, now);
-  return newsWords(order, news === 'thanks' ? 'arrives' : news, now);
 }

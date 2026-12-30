@@ -40,7 +40,7 @@ export async function Footer({ isShort }: Props) {
       <Wordmark className="text-ink [--fs:23px] max-md:basis-full rtl:[--fs:28px]" />
       <nav className="words md:ms-auto">
         <Link href="/about">{nav('about')}</Link>
-        <Link href={account?.name ? '/account' : '/track'}>{nav('orders')}</Link>
+        <Link href={account?.isCustomer ? '/account' : '/orders'}>{nav('orders')}</Link>
         {account && !account.name && <SignInLink>{nav('signIn')}</SignInLink>}
         <Contact />
         {legal}

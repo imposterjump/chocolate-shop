@@ -98,6 +98,35 @@
   }
 }
 
+/* The way to one's own orders, first on the glass. On wide screens it stands in the header, and a low window has no room */
+@utility mine {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  min-height: 44px;
+  margin: -14px 0 6px;
+  border-bottom: 1px solid var(--hair);
+
+  .again {
+    display: contents;
+  }
+
+  p {
+    flex-basis: 100%;
+  }
+
+  @media (width >= 901px) {
+    display: none;
+  }
+
+  @variant low {
+    display: none;
+  }
+}
+
 /* The line under the current box is the clock: it fills up in 4 seconds, then the next box comes */
 @utility turns {
   display: flex;

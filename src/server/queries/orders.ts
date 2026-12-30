@@ -1,12 +1,13 @@
 import 'server-only';
 import type { Prisma } from '@/generated/prisma/client';
-import { addDays, atDubai, dubaiDay } from '@/lib/dates';
+import { PAGE_SIZE } from '@/lib/limits';
 import { Token } from '@/lib/order-schema';
 import type { PhotoInfo } from '@/lib/photo';
-import { isOver, whereOver } from '@/lib/status';
+import { whereOver } from '@/lib/status';
 import { db } from '../db';
-import { isThere } from '../services/customers';
+import { deviceOrders } from '../device-orders';
 import { expireUnpaidOrders } from '../services/payments';
+import { currentCustomerId } from './account';
 import { everything } from './whole-order';
 
 export type FullOrder = Prisma.OrderGetPayload<{ include: typeof everything }>;
@@ -24,45 +25,82 @@ export async function getOrderByToken(token: string, now: Date): Promise<FullOrd
   return read();
 }
 
-/** Whose orders the landing page knows: those of the account, and the last one of this browser. */
-export type Known = { userId?: string; token?: string };
+/** Whose orders are asked for: those of an account, and those that this device knows. */
+export type Known = { customerId?: string; tokens: string[] };
 
-/** Null: nobody the shop knows, so nothing is looked for. Most visits to the landing page are like that. */
-function theirs({ userId, token }: Known) {
+/** For whoever is looking at the page. */
+export async function knownHere(): Promise<Known> {
+  const [customerId, tokens] = await Promise.all([currentCustomerId(), deviceOrders()]);
+  return { customerId, tokens };
+}
+
+/** Null: nobody the shop knows, so nothing is looked for. Most visits are like that. */
+function theirs({ customerId, tokens }: Known) {
   const OR: Prisma.OrderWhereInput[] = [];
-  if (userId) OR.push({ customer: { userId } });
-  if (Token.safeParse({ token }).success) OR.push({ token }); // a cookie can hold anything
+  if (customerId) OR.push({ customerId });
+  if (tokens.length > 0) OR.push({ token: { in: tokens } });
   return OR.length > 0 ? { OR } : null;
 }
 
-/** The order that comes next, from the day before it is due until it has arrived, also when it is late (FR-HOM-01). */
-export async function getRunningOrder(known: Known, now: Date): Promise<FullOrder | null> {
+const NEXT_FIRST = [{ dueFrom: 'asc' }, { id: 'asc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
+const NEWEST_FIRST = [{ placedAt: 'desc' }, { id: 'desc' }] satisfies Prisma.OrderOrderByWithRelationInput[];
+
+/**
+ * For the first page: the order that comes next, also when it is late (FR-HOM-01), and the last one that has arrived, to
+ * have it again (FR-HOM-08). That one is only looked for when nothing comes any more. One whose time to pay is over
+ * counts as gone already.
+ */
+export async function getLatest(known: Known, now: Date) {
   const where = theirs(known);
-  if (!where) return null;
-  const isNear = { lt: atDubai(addDays(dubaiDay(now), 2), 0) };
+  if (!where) return { next: null, last: null };
   const next = await db.order.findFirst({
-    where: { ...where, status: whereOver(false), dueFrom: isNear },
-    orderBy: [{ dueFrom: 'asc' }, { id: 'asc' }],
-    select: { token: true },
+    where: {
+      ...where,
+      status: whereOver(false),
+      NOT: { status: 'AWAITING_PAYMENT', paymentExpiresAt: { lte: now } },
+    },
+    orderBy: NEXT_FIRST,
+    select: { status: true, branchId: true, dueFrom: true, dueUntil: true },
   });
-  const order = next && (await getOrderByToken(next.token, now));
-  return order && !isOver(order.status) ? order : null;
+  if (next) return { next, last: null };
+  const delivered = { ...where, status: 'DELIVERED' as const };
+  return {
+    next,
+    last: await db.order.findFirst({ where: delivered, orderBy: NEWEST_FIRST, select: { token: true } }),
+  };
 }
 
-/** The last one that has arrived, for "Order it again" (FR-HOM-08). */
-export async function getLastOrder(known: Known) {
+/** Earlier orders are shown this many at a time. */
+export const STEP = 10;
+
+/** "My orders" (FR-ORD-04, FR-ACC-01): what is still to come, and below it what is over. */
+export async function getMyOrders(known: Known, show = STEP) {
   const where = theirs(known);
-  if (!where) return null;
-  return db.order.findFirst({
-    where: { ...where, status: 'DELIVERED', customer: isThere }, // this browser may still know one of a deleted account
-    orderBy: [{ placedAt: 'desc' }, { id: 'desc' }],
-    select: {
-      token: true,
-      contactName: true,
-      items: { orderBy: { id: 'asc' }, select: { quantity: true, nameEn: true, nameAr: true } },
-    },
-  });
+  if (!where) return { running: [], earlier: [], hasMore: false };
+  const [running, earlier] = await Promise.all([
+    db.order.findMany({
+      where: { ...where, status: whereOver(false) },
+      orderBy: NEXT_FIRST,
+      take: PAGE_SIZE,
+      include: everything,
+    }),
+    db.order.findMany({
+      where: { ...where, status: whereOver(true) },
+      orderBy: NEWEST_FIRST,
+      take: show + 1, // one more says whether there are older ones
+      select: {
+        id: true,
+        token: true,
+        placedAt: true,
+        status: true,
+        totalFils: true,
+        items: { orderBy: { id: 'asc' }, select: { quantity: true, nameEn: true, nameAr: true } },
+      },
+    }),
+  ]);
+  return { running, earlier: earlier.slice(0, show), hasMore: earlier.length > show };
 }
+export type MyOrders = Awaited<ReturnType<typeof getMyOrders>>;
 
 /** The photos as they were when it was ordered. As long as an order shows them, nobody removes them (services/cleanup.ts). */
 export async function getPhotosOf({ items }: Pick<FullOrder, 'items'>): Promise<Record<string, PhotoInfo>> {

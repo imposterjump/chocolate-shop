@@ -20,7 +20,8 @@ export function Leave({ isRunning }: { isRunning: boolean }) {
   const [isGone, setIsGone] = useState(false);
   const [error, setError] = useState<ErrorCode>();
   // A whole page: nothing of this account stays in the memory of the browser
-  const leave = () => location.replace(home);
+  const leave = (to = '') => location.replace(`${home}${to}`);
+  const seeAll = () => leave('/shop');
 
   const signOut = async () => {
     setError(undefined);
@@ -60,8 +61,8 @@ export function Leave({ isRunning }: { isRunning: boolean }) {
       </span>
       {Dialog &&
         (isGone ? (
-          <Dialog title={t('account.delete.done')} text={t('account.delete.doneText')} onClose={leave}>
-            <Button onClick={leave}>{t('common.do.seeAll')}</Button>
+          <Dialog title={t('account.delete.done')} text={t('account.delete.doneText')} onClose={seeAll}>
+            <Button onClick={seeAll}>{t('common.do.seeAll')}</Button>
           </Dialog>
         ) : (
           <Dialog title={t('account.delete.title')} text={says} onClose={close}>
