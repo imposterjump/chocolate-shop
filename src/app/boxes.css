@@ -98,7 +98,7 @@
   }
 }
 
-/* The line under the current box is the clock: it fills up in 6.5 seconds, then the next box comes */
+/* The line under the current box is the clock: it fills up in 4 seconds, then the next box comes */
 @utility turns {
   display: flex;
   flex: 1 0 100%;
@@ -116,33 +116,34 @@
   i {
     position: absolute;
     inset: auto 0 21px;
-    border-top: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-top: 1px solid color-mix(in srgb, currentColor 55%, transparent);
 
     &::before {
       content: "";
       position: absolute;
-      inset: -2px 0 auto;
-      border-top: 2px solid;
+      inset: -2px 0 auto; /* the thin line runs through the middle of the thick one */
+      border-top: 3px solid;
       transform: scaleX(0);
       transform-origin: calc(50% - var(--way) * 50%); /* where one begins to read */
     }
   }
 
   [aria-pressed="true"] i {
-    @media (forced-colors: active) {
-      border-color: Highlight;
-    }
-  }
-
-  /* Without a clock the whole line says which box it is */
-  [aria-pressed="true"]:not([data-runs]) i {
-    @media (forced-colors: none) {
-      border-color: currentColor;
+    &,
+    &::before {
+      @media (forced-colors: active) {
+        border-color: Highlight;
+      }
     }
   }
 
   [data-runs] i::before {
-    animation: fill 6.5s linear infinite;
+    animation: fill 4s linear infinite;
+  }
+
+  /* Without a clock the whole line says which box it is */
+  [aria-pressed="true"]:not([data-runs]) i::before {
+    transform: none;
   }
 
   /* It waits, and goes on from where it was: nobody sees it, the menu is open, or another page is on its way */

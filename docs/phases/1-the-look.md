@@ -144,7 +144,7 @@
 1. **`getShop()`** replaces `listItems()` of P0-10, move it and its test along. It reads all visible items with their photos in one query, wrapped in `cache()`. The boxes are picked by the rules of [ARCHITECTURE 7.7, point 1](../ARCHITECTURE.md#77-what-stands-where-on-the-home-page). The selection is a pure function `pickBoxes(items)` in `server/rules/shop.ts` with tests: four, three, one, none with a place, all sold out, one sold out, a cover with background.
 2. **The server** renders everything: `h1.sr` with the brand and `home.metaTitle`; all names (`h2`) and sentences in **one** grid cell, only the first visible; the first box; the shelf. Without JavaScript the first box, its price and "See it" work, and the lines are links to the items.
 3. **`Boxes`** (client) holds which box is current and which is still seen while they change (`useTurn`), and a flag in a ref, "a turn is running". Nothing else about the turns.
-   - The clock is the CSS animation `fill` on the current line, 6.5 s, without an end. `onAnimationIteration` → the next box whose photo is there. **No `setInterval`, no `setTimeout` as a clock.**
+   - The clock is the CSS animation `fill` on the current line, 4 s since [P5C-01](5c-first-feedback.md#p5c-01--light-first-four-seconds-a-clearer-line), without an end. `onAnimationIteration` → the next box whose photo is there. **No `setInterval`, no `setTimeout` as a clock.**
    - `data-waits` on the stage pauses it: set by `IntersectionObserver` (threshold .35) and `visibilitychange`. **A hidden tab is not drawn, so a style that is set there does nothing until one comes back:** `getAnimations()` applies it at once. Mouse on the shelf, focus in the shelf, finger on the box, the open menu and a page that is on its way pause by CSS alone (`:hover`, `:has(:focus-visible)`, `:active`, `:has(.menu, .progress)`).
    - `turnTo(box)`: a turn that is running takes the last choice. Sequence and times exactly as in the table in DESIGN. Preload all covers after the page is interactive, `await img.decode()` before the next box rises.
    - With `still` or reduced motion: exchange the picture at once.
@@ -171,7 +171,7 @@
 | Names of different length, one with two lines | Nothing below moves |
 | Arabic | Lines fill from right to left, swiping is mirrored |
 
-**Test** (`tests/e2e/{boxes,boxes-clock}.test.ts`): turns by itself after 6.5 s · tapping line 3 shows box 3 · pause stops it · with `prefers-reduced-motion` nothing turns in 8 s · price and link belong to the visible box.
+**Test** (`tests/e2e/{boxes,boxes-clock}.test.ts`): turns by itself after 4 s · tapping line 3 shows box 3 · pause stops it · with `prefers-reduced-motion` nothing turns in 8 s · price and link belong to the visible box.
 **Commit:** `P1-08 four boxes take turns on the home stage (FR-HOM-02, 03, BR-17)`
 
 ### P1-09 · One chocolate: stage, photos, price

@@ -271,7 +271,7 @@ test('the receipt: every line, black on white, and its head on every sheet', asy
     window.print = () => document.body.append(Object.assign(document.createElement('i'), { className: 'printed' }));
   });
   const { token, number } = await open(page, { items: { create: lines } });
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Dark mode' }).click();
   await page.getByRole('link', { name: 'Print receipt' }).click();
   await expect(page).toHaveURL(`/en/orders/${token}?print=1`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Receipt'); // no tax number, no word about tax

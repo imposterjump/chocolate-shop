@@ -144,7 +144,7 @@ Decided by us so that the work can go on. **They are not questions for the execu
 | A-10 | At most 3 unfinished cash orders per phone or email | Protects against fake orders | A constant | Any time |
 | A-11 | Staff see the total of a single order, because they collect cash, but never revenue | "Staff: no prices, no revenue" taken as "no business figures" | Hide it from staff | Phase 4 |
 | A-12 | No marketing emails and no visitor tracking in the first release, so no cookie banner | Simpler, and more elegant | Needs consent handling | Phase 6 |
-| A-13 | Each box turns after 6.5 seconds on the landing page | Long enough to read the name and to look | One value | Any time |
+| A-13 | Each box turns after 4 seconds on the landing page | **The client's wish of 2026-12-30,** 40% less than the 6.5 seconds before. Long enough to read a name and one short sentence, and there is a pause button | One value, in `boxes.css` | Any time |
 | A-14 | Names, sentences, prices, allergens and shelf life of the six items are placeholders | We do not know the recipes | Entered in the admin | Phase 7 |
 | A-15 | All other rules marked **A** in [REQUIREMENTS 2](REQUIREMENTS.md#2-business-rules) | | | |
 | A-16 | **There are several branches** (the client, 2026-12-29). They share one stock and the same times, and the kitchen brings each order to its branch. The samples have three invented ones | Said by the client, stock and times confirmed | Own stock per branch: the stock page, the editor and every sale would have to know the branch | Before P3A-02 |

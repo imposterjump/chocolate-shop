@@ -151,12 +151,12 @@ test('if the engine cannot be loaded, the gradient stays and it is not asked for
   await expect(page.locator('canvas[data-painted]')).toHaveCount(0);
 });
 
-test('when the device turns dark, the chocolate turns dark', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/en/style');
+test('when the visitor chooses dark, the chocolate turns dark', async ({ page }) => {
+  await page.goto('/en/style/stage');
   await expect(stage(page)).toHaveAttribute('data-painted');
   expect(await brightness(page)).toBeGreaterThan(150);
-  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Dark mode' }).click();
+  await page.evaluate(() => scrollTo(0, 0));
   await expect.poll(() => brightness(page)).toBeLessThan(90);
 });
 

@@ -12,7 +12,7 @@ export default function GlobalError({ error, retry }: Props) {
   const code = digestOf(error);
   const [isTrying, startTrying] = useTransition();
   return (
-    <html lang="en" style={{ colorScheme: 'light dark', font: '1rem/1.6 system-ui' }}>
+    <html lang="en" style={{ colorScheme: 'light', font: '1rem/1.6 system-ui' }}>
       <body style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', padding: '20svh 1.5rem' }}>
         <title>{en.crash.title}</title>
         {[en, ar].map((text) => (

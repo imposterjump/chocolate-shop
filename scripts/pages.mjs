@@ -180,7 +180,8 @@ function secrets() {
  * @param {{ lang?: string; theme: 'light' | 'dark' }} how
  */
 export async function open(tab, { path, status = 200, press, shows, order, isNew, isOmar }, { lang, theme }) {
-  await tab.emulateMedia({ colorScheme: theme });
+  // As a visitor chooses it, the shop does not ask the device
+  const choice = await tab.addInitScript((mode) => localStorage.setItem('theme', mode), theme);
   const cookie = { name: 'last_order', url: BASE };
   if (order) await tab.context().addCookies([{ ...cookie, value: (await secrets())[order] ?? 'missing' }]);
   else await tab.context().clearCookies({ name: cookie.name });
@@ -206,6 +207,7 @@ export async function open(tab, { path, status = 200, press, shows, order, isNew
   for (const part of [press ?? []].flat()) await tab.locator(part).first().click();
   if (shows) await tab.locator(shows).first().waitFor();
   await tab.evaluate(settled);
+  await choice.dispose();
 }
 
 /** Runs inside the page: everything that moves once has arrived. What follows scrolling never does. */

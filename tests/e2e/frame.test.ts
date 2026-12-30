@@ -128,17 +128,24 @@ test('the language switch stays on the page, with its question mark', async ({ p
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
 });
 
-test('light or dark: at once, remembered, also for the bars of the browser', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
+test('light at first, also on a dark device, then dark: at once and remembered, also for the bars of the browser', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/en/style/stage');
-  const footer = page.getByRole('contentinfo');
-  await footer.getByRole('button', { name: 'Dark mode' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const mode = page.locator('html');
   const bars = () =>
     page.locator('meta[name="theme-color"]').evaluateAll((all) => all.map((meta) => meta.getAttribute('content')));
-  await expect.poll(bars).toEqual(['#050202', '#050202']);
+  await expect(mode).toHaveAttribute('data-theme', 'light');
+  expect(await bars()).toEqual(['#fffaf3']);
+  const footer = page.getByRole('contentinfo');
+  await footer.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(mode).toHaveAttribute('data-theme', 'dark');
+  for (const elsewhere of ['/ar/style/stage', '/en/admin/login', '/en/style/stage']) {
+    await page.goto(elsewhere);
+    await expect(mode).toHaveAttribute('data-theme', 'dark');
+  }
+  await expect.poll(bars).toEqual(['#050202']);
   await expect(footer.getByRole('button', { name: 'Light mode' })).toBeVisible();
   await expect(footer.getByRole('button', { name: 'Dark mode' })).toBeHidden();
 });

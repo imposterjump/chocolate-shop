@@ -9,13 +9,16 @@ const hurry = (page: Page) =>
     }
   });
 
-test('the boxes take turns by themselves, every 6.5 seconds, and the link is always that of the box one sees', async ({
+test('the boxes take turns by themselves, every 4 seconds, and the link is always that of the box one sees', async ({
   page,
 }) => {
   await page.goto('/en');
   const start = Date.now();
   const seen = await watch(page);
   await shows(page, 'The Evening Box');
+  // The clock itself: a busy machine makes every turn a little longer
+  const long = (i: Element) => getComputedStyle(i, '::before').animationDuration;
+  expect(await page.locator('.turns [data-runs] i').evaluate(long)).toBe('4s');
   await expect.poll(async () => (await seen()).length, { timeout: 12_000 }).toBe(4);
   expect((await seen()).map(({ what }) => what)).toEqual([
     'the-evening-box stands, link /en/shop/the-evening-box',
@@ -23,7 +26,7 @@ test('the boxes take turns by themselves, every 6.5 seconds, and the link is alw
     'the-rose-box rises, link /en/shop/the-rose-box',
     'the-rose-box stands, link /en/shop/the-rose-box',
   ]);
-  expect(Date.now() - start).toBeGreaterThan(6500);
+  expect(Date.now() - start).toBeGreaterThan(4000);
   await expect(page.locator('.stage').getByRole('status')).toHaveText(''); // nobody asked for it, so nobody is told
 });
 
@@ -74,15 +77,16 @@ test('who asked the device for calm and starts the liquid all the same still see
   await page.addInitScript(() => localStorage.setItem('movement', 'on'));
   await page.goto('/en');
   await expect(page.locator('html')).not.toHaveClass(/still/);
-  const ink = (name: string) => () =>
-    line(page, name).evaluate((button) => getComputedStyle(button.querySelector('i') as Element).borderTopColor);
+  const thick = (name: string) => () =>
+    line(page, name).evaluate((button) => getComputedStyle(button.querySelector('i') as Element, '::before').transform);
   for (const [current, other] of [
     ['The Evening Box', 'The Rose Box'],
     ['The Rose Box', 'The Evening Box'],
   ] as const) {
     await line(page, current).press('Enter');
     await expect(line(page, current)).toHaveAttribute('aria-pressed', 'true');
-    await expect.poll(ink(current)).not.toBe(await ink(other)());
+    await expect.poll(thick(current)).toBe('none');
+    expect(await thick(other)()).not.toBe('none');
   }
 });
 

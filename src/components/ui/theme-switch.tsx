@@ -4,11 +4,11 @@ import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { flushSync } from 'react-dom';
 
-/** The page melts from one mode into the other. Until it is used, the shop follows the device. */
+/** The page melts from one mode into the other. Until it is used the shop is light, whatever the device says. */
 export function ThemeSwitch() {
   const t = useTranslations('common.prefs');
-  const { resolvedTheme, setTheme } = useTheme();
-  const change = () => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  const { theme, setTheme } = useTheme();
+  const change = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const melt = () => {
     if (document.startViewTransition) document.startViewTransition(() => flushSync(change));
     else change();

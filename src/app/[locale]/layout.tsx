@@ -21,8 +21,8 @@ export const dynamic = 'force-dynamic';
 export const viewport: Viewport = {
   // On an iPhone the page runs under the camera and the home line. What must stay clear of them uses --roof, --side, --safe
   viewportFit: 'cover',
-  // "Not found" and errors arrive without a stylesheet: on a dark phone they would begin with a white flash
-  colorScheme: 'light dark',
+  // "Not found" and errors arrive without a stylesheet: on a dark phone they would begin with a dark flash
+  colorScheme: 'light',
 };
 
 // adjustFontFallback must be off: the extra fallback font would catch Arabic letters before our Arabic font does.
@@ -54,8 +54,7 @@ export default async function RootLayout({ children, params }: Props) {
   return (
     <html lang={locale} dir={dir} className={fonts} suppressHydrationWarning>
       <head>
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content={BARS.light} />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={BARS.dark} />
+        <meta name="theme-color" content={BARS.light} />
       </head>
       <body>
         <script nonce={nonce}>{movementScript(env.APP_ENV !== 'production')}</script>

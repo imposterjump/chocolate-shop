@@ -242,7 +242,7 @@ The client's wish: *"they should shuffle or circle in between them with a timer 
 
 | Time | What happens |
 |---|---|
-| 0 to 6.5 s | The box stands still. The thin line under it (or under its name) fills up: that line **is** the clock, a CSS animation. Whenever it is full the next box comes, there is no second timer |
+| 0 to 4 s | The box stands still. The line under it (or under its name) fills up: that line **is** the clock, a CSS animation, 3 px on a waiting line of 1 px, on the phone as well as on the laptop. Whenever it is full the next box comes, there is no second timer |
 | 0 s of the turn | The words fade out (0.35 s). The box sinks: the picture moves down behind a waterline at about 77% of its height, 0.72 s, `cubic-bezier(.55, 0, .85, .5)` |
 | 0.26 s | A ring runs through the liquid from where it stood |
 | 0.62 s | The next name and sentence come in (0.7 s) |
@@ -475,7 +475,7 @@ Build on Base UI for behaviour (focus, keyboard, right-to-left) and style with t
 ### Shelf (home)
 - A long, low slab at the foot of the hero. Start: one button per box with its thin line. From 1200 px its name stands above the line, below that only the line (the name stays for screen readers). Then the pause button, the price, "See it".
 - Phones: the lines and the pause button in the first row, price and "See it" in the second.
-- Buttons carry `aria-pressed`. A tap target is at least 44 px high although the line is 2 px.
+- Buttons carry `aria-pressed`. A tap target is at least 44 px high although the line is 1 px, or 3 px while it runs.
 - Tapping the box itself opens it. Swiping chooses the next one.
 
 ### Bar at the lower edge
