@@ -257,7 +257,7 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
 | [x] | P6-01 | Many people at once, two copies of the app · 2027-01-02 | NFR-PRF-02, NFR-SCL-01, 03 | M | 1× |
-| [ ] | P6-02 | Speed on a real phone | NFR-PRF-01, 03, 04, 05 | M | 1× |
+| [!] | P6-02 | Speed on a real phone · all that works without one is done, 2027-01-02. Waits for the phones of the client | NFR-PRF-01, 03, 04, 05 | M | 1× |
 | [x] | P6-03 | Security · 2027-01-02 | NFR-SEC-02 to 04 | L | 2× |
 | [ ] | P6-04 | Usable by everyone | NFR-A11-01, 02, 04 | M | 1× |
 | [ ] | P6-05 | Other browsers, and everything switched off once | FR-LNG-05, NFR-REL-02, 05 | M | 1× |

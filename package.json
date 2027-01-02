@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:layout": "node --env-file-if-exists=.env scripts/check-layout.mjs",
     "test:load": "node --env-file-if-exists=.env scripts/load.mjs",
+    "test:speed": "node --env-file-if-exists=.env scripts/check-speed.mjs",
     "test:glass": "node --env-file-if-exists=.env scripts/check-glass.mjs",
     "shots": "node --env-file-if-exists=.env scripts/shots.mjs",
     "mails": "vitest run --project unit mails",

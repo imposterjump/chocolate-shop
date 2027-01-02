@@ -13,7 +13,7 @@ import { LineProblem } from './problem';
 /** The exact place of a line whose name is still on its way. */
 export const LineShape = () => (
   <li className="line">
-    <Skeleton className="row-span-2 size-14" />
+    <Skeleton className="col-start-1! row-span-2 size-14" />
     <Skeleton className="h-4 w-2/3" />
   </li>
 );

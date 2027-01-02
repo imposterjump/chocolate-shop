@@ -38,7 +38,7 @@ The look will change after Phase 7 ([HANDOFF](../HANDOFF.md#the-look-will-change
 
 ### P6-02 · Speed on a real phone
 
-Lighthouse (phone, slow 4G) for home, item, cart, checkout: largest content under 2.5 s, layout shift under 0.1. Script on arrival under 200 KB for home and item. Photos under 200 KB on a phone. Five minutes on the home stage of a mid-range phone: smooth, not hot, battery loss written down. No work while the stage is out of view (performance panel).
+`npm run test:speed` (phone, slow 4G, slowed down with the values of Lighthouse, nothing to install) for home, list, item, cart, checkout: largest content under 2.5 s, layout shift under 0.1. Script on arrival under 200 KB for home and item. Photos under 200 KB on a phone. Five minutes on the home stage of a mid-range phone: smooth, not hot, battery loss written down. No work while the stage is out of view (performance panel).
 
 ### P6-03 · Security
 

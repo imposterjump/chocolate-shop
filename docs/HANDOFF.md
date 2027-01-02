@@ -93,7 +93,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 **The client lets Phases 6 and 7 begin (2027-01-02).** In this order:
 
-1. **[Phase 6](phases/6-hardening.md), all of it.** Done: P6-01, P6-03, P6-06, P6-09. Without anything from the client: most of P6-02, P6-04, P6-05 and P6-08. Firefox and the screen reader NVDA are downloads, ask for both at once.
+1. **[Phase 6](phases/6-hardening.md), all of it.** Done: P6-01, P6-03, P6-06, P6-09, and everything of P6-02, P6-04, P6-05 and P6-08 that needs nothing from the client. Firefox and the screen reader NVDA are downloads, ask for both at once.
 2. **Gate 6:** the page with the numbers. They named both phases in one sentence, so the question whether Phase 7 may go on is a short one, but it is asked.
 3. **[Phase 7](phases/7-go-live.md).** Without anything from the client, on this PC: the files for the server and the release (P7-01, steps 2 to 4, 6 and 7) and the script for the nightly backup (P7-06). Everything that costs money, makes an account or publishes something needs their yes at that moment.
 4. **Then the new look,** see above.
@@ -298,6 +298,7 @@ Found, thought through and not closed. Whoever wants to close one reads the reas
 | If the token of Apple gets older than 180 days, Apple refuses. It is made when the app starts | Every release starts the app. It stands in P7-02 |
 | If the email with an invitation or a password link cannot be sent, the owner is not told | The answer never waits for the mail server, otherwise its time would tell a stranger who is in the team. The log says it, and "Send a new password link" sends another one |
 | The page of a card payment keeps the language of the order | A real gateway does the same. Looked at again with P7-04 |
+| **The cart, opened directly on slow 4G, misses `NFR-PRF-01`** (`npm run test:speed`): complete after 4.6 s in English and 5.0 in Arabic instead of 2.5, and it jumps by 0.10 and 0.11 with two boxes, by up to 0.45 with more (allowed is 0.1) | Only the browser knows what is in the cart, so lines and photos can come only after the scripts. Who comes from "Add to cart" does not feel it: 2.5 s, the line with its photo after 3.4, jump 0.03. A repair needs a script before the first picture, or an empty page until then. The cart is drawn anew with the new look, decide it there. Asking for the cart while the ring still runs was tried and brought nothing |
 | With the keyboard in the header of the admin on a phone, the page goes to its beginning. In Safari's engine 3 of the 14 fields of the checkout stand behind the header when one goes backwards with the keyboard | Small, and the header is part of the look that will change. Looked at again in P6-04 |
 | Small things about the pages, all P3 | "Open" in [UX-LOOPS](design/UX-LOOPS.md), Phases 3 and 4 |
 

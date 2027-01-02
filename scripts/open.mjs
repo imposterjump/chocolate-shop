@@ -71,13 +71,13 @@ async function signIn(browser) {
   return request.storageState();
 }
 
-/** Puts one box of every chocolate into the cart, and keeps what the browser has then. */
-export async function fillCart(browser, isOmar = false) {
+/** Puts one box of every chocolate into the cart, or of the first `most`, and keeps what the browser has then. */
+export async function fillCart(browser, { isOmar = false, most = Infinity } = {}) {
   const context = await browser.newContext({ reducedMotion: 'reduce' }); // the way to the cart takes no second
   if (isOmar) await context.request.post(`${BASE}/api/auth/sign-in/demo`, { data: {}, headers: { origin: BASE } });
   const tab = await context.newPage();
   await tab.goto(`${BASE}/en/shop`, { waitUntil: 'networkidle' });
-  for (const row of await tab.locator('.list .buy').all()) await row.locator('button').last().click(); // "Add"
+  for (const row of (await tab.locator('.list .buy').all()).slice(0, most)) await row.locator('button').last().click(); // "Add"
   const state = await context.storageState();
   await context.close();
   return state;
@@ -100,7 +100,7 @@ export async function onEveryPage(work, { pages = PAGES, screens, options }) {
   const browser = await chromium.launch({ channel: 'msedge' });
   const team = jobs.some(({ page }) => page.isTeam) ? await signIn(browser) : undefined;
   const full = jobs.some(({ page }) => page.isFull) ? await fillCart(browser) : undefined;
-  const omar = jobs.some(({ page }) => page.isOmar) ? await fillCart(browser, true) : undefined;
+  const omar = jobs.some(({ page }) => page.isOmar) ? await fillCart(browser, { isOmar: true }) : undefined;
   const waiting = [...jobs];
   await Promise.all(
     Array.from({ length: 6 }, async () => {

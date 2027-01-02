@@ -793,7 +793,7 @@ This is fast enough: each page needs a few indexed queries. Add caching only whe
 
 ### Page weight
 
-The limit is 200 KB of compressed script (`NFR-PRF-03`). An empty page of ours already carries **160 KB** (React, Next.js, next-intl, next-themes; **checked**). One Base UI dialog adds 20 KB, the short messages add 17 KB (`<Toasts />` is rendered at once, so loading it on demand saves nothing). That leaves room, but only with this rule: **what is not visible on arrival is loaded on demand** with `import()`, and a file that does not arrive is caught as in `menu-button.tsx`, otherwise the whole page breaks: dialogs, the phone menu, search, the ground engine, the photo swiper, everything of the admin.
+The limit is 200 KB of compressed script (`NFR-PRF-03`). On 2027-01-02 the landing page brought 185 KB, one chocolate 189, the list 181, the cart 187, the checkout 220 (`npm run test:speed`). An empty page of ours already carries **160 KB** (React, Next.js, next-intl, next-themes; **checked**). One Base UI dialog adds 20 KB, the short messages add 17 KB (`<Toasts />` is rendered at once, so loading it on demand saves nothing). That leaves room, but only with this rule: **what is not visible on arrival is loaded on demand** with `import()`, and a file that does not arrive is caught as in `menu-button.tsx`, otherwise the whole page breaks: dialogs, the phone menu, search, the ground engine, the photo swiper, everything of the admin.
 
 ---
 
@@ -958,6 +958,7 @@ Traps:
 | `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
 | `npm run mails` | All emails in both languages as files in `shots/mails/`, to look at |
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, and on the still picture of the admin, in white and in dark chocolate, in four widths from 360 to 1440 px |
+| `npm run test:speed` | What a customer on a phone with slow 4G waits for, in both languages: until the largest thing is there, what jumps, how fast a tap answers, and the weight of scripts and photos. The targets are in `NFR-PRF`. Needs the finished build and a quiet PC |
 | `npm run backup` | The database and the photos into `backups/<date>/`, the 14 newest stay ([19](#19-backup-export-moving)). Without Node.js, on a server: `docker compose run --rm backup` |
 | `npm run restore -- <folder>` | Puts a backup back, over everything that is there. Asks for the name of the database first. Stop the app before |
 

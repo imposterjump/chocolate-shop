@@ -9,6 +9,13 @@
   > p {
     max-width: 46ch;
     margin-top: 8px;
+
+    /* On these phones the Arabic font, which comes a moment later, makes two lines of one. Room for both from the start */
+    @media (width < 412px) {
+      [dir="rtl"] & {
+        min-height: 2lh;
+      }
+    }
   }
 
   @media (width >= 901px) {
