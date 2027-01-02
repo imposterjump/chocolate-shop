@@ -1,5 +1,5 @@
 import 'server-only';
-import type { StoreSettings } from '@/generated/prisma/client';
+import type { Prisma, StoreSettings } from '@/generated/prisma/client';
 import type { Draft } from '@/lib/checkout';
 import { showPhone } from '@/lib/phone';
 import { db } from '../db';
@@ -24,7 +24,11 @@ export async function getKnown(
   userId: string,
   offer: Pick<StoreSettings, 'emirates'> & { branches: { id: string }[] },
 ): Promise<Partial<Draft>> {
-  const mine = { customer: { userId }, status: { not: 'CANCELLED' } } as const;
+  // Anybody can type any email, and of an order that is not paid nobody hears: it counts for nothing here
+  const mine = {
+    customer: { userId },
+    status: { notIn: ['CANCELLED', 'AWAITING_PAYMENT'] },
+  } satisfies Prisma.OrderWhereInput;
   const [customer, last, delivery] = await Promise.all([
     db.customer.findUnique({ where: { userId } }),
     db.order.findFirst({ where: mine, orderBy: NEWEST_FIRST, select: { branchId: true } }),

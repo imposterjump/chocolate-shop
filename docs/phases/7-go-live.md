@@ -49,6 +49,7 @@ An SMTP service the client chooses. SPF, DKIM and DMARC in the domain settings. 
 4. "Mark as given back" calls `refund`. The status changes only when the provider confirms.
 5. Tests with the provider's test mode: paid, declined, paid twice, late, page closed, webhook before the customer is back, webhook never (the timer asks the provider for orders that wait).
 6. One real payment of the smallest amount and its refund, **by the client with their own card**.
+7. **Before cards are switched on: who holds boxes without paying?** An order that waits for its payment holds its boxes for 30 minutes and nobody is told. One order takes 50 at most (`BR-13`), but with changing numbers and emails one after the other is possible (found by the security review, P6-03). So count unpaid card orders per mobile and email as well (`BR-25` counts only cash), and tell the team when one of them holds the last box of a chocolate.
 
 **Never** enter, store or log a card number, also not for a test.
 **Commit:** `P7-04 payment gateway (FR-PAY-07)`

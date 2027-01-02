@@ -17,6 +17,7 @@
   "CODE_NOT_YOURS": "This code belongs to another account. Sign in to use yours.",
   "ORDERS_PAUSED": "We are not taking new orders right now. Your cart is safe.",
   "TOO_MANY_OPEN_ORDERS": "You already have three open cash orders. Please pay this one by card, or <call>call us</call>.",
+  "TOO_MANY_BOXES": "Up to 50 boxes in one order. For more, <call>call us</call>.",
   "RATE_LIMITED": "That was a lot at once. Please wait a few minutes and try again.",
   "STATUS_CHANGED": "{name} changed this at {time}. You see the current state now.",
   "CHANGED_MEANWHILE": "This was saved at {time}, while you had it open.",

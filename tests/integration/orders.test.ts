@@ -253,6 +253,16 @@ test('a paused shop, and an emirate where nobody delivers', async () => {
   await nothingHappened();
 });
 
+test('no more than 50 boxes in one order, however they are spread over its lines', async () => {
+  const [box, other] = [await givenItem(100, { stock: 200 }), await givenItem(100, { stock: 200 })];
+  const spread = [line(box, 25), line(box, 20), line(other, 6)];
+  for (const payment of ['CASH', 'CARD'] as const) {
+    expect(await refusal(spread, { payment })).toEqual({ code: 'TOO_MANY_BOXES' });
+  }
+  await nothingHappened();
+  expect(await refusal([line(box, 25), line(box, 20), line(other, 5)])).toBe('placed');
+});
+
 test('the driver needs a mobile of the UAE: from the buyer or from who receives it. For a pickup nobody does', async () => {
   const cart = [line(await givenItem(100))];
   const abroad = { ...SARA, phone: '+447911123456' };

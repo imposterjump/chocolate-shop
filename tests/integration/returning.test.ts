@@ -78,6 +78,13 @@ test('the checkout knows the person from the account and the address from the la
   expect(Object.keys(closed)).not.toContain('emirate'); // and never its street with another emirate
   expect(closed.area ?? closed.line).toBeUndefined();
 
+  // Somebody else has typed this email and never paid: nobody heard of it, so it changes nothing here
+  const unpaid = { to: { ...HOME, area: 'Elsewhere' }, contact: contact('sara'), payment: 'CARD' } as const;
+  const foreign = await givenOrder([line(box)], unpaid);
+  const newest = new Date(+NOW + 2 * HOUR);
+  await db.order.update({ where: { id: foreign.id }, data: { placedAt: newest } });
+  expect(await known()).toMatchObject({ ...home, isPickup: true });
+
   await db.order.updateMany({ data: { status: 'CANCELLED' } });
   expect(await known()).toEqual({ ...me, phone: '+971 50 123 4567', isPickup: false, branchId: null });
   await db.customer.update({ where: { id: sara.customerId }, data: { name: 'Sara Ahmed', phone: null } });

@@ -217,3 +217,9 @@ test('in production the demonstration stops the start', async () => {
   vi.stubEnv('APP_URL', 'https://shop.example');
   await expect(start({ DEMO_SIGN_IN: 'true' })).rejects.toThrow(/DEMO_SIGN_IN must be off in production/);
 });
+
+test('on a public address the settings of this PC stop the start', async () => {
+  vi.stubEnv('APP_ENV', 'local');
+  vi.stubEnv('APP_URL', 'https://shop.example');
+  await expect(start({})).rejects.toThrow(/APP_ENV=local is for this PC only/);
+});

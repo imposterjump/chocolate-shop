@@ -44,6 +44,10 @@ const schema = z
     OWNER_EMAIL: optional,
     OWNER_PASSWORD: optional,
   })
+  .refine(
+    (e) => e.APP_ENV !== 'local' || !e.APP_URL.startsWith('https://'),
+    'APP_ENV=local is for this PC only: on a public address the limits against guessing would be far too high',
+  )
   .refine((e) => e.APP_ENV !== 'production' || !e.DEMO_SIGN_IN, 'DEMO_SIGN_IN must be off in production')
   .refine(
     (e) => e.APP_ENV !== 'production' || e.APP_URL.startsWith('https://'),

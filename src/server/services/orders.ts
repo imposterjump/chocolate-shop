@@ -2,7 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { Prisma } from '@/generated/prisma/client';
 import type { Locale } from '@/i18n/routing';
-import { MAX_OPEN_CASH_ORDERS, PAYMENT_MINUTES } from '@/lib/limits';
+import { MAX_OPEN_CASH_ORDERS, MAX_QUANTITY, PAYMENT_MINUTES } from '@/lib/limits';
 import { isUaeMobile } from '@/lib/phone';
 import { type Failure, fail, ok, Refusal, type Result } from '@/lib/result';
 import type { Contact, PlaceOrderInput, Quote, When } from '@/lib/types';
@@ -100,6 +100,8 @@ async function checkOrder(db: Db, input: PlaceOrderInput, quote: Quote, now: Dat
   if (quote.lines.length === 0) refuse({ code: 'VALIDATION', field: 'lines' });
   const problem = quote.problems.find(({ code }) => code !== 'PRICE_CHANGED');
   if (problem) refuse(sayProblem(problem, quote, input.locale));
+  // Otherwise one invented order could take every box of the shop
+  if (quote.itemCount > MAX_QUANTITY) refuse({ code: 'TOO_MANY_BOXES' });
   if (quote.code?.failure) refuse(quote.code.failure);
   if (quote.totalFils !== input.totalSeenFils)
     refuse({ code: 'PRICE_CHANGED', details: { totalFils: quote.totalFils } });

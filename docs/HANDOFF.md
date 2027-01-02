@@ -292,7 +292,7 @@ Found, thought through and not closed. Whoever wants to close one reads the reas
 
 | Gap | Why it stays |
 |---|---|
-| A stranger can order as a guest with somebody else's email. The address of that order then stands in the next checkout of that person's account | It is there to be seen and changed, and the owner of the email hears of the order at once. Closing it needs a mark "was signed in" on the order, so a migration. A half solution was tried and taken back ([PROGRESS](PROGRESS.md), P4-02) |
+| A stranger can order as a guest with somebody else's email. The address of that order then stands in the next checkout of that person's account | It is there to be seen and changed, and the owner of the email hears of the order at once (one that waits for its payment counts for nothing there, P6-03). Whoever has no account yet finds the name and mobile of such an order in it after their first sign-in, in the same way. Closing it needs a mark "was signed in" on the order, so a migration. A half solution was tried and taken back ([PROGRESS](PROGRESS.md), P4-02) |
 | Several cash orders sent in the very same moment can get past "three open ones" (`BR-25`) | Only on purpose, the limit of requests ends it at about seven, and the team sees them. No extra lock for that |
 | Whoever has "Change status" open while a cancelled order runs out of time reads "Something is missing" | Opening it again solves it |
 | A database that accepts and never answers makes pages wait for ever | Written into P6-01, a time limit has to be tried in a rush first |

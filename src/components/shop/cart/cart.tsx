@@ -11,6 +11,7 @@ import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
 import type { Cart as Stored } from '@/lib/cart';
 import { readDraft } from '@/lib/checkout';
+import { MAX_QUANTITY } from '@/lib/limits';
 import { forget, recall } from '@/lib/session';
 import type { Quote } from '@/lib/types';
 import { apart, joinWords } from '@/lib/words';
@@ -41,6 +42,9 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
   const blocked = rows.find((row) => row.isBlocked);
   if (isTold && !blocked) setIsTold(false);
   const piece = last ?? (isRead ? idle : undefined);
+  const count = rows.reduce((sum, { line, isRemoved }) => sum + (isRemoved ? 0 : line.quantity), 0);
+  // Said instead of "Checkout", before anybody fills in a form that the shop would refuse. A line with a problem comes first
+  const stop = quote?.paused ? t('cart.paused') : !blocked && count > MAX_QUANTITY && t('cart.limit');
 
   // Whoever comes back from changing a line without saving has given that up
   useEffect(() => {
@@ -141,9 +145,11 @@ export function Cart({ idle }: { idle: NonNullable<Stored['last']> }) {
           </p>
           {!isEmpty && (
             <Bar>
-              {quote?.paused && <p className="basis-full font-medium">{t('cart.paused')}</p>}
+              <p role="status" className="basis-full font-medium empty:hidden">
+                {stop}
+              </p>
               <Total quote={quote} state={state} />
-              {!quote?.paused && (
+              {!stop && (
                 <LinkButton
                   href="/checkout"
                   onNavigate={(event) => {

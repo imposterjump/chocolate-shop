@@ -316,7 +316,7 @@ Besides those of each task and the state tables in PAGES:
 | Guessing order numbers | They are drawn, not counted (`BR-23`). Number and email, limits, one neutral answer | P3A-02, P3B-06 |
 | Marking an order as paid | `finishDemoPayment` refuses in production and with a real provider. Otherwise only the signed webhook | Test |
 | Card data on the server | Never sent | Browser test |
-| Blocking all boxes with fake orders | Limits, three open cash orders, unpaid card orders end after 30 minutes | P3A-02, 06 |
+| Blocking all boxes with fake orders | At most 50 boxes in one order (since P6-03), limits, three open cash orders, unpaid card orders end after 30 minutes. Before real cards more is needed: P7-04, step 7 | P3A-02, 06 |
 | Trying out codes | Limit per address | P3A-06 |
 | Personal data in logs and addresses | Only order numbers and ids | Reviewer, search in the log after a test run |
 

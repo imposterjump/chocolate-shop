@@ -354,6 +354,29 @@ test('two tabs agree', async ({ page, context }) => {
   await expect(inHeader(page, 'Cart, 1 box')).toBeVisible();
 });
 
+test('more than 50 boxes together: the cart says so instead of "Checkout", unless a line has a problem of its own', async ({
+  page,
+}) => {
+  const limit = page.locator('.cart .bar').getByText('Up to 50 at a time. For more, call us.');
+  const checkout = page.locator('.cart').getByRole('link', { name: 'Checkout' });
+  await kept(page, [{ slug: EVENING, quantity: 50 }, { slug: ROSE }]); // there are 60
+  await page.goto('/en/cart');
+  await expect(limit).toBeVisible();
+  await expect(checkout).toHaveCount(0);
+  await line(page, 'The Rose Box').getByRole('button', { name: 'One less' }).click();
+  await expect(checkout).toBeVisible();
+  await expect(limit).toHaveCount(0);
+
+  await kept(page, [{ slug: RARE, quantity: 50 }, { slug: ROSE }]); // there are 3
+  await page.goto('/en/cart');
+  const few = line(page, 'Raspberry and rose');
+  await expect(few).toContainText('Only 3 boxes left');
+  await checkout.click(); // leads to the line
+  await expect(page).toHaveURL('/en/cart');
+  await expect(few).toBeFocused();
+  await expect(limit).toHaveCount(0);
+});
+
 test('the bag in the header holds 150 items too, and never touches the name of the shop', async ({ page }) => {
   await kept(
     page,

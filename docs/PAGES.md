@@ -201,6 +201,7 @@ Stage with the chocolate added last. The slab is as high as its content. On phon
 | Checkout pressed with an open problem | `cart.problem.first` names the first line that has one. It scrolls into view and gets the focus |
 | Offline | The lines stay, the total says `cart.offline` |
 | Orders paused | `cart.paused` instead of Checkout |
+| More than 50 boxes together | `cart.limit` instead of Checkout |
 | Came from "Order it again" with something missing | `cart.leftOut` on top |
 
 ### 3.5 Checkout · `/checkout`
@@ -241,6 +242,7 @@ Header with only "Back to cart" and the wordmark. Title. Signed out: one line `c
 | Emirate switched off meanwhile | `errors.AREA_CLOSED` at the cells |
 | The chosen branch was closed meanwhile | `errors.PICKUP_CLOSED` above the branches that are left, none is chosen. None is left: delivery is selected and the first question is gone |
 | Three open cash orders | `errors.TOO_MANY_OPEN_ORDERS` at the payment. "call us" in it calls the number of the settings, on wide screens the number stands behind it |
+| More than 50 boxes, past the cart | `errors.TOO_MANY_BOXES` above the button |
 | Empty cart | Goes to `/cart` |
 
 ### 3.6 Card · `/checkout/pay/[token]`

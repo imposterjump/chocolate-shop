@@ -468,7 +468,7 @@ sequenceDiagram
    - **Something else goes with the same key**, because the customer has changed it after a lost answer: the first order may be there or not, and nobody but the shop knows. So the key stays the same, which makes one order at most, and the answer says `isOld` when the order was there before. Then the browser does not follow it: it says that an earlier order has arrived, with a link, drops the key, and leaves the cart alone. Ordering this one too is the next press, and their decision.
    - **Before `placeOrder` returns any refusal, it looks for the key.** The first of two equal requests may have taken the last box, and the second must not tell the same person that it is sold out. The checkout keeps to it as well: after a reload without an answer their own box may look sold out, so a blocked line does not stop the press, and the shop says what is there.
 2. **Check what can be checked without locking:** the shop accepts orders (`ORDERS_PAUSED`), the emirate is active (`AREA_CLOSED`) or the chosen branch is (`PICKUP_CLOSED`), the time can be chosen (`checkTime`) and still has the hours that the customer has read (`timeSeen`, otherwise `SLOT_UNAVAILABLE`), for a delivery the buyer or the recipient has a UAE mobile, the phone and the email have fewer than 3 open cash orders (`BR-25`, only for cash with something to collect). The three open cash orders are counted without a lock too: several that are sent in the very same moment can get past it, up to the limit of requests (15). That happens only on purpose, and the team sees them.
-3. **Quote again** from the database. A problem that blocks, or an error of the code, is returned. If the total differs from the one the customer saw, return `PRICE_CHANGED` with the new total.
+3. **Quote again** from the database. A problem that blocks, more than 50 boxes together (`TOO_MANY_BOXES`), or an error of the code is returned, in this order. If the total differs from the one the customer saw, return `PRICE_CHANGED` with the new total.
 4. **Transaction**, default isolation, locks always taken in this order, everywhere, to avoid deadlocks: **order, time, items by id, customer, code.** Saving the settings takes the row of the settings before all of them, then branches and extras, in a way that lets orders pointing to them through.
    1. A delivery: `SELECT ... FROM "TimeWindow" WHERE id = $1 FOR NO KEY UPDATE`, count the deliveries for that day and time that are not cancelled, stop with `SLOT_FULL` if none is left.
    2. The items, lines with the same item added up first: `SELECT id, stock ... WHERE id = ANY($ids) ORDER BY id FOR NO KEY UPDATE`, then one `UPDATE` for each. `takeStock` looks at all of them first and takes all or nothing. It answers what is missing, `OUT_OF_STOCK` or, if it was removed, `NOT_AVAILABLE`, and whoever calls it throws, so that everything is undone. Only a payment that arrives late does not throw, see 7.8. **The database sorts, here and on the stock page and in the editor:** it may sort ids in another way than JavaScript.
@@ -818,7 +818,7 @@ Reading an expired order also expires it, so nothing depends on the timer being 
 | Someone opens admin pages or calls admin actions | `requireRole` in every page and action, tested for every role |
 | Guessing order links | 128-bit random token. Tracking by number needs the matching email too, and the numbers are drawn, not counted (`BR-23`) |
 | Password guessing | Rate limits in the database, at least 12 characters, sessions end when the password changes |
-| Code guessing, order spam | Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. Per email 10 searches, per order 20 tries to pay in the demonstration. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
+| Code guessing, order spam | At most 50 boxes in one order, otherwise a single invented one could take them all. Per phone number or email: 5 orders in 10 minutes, at most 3 open cash orders. Per address (IP), in 10 minutes: 60 orders, 100 codes that do not exist, 60 searches for an order. Per email 10 searches, per order 20 tries to pay in the demonstration. **Low limits per address would hit honest customers:** hundreds of phones in one mobile network can share a single one |
 | Our server calls an address that a browser has sent (notifications) | Only `https` at the services of the known browsers (`rules/devices.ts`), never a port or an address of our own network. At most 10 devices for each order or person, 60 new ones in 10 minutes per address |
 | Harmful uploads | Decoded and re-encoded, own file names, served with the right type and `nosniff` |
 | Injected scripts | React escapes output. Content-Security-Policy with a nonce. A CDN is told not to change a page (`CDN-Cache-Control`). No `dangerouslySetInnerHTML`, Biome watches over it. One exception: what search engines read about a chocolate (`product-data.tsx`), which is data and escapes `<` |
@@ -856,7 +856,7 @@ The policy is set in [proxy.ts](../src/proxy.ts) and works with live reload, the
 | `left out` | `sessionStorage` | until the cart has opened | What "Order it again" could not put into the cart |
 | `order key` | `sessionStorage` | until the shop has answered, or the tab is closed | The key of a press that got no answer, and what was sent with it ([7.4](#74-placing-an-order)) |
 
-All limits stand in one place, `lib/limits.ts`. With `APP_ENV=local` the numbers **per 10 minutes** (P3A-06) are a hundred times higher, the business rules such as 3 open cash orders or 50 of one item are not, otherwise browser tests and a demonstration would lock themselves out; the test of the limiter passes its own number.
+All limits stand in one place, `lib/limits.ts`. With `APP_ENV=local` the numbers **per 10 minutes** (P3A-06) are a hundred times higher, the business rules such as 3 open cash orders or 50 boxes are not, otherwise browser tests and a demonstration would lock themselves out; the test of the limiter passes its own number.
 
 Behind Caddy take the client address from `X-Forwarded-For`, and only because Caddy sets it. Without Caddy, Next.js fills it in itself. With a second proxy or a CDN in front, the header holds several addresses, and Better Auth then puts **all visitors into one single count** unless `advanced.ipAddress.trustedProxies` names the proxies. If the public address differs from the app's own, list it in `serverActions.allowedOrigins`.
 
@@ -899,7 +899,7 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 
 | Variable | Example | Notes |
 |---|---|---|
-| `APP_ENV` | `local` | `local`, `staging` or `production` |
+| `APP_ENV` | `local` | `local`, `staging` or `production`. With an `https` address `local` refuses to start: its limits are for this PC only |
 | `APP_URL` | `http://localhost:3000` | Used in emails and links |
 | `DATABASE_URL` | `postgresql://shop:shop@localhost:5432/shop` | |
 | `BETTER_AUTH_SECRET` | 32 random bytes | Different per environment |
