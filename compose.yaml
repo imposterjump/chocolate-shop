@@ -50,5 +50,20 @@ services:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }
 
+  backup: &backup # docker compose run --rm backup, or npm run backup
+    profiles: [tools]
+    image: postgres:18-alpine
+    command: sh /scripts/backup.sh
+    environment:
+      DATABASE_URL: postgresql://shop:${DB_PASSWORD:-shop}@db:5432/shop
+    volumes: ["./uploads:/data/uploads", "./backups:/backups", "./scripts:/scripts:ro"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  restore: # docker compose run --rm restore <folder>, asks before it replaces anything
+    <<: *backup
+    entrypoint: [sh, /scripts/restore.sh]
+    command: []
+
 volumes:
   db: {}

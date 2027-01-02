@@ -261,7 +261,7 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | [ ] | P6-03 | Security | NFR-SEC-02 to 04 | L | 2× |
 | [ ] | P6-04 | Usable by everyone | NFR-A11-01, 02, 04 | M | 1× |
 | [ ] | P6-05 | Other browsers, and everything switched off once | FR-LNG-05, NFR-REL-02, 05 | M | 1× |
-| [ ] | P6-06 | Backup and restore | NFR-REL-04 | M | 1× |
+| [x] | P6-06 | Backup and restore · 2027-01-02 | NFR-REL-04 | M | 1× |
 | [ ] | P6-07 | The Arabic is read aloud | FR-LNG-01, 02 | S | – |
 | [ ] | P6-08 | Guide for the owner | | M | – |
 | [ ] | P6-09 | Tidy up | NFR-MNT-01 | M | 1× |

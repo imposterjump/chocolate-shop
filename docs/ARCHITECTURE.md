@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, list, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, icons, ground, load, load-orders, sample-order, fill, phone. Still to come: backup, restore (Phase 6)
+scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, icons, ground, load, load-orders, sample-order, fill, phone, backup.sh, restore.sh
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -957,19 +957,19 @@ Traps:
 | `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
 | `npm run mails` | All emails in both languages as files in `shots/mails/`, to look at |
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, and on the still picture of the admin, in white and in dark chocolate, in four widths from 360 to 1440 px |
-| `npm run backup` / `npm run restore -- <folder>` | Database and photos |
+| `npm run backup` | The database and the photos into `backups/<date>/`, the 14 newest stay ([19](#19-backup-export-moving)). Without Node.js, on a server: `docker compose run --rm backup` |
+| `npm run restore -- <folder>` | Puts a backup back, over everything that is there. Asks for the name of the database first. Stop the app before |
 
 `shots`, `test:layout` and `test:glass` need the running app, and so does the accessibility test. **All four read `scripts/pages.mjs`: whoever builds a page adds it there**, with what the server answers and what a phone shows before anything is scrolled. An address that answers something else stops the tool, so nobody measures "not found" by mistake. They look at the finished build (`npm run build && npm start`): in development Next.js lays its own window over the page, and axe stumbles over it.
-
-**Still to be written:** `backup` and `restore` in Phase 6. Everything else exists.
 
 ---
 
 ## 19. Backup, export, moving
 
-- **Backup:** `npm run backup` runs `pg_dump -Fc` inside the database container and packs the photo folder into `backups/<date>/`. In production it runs every night, keeps 14 copies, and one copy leaves the server. A backup counts only after a restore was tried: Phase 6 does that.
+- **Backup:** `scripts/backup.sh` runs in a small container with the tools of PostgreSQL, so a server needs nothing but Docker, and a managed database is saved in the same way, as long as the image of both services in the compose file has the major version of that database. It writes the database and the photos into `backups/<date>/`, with a checksum of both, and reads the dump once from beginning to end. The folder gets its name only when everything in it is whole, and only then the oldest ones go, so a failed backup never costs a good one. In production it runs every night, and one copy leaves the server (P7-06).
+- **Restore:** `scripts/restore.sh` checks the checksums, asks for the name of the database, and puts the database back in **one transaction**: all of it, or everything stays as it was. Photos are added, none is removed. A backup that is older than the app needs `migrate` afterwards (**checked** with one that was three migrations behind).
 - **Export for the owner:** orders and what is in them, clients, and stock as Excel files, from the admin. No CSV, because Excel puts one with commas into a single column where Windows is set to Arabic. `server/excel.ts` writes the file itself. Whoever changes it checks the result against the official schema (ISO 29500) with `docs/reference/check-excel.ps1`, which also says where the schema comes from: Excel forgives nothing and only says that the file is broken.
-- **To another PostgreSQL, on a server or in a cloud:** create it with version 18 or newer (a dump does not go back to an older one), `pg_dump` here, `pg_restore` there, change `DATABASE_URL`, copy the photos. No code change: the app knows its database only through this one setting (**checked**: one finished build, started with two databases). Phase 6 tries the whole way with real data.
+- **To another PostgreSQL, on a server or in a cloud:** create it with version 18 or newer (a dump does not go back to an older one), `npm run backup`, then `docker compose run --rm -e DATABASE_URL=<the new one> restore <folder>`. **Never without the `-e`:** in `compose.yaml` the services always work on the database beside them, whatever stands in `.env`, and so does a later `backup`. `npm start` and the server (P7-01) read `.env`, there the new address is entered once. No code change: the app knows its database only through this one setting (**checked** in P6-06: one finished build, the samples of this PC moved into an empty database, all 22 tables and 3,104 photos the same, and orders placed there in a browser).
 - **To Microsoft SQL Server:** possible, because Prisma supports it, but it is a small project. Enums and the lists (allergens, emirates, closed dates) need another form, the raw SQL in 7.4 and `fold` need a T-SQL version, and all migrations start again. PostgreSQL already is a full SQL server, so there is no technical need to switch.
 
 ---
