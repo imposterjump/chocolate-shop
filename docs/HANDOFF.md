@@ -64,6 +64,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
 | How to build each task, step by step | [phases/](phases/), now [6-hardening.md](phases/6-hardening.md) |
+| The guide for the owner, in both languages. Whoever changes a button, a word or a rule of the admin changes it there too | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | The look of today, approved on 2026-12-28, [until the new one](#the-look-will-change) | [design/preview.html](design/preview.html) |
 
 **What the client wants, in their words:** *"production level … but with the most simple and clean architecture at the same time"* · *"very secure, and the edge cases should be covered, and it should be scalable"* · *"the most important thing for me is the mobile layout"* · *"simple, not too crowded and elegant"* · *"Everything will be containerized and pushed in a Docker container on a server."* · *"there should be a database that supports deploying on a server in case we wanted to switch"* · *"the most important users that will use the app is phone users, so make sure you handle that first and then all the other screens, this web app should work with all kind of devices and screens"*
