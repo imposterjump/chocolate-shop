@@ -4,7 +4,13 @@
 **Read first:** [ARCHITECTURE](../ARCHITECTURE.md) 8, 11, 16 to 19, [PRD 8](../PRD.md#8-what-we-need-from-the-client), [REQUIREMENTS, law](../REQUIREMENTS.md#5-non-functional-requirements).
 **Who does what:** accounts, contracts, payments and passwords belong to the client. The agent prepares, explains, and types only what is not secret. **Every step that costs money, creates an account, accepts terms or publishes something needs the client's yes at that moment.**
 
-**Contents:** [Tasks](#tasks) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 7](#gate-7) · [Traps](#traps)
+**Contents:** [What depends on the look](#what-depends-on-the-look) · [Tasks](#tasks) · [Edge cases](#edge-cases) · [Security](#security) · [Ready for many](#ready-for-many) · [Gate 7](#gate-7) · [Traps](#traps)
+
+---
+
+## What depends on the look
+
+The look will change after this phase ([HANDOFF](../HANDOFF.md#the-look-will-change)). Server, sign-in, email, payment, backup and monitoring do not depend on it: build them completely. In P7-05 the loops of the home page and the icon wait for the new look, and so does the photo guide: **ask before the owner pays a photographer**, a new look may want other photos. **P7-07 and P7-08 need the client's answer first**, whether the shop opens with the look of today (question 10 in [HANDOFF](../HANDOFF.md#open-questions-for-the-client)).
 
 ---
 

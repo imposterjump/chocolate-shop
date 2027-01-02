@@ -24,6 +24,8 @@ The order of work. This file holds the overview, the way of working and the list
 
 After Phase 3 the shop can be shown from beginning to end. After Phase 5 everything exists, after 5C as the client wants it. Phases 6 and 7 make it safe to sell with.
 
+**After Phase 7 the look will change,** the owner does not like it (2027-01-02). That is a phase of its own, which nobody has planned yet. Until then: [HANDOFF, The look will change](HANDOFF.md#the-look-will-change).
+
 ---
 
 ## How to work
@@ -44,7 +46,7 @@ After Phase 3 the shop can be shown from beginning to end. After Phase 5 everyth
 
 1. Read the whole phase file first, including its edge cases and traps.
 2. All tasks.
-3. Screens go through three loops, see [UX-LOOPS](design/UX-LOOPS.md). The look is approved: loops make it simpler and smoother, they do not invent.
+3. Screens go through three loops, see [UX-LOOPS](design/UX-LOOPS.md). **Not in Phases 6 and 7:** the look will change afterwards, so only faults are repaired.
 4. **The reviewer looks at the whole phase**, in Phases 3, 4 and 6 also `/security-review`.
 5. The gate: each phase file ends with one. It is **shown** to the client in the running app, on a phone.
 6. `HANDOFF.md` is rewritten, the state is tagged: `git tag phase-<n>`.
@@ -100,7 +102,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 ## When to ask the client
 
-**Already decided, do not ask again:** the look in both modes (approved 2026-12-28), six boxes of 15 pieces with four of them on the landing page, delivery or pickup, at least 24 hours ahead, the simple cart, the technology, the order of work, the reviewer. Assumptions are listed in [PRD 6](PRD.md#6-assumptions); build them as written.
+**Already decided, do not ask again:** the look in both modes (approved 2026-12-28, stays until the new one after Phase 7), six boxes of 15 pieces with four of them on the landing page, delivery or pickup, at least 24 hours ahead, the simple cart, the technology, the order of work, the reviewer. Assumptions are listed in [PRD 6](PRD.md#6-assumptions); build them as written.
 
 **Ask first, one clear question with a recommendation:** at every gate · before the first commit, and before anything is pushed anywhere · before installing or downloading something that is not in the starter · before deleting or changing files we did not create · when a requirement is wrong or two contradict each other.
 
@@ -233,7 +235,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 ### Phase 5C: The first feedback
 
-Came in on 2026-12-30, after the client had used the shop for the first time ([FEEDBACK](FEEDBACK.md)). It needs no gate of its own to begin: they want it built as soon as Phase 5 is finished. **Phase 6 waits for their yes.**
+Came in on 2026-12-30, after the client had used the shop for the first time ([FEEDBACK](FEEDBACK.md)). It needs no gate of its own to begin: they want it built as soon as Phase 5 is finished. **They let Phases 6 and 7 begin on 2027-01-02.** P5C-11 and P5C-12 are built, their review and the complete browser run are open ([HANDOFF](HANDOFF.md#open-from-phase-5c)).
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
@@ -247,8 +249,8 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | [x] | P5C-08 | The admin in the look of the shop, "You and this device" · 2026-12-30 | NFR-UX-02, FR-ADM-02, 06 | L | 2× |
 | [x] | P5C-09 | Dashboard in cream cards · 2026-12-30 | FR-ADB-01 to 06 | L | 1× |
 | [x] | P5C-10 | Clients: sorting, both contacts · 2026-12-30 | FR-ACL-01 | S | 1× |
-| [ ] | P5C-11 | Loops, and the three walks again | NFR-UX-03, 04, 06 | M | 1× |
-| [ ] | P5C-12 | Review, the copy for their phone, gate 5C, hand over | | S | phase |
+| [~] | P5C-11 | Loops, and the three walks again | NFR-UX-03, 04, 06 | M | 1× |
+| [~] | P5C-12 | Review, the copy for their phone, gate 5C, hand over | | S | phase |
 
 ### Phase 6: Hardening
 

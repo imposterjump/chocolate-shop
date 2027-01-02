@@ -8,6 +8,8 @@ What every page contains, in which order, and how it behaves when something is m
 
 **Contents:** [1 Rules for every page](#1-rules-for-every-page) · [2 Map](#2-map) · [3 Shop](#3-shop) · [4 Admin](#4-admin) · [5 Emails and notifications](#5-emails-and-notifications) · [Words we use](#words-we-use) · [Not in the preview](#not-in-the-preview)
 
+> **The look will change after Phase 7,** the owner does not like it (2027-01-02, [HANDOFF](HANDOFF.md#the-look-will-change)). Until a new one is approved, this one stays exactly as it is. What is on a page and how it behaves, this file, stays valid.
+
 > **State of the design.** The client approved the look on 2026-12-28: the bright version is light mode, the earlier one is dark mode. All pages below **will be developed**. The client also said that *"there is still some things that will need to be removed"*. So: when in doubt between showing and leaving out, leave out, and never add a block that is not in this file.
 
 > **What the preview no longer shows.** On 2026-12-30 the client used the shop for the first time. First page, header, menu, all chocolates, cart, "My orders", the account and most of the admin changed in [Phase 5C](phases/5c-first-feedback.md). For them this file and the shop itself are the target, [the drawings of the report](feedback/2026-12-30.md#i-pictures) show where they came from.

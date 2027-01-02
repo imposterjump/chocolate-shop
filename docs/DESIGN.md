@@ -108,6 +108,8 @@ components:
 
 # Design System: LAYL (placeholder name)
 
+> **The look will change after Phase 7,** the owner does not like it (2027-01-02, [HANDOFF](HANDOFF.md#the-look-will-change)). Until a new one is approved, this one stays exactly as it is.
+
 > **Approved by the client on 2026-12-28.** *"I like this new bright one, so save the other as dark mode and this as light mode."* The look is decided. **Build it, do not redesign it.** What may still happen is that things are taken away.
 
 **See it first:** open [design/preview.html](design/preview.html) in a browser (fonts need internet), **in a window of 390 × 664**. The strip at the top switches page, language, light and dark. It decides how things look and move, [PAGES.md](PAGES.md) decides what is on a page. Copy the look, not the markup. How the design got here is in [design/UX-LOOPS.md](design/UX-LOOPS.md).

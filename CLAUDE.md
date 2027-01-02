@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: Phases 0 to 5 are finished and let through by the client. Phase 5C, their first feedback, is built and lies under their address, its last review is open.** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), accounts, order desk and messages (4), and figures and team (5) stand. **The whole project is untested by hand:** programs and AI reviewers have tested it. The client used it once, on a phone and a laptop on 2026-12-30, and that became their first feedback (5C). Of nothing have they said that it works. Hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phases 0 to 5 are finished and let through by the client. Phase 5C, their first feedback, is built and lies under their address, its last review is open. Now: close 5C, then Phases 6 and 7, the client said so on 2027-01-02. After that the look will change, because the owner does not like it ([what that means now](docs/HANDOFF.md#the-look-will-change)).** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), accounts, order desk and messages (4), and figures and team (5) stand. **The whole project is untested by hand:** programs and AI reviewers have tested it. The client used it once, on a phone and a laptop on 2026-12-30, and that became their first feedback (5C). Of nothing have they said that it works. Hardening (6) and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 
@@ -25,7 +25,7 @@ The name "LAYL / ليل" and the logo are placeholders. The project folder is st
 | Every phase | Its file in [docs/phases/](docs/phases/), completely |
 | Every task | Its section there, and the requirements it names in [REQUIREMENTS](docs/REQUIREMENTS.md) |
 | Any code | [ARCHITECTURE 5, code rules](docs/ARCHITECTURE.md#5-code-rules), then the section of your topic |
-| Any screen | [DESIGN](docs/DESIGN.md), the page in [PAGES](docs/PAGES.md), and its scene in [design/preview.html](docs/design/preview.html), in a window of 390 × 664. The preview is the approved target, PAGES says what is on the page |
+| Any screen | [DESIGN](docs/DESIGN.md), the page in [PAGES](docs/PAGES.md), and its scene in [design/preview.html](docs/design/preview.html), in a window of 390 × 664. The preview is the approved target until the new look, PAGES says what is on the page |
 | Any use of Next.js | The guide in `node_modules/next/dist/docs/`. Version 16.5 differs from what you remember |
 | "Why is it like this?" | Decisions and failed attempts in [PROGRESS](docs/PROGRESS.md), people and goals in [PRD](docs/PRD.md) |
 
@@ -96,7 +96,8 @@ All commands: [ARCHITECTURE 18](docs/ARCHITECTURE.md#18-docker-and-commands).
 - One bar at the lower edge holds the next step, in reach of the thumb. Before anything is scrolled, the page has answered its first question.
 - Nothing hides behind hovering. Fields have at least 16 px and open the right keyboard. Leave room for the iPhone's home line.
 
-**The look is approved. Port it, do not redesign it**
+**The look stays as it is until Phase 7 is finished, then it will change**
+- Do not begin the new one, do not polish the old one, repair only faults. Keep functions out of components: [HANDOFF](docs/HANDOFF.md#the-look-will-change).
 - Light mode flows in white chocolate with ribbons of milk chocolate, dark mode in dark chocolate. One ink and one button per mode, on stage and paper.
 - The chocolate stands still, only the ground moves. **One exception:** the four boxes on the landing page take turns, sinking and rising, with a pause button.
 - One slab of glass per stage, and glass only on a stage. Pages with forms, lists and tables are plain paper.

@@ -20,7 +20,7 @@ A shop for a luxury chocolate house with six items, each one box of 15 pieces wi
 
 Calm, elegant, certain. The chocolate stands still while the same chocolate, still liquid, moves slowly around it. The photos sell, the interface steps back. It writes like a person: short, warm, exact.
 
-The look was approved by the client on 2026-12-28 and is ported, not redesigned. A finding that would change it is a question for the client.
+The look was approved by the client on 2026-12-28 and is ported, not redesigned. A finding that would change it is a question for the client. It will change after Phase 7, because the owner does not like it ([HANDOFF](HANDOFF.md#the-look-will-change)), until then it stays as it is.
 
 ## Anti-references
 

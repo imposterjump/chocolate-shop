@@ -4,7 +4,15 @@ What the client said after using the shop by hand, word for word, and what becam
 
 **How it goes, on their wish:** they try it and write what they think · an independent agent, who is not biased by their words, compares every point with the shop and says what is right, what is not, and what would be better · the client decides · it is built as [a phase of its own](phases/5c-first-feedback.md).
 
-**Contents:** [30 December 2026](#30-december-2026)
+**Contents:** [2 January 2027](#2-january-2027) · [30 December 2026](#30-december-2026)
+
+---
+
+## 2 January 2027
+
+> We will continue working on the functionalities and phase 6 and 7, I think. But after that, we will, after we finish all the functionalities, we will probably change the UI because the owner doesn't like it. So we just need to finish all the phases and note in the docs that the UI will change soon.
+
+**How we understand it:** the owner of the shop is somebody else than the client who writes to us, and has now seen it. The functions are finished first, then the look changes. **Not said:** what the owner dislikes, whether it is the shop, the admin or both, and whether the shop opens before or after the change. These are questions 9 and 10 in [HANDOFF](HANDOFF.md#open-questions-for-the-client). What it means for the work: [The look will change](HANDOFF.md#the-look-will-change).
 
 ---
 

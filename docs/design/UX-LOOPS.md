@@ -2,6 +2,8 @@
 
 The client asked for "several enhancement loops when it comes to user journey and UI/UX". This file says how a loop works and records every one, so that nobody repeats an experiment or brings back something that was removed on purpose.
 
+> **No loops in Phases 6 and 7.** The look will change afterwards ([HANDOFF](../HANDOFF.md#the-look-will-change)). For the new one this file says what was tried, what disturbed people and why something was taken away.
+
 > **The look was approved by the client on 2026-12-28** (loops l to o). Loops in the phases make pages simpler and smoother. They do not invent a new look. A finding that would change what was approved goes on a list for the client.
 
 **Rule:** every phase with screens needs **at least three loops per page group** before it closes (`NFR-UX-03`). The first loop of a new page starts from [preview.html](preview.html), not from an empty page.

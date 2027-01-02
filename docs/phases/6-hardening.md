@@ -4,7 +4,22 @@
 **Read first:** [REQUIREMENTS 5](../REQUIREMENTS.md#5-non-functional-requirements), [ARCHITECTURE](../ARCHITECTURE.md) 15, 16, 19, 20, and "Not checked yet" in [PROGRESS](../PROGRESS.md).
 **Way of working:** every task ends with a **protocol in PROGRESS**: what was measured, with what, the result, what was changed. A number without its circumstances does not count.
 
-**Contents:** [Tasks](#tasks) · [Security](#security) · [Gate 6](#gate-6) · [Traps](#traps)
+**Contents:** [What depends on the look](#what-depends-on-the-look) · [Tasks](#tasks) · [Security](#security) · [Gate 6](#gate-6) · [Traps](#traps)
+
+---
+
+## What depends on the look
+
+The look will change after Phase 7 ([HANDOFF](../HANDOFF.md#the-look-will-change)). So measure and repair what will last, and do not polish what will go.
+
+| Task | Now | Once more with the new look |
+|---|---|---|
+| P6-01, P6-03, P6-06, P6-09 | Completely, nothing in them depends on the look | – |
+| P6-02 | Script, photos, answers of the server, and the numbers of today as a comparison | The home stage: movement, warmth, battery |
+| P6-04 | Keyboard, screen reader, names of the fields, 400% zoom, reduced motion | Contrast, and whatever moves |
+| P6-05 | Completely. A layout that breaks is a fault and is repaired | `npm run test:layout` |
+| P6-07 | The texts. They stay | – |
+| P6-08 | The whole text, with the places for the pictures marked | The pictures |
 
 ---
 

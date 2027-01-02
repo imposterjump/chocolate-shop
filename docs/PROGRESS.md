@@ -21,9 +21,10 @@ What was done, decided and tried. The plan is in [PHASES.md](PHASES.md), the ver
 | 3 Ordering | **Finished on 2026-12-30**, tag `phase-3`. The engine (3A), cart, checkout, card page and order page (3B), codes and settings (3C), three loops, the review of the whole phase and of its security. The proof with many buyers at once (P3A-03) followed the same day, on the real PostgreSQL | **Allowed by the client in advance on 2026-12-29:** two rounds of review, commit, go on. Tested automatically, **not tested by hand** |
 | 4 People and messages | **Finished on 2026-12-30**, tag `phase-4`. Sign-in and account (4A), order desk and clients (4B), emails and notifications (4C), three loops, the review of the whole phase and of its security | **Approved by the client on 2026-12-30.** Tested automatically and reviewed, **not tested by hand** |
 | 5 Figures and team | **Finished on 2026-12-30**, tag `phase-5`. A public address to try the shop (P5-00), the dashboard and how often each chocolate was sold, the export to Excel (5A), the team (5B), five loops, the review of the whole phase | **Allowed by the client in advance on 2026-12-30:** two rounds of review, push, then their feedback. Tested automatically, **not tested by hand** |
-| 5C The first feedback | **Built on 2026-12-30**, no tag yet. What the client wrote on the first day of using the shop, and what the independent agent found: ten steps and two loops. Open: the last round of the review, the last complete browser run, a new score ([HANDOFF](HANDOFF.md#open-from-phase-5c)) | **Waits for the word of the client.** Tested automatically in parts, **not tested by hand** |
-| 6 Hardening | Not started | |
+| 5C The first feedback | **Built on 2026-12-30**, no tag yet. What the client wrote on the first day of using the shop, and what the independent agent found: ten steps and two loops. Open: the last round of the review, the last complete browser run, a new score ([HANDOFF](HANDOFF.md#open-from-phase-5c)) | **The client let the next phases begin on 2027-01-02.** Tested automatically in parts, **not tested by hand** |
+| 6 Hardening | **Next**, after what is open from 5C | |
 | 7 Go-live | Not started. Waits for things from the client | |
+| The new look | After Phase 7, not planned yet. The owner does not like the look of today ([FEEDBACK](FEEDBACK.md#2-january-2027)) | |
 
 The tested configuration ("the starter") was moved into the project root by P0-03. The shop is complete except for the real payment gateway, and so is the admin.
 
@@ -177,6 +178,8 @@ The lasting technical decisions with their alternatives are in [ARCHITECTURE 22]
 
 | Date | Decision | Why | Impact |
 |---|---|---|---|
+| 2027-01-02 | **Client:** first Phases 6 and 7, then a new look | "the owner doesn't like it" | HANDOFF, PHASES, FEEDBACK, and a table in the files of both phases |
+| 2027-01-02 | No loops and no new scores before the new look, only faults are repaired | It would be work on something that goes | HANDOFF, UX-LOOPS |
 | 2026-12-30 | **A time is compared only when the shop had orders that early** | A shop of five weeks would read "1,317% more than in the 30 days before", because it was open on four of them. Today is not over, so the time before counts until the same minute | `lengthOf` in `queries/reports.ts`, FR-ADB-01 |
 | 2026-12-30 | "Orders" on the dashboard counts the cancelled and unpaid ones too, "Sales" does not | The card leads to the list, and both have to say the same number. How many were cancelled stands below it | `getFigures`, PAGES 4.2 |
 | 2026-12-30 | Two browns of the dark mode are lighter than in the drawing (`#a0633b`, `#734327`) | The drawing was checked on paper. On a card the darkest piece had 1.9 to 1 and almost disappeared | DESIGN, `--step-1`, `--step-2` |
@@ -387,7 +390,7 @@ Written down so that nobody believes it was.
 | `.env` | ✅ Created | On this PC only. Google and Apple stay empty until the client has the keys |
 | Google sign-in | ⏳ Waits for the client | Free, steps in [HANDOFF](HANDOFF.md#for-the-client-google-sign-in). Until then a demonstration sign-in |
 | Browser notification keys (VAPID) | ✅ Created on 2026-12-30 | In `.env` on this PC only. The server gets its own |
-| Public address to try the shop | ✅ Open since the evening of 2026-12-30, in the newest state of `main`, stays on until the client says "disconnect" | `npm run phone` brings it to the newest state under the same address. A tunnel of Cloudflare without an account, it ends when Docker or the PC restarts, then the address is a new one |
+| Public address to try the shop | ✅ Open, in the newest state of `main`, last started on 2027-01-02, stays on until the client says "disconnect" | `npm run phone` brings it to the newest state under the same address. A tunnel of Cloudflare without an account, it ends when Docker or the PC restarts, then the address is a new one |
 | Email service, domain, server | ⏳ Phase 7 | Locally Mailpit catches every email |
 | Apple sign-in | ⏳ Phase 7 | Needs a paid membership and a real domain |
 | Card gateway | ⏳ Phase 7 | Demonstration until then |
@@ -395,6 +398,16 @@ Written down so that nobody believes it was.
 ---
 
 ## Work log
+
+### Session: 2027-01-02 · Hand-over before Phase 6
+
+**Before it:** the PC had been switched off twice, so the public address of the client was gone, and they asked for it again on 1 and on 2 January. Then they let Phases 6 and 7 begin with another agent, and wrote that the look will change afterwards, because the owner does not like it.
+
+**Done:** the public copy started again, the same 41 orders, 7 clients and 6 chocolates, new addresses. All documents brought to this state, no code changed. Two sentences in HANDOFF were wrong and are corrected: the shop on port 3000 is a build from before the first feedback, and the database `shop` is three migrations behind the code.
+
+**Checked, by a program:** both sign-ins under the new address, the list of orders and its search, stock, chocolates, codes, clients, settings and team, as a customer "My orders", one box into the bag and the checkout up to "Place order". Nothing was ordered.
+
+**Not checked:** nothing else was tested in this session. What is open from Phase 5C is still open.
 
 ### Session: 2026-12-30, evening · Phase 5C, the first feedback
 
