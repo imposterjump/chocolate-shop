@@ -27,6 +27,11 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
+// Otherwise an order that we have given up stays open in a connection that goes to the next customer (server/db.ts)
+test('the database ends a transaction by itself, after Prisma and before we stop listening', async () => {
+  expect(await db.$queryRaw`SHOW transaction_timeout`).toEqual([{ transaction_timeout: '12s' }]);
+});
+
 test('the stock never falls below 0', async () => {
   const sell = (count: number) => db.product.update({ where: { slug }, data: { stock: { decrement: count } } });
   await expect(sell(2)).rejects.toThrow('Product_stock_not_negative');

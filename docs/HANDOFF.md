@@ -93,7 +93,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 **The client lets Phases 6 and 7 begin (2027-01-02).** In this order:
 
-1. **[Phase 6](phases/6-hardening.md), all of it.** Without anything from the client: P6-01, P6-03, P6-06, P6-09, and most of P6-02, P6-04, P6-05 and P6-08. Firefox and the screen reader NVDA are downloads, ask for both at once.
+1. **[Phase 6](phases/6-hardening.md), all of it.** Done: P6-01, P6-03, P6-06. Without anything from the client: P6-09, and most of P6-02, P6-04, P6-05 and P6-08. Firefox and the screen reader NVDA are downloads, ask for both at once.
 2. **Gate 6:** the page with the numbers. They named both phases in one sentence, so the question whether Phase 7 may go on is a short one, but it is asked.
 3. **[Phase 7](phases/7-go-live.md).** Without anything from the client, on this PC: the files for the server and the release (P7-01, steps 2 to 4, 6 and 7) and the script for the nightly backup (P7-06). Everything that costs money, makes an account or publishes something needs their yes at that moment.
 4. **Then the new look,** see above.
@@ -295,7 +295,6 @@ Found, thought through and not closed. Whoever wants to close one reads the reas
 | A stranger can order as a guest with somebody else's email. The address of that order then stands in the next checkout of that person's account | It is there to be seen and changed, and the owner of the email hears of the order at once (one that waits for its payment counts for nothing there, P6-03). Whoever has no account yet finds the name and mobile of such an order in it after their first sign-in, in the same way. Closing it needs a mark "was signed in" on the order, so a migration. A half solution was tried and taken back ([PROGRESS](PROGRESS.md), P4-02) |
 | Several cash orders sent in the very same moment can get past "three open ones" (`BR-25`) | Only on purpose, the limit of requests ends it at about seven, and the team sees them. No extra lock for that |
 | Whoever has "Change status" open while a cancelled order runs out of time reads "Something is missing" | Opening it again solves it |
-| A database that accepts and never answers makes pages wait for ever | Written into P6-01, a time limit has to be tried in a rush first |
 | If the token of Apple gets older than 180 days, Apple refuses. It is made when the app starts | Every release starts the app. It stands in P7-02 |
 | If the email with an invitation or a password link cannot be sent, the owner is not told | The answer never waits for the mail server, otherwise its time would tell a stranger who is in the team. The log says it, and "Send a new password link" sends another one |
 | The page of a card payment keeps the language of the order | A real gateway does the same. Looked at again with P7-04 |

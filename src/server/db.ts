@@ -5,7 +5,17 @@ import { env } from '@/lib/env';
 
 const connect = () =>
   new PrismaClient({
-    adapter: new PrismaPg({ connectionString: env.DATABASE_URL, max: 20 }),
+    adapter: new PrismaPg({
+      connectionString: env.DATABASE_URL,
+      max: 20,
+      // A database that is there and never answers: an error page after a while, not a page that loads for ever. The first
+      // also ends the waiting for a free connection, so it is longer than any rush has needed (P6-01)
+      connectionTimeoutMillis: 10_000,
+      query_timeout: 15_000,
+      // In between, PostgreSQL itself ends a transaction that we have given up. Our "undo" may never have reached it, and
+      // the next customer would get the same connection, in the middle of somebody else's order
+      options: '-c transaction_timeout=12000',
+    }),
     // How long a service waits for a free connection in a rush, and how long it may take then
     transactionOptions: { maxWait: 5000, timeout: 10_000 },
   });

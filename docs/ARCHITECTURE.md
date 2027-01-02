@@ -91,7 +91,7 @@ Development only: `@biomejs/biome` 2.6.12 (format and lint), `vitest` 5.1.2, `@p
 | Service | Everyday development | Full local demo | Production |
 |---|---|---|---|
 | App | `npm run dev` on Windows, port 3000 | Docker, port 3000 | Docker, behind Caddy |
-| PostgreSQL | Docker, port 5432 | Docker | Docker, or a managed cloud database |
+| PostgreSQL, 17 or newer (`transaction_timeout` in `server/db.ts`) | Docker, port 5432 | Docker | Docker, or a managed cloud database |
 | Email | Mailpit in Docker, inbox at `localhost:8025` | Mailpit | A real SMTP service |
 | Photos | `./uploads` | The same `./uploads`, mounted into the container | Docker volume, later S3-compatible storage |
 | HTTPS | none | none | Caddy, automatic certificates |
@@ -876,6 +876,7 @@ Nobody knows how many people will come at once, for example on the evening befor
 | Every list in the admin is limited to 50 rows in the database (not chocolates and discount codes, a shop has few of them, and not what one day needs whole: the numbers of new orders, and what is to be prepared). "Needs attention" on the dashboard has no limit either: late orders, failed emails of running orders and payments to give back are few, and the page folds them after the eighth. Every sort and every filter has an index, except "Goes to" (14 ms among 50,000 orders, none is needed), the clients, whose sums are made of all orders (30 ms for 7,734 clients with 50,000 orders, 40 to 50 for 20,000, the last page 68), and the payments to give back, where every paid one is compared with its order (75 ms among 21,000). A search for words reads all orders, but only one column of them: at most 50 ms among 50,000, everything else in the list of orders at most 20 ms on its first pages | Same reason |
 | Transactions are short, lock in one order (7.4) and never wait for the network | Buyers do not wait for each other |
 | Emails, push and payment pages come after the transaction | A slow mail server never blocks a sale |
+| Nobody waits for ever for the database: 10 seconds for a connection, 15 for an answer, and after 12 PostgreSQL itself ends a transaction (`server/db.ts`) | A database that is there and silent gives an error page with "Try again" after 25 seconds, an order an answer after 40 at most. When it is back, so is the shop, without a new start (**tried** with 20, 30 and 35 seconds of silence, the long ones in the middle of an order). The 12 seconds have to lie between the 10 of Prisma and the 15: without them an order that was given up stays open, and the next customer gets its connection |
 | Photos have an address that never changes its content | Browsers and a CDN keep them, the app sends each one once |
 | What two copies must not do twice carries its condition inside the statement (`UPDATE ... WHERE status = $expected`) | The minute timer may run in every copy, the second one finds nothing left to do |
 
