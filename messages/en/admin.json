@@ -486,7 +486,7 @@
     "pauseHint": "People can look around but not order.",
     "delivery": "Delivery",
     "fee": "Fee (AED)",
-    "freeFrom": "Free from (items)",
+    "freeFrom": "Free from (boxes)",
     "ahead": "Hours ahead",
     "aheadHint": "The earliest time begins this many hours after ordering.",
     "pickup": "Pickup",

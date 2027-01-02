@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { arrived, forgetCustomers, signedIn } from './customer';
-import { db } from './database';
+import { db, waitingOrder } from './database';
 import { kept } from './kept-cart';
 
 // Somebody who comes back: their account, and everything the shop knows already. Each has an account of their own
@@ -146,6 +146,64 @@ test('a code of the account counts with one tap', async ({ page }) => {
     await expect(page.locator('.sums').getByRole('alert')).not.toBeEmpty(); // unless it was typed there
   } finally {
     await db.discountCode.deleteMany({ where: { code: { in: names } } });
+  }
+});
+
+test('from one code of the account to another the focus goes along, and a refused order leads to its code', async ({
+  page,
+}) => {
+  const lina = await signedIn(page);
+  const [small, large] = await Promise.all(
+    [10, 20].map((value) =>
+      db.discountCode.create({
+        data: {
+          code: `E2E${value}${lina.id.slice(-8)}`.toUpperCase(),
+          type: 'PERCENT',
+          value,
+          assignedOnly: true,
+          customers: { create: { customerId: lina.id } },
+        },
+      }),
+    ),
+  );
+  const row = ({ code = '' } = {}) => page.locator('.own-codes .option').filter({ hasText: code });
+  try {
+    await arrived(lina, { emirate: 'DUBAI', area: 'Al Safa', addressLine: 'Villa 7' });
+    await kept(page, [{ slug: 'the-rose-box' }]);
+    await page.goto('/en/checkout');
+    for (const [code, saved] of [
+      [small, '−15.50'],
+      [large, '−31'],
+      [small, '−15.50'],
+    ] as const) {
+      await row(code).getByRole('button', { name: 'Use it' }).click();
+      await expect(row(code)).toContainText(saved);
+      await expect(row(code).locator(':focus')).toHaveCount(1); // the button that was pressed is gone
+    }
+
+    // Used before as a guest, with the same mobile. Their account does not know it, so the code stays there
+    const asGuest = { contactEmail: lina.email, contactPhone: '+971501234567', discountCodeId: small?.id ?? null };
+    const over = { status: 'DELIVERED', paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} } as const;
+    await waitingOrder({ ...asGuest, ...over });
+    await page.getByRole('button', { name: /^Place order/ }).click();
+    await expect(row(small).getByRole('alert')).toHaveText('You have used this code already.');
+    await expect(row(small).getByRole('alert')).toBeFocused(); // at the top of a long page, and the button at its end
+    await expect(row(small).getByRole('alert')).toBeInViewport({ ratio: 1 });
+
+    await row(large).getByRole('button', { name: 'Use it' }).click();
+    await expect(row(large)).toContainText('−31');
+    await db.discountCode.update({ where: { id: large?.id }, data: { isActive: false } });
+    await page.getByRole('button', { name: /^Place order/ }).click();
+    await expect(row(large)).toHaveCount(0); // not offered any more, so its reason stands where one types a code
+    const typed = page.getByLabel('Discount code');
+    await expect(typed).toBeFocused();
+    await expect(typed).toBeInViewport({ ratio: 1 });
+    await expect(typed).toHaveAccessibleDescription(/We don’t know this code/);
+    expect(await db.order.count({ where: { contactEmail: lina.email, status: 'NEW' } })).toBe(0);
+  } finally {
+    const mine = { code: { endsWith: lina.id.slice(-8).toUpperCase() } };
+    await db.order.deleteMany({ where: { code: mine } });
+    await db.discountCode.deleteMany({ where: mine });
   }
 });
 

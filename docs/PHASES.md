@@ -235,7 +235,7 @@ If the agent is not in the list of agents (it is loaded when a session starts), 
 
 ### Phase 5C: The first feedback
 
-Came in on 2026-12-30, after the client had used the shop for the first time ([FEEDBACK](FEEDBACK.md)). It needs no gate of its own to begin: they want it built as soon as Phase 5 is finished. **They let Phases 6 and 7 begin on 2027-01-02.** P5C-11 and P5C-12 are built, their review and the complete browser run are open ([HANDOFF](HANDOFF.md#open-from-phase-5c)).
+Came in on 2026-12-30, after the client had used the shop for the first time ([FEEDBACK](FEEDBACK.md)). It needed no gate of its own to begin: they wanted it built as soon as Phase 5 was finished. **They let Phases 6 and 7 begin on 2027-01-02**, and said of nothing that it works.
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
@@ -249,8 +249,8 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | [x] | P5C-08 | The admin in the look of the shop, "You and this device" · 2026-12-30 | NFR-UX-02, FR-ADM-02, 06 | L | 2× |
 | [x] | P5C-09 | Dashboard in cream cards · 2026-12-30 | FR-ADB-01 to 06 | L | 1× |
 | [x] | P5C-10 | Clients: sorting, both contacts · 2026-12-30 | FR-ACL-01 | S | 1× |
-| [~] | P5C-11 | Loops, and the three walks again | NFR-UX-03, 04, 06 | M | 1× |
-| [~] | P5C-12 | Review, the copy for their phone, gate 5C, hand over | | S | phase |
+| [x] | P5C-11 | Loops, and the three walks again · 2027-01-02 | NFR-UX-03, 04, 06 | M | 1× |
+| [x] | P5C-12 | Review, the copy for their phone, gate 5C, hand over · 2027-01-02 | | S | phase |
 
 ### Phase 6: Hardening
 

@@ -99,15 +99,20 @@ test('the chosen tab is in sight, whoever has chosen it', async ({ page }) => {
   await look(page, 'nobody');
   await expect(chosen).toHaveText('All');
   await expect(chosen).toBeInViewport({ ratio: 0.95 });
+});
 
-  await page.setViewportSize({ width: 320, height: 568 }); // where the shorter rows do not fit either
+test.describe('for the owner, who alone has the dashboard and the tabs of the settings', () => {
+  test.use({ storageState: stateOf('owner'), viewport: { width: 320, height: 568 } }); // where the shorter rows do not fit either
   for (const [address, name] of [
     ['?period=all', 'All'],
     ['/settings/me', 'You and this device'],
-  ]) {
-    await page.goto(`/en/admin${address}`, { waitUntil: 'networkidle' });
-    await expect(chosen).toHaveText(name ?? '');
-    await expect(chosen).toBeInViewport({ ratio: 0.95 });
+  ] as const) {
+    test(`the chosen tab is in sight: ${name}`, async ({ page }) => {
+      await page.goto(`/en/admin${address}`, { waitUntil: 'networkidle' });
+      const chosen = page.locator('.tabs [aria-current]');
+      await expect(chosen).toHaveText(name);
+      await expect(chosen).toBeInViewport({ ratio: 0.95 });
+    });
   }
 });
 

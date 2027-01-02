@@ -441,7 +441,7 @@ Three parts, one below the title beside the other: **The shop · Team · You and
 **The shop**, `/admin/settings`, owner. One page, one Save. `FR-ASE-01` to `05`, `07`. Branches, times and extras are one line each, which opens to be changed.
 
 1. **Pause new orders** with the consequence in words.
-2. **Delivery:** the seven emirates as switches, fee, "Free from (items)", hours ahead.
+2. **Delivery:** the seven emirates as switches, fee, "Free from (boxes)", hours ahead.
 3. **Pickup:** the branches, each with name and address in both languages and a switch. "Add a branch". Hours ahead. A branch cannot be saved without its four texts. Switched off, pickups that are already ordered stay as they are.
 4. **Times of day:** from, to, deliveries per time. "Add a time". Closed days, each says how many orders it has, and one without a date is not saved.
 5. **Extras:** name, price, question for the customer, on or off.

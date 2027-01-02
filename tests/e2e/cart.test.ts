@@ -446,12 +446,15 @@ test('without scrolling one sees four lines on a phone and six on a computer', a
     await page.setViewportSize({ width, height });
     for (const language of ['en', 'ar']) {
       await page.goto(`/${language}/cart`);
-      await expect(lines(page)).toHaveCount(6);
-      const end = (await page.locator('.cart .bar').boundingBox())?.y ?? 0;
-      const last = await lines(page)
-        .nth(seen - 1)
-        .boundingBox();
-      expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(end);
+      await expect(lines(page).getByRole('link')).toHaveCount(6); // the real ones, the grey ones before them are lines too
+      const { last, end } = await page.evaluate(
+        (line) => ({
+          last: document.querySelectorAll('.cart .line')[line]?.getBoundingClientRect().bottom ?? Number.NaN,
+          end: document.querySelector('.cart .bar')?.getBoundingClientRect().top ?? Number.NaN,
+        }),
+        seen - 1,
+      );
+      expect(last).toBeLessThanOrEqual(end);
       expect(end).toBeLessThan(height);
     }
   }

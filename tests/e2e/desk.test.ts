@@ -180,8 +180,7 @@ test('a wrong step taken back: the page says whether the customer hears of it', 
   await expect(question).toContainText('The customer hears nothing, the time stays the same.');
   await expect(tell).toHaveCount(0);
   await expect(change).toBeInViewport({ ratio: 1 }); // however long the dialog has become
-  await question.getByLabel('Day').selectOption({ index: 1 });
-  await expect(question.getByLabel('Day')).not.toHaveValue(day);
+  await question.getByLabel('Day').selectOption(addDays(day, 1)); // by its date: late in the evening today is not in the list any more
   await expect(tell).toBeChecked();
   await question.getByLabel('Day').selectOption(day);
   await change.click();

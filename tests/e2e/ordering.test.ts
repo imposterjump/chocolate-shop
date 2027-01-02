@@ -457,7 +457,7 @@ test('back from the site of a gateway: a page out of the memory of the phone ask
 
 test('a fourth cash order that is still open has to be paid by card', async ({ page }) => {
   const first = await placed(page);
-  const { id: _, number: __, items: ___, customer: ____, ...same } = first;
+  const { id: _, number: __, items: ___, customer: ____, search: _____, ...same } = first;
   for (const n of [1, 2]) {
     const key = `${same.idempotencyKey}-${n}`;
     await db.order.create({

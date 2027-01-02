@@ -26,7 +26,7 @@ type Props = {
 /** The codes of the account that fit this cart, before the first question: further down nobody finds them (FR-DSC-02). */
 export function Mine({ codes, quote, code, isAsking, bad, isRefused, now, onUse }: Props) {
   const t = useTranslations('account.codes');
-  const isPressed = useRef(false);
+  const pressed = useRef(''); // which one: the amount of the code before is drawn anew while this one is asked about
   return (
     <div className="own-codes">
       {codes.map((mine) => {
@@ -55,8 +55,9 @@ export function Mine({ codes, quote, code, isAsking, bad, isRefused, now, onUse 
                 <span
                   tabIndex={-1}
                   ref={(end) => {
-                    if (end && isPressed.current) end.focus({ preventScroll: true });
-                    isPressed.current = false;
+                    if (!end || pressed.current !== mine.code) return;
+                    pressed.current = '';
+                    end.focus({ preventScroll: true });
                   }}
                 >
                   <Price fils={-quote.discountFils} />
@@ -66,7 +67,7 @@ export function Mine({ codes, quote, code, isAsking, bad, isRefused, now, onUse 
                   <TextLink
                     busy={isAsking && code === mine.code}
                     onClick={() => {
-                      isPressed.current = true;
+                      pressed.current = mine.code;
                       onUse(mine.code);
                     }}
                   >

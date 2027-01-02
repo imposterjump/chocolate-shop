@@ -117,7 +117,12 @@ export const PAGES = [
   { name: 'admin-login', path: '/admin/login', first: ['.btn', '.input'] },
   { name: 'admin-forgot', path: '/admin/forgot', first: ['.btn', '.input'] },
   { name: 'admin-reset', path: '/admin/reset?token=old', first: ['.btn', '.input'] },
-  { name: 'dashboard', path: '/admin', isTeam: true, first: ['.figures dd', 'h1', 'section:has(.attention) h2'] },
+  {
+    name: 'dashboard',
+    path: '/admin',
+    isTeam: true,
+    first: ['.figures > :first-child dd', '.figures dd', 'h1', 'section:has(.attention) h2'],
+  },
   { name: 'dashboard-long', path: '/admin?period=90', isTeam: true },
   {
     name: 'dashboard-table',

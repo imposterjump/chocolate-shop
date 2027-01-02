@@ -22,12 +22,15 @@ const LONG = 'Raspberry, rose and pistachio with saffron from the old town'; // 
 // everywhere, the page 'admin' shows it
 const VIEWS = [
   ...PAGES.filter(({ isTeam }) => !isTeam),
-  ...[2, 3, 4].map((n) => ({
-    name: `home, box ${n}`,
-    path: '',
-    press: `.turns a:nth-child(${n})`,
-    shows: `.word[data-on]:nth-child(${n})`,
-  })),
+  // The line of an order makes the box smaller, and the ground goes by the box: another part of it runs behind the words
+  ...PAGES.filter(({ name }) => ['home', 'home-next'].includes(name)).flatMap((page) =>
+    [2, 3, 4].map((n) => ({
+      ...page,
+      name: `${page.name}, box ${n}`,
+      press: `.turns a:nth-child(${n})`,
+      shows: `.word[data-on]:nth-child(${n})`,
+    })),
+  ),
   ...['the-evening-box', 'the-garden-box', 'the-saffron-box', 'pistachio-and-orange-blossom'].map((slug) => ({
     name: `item ${slug}`,
     path: `/shop/${slug}`,

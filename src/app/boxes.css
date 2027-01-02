@@ -15,6 +15,15 @@
   p {
     margin-top: 8px;
     font-size: 1.0625rem;
+
+    /* Small letters need more light than the name. It runs from one side of the phone to the other and ends softly above
+       and below, otherwise one sees a patch. The margins take the padding back: the words stand where they stood */
+    @media (width < 901px) {
+      margin: -20px calc(var(--gut) * -1) -28px;
+      padding: 28px var(--gut);
+      background: linear-gradient(transparent, rgb(var(--air) / 0.6) 28px calc(100% - 28px), transparent);
+      pointer-events: none;
+    }
   }
 
   @media (width >= 901px) {
