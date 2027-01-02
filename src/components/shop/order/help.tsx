@@ -2,12 +2,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { OrderStatus } from '@/generated/prisma/enums';
 import { clientTexts } from '@/i18n/client-texts';
+import { canCancel } from '@/lib/status';
 import type { FullOrder } from '@/server/queries/orders';
 import { getSettings } from '@/server/queries/settings';
 import { Contact } from '../contact';
 import { Cancel } from './cancel';
 
-const canCancel = (status: OrderStatus) => status === 'NEW' || status === 'AWAITING_PAYMENT';
 /** "Need to change something?" as long as the customer can cancel, afterwards "Do you have a question?". */
 export const helpTitle = (status: OrderStatus) => (canCancel(status) ? 'order.change.title' : 'order.question.title');
 

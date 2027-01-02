@@ -1,4 +1,5 @@
 // Whether things may move by themselves. One place says it: the class "still" on <html>.
+import { store } from './session';
 
 /**
  * What the visitor chose wins, otherwise the setting of the device. ?at=20 freezes the liquid at that second for
@@ -29,11 +30,7 @@ export const isCalm = () => isStill() || matchMedia('(prefers-reduced-motion: re
 
 export function setStill(still: boolean) {
   document.documentElement.classList.toggle('still', still);
-  try {
-    localStorage.setItem('movement', still ? 'off' : 'on');
-  } catch {
-    // Storage is blocked: it holds for this page
-  }
+  store('movement', still ? 'off' : 'on');
 }
 
 /** For useSyncExternalStore: tells when it was switched, no matter where. */

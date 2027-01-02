@@ -24,7 +24,6 @@ const schema = z
     SMTP_USER: optional,
     SMTP_PASS: optional,
     MAIL_FROM: z.string(),
-    STORAGE_DRIVER: z.enum(['local']),
     UPLOADS_DIR: z.string(),
     PAYMENT_PROVIDER: z.enum(['demo']),
     DEMO_SIGN_IN: z.stringbool().default(false),

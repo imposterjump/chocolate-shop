@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { chocolate, db, waitingOrder } from './database';
+import { CASH, chocolate, db, forgetOrders, waitingOrder } from './database';
 import { choose, kept } from './kept-cart';
 import { stateOf } from './team';
 import { rememberShop, set } from './whole-shop';
@@ -20,6 +20,7 @@ test.afterEach(async () => {
   await db.extra.deleteMany({ where: { id: { in: madeExtras.splice(0) } } });
 });
 test.afterAll(async () => {
+  await forgetOrders();
   await db.product.updateMany({ data: { stagePosition: null } });
   for (const [id, stagePosition] of places) await db.product.update({ where: { id }, data: { stagePosition } });
   await db.$disconnect();
@@ -216,7 +217,7 @@ test.describe('what the owner sets for the whole shop', () => {
     page,
   }) => {
     await set({ whatsapp: null });
-    const order = await waitingOrder({ status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null });
+    const order = await waitingOrder(CASH);
     await page.goto(`/en/orders/${order.token}`);
     for (const place of ['#help', '.footer']) {
       await expect(page.locator(place).locator('a[href="tel:+97140000000"]')).toBeVisible();
@@ -224,8 +225,6 @@ test.describe('what the owner sets for the whole shop', () => {
     await page.locator('.menu-button').click();
     await expect(page.locator('.menu a[href="tel:+97140000000"]')).toBeVisible();
     await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
-    await db.order.delete({ where: { id: order.id } });
-    await db.customer.delete({ where: { id: order.customerId } });
   });
 
   test('orders paused: the cart keeps everything and says so instead of "Checkout"', async ({ page }) => {

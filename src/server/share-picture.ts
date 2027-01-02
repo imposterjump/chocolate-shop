@@ -48,7 +48,7 @@ async function readPiece({ key, width, isCutout }: PhotoInfo) {
   const widths = photoWidths(width);
   const file = await storage.get(`${key}/${widths.find((width) => width >= wanted) ?? widths.at(-1)}.avif`);
   if (!file) throw new Error(`The photo ${key} is missing`);
-  return sharp(await buffer(file.body))
+  return sharp(await buffer(file))
     .resize(wanted, 630)
     .png() // without a word it would become AVIF again, which takes five times as long
     .toBuffer();

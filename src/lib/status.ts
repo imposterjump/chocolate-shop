@@ -12,7 +12,9 @@ const OVER: OrderStatus[] = ['DELIVERED', 'CANCELLED'];
 export const isOver = (status: OrderStatus) => OVER.includes(status);
 /** The same for a question to the database. By name, never "not over": only then it finds the few open ones by its index. */
 export const whereOver = (isOver: boolean) => ({ in: isOver ? OVER : OPEN });
-const RUNNING: OrderStatus[] = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY'];
+export const RUNNING: OrderStatus[] = ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY'];
+/** By its customer, until the team begins (BR-09). */
+export const canCancel = (status: OrderStatus) => status === 'NEW' || status === 'AWAITING_PAYMENT';
 /**
  * Somebody has been waiting for it longer than they were told. A pickup that is ready waits for its customer: it is only
  * late when its day is over, because then somebody has forgotten to close it.

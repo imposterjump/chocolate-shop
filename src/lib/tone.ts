@@ -1,3 +1,5 @@
+import { store, stored } from './session';
+
 let audio: AudioContext | undefined;
 const open = () => {
   audio ??= new AudioContext();
@@ -22,18 +24,8 @@ export async function play() {
 
 const KEY = 'sound';
 /** Whether this device sounds for a new order: the switch in "You and this device". */
-export const wantsSound = () => {
-  try {
-    return localStorage.getItem(KEY) === '1';
-  } catch {
-    return false;
-  }
-};
-export const rememberSound = (isOn: boolean) => {
-  try {
-    localStorage.setItem(KEY, isOn ? '1' : '0');
-  } catch {}
-};
+export const wantsSound = () => stored(KEY) === '1';
+export const rememberSound = (isOn: boolean) => store(KEY, isOn ? '1' : '0');
 
 /**
  * Lets every tap allow the sound, if it is wanted: the switch may be turned in another tab meanwhile. Returns how to stop.

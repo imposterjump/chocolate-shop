@@ -217,7 +217,7 @@ test.each(['', 'products', 'products/..', 'products/abc/480.avif'])('"%s" is nev
 });
 
 test.each(['secret.avif', 'products/../secret.avif', 'products/abc'])('"%s" is never written', async (key) => {
-  await expect(storage.put(key, Buffer.from('x'), 'image/avif')).rejects.toThrow('not the key');
+  await expect(storage.put(key, Buffer.from('x'))).rejects.toThrow('not the key');
 });
 
 test.each([

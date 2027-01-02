@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { db, waitingOrder } from './database';
+import { db, forgetOrders, waitingOrder } from './database';
 import { stateOf } from './team';
 import { rememberShop, set } from './whole-shop';
 
@@ -102,7 +102,7 @@ test('without any time nobody can order, and the page says so before saving', as
 
 test('a closed day says how many orders it has', async ({ page }) => {
   const dueFrom = new Date('2099-01-01T08:00:00Z');
-  const { id, customerId } = await waitingOrder({ status: 'NEW', dueFrom, dueUntil: dueFrom });
+  await waitingOrder({ status: 'NEW', dueFrom, dueUntil: dueFrom });
   try {
     await page.reload({ waitUntil: 'networkidle' });
     await press(page, 'Add a day');
@@ -118,8 +118,7 @@ test('a closed day says how many orders it has', async ({ page }) => {
     );
     await save(page);
   } finally {
-    await db.order.delete({ where: { id } });
-    await db.customer.delete({ where: { id: customerId } });
+    await forgetOrders();
   }
 });
 

@@ -1,17 +1,15 @@
 import { expect, type Page, test } from '@playwright/test';
 import type { Order } from '../../src/generated/prisma/client';
 import { addDays, atDubai, dubaiDay } from '../../src/lib/dates';
-import { db, waitingOrder } from './database';
+import { CASH, db, forgetOrders, waitingOrder } from './database';
 import { openSlowly } from './slow';
 import { stateOf } from './team';
 
 // The order desk: one order from the list to "delivered", and two people at the same one
 
 test.use({ storageState: stateOf('staff') });
-const mine: string[] = [];
 test.afterAll(async () => {
-  await db.order.deleteMany({ where: { contactEmail: { in: mine } } });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
+  await forgetOrders();
   await db.$disconnect();
 });
 
@@ -40,20 +38,15 @@ async function given(data: Parameters<typeof waitingOrder>[0] = {}) {
     unitPriceFils: 15_500,
     lineTotalFils: 31_800,
   };
-  const order = await waitingOrder({
-    status: 'NEW',
-    paymentMethod: 'CASH',
-    paymentExpiresAt: null,
+  return waitingOrder({
+    ...CASH,
     dueFrom: hours(25),
     dueUntil: hours(28),
     driverNote: 'Ring twice',
     items: { create: [{ ...box, inscription: 'سارة', extras: { create: [card] } }] },
     events: { create: { type: 'STATUS', by: 'CUSTOMER', toStatus: 'NEW' } },
-    payments: {},
     ...data,
   });
-  mine.push(order.contactEmail);
-  return order;
 }
 /** A colleague changes the status in the shop, with what is written down about it. */
 const colleague = ({ id }: Order, to: 'PREPARING' | 'DELIVERED') =>

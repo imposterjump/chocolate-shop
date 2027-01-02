@@ -63,7 +63,7 @@ Install exactly these versions (`npm i -E`). Do not use `@latest`: two of these 
 | React | 19.3.1 | Comes with Next.js; `ViewTransition` works without any setting (**checked**) | The browser's Back button never animates, React skips it on purpose |
 | TypeScript | **6.0.3** | Catches mistakes before running | **Not 7.x.** Next.js supports 7 only behind an experimental flag |
 | Tailwind CSS | 4.3.5 with `@tailwindcss/turbopack` 4.3.5 | Styling from design tokens | Connected in `next.config.ts`; older guides use PostCSS, we do not. Tokens live in CSS (`@theme`), there is no config file. `source("..")` in `globals.css` limits it to `src`; without it, it also reads `docs` and the skills, and the stylesheet more than doubles (**checked**) |
-| PostgreSQL | 18 (`postgres:18-alpine`) | Reliable, free, available from every cloud provider | Mount the volume at `/var/lib/postgresql`, **not** `/var/lib/postgresql/data`. **Not older than 18:** the search needs its collation `pg_unicode_fast` ([9](#9-languages-numbers-dates)) |
+| PostgreSQL | 18 (`postgres:18-alpine`) | Reliable, free, available from every cloud provider | Mount the volume at `/var/lib/postgresql`, **not** `/var/lib/postgresql/data`. **Not older than 18:** the search needs its collation `pg_unicode_fast` ([9](#9-languages-numbers-dates)), and `server/db.ts` the setting `transaction_timeout`, which came with 17 |
 | Prisma | **7.10.1**: `prisma`, `@prisma/client`, `@prisma/adapter-pg` | Typed database access and migrations | **Not 8.x.** `npm i prisma` installs 8.0.1 while the client is still 7.10.1, and Better Auth supports only 5 to 7 |
 | Better Auth | 1.7.32 | Google, Apple and password sign-in, sessions in our database | See [section 8](#8-sign-in-and-roles) |
 | next-intl | 4.17.5 | Arabic and English texts, plurals, dates | |
@@ -91,7 +91,7 @@ Development only: `@biomejs/biome` 2.6.12 (format and lint), `vitest` 5.1.2, `@p
 | Service | Everyday development | Full local demo | Production |
 |---|---|---|---|
 | App | `npm run dev` on Windows, port 3000 | Docker, port 3000 | Docker, behind Caddy |
-| PostgreSQL, 17 or newer (`transaction_timeout` in `server/db.ts`) | Docker, port 5432 | Docker | Docker, or a managed cloud database |
+| PostgreSQL 18 | Docker, port 5432 | Docker | Docker, or a managed cloud database |
 | Email | Mailpit in Docker, inbox at `localhost:8025` | Mailpit | A real SMTP service |
 | Photos | `./uploads` | The same `./uploads`, mounted into the container | Docker volume, later S3-compatible storage |
 | HTTPS | none | none | Caddy, automatic certificates |
@@ -646,10 +646,10 @@ The settings below are in [auth.ts](../src/server/auth.ts) and are proved by `te
 6. **Removing a photo only clears its `productId`.** The clean-up of [section 14](#14-background-work) deletes the files later, but never those an old order (`OrderItem.imageKey`) still shows. An editor that was open for longer than a day may still send such a photo: `saveItem` answers `PHOTOS_GONE` with their ids in `field` and saves nothing, the page takes them out and keeps everything else.
 
 ```ts
-interface Storage { put(key: string, data: Buffer, type: string): Promise<void>; get(key: string): Promise<{ body: ReadableStream; type: string } | null>; remove(prefix: string): Promise<void> }
+interface Storage { put(key: string, data: Buffer): Promise<void>; get(key: string): Promise<ReadableStream | null>; remove(prefix: string): Promise<void> }
 ```
 
-`STORAGE_DRIVER=local` writes to a folder. An S3 version is one more file when needed.
+It writes to the folder `UPLOADS_DIR`. An S3 version is one more file and one setting when needed.
 
 **`get` opens the file with the first read and closes it when the reader stops.** When a visitor is gone before the answer begins, Next.js never touches the body: a plain file stream stays open for ever (3,000 such requests left about 1,270 files open, **measured**). A `Blob` solves that but keeps files open for a while when somebody leaves in the middle of a photo, which is everyday on a phone. The small generator in `storage.ts` does both right.
 
@@ -910,7 +910,7 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 | `MAIL_FROM` | `LAYL <hello@example.com>` | |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | generated once | `npx web-push generate-vapid-keys`. The subject begins with `mailto:` or `https://`, checked at the start |
 | `PAYMENT_PROVIDER` | `demo` | |
-| `STORAGE_DRIVER`, `UPLOADS_DIR` | `local`, `./uploads` | |
+| `UPLOADS_DIR` | `./uploads` | The folder of the photos |
 | `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY`, `NEXT_DEPLOYMENT_ID` | 32 random bytes in base64, the commit | **For building the image, not for running it.** From Phase 7 on (P7-01), so that forms opened before an update still work after it |
 | `DB_PASSWORD` | `shop` locally | Used by the Compose files only. On a server it must be set, `compose.prod.yaml` refuses to start without it |
 | `OWNER_EMAIL`, `OWNER_PASSWORD` | set by hand | Used once to create the first owner |

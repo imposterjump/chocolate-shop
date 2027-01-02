@@ -4,9 +4,9 @@ import { storage } from '@/server/storage';
 export async function GET(_request: Request, { params }: RouteContext<'/media/[...key]'>) {
   const photo = await storage.get((await params).key.join('/'));
   if (!photo) return new Response(null, { status: 404 });
-  return new Response(photo.body, {
+  return new Response(photo, {
     headers: {
-      'Content-Type': photo.type,
+      'Content-Type': 'image/avif',
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
     },

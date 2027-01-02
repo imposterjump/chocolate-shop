@@ -1,4 +1,5 @@
 import { PATIENCE_MS } from './result';
+import { store, stored } from './session';
 
 /** Whether this browser can show a message while the page is closed. On an iPhone it can only on the Home Screen. */
 export const canNotify = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -42,36 +43,22 @@ const saved = async () => {
 /** Where this device is reached. Nothing, if it was never asked, or if the permission was taken away since. */
 export const thisEndpoint = async () => (await saved().catch(() => null))?.endpoint;
 
-/** What this browser remembers about it. Its own service would only say that there is a device, not for whom. */
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-};
-const write = (key: string, value: string | null) => {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-  } catch {}
-};
-
+// What this browser remembers about it. Its own service would only say that there is a device, not for whom
 const FOLLOWS = 'follows';
-const followed = () => (read(FOLLOWS) ?? '').split(' ').filter(Boolean);
+const followed = () => (stored(FOLLOWS) ?? '').split(' ').filter(Boolean);
 /** The numbers of the orders that this device follows, the last twenty. */
 export const isFollowed = (number: number) => followed().includes(String(number));
 export const rememberFollowed = (number: number) =>
-  write(FOLLOWS, [...followed().slice(-19), String(number)].join(' '));
+  store(FOLLOWS, [...followed().slice(-19), String(number)].join(' '));
 
 const TEAM = 'notifies';
 /** For whom of the team this device is notified. */
-export const notifiesFor = () => read(TEAM);
-export const rememberNotifies = (userId: string | null) => write(TEAM, userId);
+export const notifiesFor = () => stored(TEAM);
+export const rememberNotifies = (userId: string | null) => store(TEAM, userId);
 
 function forgetAll() {
-  write(FOLLOWS, null);
-  write(TEAM, null);
+  store(FOLLOWS, null);
+  store(TEAM, null);
 }
 
 /**

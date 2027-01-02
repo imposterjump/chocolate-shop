@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { arrived, forgetCustomers, signedIn } from './customer';
-import { db, waitingOrder } from './database';
+import { CASH, db, waitingOrder } from './database';
 import { openSlowly } from './slow';
 import { stateOf } from './team';
 
@@ -96,14 +96,13 @@ test('sorted by what they have spent, on a phone too, and a search says how many
   viewport,
 }) => {
   const word = randomUUID().slice(0, 8);
-  const cash = { status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} } as const;
   const made = [];
   for (const [name, totalFils] of [
     ['Aya', 20_000],
     ['Bilal', 30_000],
     ['Celine', 10_000],
   ] as const) {
-    made.push(await waitingOrder({ ...cash, contactName: `${name} ${word}`, totalFils }));
+    made.push(await waitingOrder({ ...CASH, contactName: `${name} ${word}`, totalFils }));
     await db.customer.update({ where: { id: made.at(-1)?.customerId }, data: { name: `${name} ${word}` } });
   }
   const context = await browser.newContext({ baseURL, viewport, storageState: stateOf('owner') });
@@ -131,8 +130,6 @@ test('sorted by what they have spent, on a phone too, and a search says how many
   await expect(page).toHaveURL('/en/admin/clients');
   await expect(page.getByRole('searchbox')).toHaveValue('');
   await context.close();
-  await db.order.deleteMany({ where: { id: { in: made.map(({ id }) => id) } } });
-  await db.customer.deleteMany({ where: { id: { in: made.map(({ customerId }) => customerId) } } });
 });
 
 test('a search goes on after fifty, and its second page is still the search', async ({ browser, baseURL }) => {

@@ -6,23 +6,22 @@ import { cleanCode } from '@/lib/code';
 import { CARD_TEXT_MAX, MAX_LINES, MAX_QUANTITY } from '@/lib/limits';
 import { lineFils } from '@/lib/money';
 import { plaqueText } from '@/lib/plaque';
-import { text } from '@/lib/text';
+import { id, text } from '@/lib/text';
 import type { CartLine, Problem, Quote, QuoteLine } from '@/lib/types';
 import type { Db } from '../db';
 import { cover } from '../queries/shop';
 import { checkCode } from '../rules/codes';
 import { calculateTotals } from '../rules/totals';
-import { itemId } from './items';
 
 const Line = z.object({
-  id: itemId,
-  productId: itemId,
+  id,
+  productId: id,
   quantity: z.int().min(1).max(MAX_QUANTITY),
   // The limit is for what is sent. `plaqueText` counts what one sees
   inscription: text(200)
     .transform((typed) => plaqueText(typed).trim() || undefined)
     .optional(),
-  extras: z.array(z.object({ extraId: itemId, text: text(CARD_TEXT_MAX).optional() })).max(20),
+  extras: z.array(z.object({ extraId: id, text: text(CARD_TEXT_MAX).optional() })).max(20),
   seenFils: z.int().min(0).optional(),
 });
 

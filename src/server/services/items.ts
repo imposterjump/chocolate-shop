@@ -3,17 +3,15 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { Allergen, Ground } from '@/generated/prisma/enums';
 import { missingIn } from '@/lib/item';
-import { ID } from '@/lib/key';
 import { PHOTOS_MAX, PRICE_MAX, STAGE_PLACES, STOCK_MAX, TEXT } from '@/lib/limits';
 import { isCoin } from '@/lib/money';
 import { ok, Refusal, settle } from '@/lib/result';
 import { slugify } from '@/lib/slug';
-import { text } from '@/lib/text';
+import { id, text } from '@/lib/text';
 import type { Database, Db } from '../db';
 import { correct } from '../rules/stock';
 import { isFirst } from './once';
 
-export const itemId = z.string().regex(ID);
 export const stagePlace = z.int().min(1).max(STAGE_PLACES).nullable();
 export const price = z.int().min(0).max(PRICE_MAX).refine(isCoin);
 export const count = z.int().min(0).max(STOCK_MAX);
@@ -21,8 +19,8 @@ export const count = z.int().min(0).max(STOCK_MAX);
 /** What the editor sends. The browser says earlier what is wrong, but only this decides. */
 export const ItemInput = z
   .object({
-    key: itemId, // of this one save, see once.ts. A new one keeps it as its id
-    saved: z.object({ id: itemId, updatedAt: z.date() }).nullable(), // which version was open. Null: a new one
+    key: id, // of this one save, see once.ts. A new one keeps it as its id
+    saved: z.object({ id, updatedAt: z.date() }).nullable(), // which version was open. Null: a new one
     nameEn: text(TEXT.itemName),
     nameAr: text(TEXT.itemName),
     descriptionEn: text(TEXT.sentence),
@@ -39,7 +37,7 @@ export const ItemInput = z
     seen: z.int().min(0), // the stock that was shown, and the one that was typed
     wanted: count,
     lowStockAt: count,
-    photos: z.array(z.object({ id: itemId, altEn: text(TEXT.alt), altAr: text(TEXT.alt) })).max(PHOTOS_MAX),
+    photos: z.array(z.object({ id, altEn: text(TEXT.alt), altAr: text(TEXT.alt) })).max(PHOTOS_MAX),
   })
   .refine((item) => item.compareAtFils === null || item.compareAtFils > item.priceFils, { path: ['compareAtFils'] })
   .refine((item) => !item.isVisible || missingIn(item).length === 0, { path: ['isVisible'] });

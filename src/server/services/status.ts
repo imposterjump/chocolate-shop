@@ -3,6 +3,7 @@ import type { OrderStatus } from '@/generated/prisma/enums';
 import type { Locale } from '@/i18n/routing';
 import { dubaiDay } from '@/lib/dates';
 import { type Failure, fail, ok, Refusal, type Result, settle } from '@/lib/result';
+import { canCancel } from '@/lib/status';
 import type { Actor, When } from '@/lib/types';
 import type { Database, Db } from '../db';
 import { getTimes } from '../queries/times';
@@ -123,8 +124,6 @@ async function isOverused(tx: Db, id: string) {
   return usageLimit !== null && used > usageLimit;
 }
 
-const CUSTOMER_MAY_CANCEL: OrderStatus[] = ['NEW', 'AWAITING_PAYMENT'];
-
 /**
  * Until the team begins (BR-09). The customer never reads who of the team was faster, only that it is too late. An order
  * that is cancelled already is NOT_FOUND: there is nothing to cancel any more, and its page says so. wasPlaced: it was an
@@ -138,7 +137,7 @@ export async function cancelByCustomer(
   for (;;) {
     const order = await db.order.findUnique({ where: { token }, select: { id: true, status: true } });
     if (!order || order.status === 'CANCELLED') return fail({ code: 'NOT_FOUND' });
-    if (!CUSTOMER_MAY_CANCEL.includes(order.status)) return fail({ code: 'TOO_LATE' });
+    if (!canCancel(order.status)) return fail({ code: 'TOO_LATE' });
     const { id: orderId, status: expected } = order;
     const answer = await changeStatus(db, { orderId, expected, to: 'CANCELLED', by: { type: 'CUSTOMER' }, now });
     if (answer.ok) return ok({ orderId, wasPlaced: expected !== 'AWAITING_PAYMENT' });

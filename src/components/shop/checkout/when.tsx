@@ -2,11 +2,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { OptionRow, Options } from '@/components/ui/option-row';
-import { addDays, dubaiDay, dubaiMinute, showClock, showShortDay, showWeekday } from '@/lib/dates';
+import { addDays, dubaiDay, showShortDay, showWeekday } from '@/lib/dates';
 import { showOpened } from '@/lib/opened';
 import { type Day, nextDays, type timeOf, timeOn, whyNot } from '@/lib/times';
 import type { Times } from '@/lib/types';
-import { whenText } from '@/lib/when';
+import { rangeText, whenText } from '@/lib/when';
 import type { Part } from './part';
 import { Wrong } from './wrong';
 
@@ -134,10 +134,7 @@ export function When({ draft, change, times, time, hours, now, news }: Props) {
               <ChoiceCell
                 key={id}
                 name="time"
-                label={t('common.when.range', {
-                  from: showClock(dubaiMinute(from), locale),
-                  to: showClock(dubaiMinute(until), locale),
-                })}
+                label={rangeText(t, locale, { from, until })}
                 reason={reason && t(reason === 'FULL' ? 'checkout.when.full' : 'checkout.when.tooSoon')}
                 checked={id === when.windowId}
                 onChange={() => change({ when: { day: when.day, windowId: id } })}

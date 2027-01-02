@@ -7,9 +7,10 @@ import { atDubai } from '@/lib/dates';
 import { PRICE_MAX, USES_MAX } from '@/lib/limits';
 import { isCoin } from '@/lib/money';
 import { fail, ok } from '@/lib/result';
+import { id } from '@/lib/text';
 import type { Db } from '../db';
 import { isThere } from './customers';
-import { itemId, price } from './items';
+import { price } from './items';
 
 const uses = z.int().min(1).max(USES_MAX);
 const day = z.iso
@@ -23,7 +24,7 @@ const day = z.iso
  */
 export const CodeInput = z
   .object({
-    id: itemId, // of a new one too: whoever sends it twice, because no answer came, has it once
+    id,
     code: z.string().max(100).transform(cleanCode).pipe(z.string().regex(CODE)),
     type: z.enum(DiscountType),
     value: z.int().min(1),

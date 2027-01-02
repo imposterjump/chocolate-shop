@@ -2,7 +2,7 @@
 
 import { refresh } from 'next/cache';
 import { z } from 'zod';
-import { ID } from '@/lib/key';
+import { id } from '@/lib/text';
 import { db } from '../../db';
 import * as codes from '../../services/codes';
 import { teamAction } from '../wire';
@@ -13,7 +13,6 @@ export const saveCode = teamAction('saveCode', 'owner', codes.CodeInput, async (
   return result;
 });
 
-const id = z.string().regex(ID);
 const Given = z.strictObject({ clientId: id, codeId: id });
 export const giveCode = teamAction('giveCode', 'owner', Given, async (input) => {
   const result = await codes.giveCode(db, input);

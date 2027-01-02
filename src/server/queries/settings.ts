@@ -3,6 +3,7 @@ import { getLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { atDubai, dubaiDay } from '@/lib/dates';
 import { fieldsOf } from '@/lib/settings';
+import { whereOver } from '@/lib/status';
 import { db } from '../db';
 import type { Team } from '../session';
 
@@ -49,7 +50,7 @@ export async function getSettingsToEdit(now: Date) {
     db.extra.findMany({ orderBy: { position: 'asc' } }),
     db.order.groupBy({
       by: ['dueFrom'],
-      where: { dueFrom: { gte: atDubai(dubaiDay(now), 0) }, status: { notIn: ['DELIVERED', 'CANCELLED'] } },
+      where: { dueFrom: { gte: atDubai(dubaiDay(now), 0) }, status: whereOver(false) },
       _count: true,
     }),
   ]);

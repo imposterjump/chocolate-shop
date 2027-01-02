@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { ID } from './key';
+
+/** The id of a row. Of a new one too: whoever sends it twice, because no answer came, has it once. */
+export const id = z.string().regex(ID);
 
 /** Every text that somebody typed: trimmed, and without the character 0, which PostgreSQL refuses with an error. */
 export const text = (max: number) =>

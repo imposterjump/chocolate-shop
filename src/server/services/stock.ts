@@ -3,16 +3,17 @@ import { z } from 'zod';
 import type { Locale } from '@/i18n/routing';
 import { nameIn } from '@/lib/item';
 import { type Failure, ok } from '@/lib/result';
+import { id } from '@/lib/text';
 import type { Database, Db } from '../db';
 import { correct } from '../rules/stock';
-import { count, itemId } from './items';
+import { count } from './items';
 import { isFirst } from './once';
 
 /** The numbers that somebody has changed on the stock page. */
 export const StockInput = z.object({
-  key: itemId, // of this one save, see once.ts
+  key: id, // of this one save, see once.ts
   rows: z
-    .array(z.object({ id: itemId, seen: z.int().min(0), wanted: count }))
+    .array(z.object({ id, seen: z.int().min(0), wanted: count }))
     .min(1)
     .max(100),
 });

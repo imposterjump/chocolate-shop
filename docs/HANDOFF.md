@@ -93,7 +93,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 **The client lets Phases 6 and 7 begin (2027-01-02).** In this order:
 
-1. **[Phase 6](phases/6-hardening.md), all of it.** Done: P6-01, P6-03, P6-06. Without anything from the client: P6-09, and most of P6-02, P6-04, P6-05 and P6-08. Firefox and the screen reader NVDA are downloads, ask for both at once.
+1. **[Phase 6](phases/6-hardening.md), all of it.** Done: P6-01, P6-03, P6-06, P6-09. Without anything from the client: most of P6-02, P6-04, P6-05 and P6-08. Firefox and the screen reader NVDA are downloads, ask for both at once.
 2. **Gate 6:** the page with the numbers. They named both phases in one sentence, so the question whether Phase 7 may go on is a short one, but it is asked.
 3. **[Phase 7](phases/7-go-live.md).** Without anything from the client, on this PC: the files for the server and the release (P7-01, steps 2 to 4, 6 and 7) and the script for the nightly backup (P7-06). Everything that costs money, makes an account or publishes something needs their yes at that moment.
 4. **Then the new look,** see above.

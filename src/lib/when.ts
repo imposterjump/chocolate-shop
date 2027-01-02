@@ -21,6 +21,10 @@ export const whenText = (t: Translator, locale: Locale, time: { from: Date; unti
     to: showClock(dubaiMinute(time.until), locale),
   });
 
+/** "4 pm to 7 pm": a time that can be chosen, below its day. */
+export const rangeText = (t: Translator, locale: Locale, { from, until }: { from: Date; until: Date }): string =>
+  t('common.when.range', { from: showClock(dubaiMinute(from), locale), to: showClock(dubaiMinute(until), locale) });
+
 /** "Tomorrow, 31 Dec", "Friday, 1 Jan": a day that can be chosen. */
 export function dayTitle(t: Translator, locale: Locale, day: string, now: Date): string {
   const today = dubaiDay(now);

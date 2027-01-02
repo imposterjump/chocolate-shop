@@ -264,7 +264,7 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | [x] | P6-06 | Backup and restore · 2027-01-02 | NFR-REL-04 | M | 1× |
 | [ ] | P6-07 | The Arabic is read aloud | FR-LNG-01, 02 | S | – |
 | [ ] | P6-08 | Guide for the owner | | M | – |
-| [ ] | P6-09 | Tidy up | NFR-MNT-01 | M | 1× |
+| [x] | P6-09 | Tidy up · 2027-01-02 | NFR-MNT-01 | M | 1× |
 | [ ] | P6-10 | Phase review, security review, gate 6, hand over | NFR-SEC-03 | S | phase |
 
 ### Phase 7: Go-live

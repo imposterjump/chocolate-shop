@@ -1,15 +1,11 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { db, waitingOrder } from './database';
+import { CASH, forgetOrders, waitingOrder } from './database';
 import { stateOf } from './team';
 
 // The first page of the owner. Other tests order at the same moment, so nothing here waits for a certain sum
 
 test.use({ storageState: stateOf('owner') });
-const mine: string[] = [];
-test.afterAll(async () => {
-  await db.order.deleteMany({ where: { contactEmail: { in: mine } } });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
-});
+test.afterAll(forgetOrders);
 
 /** What one sees. The words for screen readers stand before it. */
 const amounts = (places: Locator) =>
@@ -20,9 +16,7 @@ const sum = (numbers: number[]) => numbers.reduce((all, one) => all + one, 0);
 const periods = (page: Page) => page.locator('.tabs a');
 /** An order of the test's own, to be paid in cash. */
 async function order(data: Parameters<typeof waitingOrder>[0]) {
-  const cash = { status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} } as const;
-  const { number, contactEmail } = await waitingOrder({ ...cash, ...data });
-  mine.push(contactEmail);
+  const { number } = await waitingOrder({ ...CASH, ...data });
   return number;
 }
 
@@ -75,8 +69,7 @@ test('every number leads to the list behind it', async ({ page, isMobile }) => {
 });
 
 test('what waits for its payment has a list too, and a tab as long as there is something', async ({ page }) => {
-  const { number, contactEmail } = await waitingOrder();
-  mine.push(contactEmail);
+  const { number } = await waitingOrder();
   await page.goto('/en/admin', { waitUntil: 'networkidle' });
   await page.locator('.by-status').getByRole('link', { name: 'Waiting for payment' }).click();
   await expect(page).toHaveURL('/en/admin/orders?tab=waiting&date=placed-7');

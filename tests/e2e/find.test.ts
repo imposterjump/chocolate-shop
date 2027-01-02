@@ -1,17 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
 import type { Order } from '../../src/generated/prisma/client';
-import { db, waitingOrder } from './database';
+import { CASH, db, forgetOrders, waitingOrder } from './database';
 import { openSlowly } from './slow';
 import { stateOf } from './team';
 
 // Finding an order among all: words, days, places and sorting, on a phone and at a desk
 
 test.use({ storageState: stateOf('staff') });
-const mine: string[] = [];
 test.afterAll(async () => {
-  await db.order.deleteMany({ where: { contactEmail: { in: mine } } });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
+  await forgetOrders();
   await db.$disconnect();
 });
 
@@ -21,7 +19,7 @@ const hours = (n: number) => new Date(Date.now() + n * HOUR);
 /** Three orders of somebody whom nobody else has. By total: the second, the third, the first. */
 async function three() {
   const word = randomUUID().slice(0, 8);
-  const cash = { contactName: `Zayn ${word}`, paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} } as const;
+  const cash = { ...CASH, contactName: `Zayn ${word}` };
   const given: Parameters<typeof waitingOrder>[0][] = [
     { ...cash, status: 'NEW', placedAt: hours(-1), totalFils: 10_000 },
     { ...cash, status: 'PREPARING', placedAt: hours(-50), totalFils: 30_000, emirate: 'SHARJAH' },
@@ -37,7 +35,6 @@ async function three() {
   ];
   const orders: Order[] = [];
   for (const one of given) orders.push(await waitingOrder(one));
-  mine.push(...orders.map(({ contactEmail }) => contactEmail));
   const [first, second, third] = orders.map(({ number }) => String(number)) as [string, string, string];
   return { word, first, second, third };
 }
@@ -126,7 +123,7 @@ test('a row names who receives it, if that is somebody else and nobody picks it 
     { recipientName: `Lina ${word}`, ...pickup },
   ];
   for (const [n, one] of given.entries())
-    mine.push((await waitingOrder({ contactName: `Zayn ${word}`, placedAt: hours(-n), ...one })).contactEmail);
+    await waitingOrder({ contactName: `Zayn ${word}`, placedAt: hours(-n), ...one });
   await page.goto(`/en/admin/orders?q=${word}`, { waitUntil: 'networkidle' });
   await expect(page.locator('tbody td:nth-child(3) small')).toHaveText([
     `for \u2068Lina ${word}\u2069, Dubai`,

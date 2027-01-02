@@ -7,8 +7,8 @@ import { env } from '@/lib/env';
 
 /** Where the photos live. A folder for now, S3 would be a second object with the same three functions. */
 interface Storage {
-  put(key: string, data: Buffer, type: string): Promise<void>;
-  get(key: string): Promise<{ body: ReadableStream; type: string } | null>;
+  put(key: string, data: Buffer): Promise<void>;
+  get(key: string): Promise<ReadableStream | null>;
   /** Removes a photo with all its sizes. */
   remove(prefix: string): Promise<void>;
 }
@@ -43,7 +43,7 @@ export const storage: Storage = {
     try {
       const path = pathOf(key, FILE);
       await access(path);
-      return { body: FileStream.from(chunks(path)) as ReadableStream, type: 'image/avif' };
+      return FileStream.from(chunks(path)) as ReadableStream;
     } catch (error) {
       if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return null;
       throw error;

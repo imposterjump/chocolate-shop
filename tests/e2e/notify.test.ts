@@ -1,23 +1,16 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { arrived, forgetCustomers, signedIn } from './customer';
-import { db, waitingOrder } from './database';
+import { CASH, db, waitingOrder } from './database';
 import { inEdge, pretend } from './device';
 
 // "Tell me when it leaves" and "Notify this device". No service of a browser is called: the page gets a made-up device,
 // and the browser itself hands the message to our service worker
 
-const mine: string[] = [];
 test.afterAll(async () => {
-  await db.order.deleteMany({ where: { contactEmail: { in: mine } } });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
   await forgetCustomers();
   await db.$disconnect();
 });
-async function given(data: Parameters<typeof waitingOrder>[0] = {}) {
-  const order = await waitingOrder({ status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null, ...data });
-  mine.push(order.contactEmail);
-  return order;
-}
+const given = (data: Parameters<typeof waitingOrder>[0] = {}) => waitingOrder({ ...CASH, ...data });
 const devicesOf = (orderId: string) => db.pushSubscription.count({ where: { orderId } });
 const ask = (page: Page) => page.getByRole('button', { name: 'Tell me when it leaves' });
 

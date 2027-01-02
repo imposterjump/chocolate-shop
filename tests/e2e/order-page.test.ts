@@ -1,16 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type Page, test } from '@playwright/test';
 import type { Order } from '../../src/generated/prisma/client';
-import { db, waitingOrder } from './database';
+import { CASH, db, forgetOrders, waitingOrder } from './database';
 import { kept } from './kept-cart';
 
 // The page of an order. Every test has an order of its own, and none of its chocolates belongs to the shop any more
 
-const mine: string[] = [];
 test.afterAll(async () => {
-  const where = { contactEmail: { in: mine } };
-  await db.order.deleteMany({ where });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
+  await forgetOrders();
   await db.$disconnect();
 });
 
@@ -35,17 +32,12 @@ const event = (by: 'CUSTOMER' | 'TEAM' | 'SYSTEM', toStatus: Order['status']) =>
 
 /** An order in cash that was placed just now, if nothing else is said. */
 async function given(data: Data = {}) {
-  const order = await waitingOrder({
-    status: 'NEW',
-    paymentMethod: 'CASH',
-    paymentExpiresAt: null,
+  return waitingOrder({
+    ...CASH,
     items: { create: [ROSE] },
     events: event('CUSTOMER', 'NEW'),
-    payments: {},
     ...data,
   });
-  mine.push(order.contactEmail);
-  return order;
 }
 async function open(page: Page, data: Data = {}) {
   const order = await given(data);
@@ -367,8 +359,7 @@ test('the network is silent while somebody cancels: the dialog lets go again, an
 test('wherever it is said when something arrives, the longest day still fits in very large letters', async ({
   page,
 }) => {
-  const { token, contactEmail } = await waitingOrder({ status: 'NEW' });
-  mine.push(contactEmail);
+  const { token } = await waitingOrder({ status: 'NEW' });
   await kept(page, [{ slug: 'the-rose-box' }]);
   await page.setViewportSize({ width: 360, height: 600 });
   for (const address of ['/en/shop', '/en/shop/the-rose-box', '/en/checkout', `/en/orders/${token}`]) {

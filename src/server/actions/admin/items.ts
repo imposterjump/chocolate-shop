@@ -2,11 +2,12 @@
 
 import { refresh } from 'next/cache';
 import { z } from 'zod';
+import { id } from '@/lib/text';
 import { db } from '../../db';
 import * as items from '../../services/items';
 import { teamAction } from '../wire';
 
-const { itemId: id, stagePlace, ItemInput } = items;
+const { stagePlace, ItemInput } = items;
 
 /** Also after a refusal: what others have saved meanwhile has to be seen before one decides. */
 export const saveItem = teamAction('saveItem', 'owner', ItemInput, async (input, { now }) => {

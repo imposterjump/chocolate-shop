@@ -1,31 +1,17 @@
 import { expect, type Page, test } from '@playwright/test';
 import { forgetCustomers, signedIn } from './customer';
-import { db, waitingOrder } from './database';
+import { CASH, db, waitingOrder } from './database';
 import { stateOf } from './team';
 
 // "My orders" of a guest: the page, and the quiet row on the landing page. Every test has orders of its own
 
-const made: string[] = [];
 test.afterAll(async () => {
-  const where = { contactEmail: { in: made } };
-  await db.order.deleteMany({ where });
-  await db.customer.deleteMany({ where: { email: { in: made } } });
   await forgetCustomers();
   await db.$disconnect();
 });
 
 type Data = NonNullable<Parameters<typeof waitingOrder>[0]>;
-async function given(data: Data = {}) {
-  const order = await waitingOrder({
-    status: 'NEW',
-    paymentMethod: 'CASH',
-    paymentExpiresAt: null,
-    payments: {},
-    ...data,
-  });
-  made.push(order.contactEmail);
-  return order;
-}
+const given = (data: Data = {}) => waitingOrder({ ...CASH, ...data });
 const DAY = 24 * 3_600_000;
 const due = (days: number) => ({
   dueFrom: new Date(Date.now() + days * DAY),

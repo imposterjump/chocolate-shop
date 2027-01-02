@@ -28,7 +28,7 @@ export async function savePhoto(db: Db, file: Buffer): Promise<Result<PhotoRow>>
   const id = randomBytes(12).toString('hex');
   const key = `products/${id}`;
   try {
-    for (const { data, info } of sizes) await storage.put(`${key}/${info.width}.avif`, data, 'image/avif');
+    for (const { data, info } of sizes) await storage.put(`${key}/${info.width}.avif`, data);
     return ok(await db.productImage.create({ data: { id, key, ...facts } }));
   } catch (error) {
     await storage.remove(key);

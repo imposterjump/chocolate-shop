@@ -1,21 +1,15 @@
 import { expect, type Page, test } from '@playwright/test';
-import { db, waitingOrder } from './database';
+import { CASH, db, forgetOrders, waitingOrder } from './database';
 import { goTo, stateOf } from './team';
 
 // Alone: every order that another test places in the meantime would sound as well
 
 test.use({ storageState: stateOf('staff') });
-const mine: string[] = [];
 test.afterAll(async () => {
-  await db.order.deleteMany({ where: { contactEmail: { in: mine } } });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
+  await forgetOrders();
   await db.$disconnect();
 });
-async function given() {
-  const order = await waitingOrder({ status: 'NEW', paymentMethod: 'CASH', paymentExpiresAt: null, payments: {} });
-  mine.push(order.contactEmail);
-  return order;
-}
+const given = () => waitingOrder(CASH);
 
 const tones = (page: Page) => page.locator('html');
 const sound = (page: Page) => page.getByLabel('Sound for new orders');

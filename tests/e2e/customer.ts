@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import type { Customer } from '../../src/generated/prisma/client';
-import { db, waitingOrder } from './database';
+import { db, forgetOrders, waitingOrder } from './database';
 
 // A customer of the test's own who is signed in, without Google: their session is written into the database, and its
 // signed cookie into the browser
@@ -38,13 +38,12 @@ export function arrived(customer: Customer, data: Parameters<typeof waitingOrder
 
 /** Takes away again everybody that these tests have made, with their orders. */
 export async function forgetCustomers() {
+  await forgetOrders();
   const emails = mine.map((id) => id + mail);
-  const orders = await db.order.findMany({ where: { contactEmail: { in: emails } }, select: { token: true } });
   await db.order.deleteMany({ where: { contactEmail: { in: emails } } });
-  const guests = orders.map(({ token }) => `${token}@paying.example.com`); // waitingOrder makes one for each
   const deleted = { startsWith: 'deleted-' };
   await db.customer.deleteMany({
-    where: { OR: [{ email: { in: [...emails, ...guests] } }, { email: deleted, orders: { none: {} } }] },
+    where: { OR: [{ email: { in: emails } }, { email: deleted, orders: { none: {} } }] },
   });
   await db.user.deleteMany({ where: { id: { in: mine } } });
 }

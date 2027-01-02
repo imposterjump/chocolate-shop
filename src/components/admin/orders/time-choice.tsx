@@ -1,8 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Select } from '@/components/ui/select';
-import { dubaiMinute, showClock } from '@/lib/dates';
 import type { Times, When } from '@/lib/types';
-import { dayTitle } from '@/lib/when';
+import { dayTitle, rangeText } from '@/lib/when';
 import { TellRow } from './tell-row';
 
 /** Every time that the team may choose, the one that stands there first, and the one that the order has if it is still to come */
@@ -44,10 +43,7 @@ export function TimeChoice({ days, present, value, onChange, now, tell }: Props)
           options={windows.map(({ id, from, until, reason }) => [
             id,
             withWhy(
-              t('common.when.range', {
-                from: showClock(dubaiMinute(from), locale),
-                to: showClock(dubaiMinute(until), locale),
-              }),
+              rangeText(t, locale, { from, until }),
               reason && t(reason === 'FULL' ? 'checkout.when.full' : 'checkout.when.tooSoon'),
             ),
           ])}

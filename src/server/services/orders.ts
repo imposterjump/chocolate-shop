@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/routing';
 import { MAX_OPEN_CASH_ORDERS, MAX_QUANTITY, PAYMENT_MINUTES } from '@/lib/limits';
 import { isUaeMobile } from '@/lib/phone';
 import { type Failure, fail, ok, Refusal, type Result } from '@/lib/result';
+import { RUNNING } from '@/lib/status';
 import type { Contact, PlaceOrderInput, Quote, When } from '@/lib/types';
 import type { Database, Db } from '../db';
 import { getBranches, getSettings } from '../queries/settings';
@@ -120,7 +121,7 @@ export const countOpenCashOrders = (db: Db, { phone, email }: Pick<Contact, 'pho
   db.order.count({
     where: {
       paymentMethod: 'CASH',
-      status: { in: ['NEW', 'PREPARING', 'OUT_FOR_DELIVERY'] },
+      status: { in: RUNNING },
       OR: [{ contactPhone: phone }, { contactEmail: email }],
     },
   });

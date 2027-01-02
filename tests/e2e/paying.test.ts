@@ -1,14 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 import type { Order } from '../../src/generated/prisma/client';
-import { db, waitingOrder } from './database';
+import { CASH, db, forgetOrders, waitingOrder } from './database';
 
 // The card page of the demonstration. Every test has an order of its own, so they can run at the same time
 
-const mine: string[] = [];
 test.afterAll(async () => {
-  const where = { contactEmail: { in: mine } };
-  await db.order.deleteMany({ where });
-  await db.customer.deleteMany({ where: { email: { in: mine } } });
+  await forgetOrders();
   await db.$disconnect();
 });
 
@@ -21,7 +18,6 @@ const pageOf = ({ token }: Order) => `/en/orders/${token}`;
 /** The card page of a new order. */
 async function open(page: Page, data: Parameters<typeof waitingOrder>[0] = {}) {
   const order = await waitingOrder(data);
-  mine.push(order.contactEmail);
   await page.goto(`/en/checkout/pay/${order.token}`, { waitUntil: 'networkidle' }); // it listens now
   return order;
 }
@@ -76,10 +72,7 @@ test('in cash instead, but not with three open cash orders', async ({ page, isMo
   expect(await read(order)).toMatchObject({ status: 'NEW', paymentMethod: 'CASH', paymentStatus: 'UNPAID' });
 
   const { contactPhone } = order;
-  for (const _ of [1, 2]) {
-    const open = await waitingOrder({ status: 'NEW', paymentMethod: 'CASH', contactPhone });
-    mine.push(open.contactEmail);
-  }
+  for (const _ of [1, 2]) await waitingOrder({ ...CASH, contactPhone });
   const fourth = await open(page, { contactPhone });
   await button(page, 'Pay in cash instead').click();
   await expect(refusal(page)).toContainText('You already have three open cash orders.');

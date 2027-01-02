@@ -4,11 +4,10 @@ import { refresh } from 'next/cache';
 import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { OrderStatus } from '@/generated/prisma/enums';
-import { ID } from '@/lib/key';
 import { TEXT } from '@/lib/limits';
 import { Details, When } from '@/lib/order-schema';
 import { fail, ok } from '@/lib/result';
-import { text } from '@/lib/text';
+import { id, text } from '@/lib/text';
 import { db } from '../../db';
 import { tellLater } from '../../notifications/later';
 import { sendAgain } from '../../notifications/send';
@@ -18,7 +17,6 @@ import { closePayments, giveBackPayment } from '../../services/payments';
 import * as status from '../../services/status';
 import { teamAction } from '../wire';
 
-const id = z.string().regex(ID);
 const note = text(TEXT.teamNote);
 const Move = z.strictObject({
   id,

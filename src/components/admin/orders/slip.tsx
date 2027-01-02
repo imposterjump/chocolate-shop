@@ -1,8 +1,9 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Print } from '@/components/shop/order/print';
 import { TextLink } from '@/components/ui/link-button';
-import { dubaiDay, dubaiMinute, showClock, showDay, showWeekday } from '@/lib/dates';
+import { dubaiDay, showDay, showWeekday } from '@/lib/dates';
 import { showPhone } from '@/lib/phone';
+import { rangeText } from '@/lib/when';
 import { listWords } from '@/lib/words';
 import type { TeamOrder } from '@/server/queries/order-desk';
 import { Collect } from './collect';
@@ -27,10 +28,7 @@ export async function Slip({ order }: { order: TeamOrder }) {
       <p>
         <b>{listWords([showWeekday(day, locale), showDay(day, locale, dueFrom)], locale)}</b>
         <br />
-        {t('common.when.range', {
-          from: showClock(dubaiMinute(dueFrom), locale),
-          to: showClock(dubaiMinute(dueUntil), locale),
-        })}
+        {rangeText(t, locale, { from: dueFrom, until: dueUntil })}
       </p>
       {!recipientName && (
         <p>
