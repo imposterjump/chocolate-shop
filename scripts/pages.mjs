@@ -66,7 +66,7 @@ export const PAGES = [
     name: 'checkout-pickup',
     ...CHECKOUT,
     press: ['.option:has([name=way]) >> nth=1', '[type=submit]'],
-    shows: '[data-wrong]',
+    shows: 'form:not(:has([aria-busy=true])) [data-wrong]', // a total that is being asked for is pale
   },
   { name: 'checkout-code', ...CHECKOUT, press: '.sums .text-link', shows: '.sums .input' },
   { name: 'calendar', ...CHECKOUT, press: ['.option:has([name=when]) >> nth=1', 'button.cell'], shows: '.calendar' },

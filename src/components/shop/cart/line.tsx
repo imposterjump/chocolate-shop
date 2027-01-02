@@ -50,6 +50,7 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
   const name = known.name[locale];
   const href = `/shop/${known.slug}?line=${line.id}`;
   const most = Math.min(MAX_QUANTITY, known.left);
+  const isFull = line.quantity === most;
   // With every word that was typed: whoever orders an old gift again reads here what would be written on the card
   const extras = known.extraNames.flatMap(({ extraId, name }) => {
     const chosen = line.extras.find((extra) => extra.extraId === extraId);
@@ -79,9 +80,9 @@ export function Line({ line, known, problem, onQuantity, onSettle, onRemove, onW
       {problem && (
         <LineProblem problem={problem} line={known} onSettle={onSettle} onRemove={onRemove} onWithout={onWithout} />
       )}
-      {line.quantity === most && (
-        <p className="problem">{most === MAX_QUANTITY ? t('cart.limit') : t('cart.problem.left', { count: most })}</p>
-      )}
+      <p role="status" className={isFull ? 'problem' : 'sr-only'}>
+        {isFull && (most === MAX_QUANTITY ? t('cart.limit') : t('cart.problem.left', { count: most }))}
+      </p>
     </li>
   );
 }

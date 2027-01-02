@@ -146,7 +146,7 @@
     "asTable": "Show as table",
     "asChart": "Show as chart",
     "sales": "Sales",
-    "salesHint": "All orders except cancelled and unpaid ones, by the time they were placed.",
+    "salesHint": "All orders by the time they were placed. Cash counts at once. Cancelled orders and card orders not paid yet do not count.",
     "empty": "Your first orders will appear here.",
     "nothing": "Nothing was sold in this time.",
     "soldAndLeft": "Sold and in stock",

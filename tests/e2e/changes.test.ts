@@ -93,7 +93,7 @@ test('the longest name with three extras: two lines of details in the cart, ever
     const first = page.locator('.cart .line').first();
     await expect(first).toContainText(name);
     const rows = await first
-      .locator('p')
+      .locator('p:not([role])')
       .evaluate((el) => el.clientHeight / Number.parseFloat(getComputedStyle(el).lineHeight));
     expect(Math.round(rows)).toBeLessThanOrEqual(2);
     await expect(page.locator('.cart .bar .btn')).toBeInViewport({ ratio: 1 });
@@ -234,8 +234,11 @@ test.describe('what the owner sets for the whole shop', () => {
     await expect(page.locator('.cart .line')).toContainText('The Rose Box');
     await expect(page.locator('.total')).toContainText('AED 185'); // the page is complete, nothing moves any more
     const sentence = page.locator('.cart .bar').getByText('We are not taking new orders right now. Your cart is safe.');
-    const [said, sum] = [await sentence.boundingBox(), await page.locator('.cart .total').boundingBox()];
-    expect((said?.y ?? 0) + (said?.height ?? 0)).toBeLessThanOrEqual(sum?.y ?? 0); // on a line of its own, not squeezed beside it
+    const room = await sentence.evaluate((said) => {
+      const sum = document.querySelector('.cart .total'); // both in the same moment: the page may still move
+      return (sum?.getBoundingClientRect().top ?? 0) - said.getBoundingClientRect().bottom;
+    });
+    expect(room).toBeGreaterThanOrEqual(0); // on a line of its own, not squeezed beside it
     await expect(page.locator('.cart').getByRole('link', { name: 'Checkout' })).toHaveCount(0);
   });
 

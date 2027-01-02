@@ -241,6 +241,7 @@
     color: var(--on-btn);
 
     @media (forced-colors: active) {
+      --ink: CanvasText; /* the ring lies on the page, not on the cell */
       forced-color-adjust: none; /* otherwise the browser puts a plate behind the words, white on white */
       border-color: Highlight;
       background: Highlight;
@@ -255,7 +256,7 @@
     cursor: not-allowed;
   }
 
-  &:has(:focus-visible) {
+  &:is(:focus-visible, :has(:focus-visible)) {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }

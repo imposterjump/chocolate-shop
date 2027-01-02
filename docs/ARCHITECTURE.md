@@ -130,6 +130,7 @@ src/
     api/health/  api/uploads/  api/payments/webhook/  api/export/[type]/
     media/[...key]/route.ts   serves photos
     manifest.ts  sitemap.ts  robots.ts  icon.svg and the pictures made from it
+    admin.webmanifest/        the same manifest for the admin: on a home screen it opens /admin, not the shop
   components/stage/           Ground, Stage, Piece, Boxes: the moving part of the design, nothing else
   components/ui/              Button, Field, Price, Photo, Dialog, Menu, Toast ... no business rules
   components/shop/            header, footer, and everything of one page in its own folder
@@ -955,7 +956,7 @@ Traps:
 | `npm run owner:ensure` | Creates settings and the first owner if missing |
 | `npm run phone` | A copy of the shop with a public address and HTTPS, to try it on any phone, with its own database, photos and mailbox. Again: brings the running copy up to date, address and data stay. It prints the addresses, name and password of the owner stand in `.env.phone`. `npm run phone -- stop` ends it. Invented data only |
 | `npm run shots` | Pictures of the first screen of every page at 390 × 664, 360 × 600 and 1440 × 900, in both languages and themes, for the design loops. `-- "item\|menu"` takes only these pages, also in the two rows below |
-| `npm run test:layout` | Every page at the 13 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small phones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
+| `npm run test:layout` | Every page at the 14 screen sizes of [DESIGN](DESIGN.md#screen-sizes), small ones first, two of them once more with text at 200%, in both languages, at 390 and 1440 in both themes: sideways scrolling, cut-off text, small targets, contrast on paper, script errors, the main action visible without scrolling. Two of the phones are iPhones: nothing behind the camera or on the home line. On phones also: the whole first answer visible, the main action in reach of the thumb, no bar on top of the footer, fields of at least 16 px, the header leaves and returns. On its side, and with text at 200%, one may have to scroll for the main action |
 | `npm run mails` | All emails in both languages as files in `shots/mails/`, to look at |
 | `npm run test:glass` | Contrast of every text on the moving stage, measured in pixels at 10 moments, and on the still picture of the admin, in white and in dark chocolate, in four widths from 360 to 1440 px |
 | `npm run test:speed` | What a customer on a phone with slow 4G waits for, in both languages: until the largest thing is there, what jumps, how fast a tap answers, and the weight of scripts and photos. The targets are in `NFR-PRF`. Needs the finished build and a quiet PC |

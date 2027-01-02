@@ -64,7 +64,7 @@ The look will change after Phase 7 ([HANDOFF](../HANDOFF.md#the-look-will-change
 
 1. Firefox and, if allowed in Phase 1, WebKit in Playwright. Safari on a real iPhone, Chrome and Samsung Internet on a real Android, each once through a whole order. The app inside Instagram.
 2. Switch off one after the other and order all the same: WebGL · JavaScript (looking around must work) · `localStorage` · notifications · mail server · internet for 20 seconds in the middle of the checkout · database for 20 seconds (error page, then everything is back) · the app in the middle of an order (`docker kill`).
-3. All 13 sizes of `test:layout`, phones on their side.
+3. All sizes of `test:layout`, phones on their side.
 
 ### P6-06 · Backup and restore
 

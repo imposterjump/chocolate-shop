@@ -93,6 +93,7 @@ test('the time is over, before it is opened and while it is open', async ({ page
   const order = await open(page, { paymentExpiresAt: new Date(Date.now() + 4000) });
   await expect(button(page, 'Pay')).toBeVisible();
   await expect(page.getByRole('main')).toContainText('The 30 minutes are over', { timeout: 10_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the form is gone
   expect(await read(order)).toMatchObject({ status: 'CANCELLED', paymentStatus: 'UNPAID' });
 });
 

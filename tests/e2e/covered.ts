@@ -1,13 +1,15 @@
 import type { Page } from '@playwright/test';
 
-/** What has the focus, if something lies on it or it is out of the window. "nothing" if the focus is lost. */
+/** What has the focus, if nobody can see that: no ring, something lies on it, out of the window. "nothing" if it is lost. */
 export const unseen = (page: Page) =>
   page.evaluate(() => {
     const one = document.activeElement;
     const box = one?.getClientRects()[0];
     if (!one || !box || one === document.body) return 'nothing';
     const there = document.elementFromPoint(box.left + box.width / 2, box.top + Math.min(box.height, 44) / 2);
-    const isSeen = (one.closest('label') ?? one).contains(there);
+    const whole = one.closest('label') ?? one;
+    const rings = [getComputedStyle(one), getComputedStyle(one, '::after'), getComputedStyle(whole)];
+    const isSeen = whole.contains(there) && rings.some((ring) => ring.outlineStyle !== 'none');
     return isSeen ? '' : `${one.tagName} ${one.getAttribute('name') ?? one.textContent}`;
   });
 

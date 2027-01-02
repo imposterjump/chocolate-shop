@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { focusOn } from '@/components/ui/focus-on-change';
 import { TextLink } from '@/components/ui/link-button';
@@ -27,6 +27,13 @@ export function Cancel({ token, isPossible, isPaid, phone }: Props) {
   const [Dialog, setDialog] = useState<LoadedDialog>();
   const [isBusy, setIsBusy] = useState(false); // no transition: it would hold back "no answer" while the network is silent
   const [error, setError] = useState<ErrorCode>();
+  const refusal = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (isPossible || !error || document.activeElement !== document.body) return;
+    // The button is gone, and the focus with it
+    if (error === 'TOO_LATE') refusal.current?.focus({ preventScroll: true });
+    else focusOn('');
+  }, [isPossible, error]);
   const open = async () => {
     setError(undefined);
     const loaded = await loadDialog();
@@ -46,7 +53,7 @@ export function Cancel({ token, isPossible, isPaid, phone }: Props) {
   return (
     <>
       {isPossible && <TextLink onClick={open}>{t('order.change.cancel')}</TextLink>}
-      <p role="alert" className="basis-full font-medium text-danger empty:hidden">
+      <p ref={refusal} role="alert" tabIndex={-1} className="basis-full font-medium text-danger empty:hidden">
         {error === 'TOO_LATE' ? (
           <>
             {t('errors.TOO_LATE')} <PhoneLink phone={phone} />

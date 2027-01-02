@@ -219,7 +219,7 @@ Hero (home)                     Item, sign-in, order            Cart
 - At 400% zoom (less than 300 px of height) bars stop sticking, otherwise they would cover the page.
 - **Text at 200%** must work too, so letters and the width of cells are measured in `rem`. A stage grows with what stands on it, a button is never narrower than its longest word, and a bar without room for everything goes into two lines.
 
-Check every page on phones (320 × 480, 360 × 600, 390 × 664, 430 × 740, on its side 844 × 340), then on small tablets and opened folding phones (600 × 960), tablets (820 × 1106), the smallest window with the wide layout (901 × 600) and computers (1024 × 768, 1280 × 800, 1440 × 900, 1920 × 1080, 2560 × 1440), in both languages. `npm run test:layout` does it, at 390 and 1440 in both modes.
+Check every page on phones (320 × 256, a computer at 400% zoom, 320 × 480, 360 × 600, 390 × 664, 430 × 740, on its side 844 × 340), then on small tablets and opened folding phones (600 × 960), tablets (820 × 1106), the smallest window with the wide layout (901 × 600) and computers (1024 × 768, 1280 × 800, 1440 × 900, 1920 × 1080, 2560 × 1440), in both languages. `npm run test:layout` does it, at 390 and 1440 in both modes.
 
 ### Motion
 

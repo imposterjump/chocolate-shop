@@ -82,7 +82,7 @@ test('pickup and back: the total follows, and everything typed is still there', 
   await expect(field(page, 'Name of the recipient')).toHaveValue('Lina');
 });
 
-test('another day and another time, also with the calendar and only with the keys', async ({ page }) => {
+test('another day and another time, also with the calendar and only with the keys', async ({ page, browserName }) => {
   await checkout(page);
   await choose(option(page, 'Choose a day and time'));
   const days = group(page, 'Day').getByRole('radio');
@@ -99,12 +99,22 @@ test('another day and another time, also with the calendar and only with the key
   await another.click();
   const calendar = page.getByRole('dialog', { name: 'Another date' });
   await expect(calendar.locator('[aria-current=true]')).toBeFocused();
+  // Not in the colour of its label: around it lies the page
+  const ink = await page.locator('body').evaluate((body) => getComputedStyle(body).color);
+  await expect(calendar.locator('[aria-current=true]')).toHaveCSS('outline-color', ink);
+  // In high contrast mode the browser would take its colour away, and it would look like every other day
+  await page.emulateMedia({ forcedColors: 'active' });
+  if (browserName !== 'webkit') {
+    await expect(calendar.locator('[aria-current=true]')).toHaveCSS('forced-color-adjust', 'none');
+  }
+  await page.emulateMedia({ forcedColors: 'none' });
   await page.keyboard.press('ArrowDown');
   await expect(calendar.locator('[aria-current=true]')).not.toBeFocused();
   const wanted = await calendar.locator('button:focus').textContent();
   await page.keyboard.press('Enter');
   await expect(calendar).toBeHidden();
   await expect(another).toBeFocused();
+  await expect(another).toHaveCSS('outline-color', ink);
   await expect(another).toContainText(new RegExp(`\\D${wanted} `));
   await expect(group(page, 'Day').getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(times.nth(1)).toBeChecked();

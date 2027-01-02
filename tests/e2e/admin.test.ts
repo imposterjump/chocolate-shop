@@ -292,7 +292,8 @@ test('a forgotten password: the same answer for everybody, and a link that no lo
   await page.setExtraHTTPHeaders(anotherAddress());
   await page.goto('/en/admin/login');
   await page.getByRole('link', { name: 'Forgot password?' }).click();
-  await expect(page).toHaveURL('/en/admin/forgot'); // both pages have a field for the email
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // both pages have a field for the email
+  await expect(page).toHaveURL('/en/admin/forgot');
   await page.getByLabel('Email').fill('nobody@example.test');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main').getByRole('status')).toHaveText(

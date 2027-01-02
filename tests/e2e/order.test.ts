@@ -174,10 +174,10 @@ test('a browser that keeps nothing, draws nothing and cannot notify, and no conn
   const errors: string[] = [];
   page.on('pageerror', ({ message }) => errors.push(message));
   await page.addInitScript(() => {
-    const value = () => {
+    const get = () => {
       throw new DOMException('refused', 'SecurityError');
     };
-    for (const name of ['getItem', 'setItem', 'removeItem']) Object.defineProperty(Storage.prototype, name, { value });
+    for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(window, name, { get });
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
     for (const name of ['Notification', 'PushManager']) Reflect.deleteProperty(window, name);
   });

@@ -3,6 +3,8 @@ import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Wordmark } from '@/components/shop/wordmark';
 
+export const metadata = { manifest: '/admin.webmanifest' };
+
 /** Around signing in and choosing a password. Strangers do not get the other texts of the admin. */
 export default async function SignInLayout({ children }: { children: ReactNode }) {
   const { common, errors, admin } = await getMessages();

@@ -320,14 +320,14 @@ test('at 50, or at the last box, the line says why there cannot be more', async 
   const few = line(page, 'Raspberry and rose');
   const more = few.getByRole('button', { name: 'One more' });
   await more.click();
-  await expect(few).toContainText('Only 3 boxes left.');
+  await expect(few.locator('p[role=status]')).toHaveText('Only 3 boxes left.'); // heard too, not only seen
   await expect(few).toContainText('The price is now'); // one does not hide the other
   await expect(more).toHaveAttribute('aria-disabled', 'true');
   const box = line(page, 'The Evening Box');
   await expect(box).toContainText('8,085');
   await expect(box).not.toContainText('Up to 50 at a time.');
   await box.getByRole('button', { name: 'One more' }).click();
-  await expect(box).toContainText('Up to 50 at a time.');
+  await expect(box.locator('p[role=status]')).toHaveText('Up to 50 at a time. For more, call us.');
 });
 
 test('without a connection the lines stay, and the total comes by itself afterwards', async ({ page }) => {

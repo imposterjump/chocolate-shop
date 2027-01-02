@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
+import { focusOn } from '@/components/ui/focus-on-change';
 import { useRouter } from '@/i18n/navigation';
 import { answerOf, type ErrorCode } from '@/lib/result';
 import { finishPaying } from '@/server/actions/payment';
@@ -25,9 +26,9 @@ export function Finish({ token }: { token: string }) {
     const answer = await answerOf(finishPaying({ token }));
     if (answer.ok) return location.assign(answer.data); // busy until this page is gone
     setIsAsking(false);
-    if (answer.error.code === 'NOT_FOUND')
-      startReading(refresh); // it was cancelled, or paid in another tab
-    else setError(answer.error.code);
+    if (answer.error.code !== 'NOT_FOUND') return setError(answer.error.code);
+    focusOn(''); // it was cancelled, or paid in another tab, and the button goes
+    startReading(refresh);
   };
   return (
     <>

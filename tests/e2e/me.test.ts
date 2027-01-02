@@ -20,6 +20,20 @@ test.describe('staff', () => {
     await expect(parts(page)).toHaveCount(0);
   });
 
+  test('on the home screen of a phone it opens the admin, not the shop', async ({ page, request }) => {
+    const opens = async (path: string) => {
+      await page.goto(path);
+      const file = (await page.locator('link[rel=manifest]').getAttribute('href')) ?? '';
+      return (await (await request.get(file)).json()).start_url;
+    };
+    expect(await opens(ME)).toBe('/admin');
+    expect(await opens('/en')).toBe('/');
+    await page.context().clearCookies(); // there nobody is signed in at first
+    await page.goto('/admin');
+    await expect(page).toHaveURL(/\/(en|ar)\/admin\/login/);
+    await expect(page.locator('input[type=password]')).toBeVisible();
+  });
+
   test('dark mode stays after a reload, and the switch says so', async ({ page }) => {
     await page.goto(ME);
     const dark = main(page).getByLabel('Dark mode');

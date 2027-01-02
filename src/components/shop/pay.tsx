@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'rea
 import { Bar } from '@/components/ui/bar';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { focusOn } from '@/components/ui/focus-on-change';
 import { LinkButton, TextLink } from '@/components/ui/link-button';
 import { PhoneLink } from '@/components/ui/phone-link';
 import { Price } from '@/components/ui/price';
@@ -58,6 +59,7 @@ export function Pay({ token, start, totalFils, name, held, leftMs, phone }: Prop
     if (!answer.ok || answer.data === 'WAITING') return setBusy('CHECKING');
     setStep(answer.data);
     if (answer.data === 'DONE') return showOrder(); // busy until this page is gone
+    if (answer.data === 'OVER') focusOn(''); // the whole form goes
     setBusy(undefined);
   };
   const pay = async () => {

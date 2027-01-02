@@ -40,6 +40,7 @@ test('nothing of it is left: it says so and stays here', async ({ page }) => {
   await button(page, 'Order it again').click();
   await expect(main(page)).toContainText('We could not add: The Old Box.');
   await expect(main(page).getByRole('link', { name: 'See all chocolates' })).toBeVisible();
+  await expect(main(page).locator(':focus')).toContainText('We could not add'); // the button is gone
   await expect(page).toHaveURL('/en/account');
   expect(await lines(page)).toEqual([]);
 });
@@ -114,7 +115,9 @@ test('a code of the account counts with one tap', async ({ page }) => {
       .filter({ hasText: names[0] })
       .getByRole('button', { name: 'Use it' })
       .click();
-    await expect(main(page).getByRole('link', { name: 'It is ready. Choose your chocolates.' })).toBeVisible();
+    const ready = main(page).getByRole('link', { name: 'It is ready. Choose your chocolates.' });
+    await expect(ready).toBeVisible();
+    await expect(main(page).locator(':focus')).toHaveText('It is ready. Choose your chocolates.'); // the button is gone
     await page.evaluate(() => sessionStorage.clear());
     await kept(page, [{ slug: 'the-rose-box' }]);
     await page.goto('/en/checkout');

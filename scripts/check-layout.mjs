@@ -12,9 +12,9 @@ import { BASE, onEveryPage, open } from './open.mjs';
 
 // Phones upright and on their side (what a browser really shows while its own bars are visible, not the size of the
 // glass), a small tablet or an opened folding phone, a tablet, the smallest window with the wide layout, computers. Two of
-// them once more with text at 200%
+// them once more with text at 200%. The first one is a computer at 400% zoom
 const SCREENS = [
-  '320x480 360x600 390x664 390x664x200 430x740 844x340',
+  '320x256 320x480 360x600 390x664 390x664x200 430x740 844x340',
   '600x960 820x1106 901x600 901x600x200 1024x768 1280x800 1440x900 1920x1080 2560x1440',
 ].flatMap((sizes) =>
   sizes.split(' ').map((size) => {

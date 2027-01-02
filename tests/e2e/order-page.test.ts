@@ -203,6 +203,13 @@ test('finish paying, or read that the time is over', async ({ page }) => {
   await button(page, 'Finish paying').dblclick();
   await expect(page).toHaveURL(`/en/checkout/pay/${token}`);
 
+  // Cancelled in another tab: the button goes, and the keys go on at the title
+  const gone = await open(page, { ...waits, paymentExpiresAt: hours(0.5) });
+  await db.order.update({ where: { id: gone.id }, data: { status: 'CANCELLED' } });
+  await button(page, 'Finish paying').click();
+  await expect(news(page)).toContainText('This order was cancelled');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+
   const late = await open(page, { ...waits, paymentExpiresAt: hours(-0.1) });
   await expect(news(page)).toContainText('The 30 minutes are over');
   await expect(slab(page).getByRole('link', { name: 'Back to cart' })).toHaveAttribute('href', '/en/cart');
@@ -259,6 +266,7 @@ test('cancel: asks once, and says what becomes of the money', async ({ page }) =
   await expect(page.locator('.steps')).toHaveCount(0);
   await expect(page.getByRole('main')).not.toContainText('Delivering to');
   await expect(news(page)).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   expect(await read(order)).toMatchObject({ status: 'CANCELLED' });
 });
 
@@ -272,6 +280,7 @@ test('too late to cancel: the page says so, with the number, and how the order s
   await expect(refusal.getByRole('link')).toHaveAttribute('href', /^tel:\+/);
   await expect(news(page)).toContainText('We are preparing your order');
   await expect(refusal).toBeInViewport();
+  await expect(refusal).toBeFocused(); // the button is gone
 });
 
 test('the receipt: every line, black on white, and its head on every sheet', async ({ page }, { project }) => {
@@ -281,6 +290,7 @@ test('the receipt: every line, black on white, and its head on every sheet', asy
   });
   const { token, number } = await open(page, { items: { create: lines } });
   await page.getByRole('contentinfo').getByRole('button', { name: 'Dark mode' }).click();
+  await page.waitForFunction(() => document.getAnimations().length === 0); // while the page melts it takes no press
   await page.getByRole('link', { name: 'Print receipt' }).click();
   await expect(page).toHaveURL(`/en/orders/${token}?print=1`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Receipt'); // no tax number, no word about tax
@@ -333,6 +343,7 @@ test('only the answer is lost: the page says that it is cancelled, and nothing a
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel order' }).click();
   await expect(news(page)).toContainText('This order was cancelled');
   await expect(page.getByRole('main').getByRole('alert')).toBeHidden(); // empty
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused(); // the button is gone
 });
 
 test('the network is silent while somebody cancels: the dialog lets go again, and nothing happens twice', async ({

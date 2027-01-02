@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/link-button';
 import { useRouter } from '@/i18n/navigation';
@@ -29,6 +29,7 @@ export function Again({ token, isMain, children }: Props) {
   const [error, setError] = useState<ErrorCode>();
   const [isFull, setIsFull] = useState(false);
   const [gone, setGone] = useState('');
+  const place = useRef<HTMLDivElement>(null);
   const repeat = async () => {
     if (isBusy) return;
     setIsBusy(true);
@@ -42,7 +43,8 @@ export function Again({ token, isMain, children }: Props) {
     const { lines, last, gone } = answer.data;
     if (lines.length === 0) {
       setIsBusy(false);
-      return setGone(gone);
+      setGone(gone);
+      return place.current?.focus({ preventScroll: true }); // the button goes
     }
     const all = lines.reduce((cart: CartLine[] | null, line) => cart && addLine(cart, line), readCart().lines);
     if (!all) {
@@ -54,7 +56,7 @@ export function Again({ token, isMain, children }: Props) {
     router.push('/cart'); // busy until this page is gone
   };
   return (
-    <div className={isMain ? 'grid gap-4' : 'again'}>
+    <div ref={place} tabIndex={-1} className={isMain ? 'grid gap-4' : 'again'}>
       {!gone &&
         (isMain ? (
           <Button busy={isBusy} onClick={repeat}>

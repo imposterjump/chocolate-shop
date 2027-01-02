@@ -42,6 +42,19 @@ test('all of them stand there, with a sentence, a price and one note at most, an
   }
 });
 
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('one sees them all, with their prices, and can open each', async ({ page }) => {
+    await page.goto('/en/shop');
+    await expect(page.locator('.list h2')).toHaveCount(6);
+    await expect(row(page, ROSE)).toContainText('AED 155');
+    await expect(row(page, ROSE).getByRole('img')).toBeVisible();
+    await row(page, ROSE).getByRole('link').click();
+    await expect(page).toHaveURL('/en/shop/the-rose-box');
+  });
+});
+
 test('add, one more, back at zero: one button all the time, and the cart holds what the list says', async ({
   page,
   browserName,

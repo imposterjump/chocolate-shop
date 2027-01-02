@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/components/shop/cart/use-cart';
 import { TextLink } from '@/components/ui/link-button';
 import { keepCode } from '@/lib/checkout';
@@ -10,6 +10,10 @@ import { keepCode } from '@/lib/checkout';
 export function UseCode({ code }: { code: string }) {
   const t = useTranslations('account.codes');
   const [isThere, setIsThere] = useState(false);
+  const ready = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (isThere) ready.current?.focus({ preventScroll: true }); // the button is gone
+  }, [isThere]);
   const isEmpty = useCart()?.lines.length === 0;
   const use = () => {
     keepCode(code);
@@ -18,7 +22,7 @@ export function UseCode({ code }: { code: string }) {
   return (
     <>
       {!isThere && <TextLink onClick={use}>{t('use')}</TextLink>}
-      <span role="status" className="empty:hidden">
+      <span ref={ready} role="status" tabIndex={-1} className="empty:hidden">
         {isThere &&
           (isEmpty ? (
             <TextLink href="/shop">{t('waiting')}</TextLink>
