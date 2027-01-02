@@ -112,7 +112,7 @@ Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, list, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, icons, ground, load, load-orders, sample-order, fill, phone, backup.sh, restore.sh
+scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, check-speed, icons, ground, load, load-orders, sample-order, fill, phone, backup.sh, restore.sh
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -888,7 +888,7 @@ Nobody knows how many people will come at once, for example on the evening befor
 | **4. Managed database** | Backups and uptime matter more than cost | Copy the data, change `DATABASE_URL` |
 | **5. CDN for photos** | Visitors far away, or many photos | Put a CDN in front of `/media`, which already sends the right headers |
 
-Connection budget: each app copy opens at most 20 database connections (`max: 20` on the adapter's pool). PostgreSQL allows 100 by default, so up to four copies fit before a pooler such as PgBouncer is needed.
+Connection budget: each app copy opens at most 20 database connections (`max: 20` on the adapter's pool). PostgreSQL allows 100 by default, so up to four copies fit before a pooler such as PgBouncer is needed. **The pooler has to pass on `transaction_timeout`** (`server/db.ts` sends it with every connection). Some refuse it, some can be told to ignore it. Ignored, an order that was given up can stay open in the pool, and the next customer lands in it (P6-01). If it cannot pass it on, set it for the user of the database instead: `ALTER ROLE … SET transaction_timeout`, and give the migrations another user then, because one of them may take longer.
 
 **Not built today on purpose:** Redis, a queue, read replicas, micro services. The steps above come first and need no new code.
 
@@ -922,7 +922,7 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 
 ## 18. Docker and commands
 
-[compose.yaml](../compose.yaml) and [Dockerfile](../Dockerfile) run on this PC since 2026-12-30 (P0-11). The image of the app has 325 MB, the one for migrations and the owner script 2.2 GB, because it holds all packages. The app needs 75 MB of memory when it starts and about 170 MB with 200 visitors.
+[compose.yaml](../compose.yaml) and [Dockerfile](../Dockerfile) run on this PC since 2026-12-30 (P0-11). The image of the app has 325 MB, the one for migrations and the owner script 2.2 GB, because it holds all packages. The app needs 75 MB of memory when it starts and 515 to 606 MB with 200 visitors and an owner at work, measured for five minutes with 50,139 orders (P6-01). On 2026-12-30, with the samples only, it was about 170.
 
 Traps:
 

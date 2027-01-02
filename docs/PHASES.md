@@ -265,7 +265,7 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 | [!] | P6-07 | The Arabic is read aloud · waits for somebody who grew up with it | FR-LNG-01, 02 | S | – |
 | [!] | P6-08 | Guide for the owner · the text is done, 2027-01-02. The pictures wait for the new look, the name for the server, and somebody has to try it | | M | – |
 | [x] | P6-09 | Tidy up · 2027-01-02 | NFR-MNT-01 | M | 1× |
-| [ ] | P6-10 | Phase review, security review, gate 6, hand over | NFR-SEC-03 | S | phase |
+| [x] | P6-10 | Phase review, security review, gate 6, hand over · 2027-01-02 | NFR-SEC-03 | S | phase |
 
 ### Phase 7: Go-live
 

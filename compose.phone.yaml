@@ -20,6 +20,13 @@ services:
     volumes: ["uploads:/data/uploads"]
     ports: !reset []
 
+  # The photos of this copy, not those of this PC
+  backup:
+    volumes: ["uploads:/data/uploads"]
+
+  restore:
+    volumes: ["uploads:/data/uploads"]
+
   tunnel: # never starts again by itself: it would have a new address, and nobody could sign in under it
     image: cloudflare/cloudflared:2026.12.2
     command: tunnel --no-autoupdate --url http://app:3000

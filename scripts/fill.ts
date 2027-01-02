@@ -1,7 +1,8 @@
 import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Prisma } from '@/generated/prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Prisma, PrismaClient } from '@/generated/prisma/client';
 
 // A shop with a busy year behind it: 50,000 orders in a database of its own, `fill_test`, to see whether the pages are still
 // fast then. Every run begins anew. The shop itself and its photos are never touched
@@ -13,7 +14,8 @@ process.env.UPLOADS_DIR = join(tmpdir(), 'shop-fill');
 
 const run = (command: string) => execSync(command, { stdio: 'inherit' });
 run('npx prisma migrate deploy');
-const { db } = await import('@/server/db'); // only now, it reads its address at once
+// Not the connection of the shop: that one ends whatever takes longer than 12 seconds, and a step here may need more
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url.href }) });
 await db.$executeRaw`TRUNCATE "Order", "Customer" CASCADE`;
 run('npm run owner:ensure');
 run('npm run db:seed');

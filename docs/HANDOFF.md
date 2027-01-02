@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2027-01-02. Phase 5C is finished, Phase 6 is being built, then comes Phase 7, and **after them the look will change**. Written for an agent that has seen nothing of this before.*
+*Last update: 2027-01-02. Phase 6 is finished as far as it goes without the client, **gate 6 waits for their answer**. Then comes Phase 7, and **after it the look will change**. Written for an agent that has seen nothing of this before.*
 
 **Contents:** [Not tested by hand](#not-tested-by-hand) · [Where we are](#where-we-are) · [The look will change](#the-look-will-change) · [Next step](#next-step) · [What runs on this PC](#what-runs-on-this-pc) · [How to test here](#how-to-test-here) · [How the client works](#how-the-client-works) · [GitHub](#github) · [Allowed](#what-the-client-allowed) · [Decided](#decided-do-not-ask-do-not-change) · [Open questions](#open-questions-for-the-client) · [Known gaps](#known-gaps-left-on-purpose) · [The preview](#how-to-look-at-the-preview) · [Good to know](#good-to-know)
 
@@ -10,7 +10,7 @@ The state right now, for whoever continues. **Brought up to date with every task
 
 ## Not tested by hand
 
-**The project is tested by programs** (unit, database and browser tests, measurements of layout, contrast and speed) **and read by AI reviewers**, two rounds for every phase. The client knows it and wants it to stand here. **On 2026-12-30 they used it themselves for the first time**, on a phone and a laptop, as a customer and as the owner: the state at the end of Phase 4. What they did not like stands in [FEEDBACK.md](FEEDBACK.md). They have not said of anything that it works, so the list below stays as it was.
+**The project is tested by programs** (unit, database and browser tests, measurements of layout, contrast and speed) **and read by AI reviewers**, one or two rounds for every task and every phase. The client knows it and wants it to stand here. **On 2026-12-30 they used it themselves for the first time**, on a phone and a laptop, as a customer and as the owner: the state at the end of Phase 4. What they did not like stands in [FEEDBACK.md](FEEDBACK.md). They have not said of anything that it works, so the list below stays as it was.
 
 So never write "tested" or "works" without saying by whom. What nobody has checked at all stands in [PROGRESS, "Not checked yet"](PROGRESS.md#not-checked-yet): a real phone, Google and Apple themselves, a notification that really arrives, emails in Gmail or Outlook, a slip on paper, the Arabic by a native reader, a real card.
 
@@ -38,8 +38,8 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
 | **5 Figures and team** | **Finished on 2026-12-30**, tag `phase-5`. The client let the next phase begin in advance. A public address to try the shop on a phone (P5-00) · the dashboard, on each chocolate how often it was sold, the export to Excel (5A) · the team (5B) · five loops and the review of the whole phase. **The Excel file was never opened in Excel**, it is not on this PC |
 | **5C The first feedback** | **Finished on 2027-01-02**, tag `phase-5c`, lies under their address. The client let the next phases begin on the same day, and said of nothing that it works. Everything they had written on the first day of using it, and what the independent agent found: a way back, a page "Shop" with plus and minus, "My orders", light first, an admin in the look of the shop, a dashboard in cream cards, lists that can be searched, sorted and filtered, cancelling for somebody who calls. |
-| **6 Hardening** | **Now.** The client let it begin on 2027-01-02. What is done: the marks in [PHASES](PHASES.md#phase-6-hardening) |
-| **7 Go-live** | After Phase 6. Most of it waits for things from the client |
+| **6 Hardening** | **Finished on 2027-01-02 as far as it goes without the client**, tag `phase-6`. Many people at once and two copies · security · speed on slow 4G · everything switched off once · backup and restore · the keyboard · the guide for the owner · tidying up. Gate 6 waits. **Open, marked `[!]` in [PHASES](PHASES.md#phase-6-hardening):** real phones, a screen reader, Firefox, the Arabic read aloud, the pictures of the guide. **One target is missed:** the cart, opened directly ([known gaps](#known-gaps-left-on-purpose)) |
+| **7 Go-live** | **Next, after their yes at gate 6.** Most of it waits for things from the client |
 | The new look | After Phase 7, not planned yet: [The look will change](#the-look-will-change) |
 
 | Address | What |
@@ -63,7 +63,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 |---|---|
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
-| How to build each task, step by step | [phases/](phases/), now [6-hardening.md](phases/6-hardening.md) |
+| How to build each task, step by step | [phases/](phases/), now [7-go-live.md](phases/7-go-live.md) |
 | The guide for the owner, in both languages. Whoever changes a button, a word or a rule of the admin changes it there too | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | The look of today, approved on 2026-12-28, [until the new one](#the-look-will-change) | [design/preview.html](design/preview.html) |
 
@@ -92,23 +92,24 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**The client lets Phases 6 and 7 begin (2027-01-02).** In this order:
+**The client let Phases 6 and 7 begin in one sentence (2027-01-02).** Phase 6 is finished, they got the page with its numbers. In this order:
 
-1. **[Phase 6](phases/6-hardening.md), all of it.** Done: P6-01, P6-03, P6-06, P6-09, and everything of P6-02, P6-04, P6-05 and P6-08 that needs nothing from the client. Firefox and the screen reader NVDA are downloads, ask for both at once.
-2. **Gate 6:** the page with the numbers. They named both phases in one sentence, so the question whether Phase 7 may go on is a short one, but it is asked.
-3. **[Phase 7](phases/7-go-live.md).** Without anything from the client, on this PC: the files for the server and the release (P7-01, steps 2 to 4, 6 and 7) and the script for the nightly backup (P7-06). Everything that costs money, makes an account or publishes something needs their yes at that moment.
-4. **Then the new look,** see above.
+1. **Gate 6: wait for their short yes.** The same message asks questions 5 and 8 to 12 [below](#open-questions-for-the-client).
+2. **[Phase 7](phases/7-go-live.md).** Without anything from the client, on this PC: the files for the server and the release (P7-01, steps 2 to 4, 6 and 7) and the script for the nightly backup (P7-06). Everything that costs money, makes an account or publishes something needs their yes at that moment.
+3. **What Phase 6 left open,** as soon as somebody brings it: half an hour with an iPhone and an Android phone (P6-02, P6-05, P1-13), NVDA and Firefox after a yes to the download (P6-04, P6-05), a reader who grew up with Arabic (P6-07).
+4. **Then the new look,** see above. With it come the cart that is too slow, the pictures of the guide and the tests that hang on the look.
 
 **What the client writes about the shop in the meantime** goes word for word into [FEEDBACK](FEEDBACK.md). Small things (a word, a size, a fault): repair at once, `npm run phone`, tell them. New wishes about functions: an independent agent compares them with the shop, they get the verdict as a list with pictures and decide, then it is built. Wishes about the look: collect them for the new one. What they say works leaves the list at the top.
 
-**They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 5 needs nothing from them. Phases 6 and 7 do, so ask for these things **now**, not when they begin ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
+**They want the shop live on 15 January 2027.** That is decided, do not argue about it, plan for it. Phase 7 needs these things, and some take weeks, so **they are late already** ([PRD 8](PRD.md#8-what-we-need-from-the-client)):
 
 1. **The payment gateway** is the largest risk, its approval can take weeks. Has the store sent the form? Which provider is it? If it comes late, the shop opens with cash, and cards are switched on afterwards.
 2. A yes to the server (question 5 below) and the domain.
 3. The real name, logo, photos, prices, branches and legal texts, **and the phone number, WhatsApp and email that customers reach**. Until then the shop shows invented ones, on their word.
-4. Half an hour with one iPhone and one Android phone (P1-13, and again in Phase 6).
+4. Half an hour with one iPhone and one Android phone (P1-13, P6-02, P6-05).
 5. Somebody who grew up with Arabic and reads all texts aloud (P6-07).
-6. A yes to downloading the screen reader NVDA (P6-04).
+6. A yes to three downloads: the screen reader NVDA (P6-04), Firefox for the browser tests (P6-05), and the image `caddy:2.11-alpine` to try the files for the server on this PC (P7-01).
+7. The name and phone of whoever looks after the server. It stands in the guide for the owner.
 
 **Before each phase** tell the client its steps and what they will have afterwards, then begin. They asked for this on 2026-12-28.
 
@@ -149,7 +150,8 @@ For the real address both lines are added once more with `https://` and the doma
 | `shop-db-1`, `shop-mail-1` | PostgreSQL 18.7 on 5432, mailbox on `localhost:8025`. They start again by themselves with Docker |
 | `shop-app-1` | **An old build on port 3000**, from the morning of 2026-12-30, before the first feedback. Nobody uses it, the client wants only the public address. It does not follow changes in the code |
 | `phone-…` (5 containers) | **The copy that the client opens on their phone**, with a public address and its own database, photos and mailbox. **It stays on until they say "disconnect"**, in the newest state of `main` (last started on 2027-01-02). `npm run phone` brings it to the newest state and keeps the data, `npm run phone -- stop` closes it. The name and the password of its owner stand in `.env.phone` and stay the same, never print them into a document. The addresses end when Docker or the PC restarts. **While they try it, it is theirs: never empty it, never stop it.** More: [ARCHITECTURE 18](ARCHITECTURE.md#18-docker-and-commands) |
-| Databases | `shop`: the samples (6 chocolates, 40 orders), clean, **three migrations behind the code: `npm run db:deploy` before `npm run dev`**, then the old `shop-app-1` no longer fits to it, stop it. `shop_test`: only for `npm run check`, emptied by every run. `fill_test`: 50,000 invented orders to measure with, `npm run db:fill` makes it anew |
+| Databases | `shop`: the samples (6 chocolates, 40 orders), clean, **three migrations behind the code: `npm run db:deploy` before `npm run dev`**, then the old `shop-app-1` no longer fits to it, stop it. `shop_test`: only for `npm run check`, emptied by every run. `fill_test`: 50,000 invented orders to measure with, `npm run db:fill` makes it anew in a minute |
+| `backups/` | One backup of `shop` from the trial of P6-06 (120 MB), not in git. `npm run backup` makes another one, 14 stay |
 | `.env` | Complete for this PC: secret, owner, keys for notifications (made on 2026-12-30). Google and Apple are empty. Never print it. `owner:ensure` advises to remove `OWNER_PASSWORD`: on this PC it stays, the browser tests and the sign-in need it |
 
 **When the PC was switched off, the public address is gone.** It happened on 1 and on 2 January 2027, and the client writes "rerun". Docker Desktop does not start with Windows, so start it and wait until `docker info` answers. Then `npm run phone`: two minutes, the same data, **new addresses**. Go through the new address once as the owner and once as "Omar (sample)", and send both addresses with name and password in one table. The mailbox has a new address too.
@@ -204,7 +206,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 
 ## GitHub
 
-**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 5C are online, each with its tag. In the middle of a phase: ask.
+**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 6 are online, each with its tag. In the middle of a phase: ask.
 
 - **The ready-made skills are not part of it**, not even in old commits: other people wrote them, and most do not say that they may be published. They lie in this folder all the same, `.gitignore` names what is left out. Ours are `agents/code-reviewer.md`, `code-review` and `update-docs`.
 - The history was written anew for that. The old one with the skills is kept on this PC as `refs/backup/before-publishing`. So push only `git push origin main`, **never `--all`, `--mirror` or `--tags`**. The tag of a phase goes up by its name: `git push origin phase-1`.
@@ -219,7 +221,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 | 2026-12-28 | A git repository in this folder · `npm ci` · downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world` · adapting the skills `code-review` and `update-docs` |
 | 2026-12-29 | After Phase 1, when every automated test is green: a new public repository on GitHub and the push, or a branch on this PC. Then Phase 2 without waiting at gate 1. All other gates still wait |
 | 2026-12-29 | Gate 2: Phase 2 is approved without a test by hand, and Phase 3 may begin |
-| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 5, and for 5C |
+| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 6, and for 5C |
 | 2026-12-29 | Downloading WebKit for the browser tests. It is installed on this PC |
 | 2026-12-29 | Gate 3 in advance: when Phase 3 is finished, two rounds of review, commit, and Phase 4 may begin without waiting |
 | 2026-12-30 | Docker Desktop installed with the checked installer, after they had installed WSL and restarted: "can u take over from here" |
@@ -264,8 +266,10 @@ Those for Phase 3 were answered on 2026-12-29, see "Decided" above. None of the 
 | 6 | At the checkout Dubai is chosen already. With none chosen nobody sends a box to the wrong emirate, but everybody has one tap more | Leave it | Opening |
 | 7 | The boxes behind an order that is on its way go on taking turns, although another one was ordered | Leave it | – |
 | 8 | **May the leftovers on this PC be deleted?** A copy of the test tool `vitest` (48 MB) that a reviewer downloaded without asking, in the cache of npm, folder `_npx/69c381f8ad94b576`. And about 1,300 folders of sample photos in `uploads/products` (120 MB) from test databases that no longer exist; the 14 that the table `ProductImage` names have to stay | Yes, both. **Not without their word**, they were asked about the first one on 2026-12-30 | – |
-| 9 | **What does the owner dislike about the look, and what do they like?** | Three things they dislike, two or three shops they like, and what has to stay. Collect it while Phase 6 is built | The new look |
+| 9 | **What does the owner dislike about the look, and what do they like?** | Three things they dislike, two or three shops they like, and what has to stay | The new look |
 | 10 | **Does the shop open on 15 January with the look of today,** or only with the new one? | Ask early, it decides about the date. A new look can be put on later without losing an order. If the owner does not want to be seen like this, the look has to come before P7-07 and P7-08 | Phase 7 |
+| 11 | **Are 50 boxes in one order the right limit?** Since 2027-01-02 the shop holds everybody to it, the texts had always said "Up to 50 at a time" (`BR-13`) | Yes. One number in `lib/limits.ts` | Opening |
+| 12 | **Three downloads,** free, they stay on this PC: Firefox, NVDA, Caddy | Yes | What is left of Phase 6, and P7-01 |
 
 Everything we need and when: [PRD 8](PRD.md#8-what-we-need-from-the-client).
 
