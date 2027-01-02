@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { unseen } from './covered';
 import { chocolate, db } from './database';
 import { choose } from './kept-cart';
 
@@ -125,6 +126,45 @@ test('two boxes with a name and a card, in cash. Found again on another phone, a
   await expect(main(phone)).toContainText(t.order.status.CANCELLED);
   expect(await stock()).toEqual([14, 14]);
   await other.close();
+});
+
+test('with the keyboard alone, and whatever has the focus can be seen', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari goes to links with the keys only when somebody has switched that on');
+  const goTo = async (place: Locator) => {
+    for (let n = 0; n < 60; n++) {
+      if (await place.evaluate((el) => el === document.activeElement)) return;
+      await page.keyboard.press('Tab');
+      await expect.poll(() => unseen(page)).toBe('');
+    }
+    throw new Error(`The keys do not lead to ${place}`);
+  };
+  const press = async (place: Locator) => {
+    await goTo(place);
+    await page.keyboard.press('Enter');
+  };
+  const type = async (label: string, words: string) => {
+    await goTo(field(page, label));
+    await page.keyboard.type(words);
+  };
+  await press(main(page).getByRole('link', { name: t.common.do.seeAll, exact: true }));
+  await expect(page).toHaveURL(`/${t.language}/shop`);
+  await press(main(page).getByRole('link', { name: boxes[0]?.nameEn }));
+  await expect(title(page)).toBeFocused();
+  await press(page.getByRole('button', { name: new RegExp(`^${t.item.add}`) }));
+  await expect(page).toHaveURL(`/${t.language}/cart`);
+  await press(page.getByRole('link', { name: t.cart.checkout, exact: true }));
+  await expect(page).toHaveURL(`/${t.language}/checkout`);
+  await type(t.checkout.where.area, 'Al Safa');
+  await type(t.checkout.where.line, 'Street 12, Villa 3');
+  await type(t.checkout.who.name, 'Sara Ahmed');
+  await type(t.checkout.who.mobile, `050${email.replace(/\D/g, '').padEnd(7, '7').slice(0, 7)}`);
+  await type(t.checkout.who.email, email);
+  const order = page.getByRole('button', { name: new RegExp(`^${t.checkout.place}`) });
+  await expect(order).not.toHaveAttribute('aria-busy');
+  await press(order);
+  await isAt(page, 'orders');
+  await expect(title(page)).toHaveText(t.order.thanks.replace('{name}', 'Sara'));
+  expect(await orders()).toMatchObject([{ status: 'NEW', totalFils: 18_500 }]);
 });
 
 test('picked up at one of the branches, without a fee', async ({ page }) => {
