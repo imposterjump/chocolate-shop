@@ -1,0 +1,20 @@
+# The only door to the internet, once for each server: HTTPS for the shop and for the address to test on
+name: caddy
+
+services:
+  caddy:
+    image: caddy:2.11-alpine # 2.11.2 at least: older ones do not hold back an order while the app is changed
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    env_file: .env.caddy
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "data:/data", "config:/config"]
+    networks: [web]
+    mem_limit: 256m
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+networks:
+  web: { name: web }
+
+volumes:
+  data: {} # the certificates
+  config: {}

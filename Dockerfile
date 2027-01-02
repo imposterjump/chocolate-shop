@@ -10,7 +10,9 @@ COPY . .
 RUN npx prisma generate
 
 FROM tools AS build
-RUN npm run build
+# Both are read while building. With them, a page that was open before an update can still send its form (docs/SERVER.md)
+ARG NEXT_DEPLOYMENT_ID
+RUN --mount=type=secret,id=actions_key,env=NEXT_SERVER_ACTIONS_ENCRYPTION_KEY npm run build
 
 FROM node:26-alpine AS app
 WORKDIR /app

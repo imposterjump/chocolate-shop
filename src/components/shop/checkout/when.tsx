@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useRef, useState } from 'react';
 import { ChoiceCell } from '@/components/ui/choice-cell';
 import { OptionRow, Options } from '@/components/ui/option-row';
+import { orRenew } from '@/components/ui/or-renew';
 import { addDays, dubaiDay, showShortDay, showWeekday } from '@/lib/dates';
 import { showOpened } from '@/lib/opened';
 import { type Day, nextDays, type timeOf, timeOn, whyNot } from '@/lib/times';
@@ -11,11 +12,7 @@ import type { Part } from './part';
 import { Wrong } from './wrong';
 
 /** Only for whoever wants another date. */
-const load = () =>
-  import('@/components/ui/calendar').then(
-    (file) => file.default,
-    () => undefined,
-  );
+const load = () => import('@/components/ui/calendar').then((file) => file.default, orRenew);
 
 type Props = Part & {
   times: Times;

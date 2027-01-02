@@ -1,7 +1,5 @@
-/** Only for whoever opens it. Without a connection there is no dialog, and the line at the top of the page says why. */
-export const loadDialog = () =>
-  import('./dialog').then(
-    ({ Dialog }) => Dialog,
-    () => undefined,
-  );
+import { orRenew } from './or-renew';
+
+/** Only for whoever opens it. */
+export const loadDialog = () => import('./dialog').then(({ Dialog }) => Dialog, orRenew);
 export type LoadedDialog = Awaited<ReturnType<typeof loadDialog>>;

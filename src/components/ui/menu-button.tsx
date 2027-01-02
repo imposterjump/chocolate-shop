@@ -4,13 +4,10 @@ import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useState } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { Icon } from './icon';
+import { orRenew } from './or-renew';
 
-/** Only for whoever opens it. Without a connection there is no menu, and the line at the top of the page says why. */
-const load = () =>
-  import('./menu').then(
-    (file) => file.default,
-    () => undefined,
-  );
+/** Only for whoever opens it. */
+const load = () => import('./menu').then((file) => file.default, orRenew);
 
 type Props = {
   /** What a screen reader calls the list */

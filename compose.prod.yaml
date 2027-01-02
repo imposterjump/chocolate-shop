@@ -1,0 +1,68 @@
+# The shop on a server. It stands alone, never on top of compose.yaml: Compose would add up the open ports of both files.
+# It runs twice, from two folders with their own .env: the shop, and the address to test on (docs/SERVER.md)
+x-always: &always
+  restart: unless-stopped
+  stop_grace_period: 30s # whoever is ordering gets the answer first
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+services:
+  db: # not with the database of a cloud: COMPOSE_PROFILES stays empty then, and DATABASE_URL leads there
+    <<: *always
+    profiles: [db]
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env, letters and digits only}
+      POSTGRES_DB: ${COMPOSE_PROJECT_NAME} # shop-live or shop-test, so that nobody restores a backup over the wrong one
+    volumes: ["db:/var/lib/postgresql"]
+    mem_limit: 2g
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shop -d ${COMPOSE_PROJECT_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate: # alone and before the new app: if it fails, the old one keeps running
+    profiles: [tools]
+    image: shop-tools:${RELEASE:?Set RELEASE in .env, the commit that was built}
+    command: sh -c "npm run db:deploy && npm run owner:ensure"
+    env_file: .env
+    environment: { UPLOADS_DIR: /data/uploads }
+    volumes: ["uploads:/data/uploads"] # for the samples of the address to test on
+    depends_on:
+      db: { condition: service_healthy, required: false }
+
+  app: # no port is open: only Caddy reaches it, over the network "web"
+    <<: *always
+    image: shop-app:${RELEASE}
+    env_file: .env
+    environment: { UPLOADS_DIR: /data/uploads }
+    volumes: ["uploads:/data/uploads"]
+    mem_limit: 1536m # two large photos at once take 0.8 GB
+    networks:
+      default:
+      web: { aliases: ["${COMPOSE_PROJECT_NAME}"] }
+    depends_on:
+      db: { condition: service_healthy, required: false }
+
+  backup: &backup # docker compose run --rm backup, every night by the clock of the server
+    profiles: [tools]
+    image: postgres:18-alpine
+    command: sh /scripts/backup.sh
+    env_file: .env
+    volumes: ["uploads:/data/uploads", "./backups:/backups", "./scripts:/scripts:ro"]
+    depends_on:
+      db: { condition: service_healthy, required: false }
+
+  restore: # docker compose run --rm restore <folder>, asks before it replaces anything
+    <<: *backup
+    entrypoint: [sh, /scripts/restore.sh]
+    command: []
+
+networks:
+  web: { external: true } # belongs to compose.caddy.yaml
+
+volumes:
+  db:
+  uploads:

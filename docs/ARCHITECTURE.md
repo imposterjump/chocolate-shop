@@ -107,12 +107,12 @@ CLAUDE.md                     rules for every agent, loaded automatically
 .claude/agents/code-reviewer.md   the reviewer that checks every task
 compose.yaml                  database + mail; the whole system with --profile app
 compose.phone.yaml            laid over it by `npm run phone`: a copy with a public address
-compose.prod.yaml  Caddyfile  Phase 7: HTTPS, closed database port
+compose.prod.yaml  compose.caddy.yaml  Caddyfile   the server: HTTPS, no open port but Caddy's (docs/SERVER.md)
 Dockerfile   .env.example   biome.json   next.config.ts   prisma.config.ts
 docs/                         this folder
 messages/en/*.json  ar/*.json one file per area: common, errors, home, list, item, cart, checkout, order, account, info, email, admin
 prisma/                       schema.prisma, migrations/, sample-data.ts, seed.ts, photos/
-scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, check-speed, icons, ground, load, load-orders, sample-order, fill, phone, backup.sh, restore.sh
+scripts/                      ensure-owner, start, pages, open, inspect, shots, check-layout, check-glass, check-speed, icons, ground, load, load-orders, sample-order, fill, phone, backup.sh, restore.sh, nightly.sh
 tests/unit  integration  e2e
 src/
   proxy.ts                    language redirect + security headers. Never the only access check
@@ -925,12 +925,16 @@ Connection budget: each app copy opens at most 20 database connections (`max: 20
 
 [compose.yaml](../compose.yaml) and [Dockerfile](../Dockerfile) run on this PC since 2026-12-30 (P0-11). The image of the app has 325 MB, the one for migrations and the owner script 2.2 GB, because it holds all packages. The app needs 75 MB of memory when it starts and 515 to 606 MB with 200 visitors and an owner at work, measured for five minutes with 50,139 orders (P6-01). On 2026-12-30, with the samples only, it was about 170.
 
+**The server has its own files and its own document:** [compose.prod.yaml](../compose.prod.yaml), [compose.caddy.yaml](../compose.caddy.yaml), [Caddyfile](../Caddyfile), and [SERVER.md](SERVER.md) for setting it up, bringing a new version and going back.
+
 Traps:
 
 - `next build` copies a `.env` it finds into the finished package. `.dockerignore` keeps it out of the image; never remove that line.
 - **`stop_grace_period: 30s` must stay at the app and the database.** Next.js answers every open request before it ends, but Docker cut it off after 3 seconds here, and whoever was ordering in that moment got no answer (**checked**: a page that had to wait 6 seconds came complete, and nobody new was let in).
 - **Whatever holds a secret or a sign-in has to stand in `.gitignore` and in `.dockerignore`.** The image for migrations copies the whole folder: until 2026-12-30 the sign-ins of the browser tests were inside.
 - `.gitattributes` with `* text=auto eol=lf`. Windows line endings break shell scripts inside containers.
+- **A migration of more than one statement needs `BEGIN;` and `COMMIT;`.** Prisma does not put it into one transaction: when the second statement fails, the first one stays (**checked** in P7-01). `tests/unit/migrations.test.ts` watches over it.
+- **A page that was open before an update may ask for a file that the new version no longer has.** What is loaded late (menu, dialogs, calendar) goes through `orRenew`, which reads the page again in this case.
 - PostgreSQL 18 wants the volume at `/var/lib/postgresql`, not `.../data`.
 - `outputFileTracingIncludes` for `sharp` in `next.config.ts` must stay. Without it the finished package starts normally and fails at the first photo upload (**checked**).
 - The lock file made on Windows already contains the packages for Alpine Linux (**checked**). If `@img/sharp-linuxmusl-x64` is ever missing, create the lock file once inside a `node:26-alpine` container.
@@ -969,7 +973,7 @@ Traps:
 
 ## 19. Backup, export, moving
 
-- **Backup:** `scripts/backup.sh` runs in a small container with the tools of PostgreSQL, so a server needs nothing but Docker, and a managed database is saved in the same way, as long as the image of both services in the compose file has the major version of that database. It writes the database and the photos into `backups/<date>/`, with a checksum of both, and reads the dump once from beginning to end. The folder gets its name only when everything in it is whole, and only then the oldest ones go, so a failed backup never costs a good one. In production it runs every night, and one copy leaves the server (P7-06).
+- **Backup:** `scripts/backup.sh` runs in a small container with the tools of PostgreSQL, so a server needs nothing but Docker, and a managed database is saved in the same way, as long as the image of both services in the compose file has the major version of that database. It writes the database and the photos into `backups/<date>/`, with a checksum of both, and reads the dump once from beginning to end. The folder gets its name only when everything in it is whole, and only then the oldest ones go, so a failed backup never costs a good one. On the server `scripts/nightly.sh` runs it every night and makes one encrypted copy that can leave the server (P7-06, [SERVER](SERVER.md#the-copies-of-the-night)).
 - **Restore:** `scripts/restore.sh` checks the checksums, asks for the name of the database, and puts the database back in **one transaction**: all of it, or everything stays as it was. Photos are added, none is removed. A backup that is older than the app needs `migrate` afterwards (**checked** with one that was three migrations behind).
 - **Export for the owner:** orders and what is in them, clients, and stock as Excel files, from the admin. No CSV, because Excel puts one with commas into a single column where Windows is set to Arabic. `server/excel.ts` writes the file itself. Whoever changes it checks the result against the official schema (ISO 29500) with `docs/reference/check-excel.ps1`, which also says where the schema comes from: Excel forgives nothing and only says that the file is broken.
 - **To another PostgreSQL, on a server or in a cloud:** create it with version 18 or newer (a dump does not go back to an older one), `npm run backup`, then `docker compose run --rm -e DATABASE_URL=<the new one> restore <folder>`. **Never without the `-e`:** in `compose.yaml` the services always work on the database beside them, whatever stands in `.env`, and so does a later `backup`. `npm start` and the server (P7-01) read `.env`, there the new address is entered once. No code change: the app knows its database only through this one setting (**checked** in P6-06: one finished build, the samples of this PC moved into an empty database, all 22 tables and 3,104 photos the same, and orders placed there in a browser).

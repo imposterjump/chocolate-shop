@@ -428,6 +428,23 @@ test('without a connection the menu stays closed and the page stays whole', asyn
   await expect(menu).toBeVisible();
 });
 
+test('a page from before an update: the part that is gone brings the newest page', async ({ page }) => {
+  test.skip(!isPhone(page), 'Wide screens have no menu');
+  await page.goto('/en', { waitUntil: 'networkidle' });
+  let isOld = true;
+  page.on('request', (request) => {
+    if (request.isNavigationRequest()) isOld = false;
+  });
+  await page.route('**/_next/static/chunks/**', (route) => (isOld ? route.fulfill({ status: 404 }) : route.continue()));
+  const button = page.getByRole('button', { name: 'Open navigation' });
+  const renewed = page.waitForEvent('load');
+  await button.click();
+  await renewed;
+  await page.waitForLoadState('networkidle'); // it listens
+  await button.click();
+  await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible();
+});
+
 test('the keyboard can skip the header', async ({ page }) => {
   await page.goto('/en');
   await page.keyboard.press('Tab');

@@ -2,7 +2,7 @@
 
 The state right now, for whoever continues. **Brought up to date with every task** and rewritten at the end of every session, never just extended. History is in [PROGRESS.md](PROGRESS.md).
 
-*Last update: 2027-01-02. Phase 6 is finished as far as it goes without the client, **gate 6 waits for their answer**. Then comes Phase 7, and **after it the look will change**. Written for an agent that has seen nothing of this before.*
+*Last update: 2027-01-02, evening. Phase 6 is pushed. **Phase 7 has begun**: what it can do on this PC without the client is done, the rest waits for them. **After it the look will change**. Written for an agent that has seen nothing of this before.*
 
 **Contents:** [Not tested by hand](#not-tested-by-hand) · [Where we are](#where-we-are) · [The look will change](#the-look-will-change) · [Next step](#next-step) · [What runs on this PC](#what-runs-on-this-pc) · [How to test here](#how-to-test-here) · [How the client works](#how-the-client-works) · [GitHub](#github) · [Allowed](#what-the-client-allowed) · [Decided](#decided-do-not-ask-do-not-change) · [Open questions](#open-questions-for-the-client) · [Known gaps](#known-gaps-left-on-purpose) · [The preview](#how-to-look-at-the-preview) · [Good to know](#good-to-know)
 
@@ -38,8 +38,8 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | **4 People and messages** | **Finished**, tag `phase-4`, **approved by the client on 2026-12-30.** Sign-in with Google and Apple (built, but without real keys never tried against Google or Apple), the account, orders that move into it (4A) · order desk, one order, slip, preparation list, clients (4B) · ten emails in two languages and browser notifications (4C) |
 | **5 Figures and team** | **Finished on 2026-12-30**, tag `phase-5`. The client let the next phase begin in advance. A public address to try the shop on a phone (P5-00) · the dashboard, on each chocolate how often it was sold, the export to Excel (5A) · the team (5B) · five loops and the review of the whole phase. **The Excel file was never opened in Excel**, it is not on this PC |
 | **5C The first feedback** | **Finished on 2027-01-02**, tag `phase-5c`, lies under their address. The client let the next phases begin on the same day, and said of nothing that it works. Everything they had written on the first day of using it, and what the independent agent found: a way back, a page "Shop" with plus and minus, "My orders", light first, an admin in the look of the shop, a dashboard in cream cards, lists that can be searched, sorted and filtered, cancelling for somebody who calls. |
-| **6 Hardening** | **Finished on 2027-01-02 as far as it goes without the client.** Many people at once and two copies · security · speed on slow 4G · everything switched off once · backup and restore · the keyboard · the guide for the owner · tidying up. Gate 6 waits. **Open, marked `[!]` in [PHASES](PHASES.md#phase-6-hardening):** real phones, a screen reader, Firefox, the Arabic read aloud, the pictures of the guide. **One target is missed:** the cart, opened directly ([known gaps](#known-gaps-left-on-purpose)) |
-| **7 Go-live** | **Next, after their yes at gate 6.** Most of it waits for things from the client |
+| **6 Hardening** | **Finished on 2027-01-02 as far as it goes without the client**, tag `phase-6`, the client let the next phase begin on the same day. Many people at once and two copies · security · speed on slow 4G · everything switched off once · backup and restore · the keyboard · the guide for the owner · tidying up. Three tasks had their own review only afterwards, when the client asked about it (P6-04, 05, 08): both rounds are done and repaired. **Open, marked `[!]` in [PHASES](PHASES.md#phase-6-hardening):** real phones, a screen reader, Firefox, the Arabic read aloud, the pictures of the guide. **One target is missed:** the cart, opened directly ([known gaps](#known-gaps-left-on-purpose)) |
+| **7 Go-live** | **Begun on 2027-01-02.** The files for the server, the release, going back and the nightly encrypted copy stand and were played through on this PC (P7-01, P7-06): [SERVER](SERVER.md). Caddy itself, a domain, HTTPS and a real server were not. Everything else waits for the client |
 | The new look | After Phase 7, not planned yet: [The look will change](#the-look-will-change) |
 
 | Address | What |
@@ -64,6 +64,7 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 | Rules for you | [CLAUDE.md](../CLAUDE.md) |
 | All tasks in order, how to work, the reviewer | [PHASES.md](PHASES.md) |
 | How to build each task, step by step | [phases/](phases/), now [7-go-live.md](phases/7-go-live.md) |
+| The shop on a server: setting it up, a new version, going back, the copies of the night | [SERVER.md](SERVER.md) |
 | The guide for the owner, in both languages. Whoever changes a button, a word or a rule of the admin changes it there too | [OWNER-GUIDE.md](OWNER-GUIDE.md) |
 | The look of today, approved on 2026-12-28, [until the new one](#the-look-will-change) | [design/preview.html](design/preview.html) |
 
@@ -92,10 +93,10 @@ On their phone they open the copy of `npm run phone`, from anywhere, with its ow
 
 ## Next step
 
-**The client let Phases 6 and 7 begin in one sentence (2027-01-02).** Phase 6 is finished, they got the page with its numbers. In this order:
+**Gate 6 was answered on 2027-01-02:** "yes begin phase 7". In this order:
 
-1. **Gate 6: wait for their short yes.** The same message asks questions 5 and 8 to 12 [below](#open-questions-for-the-client).
-2. **[Phase 7](phases/7-go-live.md).** Without anything from the client, on this PC: the files for the server and the release (P7-01, steps 2 to 4, 6 and 7) and the script for the nightly backup (P7-06). Everything that costs money, makes an account or publishes something needs their yes at that moment.
+1. **Their answers to questions 5 and 8 to 12** [below](#open-questions-for-the-client). Without them nothing of [Phase 7](phases/7-go-live.md) can be finished: P7-01 needs a server, a domain and the download of Caddy, P7-02 to P7-05 need accounts, a contract and contents, P7-06 a place for the copies and somebody who is told. Everything that costs money, makes an account or publishes something needs their yes at that moment.
+2. **Without them only one thing is left:** the limit for card orders that hold boxes without being paid (P7-04, step 7). It has to stand before cards are switched on.
 3. **What Phase 6 left open,** as soon as somebody brings it: half an hour with an iPhone and an Android phone (P6-02, P6-05, P1-13), NVDA and Firefox after a yes to the download (P6-04, P6-05), a reader who grew up with Arabic (P6-07).
 4. **Then the new look,** see above. With it come the cart that is too slow, the pictures of the guide and the tests that hang on the look.
 
@@ -181,7 +182,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 
 - The two runs take 13 and 4 minutes, so start the call in the background.
 - **`--output` must stay.** Without it every run empties `test-results`, and there lie the sign-ins of the team that the second run needs.
-- To save time, run the second line at the same time from a **copy of the folder** with its own build, port and database, and there `--project=team` once before.
+- To save time, run the second line at the same time from a **copy of the folder** with its own build, port and database, and there `--project=team` once before. From the same folder it does not work, not even with another port and database: both save the sign-ins of the team in `test-results`, and `arrivals`, `changes` and `settings` then stand in front of the sign-in.
 - One file only: the same call with `npx playwright test desk --project=phone-en --output=…` in the middle. The sign-in of the team comes along by itself, only not with `--no-deps`.
 - `test:layout` and `test:glass` look at every page and need 15 minutes and more: split them by name, `npm run test:layout -- "^admin"`. The names stand in `scripts/pages.mjs`.
 - **One or several files of the lone tests** (`order`, `ordering`, `settings`, `arrivals`, `changes`) **only with `--no-deps`**: without it Playwright first runs all 2,000 others, they depend on them. With a fresh database `npx playwright test --project=team --output=…` once before, otherwise the saved sign-ins belong to the old one, and every page of the admin is the sign-in.
@@ -206,7 +207,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 
 ## GitHub
 
-**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 5C are online, each with its tag. Phase 6 was finished and committed on 2027-01-02, its tag and its push come last: `git ls-remote --tags origin` says whether `phase-6` is there. If not, both are still to do. In the middle of a phase: ask.
+**Public since 2026-12-29: <https://github.com/imposterjump/chocolate-shop>**, branch `main`, remote `origin`. The client allowed this one push, after Phase 1 and with every test green. **Since 2026-12-29 every finished phase may be pushed** with its tag, when all tests are green. That is their standing yes to the rule "ask before pushing" in CLAUDE.md, and it goes no further. Phases 0 to 5C are online, each with its tag. Phase 6 was finished and committed on 2027-01-02, its tag and its push followed on the same day. What came after it lies only on this PC. In the middle of a phase: ask.
 
 - **The ready-made skills are not part of it**, not even in old commits: other people wrote them, and most do not say that they may be published. They lie in this folder all the same, `.gitignore` names what is left out. Ours are `agents/code-reviewer.md`, `code-review` and `update-docs`.
 - The history was written anew for that. The old one with the skills is kept on this PC as `refs/backup/before-publishing`. So push only `git push origin main`, **never `--all`, `--mirror` or `--tags`**. The tag of a phase goes up by its name: `git push origin phase-1`.
@@ -221,7 +222,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 | 2026-12-28 | A git repository in this folder · `npm ci` · downloading the Docker images `postgres:18-alpine`, `axllent/mailpit:v1.35.1`, `node:26-alpine`, `hello-world` · adapting the skills `code-review` and `update-docs` |
 | 2026-12-29 | After Phase 1, when every automated test is green: a new public repository on GitHub and the push, or a branch on this PC. Then Phase 2 without waiting at gate 1. All other gates still wait |
 | 2026-12-29 | Gate 2: Phase 2 is approved without a test by hand, and Phase 3 may begin |
-| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 5, and for 5C. Phase 6: see [GitHub](#github) |
+| 2026-12-29 | **Pushing `main` and the tag of the phase after every finished phase**, when all tests are green. Done for Phases 0 and 2 to 6, and for 5C |
 | 2026-12-29 | Downloading WebKit for the browser tests. It is installed on this PC |
 | 2026-12-29 | Gate 3 in advance: when Phase 3 is finished, two rounds of review, commit, and Phase 4 may begin without waiting |
 | 2026-12-30 | Docker Desktop installed with the checked installer, after they had installed WSL and restarted: "can u take over from here" |
@@ -232,6 +233,7 @@ kill $APP; docker exec shop-db-1 dropdb -U shop --force trial
 | 2026-12-30 | Working on several steps at the same time, "u should now have plenty of resources". And **one public address is enough**, no second copy on this PC: "just make sure the links are admin and client and both are fully functional" |
 | 2026-12-30 | **The public address stays on until they say "disconnect".** `main` was pushed on their word although the review of 5C is not finished |
 | 2027-01-02 | **Phases 6 and 7 may begin**, with another agent. After them the look will change. This hand-over and its push to `main` |
+| 2027-01-02 | **Gate 6, and the part of Phase 7 that this PC can do:** server files, release, nightly backup. "yes begin phase 7 and make sure phase 6 took both code reviwer iterations" |
 
 **Ask before anything else** that installs, downloads, deletes, costs money or goes online.
 
@@ -304,6 +306,7 @@ Found, thought through and not closed. Whoever wants to close one reads the reas
 | If the email with an invitation or a password link cannot be sent, the owner is not told | The answer never waits for the mail server, otherwise its time would tell a stranger who is in the team. The log says it, and "Send a new password link" sends another one |
 | The page of a card payment keeps the language of the order | A real gateway does the same. Looked at again with P7-04 |
 | **The cart, opened directly on slow 4G, misses `NFR-PRF-01`** (`npm run test:speed`): complete after 4.6 s in English and 5.0 in Arabic instead of 2.5, and it jumps by 0.10 and 0.11 with two boxes, by up to 0.45 with more (allowed is 0.1) | Only the browser knows what is in the cart, so lines and photos can come only after the scripts. Who comes from "Add to cart" does not feel it: 2.5 s, the line with its photo after 3.4, jump 0.03. A repair needs a script before the first picture, or an empty page until then. The cart is drawn anew with the new look, decide it there. Asking for the cart while the ring still runs was tried and brought nothing |
+| A browser that keeps nothing (storage switched off) has the cart only as long as the page lives. It is empty after changing the language or coming back from a declined card | Rare, and the order itself works, in cash and by card. Keeping the cart elsewhere would mean a cookie or the database, for very few people |
 | With the keyboard in the header of the admin on a phone, the page goes to its beginning. In Safari's engine 3 of the 14 fields of the checkout stand behind the header when one goes backwards with the keyboard | Small, and the header is part of the look that will change. The test of P6-04 goes only forward and not in Safari's engine, so it says nothing about this |
 | Small things about the pages, all P3 | "Open" in [UX-LOOPS](design/UX-LOOPS.md), Phases 3 and 4 |
 

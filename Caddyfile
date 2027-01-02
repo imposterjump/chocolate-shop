@@ -1,0 +1,41 @@
+# What stands between the internet and the shop. The addresses and the password in front come from .env.caddy
+(shop) {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 13MB # a photo has 12 at most
+	}
+	reverse_proxy {args[0]}:3000 {
+		# Never add trusted_proxies: without them Caddy itself writes who it is into X-Forwarded-For, and passes on nothing
+		# that a visitor has written there. All limits count by it
+
+		# While the app is changed for a new one, people wait instead of reading an error
+		lb_try_duration 40s
+		# Shorter than the app keeps a connection, otherwise an order could meet one that has just been closed
+		transport http {
+			keepalive 4s
+		}
+	}
+}
+
+# The gateway knows no password, and its messages are signed. The watchful eye looks at /api/health
+(locked) {
+	@people not path /api/payments/webhook /api/health
+	basic_auth @people {
+		{$GATE_USER} {$GATE_HASH}
+	}
+}
+
+{$SHOP_DOMAIN} {
+	import locked # goes on opening day
+	import shop shop-live
+}
+
+www.{$SHOP_DOMAIN} {
+	redir https://{$SHOP_DOMAIN}{uri} permanent
+}
+
+{$TEST_DOMAIN} {
+	import locked
+	import shop shop-test
+}

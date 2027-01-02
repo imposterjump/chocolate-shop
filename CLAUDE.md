@@ -15,7 +15,7 @@ An online shop for **luxury chocolate in the UAE**. Six items, each a box of 15 
 
 The name "LAYL / ليل" and the logo are placeholders. The project folder is still called "pastries" from an earlier idea.
 
-**State: Phases 0 to 5C are finished and let through by the client. Phase 6 is finished as far as it goes without them, gate 6 waits for their answer. Then Phase 7. After that the look will change, because the owner does not like it ([what that means now](docs/HANDOFF.md#the-look-will-change)).** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), accounts, order desk and messages (4), and figures and team (5) stand. **The whole project is untested by hand:** programs and AI reviewers have tested it. The client used it once, on a phone and a laptop on 2026-12-30, and that became their first feedback (5C). Of nothing have they said that it works. Real phones, a screen reader and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
+**State: Phases 0 to 6 are finished and let through by the client. Phase 7 has begun: the files for the server stand, the rest waits for the client. After that the look will change, because the owner does not like it ([what that means now](docs/HANDOFF.md#the-look-will-change)).** Foundation with Docker (Phase 0), the look (1), the range with its admin (2), ordering (3), accounts, order desk and messages (4), and figures and team (5) stand, hardened in Phase 6. **The whole project is untested by hand:** programs and AI reviewers have tested it. The client used it once, on a phone and a laptop on 2026-12-30, and that became their first feedback (5C). Of nothing have they said that it works. Real phones, a screen reader and go-live (7) are open. The next step is always in [docs/HANDOFF.md](docs/HANDOFF.md).
 
 ## Read before you start
 
@@ -27,6 +27,7 @@ The name "LAYL / ليل" and the logo are placeholders. The project folder is st
 | Any code | [ARCHITECTURE 5, code rules](docs/ARCHITECTURE.md#5-code-rules), then the section of your topic |
 | Any screen | [DESIGN](docs/DESIGN.md), the page in [PAGES](docs/PAGES.md), and its scene in [design/preview.html](docs/design/preview.html), in a window of 390 × 664. The preview is the approved target until the new look, PAGES says what is on the page |
 | Any use of Next.js | The guide in `node_modules/next/dist/docs/`. Version 16.5 differs from what you remember |
+| The server, a new version | [SERVER](docs/SERVER.md) |
 | "Why is it like this?" | Decisions and failed attempts in [PROGRESS](docs/PROGRESS.md), people and goals in [PRD](docs/PRD.md) |
 
 When documents disagree: REQUIREMENTS decides what, ARCHITECTURE how, DESIGN how it looks, PAGES what is on a page, the phase file in which order. Correct the wrong one in the same commit.

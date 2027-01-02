@@ -271,12 +271,12 @@ Came in on 2026-12-30, after the client had used the shop for the first time ([F
 
 | | ID | Task | Covers | Size | Review |
 |:-:|---|---|---|:-:|:-:|
-| [ ] | P7-01 | Server, domain, HTTPS, test address | NFR-OPS-01, 02 | L | 2× |
+| [!] | P7-01 | Server, domain, HTTPS, test address · the files and the release are done and played through on this PC, 2027-01-02. Caddy is a download, server and domain are the client's choice | NFR-OPS-01, 02 | L | 2× |
 | [ ] | P7-02 | Google and Apple for real | FR-ENT-03, 04 | M | 2× |
 | [ ] | P7-03 | Real email | FR-NTF-01 | S | 1× |
 | [ ] | P7-04 | Real payment gateway | FR-PAY-07 | L | 2× |
 | [ ] | P7-05 | Name, items, photos, legal texts | NFR-LEG-02 | M | 1× |
-| [ ] | P7-06 | Nightly backup and a watchful eye | NFR-REL-03, 04 | M | 1× |
+| [!] | P7-06 | Nightly backup and a watchful eye · the backup with its encrypted copy is done, 2027-01-02. Where it goes and who is told wait for the client | NFR-REL-03, 04 | M | 1× |
 | [ ] | P7-07 | Rehearsal | NFR-UX-06 | M | – |
 | [ ] | P7-08 | Opening day, gate 7 | | S | phase |
 

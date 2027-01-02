@@ -83,7 +83,7 @@ Password away, `robots.ts` opens, sitemap announced. Stay beside it for the firs
 |---|---|---|
 | Certificate cannot be renewed | Caddy tries again for weeks, monitoring tells | Read the log |
 | Update while people are ordering | The old app answers what is open (up to 30 seconds), Caddy holds everybody else until the new one is there, forms keep working (P7-01, steps 4 and 6) | Try it on the test address |
-| Migration fails | The old app keeps running, because `migrate` runs alone first (P7-01, step 6). Nothing half done | Try it with a broken migration on the test address |
+| Migration fails | The old app keeps running, because `migrate` runs alone first (P7-01, step 6). Nothing half done: a migration of several statements stands between `BEGIN;` and `COMMIT;` | Try it with a broken migration on the test address |
 | The gateway is down | Card is offered and fails politely, cash works, "Finish paying" later | Test mode |
 | Webhook of an order that does not exist | 200, logged without personal data | Test |
 
