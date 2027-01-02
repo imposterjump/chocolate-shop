@@ -167,6 +167,36 @@ test('with the keyboard alone, and whatever has the focus can be seen', async ({
   expect(await orders()).toMatchObject([{ status: 'NEW', totalFils: 18_500 }]);
 });
 
+test('a browser that keeps nothing, draws nothing and cannot notify, and no connection in the middle', async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', ({ message }) => errors.push(message));
+  await page.addInitScript(() => {
+    const value = () => {
+      throw new DOMException('refused', 'SecurityError');
+    };
+    for (const name of ['getItem', 'setItem', 'removeItem']) Object.defineProperty(Storage.prototype, name, { value });
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
+    for (const name of ['Notification', 'PushManager']) Reflect.deleteProperty(window, name);
+  });
+  await page.reload();
+  await add(page, 0);
+  await checkout(page);
+  await context.setOffline(true);
+  await address(page);
+  await place(page);
+  await expect(page.getByText(t.checkout.noAnswer)).toBeVisible();
+  expect(await orders()).toEqual([]);
+  await context.setOffline(false);
+  await place(page);
+  await isAt(page, 'orders');
+  await expect(title(page)).toHaveText(t.order.thanks.replace('{name}', 'Sara'));
+  expect(await orders()).toMatchObject([{ status: 'NEW', addressLine: 'Street 12, Villa 3' }]);
+  expect(errors).toEqual([]);
+});
+
 test('picked up at one of the branches, without a fee', async ({ page }) => {
   await add(page, 0);
   await checkout(page);
